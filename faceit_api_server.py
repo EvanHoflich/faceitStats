@@ -1,50 +1,69 @@
-from fastapi import FastAPI
+print("✅ Running faceit_api.py")
+
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 import requests
+import os
 
 app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # For dev only. Restrict in prod.
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-API_KEY = 'd6c25cf8-dd1b-47d1-a99d-b248f2dc1b92'
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+API_KEY = "d6c25cf8-dd1b-47d1-a99d-b248f2dc1b92"
+BASE_URL = "https://open.faceit.com/data/v4"
+HEADERS = {"Authorization": f"Bearer {API_KEY}"}
 
 @app.get("/stats/{nickname}")
-def get_faceit_stats(nickname: str):
-    headers = {'Authorization': f'Bearer {API_KEY}'}
-    url_player = f'https://open.faceit.com/data/v4/players?nickname={nickname}'
-    response_player = requests.get(url_player, headers=headers)
+def get_player(nickname: str, request: Request):
+    profile_url = f"{BASE_URL}/players?nickname={nickname}"
+    profile_resp = requests.get(profile_url, headers=HEADERS)
 
-    if response_player.status_code != 200:
-        return {"error": "Failed to get player info"}
+    if profile_resp.status_code != 200:
+        raise HTTPException(status_code=profile_resp.status_code, detail="Failed to fetch player profile")
 
-    player_data = response_player.json()
-    player_id = player_data.get('player_id')
-    level = player_data.get('games', {}).get('csgo', {}).get('skill_level', None)
-    avatar = player_data.get('avatar', '')
-    nickname = player_data.get('nickname', '')
+    profile = profile_resp.json()
+    player_id = profile["player_id"]
 
-    # Faceit level icon base URL
-    level_icon_url = f"https://cdn.faceit.com/core/faceit_level_icons/small/{level}.svg" if level else ""
+    stats_url = f"{BASE_URL}/players/{player_id}/stats/cs2"
+    stats_resp = requests.get(stats_url, headers=HEADERS)
 
-    url_stats = f'https://open.faceit.com/data/v4/players/{player_id}/stats/csgo'
-    response_stats = requests.get(url_stats, headers=headers)
+    if stats_resp.status_code != 200:
+        raise HTTPException(status_code=stats_resp.status_code, detail="Failed to fetch player stats")
 
-    if response_stats.status_code != 200:
-        return {"error": "Failed to get player stats"}
+    stats = stats_resp.json()
+    lifetime = stats.get("lifetime", {})
+    cs2_data = profile.get("games", {}).get("cs2", {})
+    csgo_data = profile.get("games", {}).get("csgo", {})
 
-    stats_data = response_stats.json()
-    cs2_segments = [segment for segment in stats_data.get('segments', []) if 'cs2' in segment.get('label', '').lower()]
+    base_url = str(request.base_url)
+
+    avatar = profile.get("avatar")
+    if not avatar:
+        avatar = f"{base_url}static/user.jpg"
+
+    country_code = profile.get("country", "").lower()
+    flag_path = f"static/flags/{country_code}.png"
+    flag_url = f"{base_url}static/flags/{country_code}.png" if os.path.exists(flag_path) else ""
 
     return {
-        "nickname": nickname,
+        "nickname": profile.get("nickname"),
         "avatar": avatar,
-        "level": level,
-        "level_icon_url": level_icon_url,
-        "stats": cs2_segments or stats_data
+        "flag_url": flag_url,
+        "country": profile.get("country"),
+        "Faceit Elo cs2": cs2_data.get("faceit_elo"),
+        "Level in cs2": cs2_data.get("skill_level"),
+        "Faceit Elo csgo": csgo_data.get("faceit_elo"),
+        "Level in csgo": csgo_data.get("skill_level"),
+        "K/D Ratio": lifetime.get("Average K/D Ratio"),
+        "Headshots %": lifetime.get("Average Headshots %"),
+        "Win Rate %": lifetime.get("Win Rate %"),
     }
