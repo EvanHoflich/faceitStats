@@ -57,7 +57,6 @@ function createAvatarWithLevelIcon(avatarUrl, level) {
   avatar.style.width = '90px';
   avatar.style.height = '90px';
 
-
   const levelIcon = document.createElement('img');
   levelIcon.src = `static/level${level}.svg`;
   levelIcon.alt = `Level ${level} icon`;
@@ -190,28 +189,46 @@ async function fetchStats() {
     const statsContainer = document.createElement('div');
     statsContainer.style.display = 'flex';
     statsContainer.style.flexDirection = 'column';
-    statsContainer.style.marginLeft = '00px';
-    statsContainer.style.marginTop = '10px'; // increase/decrease as needed
+    statsContainer.style.marginLeft = '-25px';
+    statsContainer.style.marginTop = '10px';
 
-    const kdEl = document.createElement('p');
-    kdEl.innerHTML = `<strong>K/D:</strong>&nbsp;&nbsp;${isNaN(kd) ? 'N/A' : kd.toFixed(2)}`;
-    kdEl.style.margin = '4px 8px 0 0';
-    kdEl.style.color = '#ccc';
+    const statTitles = document.createElement('div');
+    statTitles.style.display = 'flex';
+    statTitles.style.justifyContent = 'flex-start';
+    statTitles.style.gap = '0px';
+    statTitles.style.color = '#aaa';
+    statTitles.style.fontWeight = '600';
 
-    const hsEl = document.createElement('p');
-    hsEl.innerHTML = `<strong>HS%:</strong>&nbsp;&nbsp;${isNaN(hs) ? 'N/A' : hs.toFixed(0)}%`;
-    hsEl.style.margin = '4px 8px 0 0';
-    hsEl.style.color = '#ccc';
+    const statValues = document.createElement('div');
+    statValues.style.display = 'flex';
+    statValues.style.justifyContent = 'flex-start';
+    statValues.style.gap = '0px';
+    statValues.style.color = '#ccc';
+    statValues.style.fontWeight = '400';
 
-    const winrateEl = document.createElement('p');
-    winrateEl.innerHTML = `<strong>Win Rate:</strong>&nbsp;&nbsp;${isNaN(winrate) ? 'N/A' : winrate.toFixed(0)}%`;
-    winrateEl.style.margin = '4px 8px 0 0';
-    winrateEl.style.color = '#ccc';
+    const categories = [
+      { title: 'K/D', value: isNaN(kd) ? 'N/A' : kd.toFixed(2) },
+      { title: 'HS%', value: isNaN(hs) ? 'N/A' : hs.toFixed(0) + '%' },
+      { title: 'Win Rate', value: isNaN(winrate) ? 'N/A' : winrate.toFixed(0) + '%' }
+    ];
 
+    categories.forEach(stat => {
+      const titleEl = document.createElement('div');
+      titleEl.textContent = stat.title;
+      titleEl.style.width = '80px';
+      titleEl.style.textAlign = 'center';
 
-    statsContainer.appendChild(kdEl);
-    statsContainer.appendChild(hsEl);
-    statsContainer.appendChild(winrateEl);
+      const valueEl = document.createElement('div');
+      valueEl.textContent = stat.value;
+      valueEl.style.width = '80px';
+      valueEl.style.textAlign = 'center';
+
+      statTitles.appendChild(titleEl);
+      statValues.appendChild(valueEl);
+    });
+
+    statsContainer.appendChild(statTitles);
+    statsContainer.appendChild(statValues);
 
     info.appendChild(nameElo);
     info.appendChild(statsContainer);
