@@ -7,13 +7,22 @@
   <link rel="stylesheet" href="styles.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
   <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Montserrat:wght@700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="static/favicon.png" />
 </head>
 <body>
   <div id="tsparticles"></div>
 
   <div class="container">
     <a href="index.html" class="hero-title-link">
-      <h1 class="hero-title">CS2 Faceit Stats</h1>
+      <h1 class="hero-title">FaceitStats.gg</h1>
     </a>
 
     <div class="spinner-wrapper" id="spinner-wrapper" aria-live="polite" aria-busy="false" style="display:none;">
@@ -26,7 +35,15 @@
     </div>
 
     <div id="output" class="output" style="display:none;">
-      <img id="player-avatar" src="https://via.placeholder.com/80" alt="Player Avatar" />
+      <div class="avatar-wrapper">
+        <img id="player-avatar" src="https://via.placeholder.com/80" alt="Player Avatar" />
+        <div class="level-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="10" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="12" y="16" fill="#8b5cf6" font-size="12" font-weight="bold" text-anchor="middle">6</text>
+          </svg>
+        </div>
+      </div>
       <div id="player-info"></div>
     </div>
   </div>
