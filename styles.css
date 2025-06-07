@@ -242,6 +242,10 @@ html, body {
   line-height: 1.4;
 }
 
+.search-wrapper {
+  position: relative;
+}
+
 @media (max-width: 1000px) {
   .hero-title-link {
     top: 230px;
