@@ -26,12 +26,12 @@ body {
   position: sticky;
   top: 0;
   z-index: 10;
-  padding: 0.75rem 1.5rem; /* Reduced padding for smaller header */
+  padding: 1rem 1.5rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  transition: opacity 0.5s ease, padding 0.3s ease;
+  transition: opacity 0.5s ease;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -52,84 +52,11 @@ body {
   display: none;
 }
 
-/* --- Original Search Box Style --- */
-.search-box {
-  background: #1a1a1a;
-  border: 1px solid #2e2e2e;
-  border-radius: 12px;
-  padding: 1rem;
-  width: 100%;
-  max-width: 400px;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  transition: all 0.3s ease;
-  margin-top: 0;
-  opacity: 0;
-  animation: fadeInUp 0.8s ease-out forwards;
-}
-
-.search-box input {
-  font-family: 'Poppins', sans-serif;
-  font-weight: 400;
-  flex: 1;
-  background: transparent;
-  border: none;
-  color: #f0f0f0;
-  font-size: 1rem;
-  outline: none;
-  transition: all 0.3s ease;
-}
-
-.search-box button {
-  background: #ffffff;
-  border: 1px solid #ffffff;
-  padding: 0.6rem 1rem;
-  border-radius: 8px;
-  color: #0f0f0f;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 80px;
-}
-
-/* --- Suggestion: Modern & Smaller Search Bar in Header --- */
 #main-header .search-box {
-  background: transparent;
-  border: none;
-  padding: 0;
-  border-radius: 0;
-  max-width: 300px;
+  margin: 0;
+  width: 100%;
+  max-width: 320px;
 }
-
-#main-header .search-box input {
-  border-bottom: 1px solid #4a5568; /* Underline style */
-  font-size: 0.9rem;
-  border-radius: 0;
-  padding: 0.4rem 0.2rem;
-}
-
-#main-header .search-box input:focus {
-  border-bottom-color: #8b5cf6; /* Accent color on focus */
-}
-
-#main-header .search-box button {
-  background: transparent;
-  color: #a0aec0;
-  border: 1px solid #4a5568;
-  font-size: 0.9rem;
-  padding: 0.4rem 0.8rem;
-}
-
-#main-header .search-box button:hover {
-  background: #4a5568;
-  color: #f0f0f0;
-  border-color: #4a5568;
-}
-
 
 .container {
   position: relative;
@@ -195,6 +122,52 @@ body.results-shown .container {
   display: none;
 }
 
+.search-box {
+  background: #1a1a1a;
+  border: 1px solid #2e2e2e;
+  border-radius: 12px;
+  padding: 1rem;
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: box-shadow 0.3s ease, margin-top 0.6s ease;
+  margin-top: 0;
+  opacity: 0;
+  animation: fadeInUp 0.8s ease-out forwards;
+}
+
+.search-box input {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 400;
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: #f0f0f0;
+  font-size: 1rem;
+  outline: none;
+}
+
+.search-box button {
+  background: #ffffff;
+  border: none;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  color: #0f0f0f;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 80px;
+}
+
+.search-box button:hover {
+  background: #95928f;
+}
+
 .search-box button:disabled {
   cursor: not-allowed;
   background: #ccc;
@@ -238,23 +211,24 @@ body.results-shown .container {
   transform: translateY(-2px);
 }
 
+/* Suggestion 2: Move content further up */
 .output {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem; /* User specified value */
+  gap: 0.5rem;
   width: 100%;
-  margin-top: 0.1rem; /* User specified value */
+  margin-top: 0.1rem;
 }
 
 .main-stats-wrapper {
   display: flex;
   flex-direction: row;
-  align-items: flex-start;
+  align-items: center;
   justify-content: flex-start;
   width: 100%;
   max-width: 420px;
-  padding: 1rem;
+  padding: 1.25rem;
   background: #1a1a1a;
   border-radius: 12px;
 }
@@ -287,7 +261,7 @@ body.results-shown .container {
   flex-grow: 1;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  justify-content: center;
   margin-left: 1.5rem;
   min-width: 0;
 }
@@ -352,29 +326,32 @@ body.results-shown .container {
   transition: color 0.3s ease;
 }
 
+/* Suggestion 1: Align stats to the left */
 .stats-container {
   display: flex;
-  justify-content: flex-start;
+  justify-content: flex-start; /* Align items to the left */
   margin-top: 0.75rem;
   width: 100%;
 }
 
 .stat-item {
-  text-align: left;
+  text-align: center;
   position: relative;
-  flex-grow: 0;
-  flex-basis: auto;
-  margin-right: 1.5rem;
+  padding: 0 0.75rem; /* Add horizontal padding for spacing */
 }
 
-.stat-item:last-child {
-  margin-right: 0;
+.stat-item:first-child {
+  padding-left: 0; /* Remove padding from the first item to align left */
+}
+
+.stat-item:not(:first-child) {
+  border-left: 1px solid #2a2d37;
 }
 
 .stat-title {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 8px;
   color: #aaa;
   font-weight: 600;
@@ -401,7 +378,8 @@ body.results-shown .container {
 .progress-section {
   width: 100%;
   max-width: 900px;
-  padding: 0.75rem 1.5rem 3rem;
+  /* Suggestion 3: Adjust top/bottom bezel */
+  padding: 0.5rem 1.5rem 2.5rem;
   background: #1a1a1a;
   border-radius: 12px;
   text-align: left;
@@ -426,6 +404,7 @@ body.results-shown .container {
   align-items: center;
 }
 
+/* Suggestion 6: Make "ELO to next level" text bigger */
 .elo-to-next {
     font-size: 1rem;
     font-weight: 700;
