@@ -26,15 +26,15 @@ body {
   position: sticky;
   top: 0;
   z-index: 10;
-  padding: 1rem 1.5rem;
+  padding: 0.5rem 1.5rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
   width: 100%;
   transition: opacity 0.5s ease;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(27, 29, 36, 0.8);
-  backdrop-filter: blur(10px);
+  background: transparent;
+  backdrop-filter: blur(2px);
 }
 
 #main-header.hidden {
@@ -58,6 +58,7 @@ body {
   margin: 0;
   width: 100%;
   max-width: 320px;
+  max-height: 60px;
 }
 
 .container {
@@ -393,6 +394,14 @@ body.results-shown .container {
   position: relative;
 }
 
+.match-history-section .match-history-title {
+    text-align: center; /* This will center the text */
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: #f0f0f0;
+}
+
 .progress-bar-fill {
   height: 100%;
   background: linear-gradient(90deg, #ec4899, #8b5cf6);
@@ -478,7 +487,7 @@ body.results-shown .container {
 .match-history-section {
     width: 100%;
     max-width: 900px;
-    padding: 1.5rem;
+    padding: 1rem;
     background: #1a1a1a;
     border-radius: 12px;
     text-align: left;
@@ -597,6 +606,7 @@ body.results-shown .container {
 .perf-item .perf-value {
     font-size: 0.9rem; /* Smaller values */
     font-weight: 600;
+    margin-top: 1px;
 }
 
 
@@ -664,7 +674,7 @@ footer a {
     flex-direction: column;
     align-items: flex-start;
     gap: 0.75rem;
-    padding: 0.75rem 1rem;
+    padding: 0.5rem 1rem;
   }
 }
 
