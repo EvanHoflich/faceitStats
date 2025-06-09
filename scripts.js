@@ -12,9 +12,10 @@ tsParticles.load("tsparticles", {
 });
 
 // --- Constants ---
-const LEVEL_COLORS = { 1: '#b0b0b0', 2: '#81c784', 3: '#81c784', 4: '#fff176', 5: '#fff176', 6: '#fff176', 7: '#fff176', 8: '#ffb74d', 9: '#ffb74d', 10: '#e57373' };
-const LEVEL_GRADIENTS = { 1: 'linear-gradient(90deg, #d3d3d3, #a9a9a9)', 2: 'linear-gradient(90deg, #81c784, #4caf50)', 3: 'linear-gradient(90deg, #81c784, #4caf50)', 4: 'linear-gradient(90deg, #fff176, #fdd835)', 5: 'linear-gradient(90deg, #fff176, #fdd835)', 6: 'linear-gradient(90deg, #fff176, #fdd835)', 7: 'linear-gradient(90deg, #fff176, #fdd835)', 8: 'linear-gradient(90deg, #ffb74d, #ffa726)', 9: 'linear-gradient(90deg, #ffb74d, #ffa726)', 10: 'linear-gradient(90deg, #e57373, #f44336)' };
-const TEAMS = [ { name: "Team Vitality", players: [{ name: "ZywOo", nickname: "ZywOo" }, { name: "apEX", nickname: "apEX" }, { name: "flameZ", nickname: "flameZ-" }, { name: "mezii", nickname: "mezii--" }, { name: "ropz", nickname: "ropz" }] }, { name: "FaZe Clan", players: [{ name: "karrigan", nickname: "karrigan" }, { name: "s1mple", nickname: "s1mple" }, { name: "frozen", nickname: "-fRoZen" }, { name: "rain", nickname: "rain" }, { name: "elige", nickname: "EliGE" }] }, { name: "Team Spirit", players: [{ name: "chopper", nickname: "Chopperis" }, { name: "magixx", nickname: "magixx" }, { name: "donk", nickname: "donk666" }, { name: "zont1x", nickname: "zont1x" }, { name: "sh1ro", nickname: "sh1ro" }] }, { name: "MOUZ", players: [{ name: "Brollan", nickname: "Brollan" }, { name: "torzsi", nickname: "torzsi" }, { name: "spinx", nickname: "Spinx" }, { name: "Jimpphat", nickname: "Jimpphat" }, { name: "xertioN", nickname: "xertioN" }] }, { name: "Natus Vincere (NAVI)", players: [{ name: "Aleksib", nickname: "Aleksib" }, { name: "jL", nickname: "/jL-" }, { name: "iM", nickname: "-iM" }, { name: "b1t", nickname: "b1t" }, { name: "w0nderful", nickname: "w0nderful" }] }, { name: "G2 Esports", players: [{ name: "Snax", nickname: "Snax" }, { name: "huNter-", nickname: "hNt-" }, { name: "malbsMd", nickname: "malbsMd" }, { name: "hades", nickname: "hades--" }, { name: "HeavyGod", nickname: "HeavyGod" }] }];
+// Modified LEVEL_COLORS and LEVEL_GRADIENTS to include a default for level 0 or invalid levels
+const LEVEL_COLORS = { 0: '#718096', 1: '#b0b0b0', 2: '#1cdc05', 3: '#1cdc05', 4: '#faca04', 5: '#faca04', 6: '#faca04', 7: '#faca04', 8: '#fa630c', 9: '#fa630c', 10: '#fc1c04' };
+const LEVEL_GRADIENTS = { 0: 'linear-gradient(90deg, #718096, #5a6473)', 1: 'linear-gradient(90deg, #d3d3d3, #b0b0b0)', 2: 'linear-gradient(90deg, #71c474, #1cdc05)', 3: 'linear-gradient(90deg, #71c474, #1cdc05)', 4: 'linear-gradient(90deg, #fcec5c, #faca04)', 5: 'linear-gradient(90deg, #fcec5c, #faca04)', 6: 'linear-gradient(90deg, #fcec5c, #faca04)', 7: 'linear-gradient(90deg, #fcec5c, #faca04)', 8: 'linear-gradient(90deg, #f58544, #fa630c)', 9: 'linear-gradient(90deg, #f58a4c, #fa630c)', 10: 'linear-gradient(90deg, #de4646, #fc1c04)' };
+const TEAMS = [ { name: "Team Vitality", players: [{ name: "ZywOo", nickname: "ZywOo" }, { name: "apEX", nickname: "apEX" }, { name: "flameZ", nickname: "flameZ-" }, { name: "mezii", nickname: "mezii--" }, { name: "ropz", nickname: "ropz" }] }, { name: "FaZe Clan", players: [{ name: "karrigan", nickname: "karrigan" }, { name: "s1mple", nickname: "s1mple" }, { name: "frozen", nickname: "-fRoZen" }, { name: "rain", nickname: "rain" }, { name: "elige", nickname: "EliGE" }] }, { name: "Team Spirit", players: [{ name: "chopper", nickname: "Chopperis" }, { name: "magixx", nickname: "-MagiX" }, { name: "donk", nickname: "donk666" }, { name: "zont1x", nickname: "zont1x" }, { name: "sh1ro", nickname: "sh1ro" }] }, { name: "MOUZ", players: [{ name: "Brollan", nickname: "Brollan" }, { name: "torzsi", nickname: "torzsi" }, { name: "spinx", nickname: "Spinx" }, { name: "Jimpphat", nickname: "Jimpphat" }, { name: "xertioN", nickname: "xertioN" }] }, { name: "Natus Vincere (NAVI)", players: [{ name: "Aleksib", nickname: "Aleksib" }, { name: "jL", nickname: "jL-" }, { name: "iM", nickname: "-iM" }, { name: "b1t", nickname: "b1t" }, { name: "w0nderful", nickname: "w0nderful" }] }, { name: "G2 Esports", players: [{ name: "Snax", nickname: "Snax" }, { name: "huNter-", nickname: "hNt-" }, { name: "malbsMd", nickname: "malbsMd" }, { name: "hades", nickname: "hades--" }, { name: "HeavyGod", nickname: "HeavyGod" }] }];
 
 // --- DOM Element References ---
 const mainHeader = document.getElementById('main-header');
@@ -53,7 +54,9 @@ function createAvatarWithLevelIcon(avatarUrl, level) {
     avatar.alt = 'Player Avatar';
     avatar.id = 'player-avatar';
     const levelIcon = document.createElement('img');
-    levelIcon.src = `static/level${level}.svg`;
+    // Determine the correct level icon to display
+    const levelIconSrc = (level >= 1 && level <= 10) ? `static/level${level}.svg` : `static/level0.svg`;
+    levelIcon.src = levelIconSrc;
     levelIcon.alt = `Level ${level} icon`;
     levelIcon.className = 'level-icon';
     wrapper.appendChild(avatar);
@@ -71,25 +74,44 @@ function createLevelProgressBar(playerElo, playerLevel) {
     ];
     const section = document.createElement('div');
     section.className = 'progress-section';
-    const currentLevelInfo = eloRanges.find(r => r.level === playerLevel);
-    if (!currentLevelInfo) return section;
+    
+    // Ensure playerLevel is a valid number, default to 0 if not
+    const safePlayerLevel = typeof playerLevel === 'number' && playerLevel >= 1 && playerLevel <= 10 ? playerLevel : 0;
+
+    const currentLevelInfo = eloRanges.find(r => r.level === safePlayerLevel);
+    // If playerLevel is 0 (or invalid), set currentLevelInfo to a dummy for calculation or handle explicitly
+    const actualCurrentLevelInfo = currentLevelInfo || { level: 0, min: 0, max: 0 }; // Dummy for level 0
+    
     const VIRTUAL_ELO_FOR_LVL_10 = 250; 
     const barStartElo = eloRanges[0].min;
     const barEndElo = eloRanges[9].min + VIRTUAL_ELO_FOR_LVL_10;
     const totalBarSpan = barEndElo - barStartElo;
 
-    let playerProgressPercentage = ((playerElo - barStartElo) / totalBarSpan) * 100;
-    playerProgressPercentage = Math.max(0, Math.min(100, playerProgressPercentage));
+    let playerProgressPercentage;
+    if (playerElo === null || isNaN(playerElo)) {
+        playerProgressPercentage = 0; // If ELO is null/invalid, set progress to 0
+    } else {
+        playerProgressPercentage = ((playerElo - barStartElo) / totalBarSpan) * 100;
+        playerProgressPercentage = Math.max(0, Math.min(100, playerProgressPercentage));
+    }
 
-    let eloToNextText = 'Max Level';
-    let nextLevelColor = LEVEL_COLORS[10];
-    if (playerLevel < 10) {
-        const nextLevel = playerLevel + 1;
+    let eloToNextText = '';
+    let nextLevelColor = LEVEL_COLORS[10]; // Default for max level
+
+    if (safePlayerLevel === 0 || playerElo === null || isNaN(playerElo)) {
+        eloToNextText = 'Unranked or No ELO';
+        nextLevelColor = LEVEL_COLORS[0];
+    } else if (safePlayerLevel < 10) {
+        const nextLevel = safePlayerLevel + 1;
         const eloNeeded = eloRanges.find(r => r.level === nextLevel).min;
         const eloDiff = eloNeeded - playerElo;
         eloToNextText = eloDiff > 0 ? `${eloDiff} ELO to Level ${nextLevel}` : `You are Level ${playerLevel}`;
         nextLevelColor = LEVEL_COLORS[nextLevel];
+    } else { // Level 10
+        eloToNextText = 'Max Level';
+        nextLevelColor = LEVEL_COLORS[10];
     }
+
     section.innerHTML = `
         <div class="progress-info">
             <span>Level 1</span>
@@ -98,12 +120,13 @@ function createLevelProgressBar(playerElo, playerLevel) {
         </div>
         <div class="progress-bar-track">
             <div class="progress-bar-fill"></div>
-            <div class="player-elo-marker" title="${playerElo} ELO"></div>
+            <div class="player-elo-marker" title="${playerElo !== null && !isNaN(playerElo) ? playerElo + ' ELO' : 'No ELO'}"></div>
         </div>
         <div class="level-markers"></div>
     `;
+
     const progressBarFill = section.querySelector('.progress-bar-fill');
-    progressBarFill.style.background = LEVEL_GRADIENTS[playerLevel] || 'linear-gradient(90deg, #ec4899, #8b5cf6)';
+    progressBarFill.style.background = LEVEL_GRADIENTS[safePlayerLevel] || LEVEL_GRADIENTS[0]; // Use level 0 gradient as fallback
     const eloToNextEl = section.querySelector('.elo-to-next');
     eloToNextEl.style.color = nextLevelColor;
     section.style.setProperty('--progress-width', `${playerProgressPercentage}%`);
@@ -123,7 +146,7 @@ function createLevelProgressBar(playerElo, playerLevel) {
     eloRanges.forEach(range => {
         const marker = document.createElement('div');
         marker.className = 'level-marker';
-        if (range.level === playerLevel) marker.classList.add('active');
+        if (range.level === safePlayerLevel) marker.classList.add('active');
         
         const segmentStartElo = range.min;
         const segmentEndElo = (range.level < 10) ? eloRanges[range.level].min -1 : barEndElo;
@@ -244,24 +267,31 @@ async function initializeMatchHistory(playerId, placeholder) {
     try {
         const initialData = await fetchMatchBatch(playerId, 0, 10);
         
+        const historySection = document.createElement('div');
+        historySection.className = 'match-history-section';
+        historySection.dataset.offset = initialData.matches.length;
+        historySection.dataset.playerId = playerId;
+
+        // Add the "Match History" title
+        const historyTitle = document.createElement('h2');
+        historyTitle.textContent = 'Match History';
+        historyTitle.className = 'match-history-title'; // Add this line
+        historyTitle.style.fontSize = '1.5rem';
+        historyTitle.style.fontWeight = '700';
+        historyTitle.style.marginBottom = '1.2rem';
+        historyTitle.style.color = '#f0f0f0';
+        historySection.appendChild(historyTitle);
+
         if (initialData.matches.length === 0) {
             const noMatchesMessage = document.createElement('p');
             noMatchesMessage.textContent = 'No recent CS2 matches found.';
             noMatchesMessage.style.textAlign = 'center';
             noMatchesMessage.style.color = '#a0aec0';
             noMatchesMessage.style.marginTop = '1rem';
-
-            const emptySection = document.createElement('div');
-            emptySection.className = 'match-history-section';
-            emptySection.appendChild(noMatchesMessage);
-            placeholder.replaceWith(emptySection);
+            historySection.appendChild(noMatchesMessage); // Append to the existing section
+            placeholder.replaceWith(historySection);
             return;
         }
-
-        const historySection = document.createElement('div');
-        historySection.className = 'match-history-section';
-        historySection.dataset.offset = initialData.matches.length;
-        historySection.dataset.playerId = playerId;
 
         const listContainer = document.createElement('div');
         listContainer.className = 'match-list';
@@ -277,7 +307,7 @@ async function initializeMatchHistory(playerId, placeholder) {
 
             showMoreBtn.addEventListener('click', async () => {
                 showMoreBtn.disabled = true;
-                showMoreBtn.textContent = 'Loading...';
+                showMoreBtn.innerHTML = `<span class="button-spinner" aria-label="Loading more matches"></span> Loading...`; // Spinner for button
                 
                 try {
                     const currentOffset = parseInt(historySection.dataset.offset, 10);
@@ -305,7 +335,11 @@ async function initializeMatchHistory(playerId, placeholder) {
         
     } catch (error) {
         console.error("Could not initialize match history:", error);
-        placeholder.innerHTML = `<p class="details-error" style="text-align:center;">${error.message}</p>`;
+        // Ensure error message is shown within a section, not just replacing the placeholder div
+        const errorSection = document.createElement('div');
+        errorSection.className = 'match-history-section';
+        errorSection.innerHTML = `<h2 style="font-size:1.5rem;font-weight:700;margin-bottom:1.2rem;color:#f0f0f0;">Match History</h2><p class="details-error" style="text-align:center;color:#a0aec0;margin-top:1rem;">${error.message}</p>`;
+        placeholder.replaceWith(errorSection);
     }
 }
 
@@ -369,7 +403,8 @@ async function fetchStats() {
 
         const mainStatsWrapper = document.createElement('div');
         mainStatsWrapper.className = 'main-stats-wrapper';
-        const levelNum = Number(data["Level in cs2"]) || 0;
+        // Ensure levelNum is a number, default to 0 if null/undefined/non-numeric
+        const levelNum = typeof data["Level in cs2"] === 'number' ? data["Level in cs2"] : 0;
         const avatarWithLevel = createAvatarWithLevelIcon(data.avatar, levelNum);
         const info = document.createElement('div');
         info.id = 'player-info';
@@ -378,8 +413,8 @@ async function fetchStats() {
         const leftGroup = document.createElement('div');
         leftGroup.className = 'name-flag-group';
         const flagImg = document.createElement('img');
-        flagImg.src = `static/flags/${data.country.toLowerCase()}.png`;
-        flagImg.alt = `${data.country} flag`;
+        flagImg.src = `static/flags/${data.country ? data.country.toLowerCase() : 'us'}.png`; // Fallback to 'us' flag if country is null
+        flagImg.alt = `${data.country || 'Unknown'} flag`;
         flagImg.className = 'flag-img';
         const nameSpan = document.createElement('span');
         nameSpan.className = 'player-nickname';
@@ -397,8 +432,9 @@ async function fetchStats() {
         const eloSpan = document.createElement('span');
         const playerElo = data["Faceit Elo cs2"];
         eloSpan.className = 'player-elo';
-        eloSpan.textContent = `${playerElo} ELO`;
-        eloSpan.style.color = LEVEL_COLORS[levelNum] || '#aaa';
+        // Display "N/A ELO" if playerElo is null, otherwise show the ELO
+        eloSpan.textContent = playerElo !== null ? `${playerElo} ELO` : 'N/A ELO';
+        eloSpan.style.color = LEVEL_COLORS[levelNum] || LEVEL_COLORS[0]; // Use level 0 color as fallback
         eloSpan.style.fontWeight = '700';
         nameElo.appendChild(leftGroup);
         nameElo.appendChild(eloSpan);
