@@ -1,50 +1,50 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CS2 Faceit Stats</title>
-  <link rel="stylesheet" href="styles.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/png" href="static/favicon.png" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CS2 Faceit Stats</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/png" href="static/crosshairFavicon.png" />
 </head>
 <body>
-  <div id="tsparticles"></div>
+    <div id="tsparticles"></div>
 
-  <header id="main-header" class="hidden"></header>
+    <header id="main-header" class="hidden"></header>
 
-  <div class="container">
-    <a href="index.html" class="hero-title-link">
-      <h1 class="hero-title">FaceitStats.gg</h1>
-      <p class="hero-tagline">Your detailed CS2 stats, one search away.</p>
-    </a>
+    <div class="container">
+        <a href="index.html" class="hero-title-link">
+            <h1 class="hero-title">FaceitStats.gg</h1>
+            <p class="hero-tagline">Your detailed CS2 stats, one search away.</p>
+        </a>
 
-    <div class="spinner-wrapper" id="spinner-wrapper" aria-live="polite" aria-busy="false" style="display:none;">
-      <div class="spinner"></div>
+        <div class="spinner-wrapper" id="spinner-wrapper" aria-live="polite" aria-busy="false" style="display:none;">
+            <div class="spinner"></div>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="nickname" placeholder="Your faceit nickname" autocomplete="off" />
+            <button id="fetch-btn">Search</button>
+        </div>
+        <div id="error-message" style="color: #f55; margin-top: 10px; min-height: 1.2em;"></div>
+
+        <div class="featured-players" id="featured-players">
+            <p>Or try one of these players:</p>
+            <ul></ul>
+        </div>
+
+        <div id="output" class="output" style="display:none;">
+        </div>
     </div>
 
-    <div class="search-box">
-      <input type="text" id="nickname" placeholder="Your faceit nickname" autocomplete="off" />
-      <button id="fetch-btn">Search</button>
-    </div>
-    <div id="error-message" style="color: #f55; margin-top: 10px; min-height: 1.2em;"></div>
+    <footer>
+        <p>FaceitStats.gg is not affiliated with FACEIT.</p>
+        <p>All data is sourced from the official <a href="https://www.faceit.com/en" target="_blank" rel="noopener noreferrer">FACEIT API</a>.</p>
+        <p>&copy; 2025 FaceitStats.gg</p>
+    </footer>
 
-    <div class="featured-players" id="featured-players">
-      <p>Or try one of these players:</p>
-      <ul></ul>
-    </div>
-
-    <div id="output" class="output" style="display:none;">
-    </div>
-  </div>
-
-  <footer>
-    <p>FaceitStats.gg is not affiliated with FACEIT.</p>
-    <p>All data is sourced from the official <a href="https://www.faceit.com/en" target="_blank" rel="noopener noreferrer">FACEIT API</a>.</p>
-    <p>&copy; 2025 FaceitStats.gg</p>
-  </footer>
-
-  <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.11.1/tsparticles.bundle.min.js"></script>
-  <script src="scripts.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.11.1/tsparticles.bundle.min.js"></script>
+    <script src="scripts.js"></script>
 </body>
 </html>
