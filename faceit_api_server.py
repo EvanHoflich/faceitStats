@@ -5,6 +5,7 @@ from fastapi.staticfiles import StaticFiles
 import requests
 from dotenv import load_dotenv
 import concurrent.futures
+from cachetools import TTLCache, cached
 
 # Load environment variables from .env file
 load_dotenv()
@@ -21,7 +22,7 @@ app.add_middleware(
 )
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
-# --- API Configuration ---
+# --- API Configuration & Caching ---
 API_KEY = os.getenv("FACEIT_API_KEY")
 if not API_KEY:
     raise ValueError("FACEIT_API_KEY not found in environment variables. Please create a .env file.")
@@ -29,17 +30,22 @@ if not API_KEY:
 BASE_URL = "https://open.faceit.com/data/v4"
 HEADERS = {"Authorization": f"Bearer {API_KEY}"}
 
+# Cache match details for 12 hours (43200 seconds)
+match_cache = TTLCache(maxsize=2048, ttl=43200)
+
 
 # --- Internal Helper Functions ---
+
+@cached(match_cache)  # Cache the result of this function based on its arguments
 def _get_match_details_for_player(match_id: str, player_id: str):
     """
     Internal helper function to fetch and process stats for a single match for the primary player.
-    Returns a dictionary with stats or None on failure.
+    This function is cached to avoid repeated API calls for the same match.
     """
     try:
         stats_url = f"{BASE_URL}/matches/{match_id}/stats"
-        stats_resp = requests.get(stats_url, headers=HEADERS)
-        stats_resp.raise_for_status()  # Raise an exception for bad status codes
+        stats_resp = requests.get(stats_url, headers=HEADERS, timeout=10)
+        stats_resp.raise_for_status()
 
         stats_data = stats_resp.json()
         rounds = stats_data.get("rounds", [])
@@ -81,21 +87,20 @@ def _get_match_details_for_player(match_id: str, player_id: str):
             "killsPerRound": f"{kpr:.2f}",
         }
     except requests.RequestException:
-        return None  # Return None if fetching details fails
+        return None
 
 
 def get_player_level(player_id: str) -> int:
     """ Helper to fetch a single player's current CS2 level from their profile. """
     try:
         player_url = f"{BASE_URL}/players/{player_id}"
-        resp = requests.get(player_url, headers=HEADERS, timeout=5)  # Added timeout
+        resp = requests.get(player_url, headers=HEADERS, timeout=5)
         if resp.ok:
             player_data = resp.json()
-            # Navigate to the current skill level for CS2
             return player_data.get("games", {}).get("cs2", {}).get("skill_level", 1)
-        return 1  # Default to 1 if request fails
+        return 1
     except Exception:
-        return 1  # Default to 1 on any error
+        return 1
 
 
 # --- API Endpoints ---
@@ -120,6 +125,7 @@ def get_player(nickname: str, request: Request):
         "nickname": profile.get("nickname"),
         "avatar": avatar,
         "country": profile.get("country"),
+        "steam_id_64": profile.get("steam_id_64"),
         "Faceit Elo cs2": cs2_data.get("faceit_elo"),
         "Level in cs2": cs2_data.get("skill_level"),
         "K/D Ratio": lifetime.get("Average K/D Ratio"),
@@ -130,33 +136,56 @@ def get_player(nickname: str, request: Request):
 
 @app.get("/player/{player_id}/history/matches")
 def get_player_match_history_with_details(player_id: str, offset: int = 0, limit: int = 10):
-    """ Fetches a list of recent matches AND their detailed stats for the requesting player. """
+    """
+    UPDATED: Fetches a list of recent matches and their detailed stats in PARALLEL.
+    """
     history_url = f"{BASE_URL}/players/{player_id}/history?game=cs2&offset={offset}&limit={limit}"
     history_resp = requests.get(history_url, headers=HEADERS)
     if not history_resp.ok:
         raise HTTPException(status_code=history_resp.status_code, detail="Failed to fetch match history")
 
-    raw_history = history_resp.json().get("items", [])
+    raw_matches = history_resp.json().get("items", [])
+    if not raw_matches:
+        return []
+
     processed_matches = []
 
-    for match in raw_history:
-        results, teams = match.get("results"), match.get("teams", {})
-        if not results or not teams: continue
+    # Use a ThreadPoolExecutor to fetch details for all matches concurrently
+    with concurrent.futures.ThreadPoolExecutor(max_workers=limit) as executor:
+        # Create a future for each match detail request
+        future_to_match = {executor.submit(_get_match_details_for_player, match.get("match_id"), player_id): match for
+                           match in raw_matches}
 
-        player_faction = next(
-            (k for k, v in teams.items() if any(p["player_id"] == player_id for p in v.get("players", []))), None)
-        if not player_faction: continue
+        # Process as they complete
+        for future in concurrent.futures.as_completed(future_to_match):
+            match = future_to_match[future]
+            try:
+                details = future.result()
+                results = match.get("results", {})
+                teams = match.get("teams", {})
 
-        match_id = match.get("match_id")
-        details = _get_match_details_for_player(match_id, player_id)
+                if not results or not teams or not details:
+                    continue
 
-        processed_matches.append({
-            "matchId": match_id,
-            "result": "Win" if results.get("winner") == player_faction else "Loss",
-            "date": match.get("finished_at"),
-            "eloChange": match.get("elo"),
-            "details": details
-        })
+                player_faction = next(
+                    (k for k, v in teams.items() if any(p.get("player_id") == player_id for p in v.get("players", []))),
+                    None)
+                if not player_faction:
+                    continue
+
+                processed_matches.append({
+                    "matchId": match.get("match_id"),
+                    "result": "Win" if results.get("winner") == player_faction else "Loss",
+                    "date": match.get("finished_at"),
+                    "eloChange": match.get("elo"),
+                    "details": details
+                })
+            except Exception as exc:
+                print(f'{match.get("match_id")} generated an exception: {exc}')
+
+    # Sort the results by date to ensure they are in the correct order
+    processed_matches.sort(key=lambda x: x["date"], reverse=True)
+
     return processed_matches
 
 
