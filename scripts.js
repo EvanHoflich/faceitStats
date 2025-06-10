@@ -12,7 +12,6 @@ tsParticles.load("tsparticles", {
 });
 
 // --- Constants ---
-// Modified LEVEL_COLORS and LEVEL_GRADIENTS to include a default for level 0 or invalid levels
 const LEVEL_COLORS = { 0: '#718096', 1: '#b0b0b0', 2: '#1cdc05', 3: '#1cdc05', 4: '#faca04', 5: '#faca04', 6: '#faca04', 7: '#faca04', 8: '#fa630c', 9: '#fa630c', 10: '#fc1c04' };
 const LEVEL_GRADIENTS = { 0: 'linear-gradient(90deg, #718096, #5a6473)', 1: 'linear-gradient(90deg, #d3d3d3, #b0b0b0)', 2: 'linear-gradient(90deg, #71c474, #1cdc05)', 3: 'linear-gradient(90deg, #71c474, #1cdc05)', 4: 'linear-gradient(90deg, #fcec5c, #faca04)', 5: 'linear-gradient(90deg, #fcec5c, #faca04)', 6: 'linear-gradient(90deg, #fcec5c, #faca04)', 7: 'linear-gradient(90deg, #fcec5c, #faca04)', 8: 'linear-gradient(90deg, #f58544, #fa630c)', 9: 'linear-gradient(90deg, #f58a4c, #fa630c)', 10: 'linear-gradient(90deg, #de4646, #fc1c04)' };
 const TEAMS = [ { name: "Team Vitality", players: [{ name: "ZywOo", nickname: "ZywOo" }, { name: "apEX", nickname: "apEX" }, { name: "flameZ", nickname: "flameZ-" }, { name: "mezii", nickname: "mezii--" }, { name: "ropz", nickname: "ropz" }] }, { name: "FaZe Clan", players: [{ name: "karrigan", nickname: "karrigan" }, { name: "s1mple", nickname: "s1mple" }, { name: "frozen", nickname: "-fRoZen" }, { name: "rain", nickname: "rain" }, { name: "elige", nickname: "EliGE" }] }, { name: "Team Spirit", players: [{ name: "chopper", nickname: "Chopperis" }, { name: "magixx", nickname: "-MagiX" }, { name: "donk", nickname: "donk666" }, { name: "zont1x", nickname: "zont1x" }, { name: "sh1ro", nickname: "sh1ro" }] }, { name: "MOUZ", players: [{ name: "Brollan", nickname: "Brollan" }, { name: "torzsi", nickname: "torzsi" }, { name: "spinx", nickname: "Spinx" }, { name: "Jimpphat", nickname: "Jimpphat" }, { name: "xertioN", nickname: "xertioN" }] }, { name: "Natus Vincere (NAVI)", players: [{ name: "Aleksib", nickname: "Aleksib" }, { name: "jL", nickname: "jL-" }, { name: "iM", nickname: "-iM" }, { name: "b1t", nickname: "b1t" }, { name: "w0nderful", nickname: "w0nderful" }] }, { name: "G2 Esports", players: [{ name: "Snax", nickname: "Snax" }, { name: "huNter-", nickname: "hNt-" }, { name: "malbsMd", nickname: "malbsMd" }, { name: "hades", nickname: "hades--" }, { name: "HeavyGod", nickname: "HeavyGod" }] }];
@@ -27,7 +26,7 @@ const fetchBtn = document.getElementById('fetch-btn');
 const featuredPlayersContainer = document.getElementById('featured-players');
 let hasShiftedUp = false;
 
-// --- Functions ---
+// --- Helper Functions ---
 function displayRandomTeam() {
     const randomTeam = TEAMS[Math.floor(Math.random() * TEAMS.length)];
     const textElement = featuredPlayersContainer.querySelector('p');
@@ -54,7 +53,6 @@ function createAvatarWithLevelIcon(avatarUrl, level) {
     avatar.alt = 'Player Avatar';
     avatar.id = 'player-avatar';
     const levelIcon = document.createElement('img');
-    // Determine the correct level icon to display
     const levelIconSrc = (level >= 1 && level <= 10) ? `static/level${level}.svg` : `static/level0.svg`;
     levelIcon.src = levelIconSrc;
     levelIcon.alt = `Level ${level} icon`;
@@ -75,12 +73,7 @@ function createLevelProgressBar(playerElo, playerLevel) {
     const section = document.createElement('div');
     section.className = 'progress-section';
     
-    // Ensure playerLevel is a valid number, default to 0 if not
     const safePlayerLevel = typeof playerLevel === 'number' && playerLevel >= 1 && playerLevel <= 10 ? playerLevel : 0;
-
-    const currentLevelInfo = eloRanges.find(r => r.level === safePlayerLevel);
-    // If playerLevel is 0 (or invalid), set currentLevelInfo to a dummy for calculation or handle explicitly
-    const actualCurrentLevelInfo = currentLevelInfo || { level: 0, min: 0, max: 0 }; // Dummy for level 0
     
     const VIRTUAL_ELO_FOR_LVL_10 = 250; 
     const barStartElo = eloRanges[0].min;
@@ -89,14 +82,14 @@ function createLevelProgressBar(playerElo, playerLevel) {
 
     let playerProgressPercentage;
     if (playerElo === null || isNaN(playerElo)) {
-        playerProgressPercentage = 0; // If ELO is null/invalid, set progress to 0
+        playerProgressPercentage = 0;
     } else {
         playerProgressPercentage = ((playerElo - barStartElo) / totalBarSpan) * 100;
         playerProgressPercentage = Math.max(0, Math.min(100, playerProgressPercentage));
     }
 
     let eloToNextText = '';
-    let nextLevelColor = LEVEL_COLORS[10]; // Default for max level
+    let nextLevelColor = LEVEL_COLORS[10]; 
 
     if (safePlayerLevel === 0 || playerElo === null || isNaN(playerElo)) {
         eloToNextText = 'Unranked or No ELO';
@@ -126,7 +119,7 @@ function createLevelProgressBar(playerElo, playerLevel) {
     `;
 
     const progressBarFill = section.querySelector('.progress-bar-fill');
-    progressBarFill.style.background = LEVEL_GRADIENTS[safePlayerLevel] || LEVEL_GRADIENTS[0]; // Use level 0 gradient as fallback
+    progressBarFill.style.background = LEVEL_GRADIENTS[safePlayerLevel] || LEVEL_GRADIENTS[0];
     const eloToNextEl = section.querySelector('.elo-to-next');
     eloToNextEl.style.color = nextLevelColor;
     section.style.setProperty('--progress-width', `${playerProgressPercentage}%`);
@@ -183,80 +176,151 @@ function formatRelativeDate(timestamp) {
     const matchDate = new Date(timestamp * 1000);
     const diffTime = now - matchDate;
     const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-
     if (diffDays === 0) return "Today";
     if (diffDays === 1) return "Yesterday";
     if (diffDays <= 10) return `${diffDays} days ago`;
-    
-    return matchDate.toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric'
-    });
+    return matchDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-// --- REWORKED: Renders K/A/D and ELO change ---
-function renderMatches(matches, allDetails, listContainer) {
-    allDetails.forEach((details, index) => {
+function renderMatches(matchesWithDetails, listContainer) {
+    matchesWithDetails.forEach(match => {
+        const details = match.details;
         if (!details) return;
-        const match = matches[index];
+
         const matchRow = document.createElement('div');
         matchRow.className = `match-row ${match.result.toLowerCase()}`;
+        matchRow.dataset.matchId = match.matchId;
+
         const mapImageName = details.mapName.replace('de_', '');
         const formattedDate = formatRelativeDate(match.date);
         const eloChange = match.eloChange ? `(${match.eloChange > 0 ? '+' : ''}${match.eloChange})` : '';
 
         matchRow.innerHTML = `
-            <div class="match-header">
-                <div class="match-result-group">
-                    <span class="match-result">${match.result}</span>
-                    <span class="elo-change">${eloChange}</span>
+            <div class="match-content">
+                <div class="match-header">
+                    <div class="match-result-group">
+                        <span class="match-result">${match.result}</span>
+                        <span class="elo-change">${eloChange}</span>
+                    </div>
+                    <div class="match-meta">
+                         <a href="https://www.faceit.com/en/cs2/room/${match.matchId}" class="matchroom-link" target="_blank" rel="noopener noreferrer" title="View on FACEIT" onclick="event.stopPropagation()">
+                            <img src="static/faceit.svg" class="matchroom-icon" alt="Faceit Icon">
+                            Faceit Matchroom
+                         </a>
+                        <span class="match-date">${formattedDate}</span>
+                    </div>
                 </div>
-                <span class="match-date">${formattedDate}</span>
+                <div class="match-body">
+                    <div class="map-info">
+                        <img src="static/maps/${mapImageName}.png" alt="${details.mapName}" class="map-image" onerror="this.onerror=null;this.src='static/maps/unknown.png';">
+                        <span class="map-name-detail">${details.mapName}</span>
+                    </div>
+                    <div class="player-perf">
+                        <div class="perf-item"><span class="perf-title">K/A/D</span><span class="perf-value">${details.kills} / ${details.assists} / ${details.deaths}</span></div>
+                        <div class="perf-item"><span class="perf-title">K/D Ratio</span><span class="perf-value">${details.kdRatio}</span></div>
+                        <div class="perf-item"><span class="perf-title">HS%</span><span class="perf-value">${details.headshotsPercentage}</span></div>
+                        <div class="perf-item"><span class="perf-title">Kills/Round</span><span class="perf-value">${details.killsPerRound}</span></div>
+                    </div>
+                </div>
             </div>
-            <div class="match-body">
-                <div class="map-info">
-                    <img src="static/maps/${mapImageName}.png" alt="${details.mapName}" class="map-image" onerror="this.onerror=null;this.src='static/maps/unknown.png';">
-                    <span class="map-name-detail">${details.mapName}</span>
-                </div>
-                <div class="player-perf">
-                    <div class="perf-item">
-                        <span class="perf-title">K/A/D</span>
-                        <span class="perf-value">${details.kills} / ${details.assists} / ${details.deaths}</span>
-                    </div>
-                    <div class="perf-item">
-                        <span class="perf-title">K/D Ratio</span>
-                        <span class="perf-value">${details.kdRatio}</span>
-                    </div>
-                    <div class="perf-item">
-                        <span class="perf-title">HS%</span>
-                        <span class="perf-value">${details.headshotsPercentage}</span>
-                    </div>
-                    <div class="perf-item">
-                        <span class="perf-title">Kills/Round</span>
-                        <span class="perf-value">${details.killsPerRound}</span>
-                    </div>
-                </div>
-            </div>`;
+            <div class="scoreboard-container"></div>
+        `;
         listContainer.appendChild(matchRow);
+        matchRow.addEventListener('click', handleMatchClick);
+    });
+}
+
+async function handleMatchClick(event) {
+    const matchRow = event.currentTarget;
+    const scoreboardContainer = matchRow.querySelector('.scoreboard-container');
+    const matchId = matchRow.dataset.matchId;
+
+    matchRow.classList.toggle('expanded');
+
+    if (scoreboardContainer.innerHTML !== '' || !matchRow.classList.contains('expanded')) {
+        return;
+    }
+
+    scoreboardContainer.innerHTML = `<div class="details-spinner"></div>`;
+
+    try {
+        const response = await fetch(`http://127.0.0.1:8000/matches/${matchId}/scoreboard`);
+        if (!response.ok) throw new Error('Failed to load scoreboard.');
+        const data = await response.json();
+        renderScoreboard(data, scoreboardContainer);
+    } catch (error) {
+        scoreboardContainer.innerHTML = `<p style="text-align:center; padding: 1rem; color: #f55;">${error.message}</p>`;
+    }
+}
+
+function renderScoreboard(data, container) {
+    const maxKills = Math.max(0, ...data.teams.flatMap(team => team.players.map(p => p.kills)));
+    
+    let scoreboardHTML = '';
+    data.teams.forEach(team => {
+        const tableRows = team.players.map(player => {
+            const isTopFragger = player.kills === maxKills && maxKills > 0;
+            
+            return `
+                <tr>
+                    <td><img src="static/level${player.level}.svg" class="level-icon-sm" alt="Lvl ${player.level}"></td>
+                    <td class="player-cell">
+                        <a href="#" class="scoreboard-player-link" data-nickname="${player.nickname}">${player.nickname}</a>
+                    </td>
+                    <td class="${isTopFragger ? 'top-fragger' : ''}">${player.kills}</td>
+                    <td>${player.assists}</td>
+                    <td>${player.deaths}</td>
+                    <td>${player.kdRatio.toFixed(2)}</td>
+                    <td>${player.krRatio.toFixed(2)}</td>
+                    <td>${player.hsPercentage}%</td>
+                    <td>${player.mvps}</td>
+                    <td>${parseFloat(player.adr || 0).toFixed(1)}</td>
+                </tr>
+            `;
+        }).join('');
+
+        scoreboardHTML += `
+            <div class="scoreboard-team-header ${team.result.toLowerCase()}">
+                <span class="scoreboard-team-name">${team.name} <strong style="color: #fff;">${team.score}</strong></span>
+                <span class="scoreboard-team-score">First Half: ${team.firstHalf} | Second Half: ${team.secondHalf}</span>
+            </div>
+            <table class="scoreboard-table">
+                <thead>
+                    <tr>
+                        <th style="width: 5%;"></th><th style="width: 30%; text-align: left;">Player</th>
+                        <th style="width: 8%;">Kills</th><th style="width: 8%;">Assists</th>
+                        <th style="width: 8%;">Deaths</th><th style="width: 8%;">K/D</th>
+                        <th style="width: 8%;">K/R</th><th style="width: 8%;">HS%</th>
+                        <th style="width: 8%;">MVPs</th><th style="width: 9%;">ADR</th>
+                    </tr>
+                </thead>
+                <tbody>${tableRows}</tbody>
+            </table>
+        `;
+    });
+    container.innerHTML = scoreboardHTML;
+
+    container.querySelectorAll('.scoreboard-player-link').forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const nickname = e.currentTarget.dataset.nickname;
+            input.value = nickname;
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            fetchStats();
+        });
     });
 }
 
 async function fetchMatchBatch(playerId, offset, limit) {
-    const historyResponse = await fetch(`http://127.0.0.1:8000/player/${playerId}/history/matches?offset=${offset}&limit=${limit}`);
-    if (!historyResponse.ok) {
-        const err = await historyResponse.json().catch(() => ({ detail: "Failed to fetch match history" }));
+    const response = await fetch(`http://127.0.0.1:8000/player/${playerId}/history/matches?offset=${offset}&limit=${limit}`);
+    if (!response.ok) {
+        const err = await response.json().catch(() => ({ detail: "Failed to fetch match history" }));
         throw new Error(err.detail);
     }
-    const matches = await historyResponse.json();
-    if (!matches.length) return { matches: [], allDetails: [] };
-
-    const detailPromises = matches.map(match =>
-        fetch(`http://127.0.0.1:8000/matches/${match.matchId}/details/${playerId}`)
-        .then(res => res.ok ? res.json() : null)
-    );
-    const allDetails = await Promise.all(detailPromises);
-    return { matches, allDetails };
+    return await response.json();
 }
 
 async function initializeMatchHistory(playerId, placeholder) {
@@ -265,30 +329,20 @@ async function initializeMatchHistory(playerId, placeholder) {
     placeholder.appendChild(spinner);
 
     try {
-        const initialData = await fetchMatchBatch(playerId, 0, 10);
+        const initialMatches = await fetchMatchBatch(playerId, 0, 10);
         
         const historySection = document.createElement('div');
         historySection.className = 'match-history-section';
-        historySection.dataset.offset = initialData.matches.length;
+        historySection.dataset.offset = initialMatches.length;
         historySection.dataset.playerId = playerId;
 
-        // Add the "Match History" title
         const historyTitle = document.createElement('h2');
         historyTitle.textContent = 'Match History';
-        historyTitle.className = 'match-history-title'; // Add this line
-        historyTitle.style.fontSize = '1.5rem';
-        historyTitle.style.fontWeight = '700';
-        historyTitle.style.marginBottom = '1.2rem';
-        historyTitle.style.color = '#f0f0f0';
+        historyTitle.className = 'match-history-title';
         historySection.appendChild(historyTitle);
 
-        if (initialData.matches.length === 0) {
-            const noMatchesMessage = document.createElement('p');
-            noMatchesMessage.textContent = 'No recent CS2 matches found.';
-            noMatchesMessage.style.textAlign = 'center';
-            noMatchesMessage.style.color = '#a0aec0';
-            noMatchesMessage.style.marginTop = '1rem';
-            historySection.appendChild(noMatchesMessage); // Append to the existing section
+        if (initialMatches.length === 0) {
+            historySection.innerHTML += `<p style="text-align:center;color:#a0aec0;margin-top:1rem;">No recent CS2 matches found.</p>`;
             placeholder.replaceWith(historySection);
             return;
         }
@@ -296,29 +350,24 @@ async function initializeMatchHistory(playerId, placeholder) {
         const listContainer = document.createElement('div');
         listContainer.className = 'match-list';
         historySection.appendChild(listContainer);
+        renderMatches(initialMatches, listContainer);
         
-        renderMatches(initialData.matches, initialData.allDetails, listContainer);
-        
-        if (initialData.matches.length === 10) {
+        if (initialMatches.length === 10) {
             const showMoreBtn = document.createElement('button');
             showMoreBtn.className = 'show-more-btn';
             showMoreBtn.textContent = 'Show More';
             historySection.appendChild(showMoreBtn);
-
+            
             showMoreBtn.addEventListener('click', async () => {
                 showMoreBtn.disabled = true;
-                showMoreBtn.innerHTML = `<span class="button-spinner" aria-label="Loading more matches"></span> Loading...`; // Spinner for button
-                
+                showMoreBtn.innerHTML = `<span class="button-spinner" aria-label="Loading more matches"></span> Loading...`;
                 try {
                     const currentOffset = parseInt(historySection.dataset.offset, 10);
                     const nextBatch = await fetchMatchBatch(playerId, currentOffset, 10);
-                    
-                    renderMatches(nextBatch.matches, nextBatch.allDetails, listContainer);
-                    
-                    const newOffset = currentOffset + nextBatch.matches.length;
+                    renderMatches(nextBatch, listContainer);
+                    const newOffset = currentOffset + nextBatch.length;
                     historySection.dataset.offset = newOffset;
-
-                    if (nextBatch.matches.length === 10 && newOffset < 30) {
+                    if (nextBatch.length === 10 && newOffset < 30) {
                         showMoreBtn.disabled = false;
                         showMoreBtn.textContent = 'Show More';
                     } else {
@@ -335,35 +384,11 @@ async function initializeMatchHistory(playerId, placeholder) {
         
     } catch (error) {
         console.error("Could not initialize match history:", error);
-        // Ensure error message is shown within a section, not just replacing the placeholder div
         const errorSection = document.createElement('div');
         errorSection.className = 'match-history-section';
-        errorSection.innerHTML = `<h2 style="font-size:1.5rem;font-weight:700;margin-bottom:1.2rem;color:#f0f0f0;">Match History</h2><p class="details-error" style="text-align:center;color:#a0aec0;margin-top:1rem;">${error.message}</p>`;
+        errorSection.innerHTML = `<h2 class="match-history-title">Match History</h2><p class="details-error" style="text-align:center;color:#a0aec0;margin-top:1rem;">${error.message}</p>`;
         placeholder.replaceWith(errorSection);
     }
-}
-
-function showButtonSpinner() {
-    fetchBtn.disabled = true;
-    fetchBtn.dataset.originalText = fetchBtn.textContent;
-    fetchBtn.innerHTML = `<span class="button-spinner" aria-label="Loading"></span>`;
-}
-
-function hideButtonSpinner() {
-    fetchBtn.disabled = false;
-    fetchBtn.textContent = fetchBtn.dataset.originalText || "Search";
-}
-
-function clearOutputAndKeepShift() {
-    output.innerHTML = '';
-    output.style.display = 'none';
-    if (featuredPlayersContainer) {
-        featuredPlayersContainer.style.display = 'block';
-    }
-}
-
-function showErrorMessage(message) {
-    document.getElementById('error-message').textContent = message;
 }
 
 async function fetchStats() {
@@ -403,24 +428,28 @@ async function fetchStats() {
 
         const mainStatsWrapper = document.createElement('div');
         mainStatsWrapper.className = 'main-stats-wrapper';
-        // Ensure levelNum is a number, default to 0 if null/undefined/non-numeric
         const levelNum = typeof data["Level in cs2"] === 'number' ? data["Level in cs2"] : 0;
+        const playerElo = data["Faceit Elo cs2"];
         const avatarWithLevel = createAvatarWithLevelIcon(data.avatar, levelNum);
+        
         const info = document.createElement('div');
         info.id = 'player-info';
+        
         const nameElo = document.createElement('div');
         nameElo.className = 'name-elo-container';
+        
         const leftGroup = document.createElement('div');
         leftGroup.className = 'name-flag-group';
+        
         const flagImg = document.createElement('img');
-        flagImg.src = `static/flags/${data.country ? data.country.toLowerCase() : 'us'}.png`; // Fallback to 'us' flag if country is null
+        flagImg.src = `static/flags/${data.country ? data.country.toLowerCase() : 'un'}.png`;
         flagImg.alt = `${data.country || 'Unknown'} flag`;
         flagImg.className = 'flag-img';
+
         const nameSpan = document.createElement('span');
         nameSpan.className = 'player-nickname';
         nameSpan.textContent = data.nickname;
-        leftGroup.appendChild(flagImg);
-        leftGroup.appendChild(nameSpan);
+        
         const faceitLink = document.createElement('a');
         faceitLink.href = `https://www.faceit.com/en/players/${data.nickname}`;
         faceitLink.target = '_blank';
@@ -428,16 +457,19 @@ async function fetchStats() {
         faceitLink.className = 'faceit-link';
         faceitLink.title = 'View on Faceit';
         faceitLink.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6V8H5V19H16V14H18V19C18 20.1046 17.1046 21 16 21H5C3.89543 21 3 20.1046 3 19V8C3 6.89543 3.89543 6 5 6H10ZM17.5858 3L23 8.41421V11H21V9.41421L19.7071 8.12132L13.5 14.3284L12.0858 12.9142L18.2929 6.70711L17 5.41421V7H15V3H17.5858Z"></path></svg>`;
+
+        leftGroup.appendChild(flagImg);
+        leftGroup.appendChild(nameSpan);
         leftGroup.appendChild(faceitLink);
+
         const eloSpan = document.createElement('span');
-        const playerElo = data["Faceit Elo cs2"];
         eloSpan.className = 'player-elo';
-        // Display "N/A ELO" if playerElo is null, otherwise show the ELO
         eloSpan.textContent = playerElo !== null ? `${playerElo} ELO` : 'N/A ELO';
-        eloSpan.style.color = LEVEL_COLORS[levelNum] || LEVEL_COLORS[0]; // Use level 0 color as fallback
-        eloSpan.style.fontWeight = '700';
+        eloSpan.style.color = LEVEL_COLORS[levelNum] || LEVEL_COLORS[0];
+        
         nameElo.appendChild(leftGroup);
         nameElo.appendChild(eloSpan);
+        
         const statsContainer = document.createElement('div');
         statsContainer.className = 'stats-container';
         const kd = parseFloat((data["K/D Ratio"] || '0').toString().trim());
@@ -451,27 +483,23 @@ async function fetchStats() {
         categories.forEach((stat, index) => {
             const item = document.createElement('div');
             item.className = 'stat-item';
-            const titleEl = document.createElement('div');
-            titleEl.className = 'stat-title';
-            const icon = document.createElement('img');
-            icon.src = index === 0 ? 'static/crosshair.png' : index === 1 ? 'static/headshot.png' : 'static/trophy2.png';
-            icon.alt = stat.title;
-            icon.className = 'stat-icon';
-            titleEl.appendChild(icon);
-            titleEl.appendChild(document.createTextNode(stat.title));
-            const valueEl = document.createElement('div');
-            valueEl.className = 'stat-value';
-            valueEl.textContent = stat.value;
-            item.appendChild(titleEl);
-            item.appendChild(valueEl);
+            item.innerHTML = `
+                <div class="stat-title">
+                    <img src="${index === 0 ? 'static/crosshair.png' : index === 1 ? 'static/headshot.png' : 'static/trophy2.png'}" alt="${stat.title}" class="stat-icon">
+                    ${stat.title}
+                </div>
+                <div class="stat-value">${stat.value}</div>
+            `;
             statsContainer.appendChild(item);
         });
+        
         info.appendChild(nameElo);
         info.appendChild(statsContainer);
         mainStatsWrapper.appendChild(avatarWithLevel);
         mainStatsWrapper.appendChild(info);
 
         const progressBarSection = createLevelProgressBar(playerElo, levelNum);
+        
         output.appendChild(mainStatsWrapper);
         output.appendChild(progressBarSection);
         
@@ -487,7 +515,29 @@ async function fetchStats() {
     }
 }
 
-// --- Event Listeners & Initial Setup ---
+function showButtonSpinner() {
+    fetchBtn.disabled = true;
+    fetchBtn.dataset.originalText = fetchBtn.textContent;
+    fetchBtn.innerHTML = `<span class="button-spinner" aria-label="Loading"></span>`;
+}
+
+function hideButtonSpinner() {
+    fetchBtn.disabled = false;
+    fetchBtn.textContent = fetchBtn.dataset.originalText || "Search";
+}
+
+function clearOutputAndKeepShift() {
+    output.innerHTML = '';
+    output.style.display = 'none';
+    if (featuredPlayersContainer) {
+        featuredPlayersContainer.style.display = 'block';
+    }
+}
+
+function showErrorMessage(message) {
+    document.getElementById('error-message').textContent = message;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     displayRandomTeam();
 });
