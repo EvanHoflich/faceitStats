@@ -27,6 +27,9 @@ const featuredPlayersContainer = document.getElementById('featured-players');
 let hasShiftedUp = false;
 
 // --- Helper Functions ---
+const safeStat = (value, fallback = 'N/A') => (value !== null && value !== undefined) ? value : fallback;
+const formatNumber = (num) => (typeof num === 'number') ? num.toLocaleString('en-US') : 'N/A';
+
 function displayRandomTeam() {
     const randomTeam = TEAMS[Math.floor(Math.random() * TEAMS.length)];
     const textElement = featuredPlayersContainer.querySelector('p');
@@ -101,7 +104,7 @@ function createLevelProgressBar(playerElo, playerLevel) {
         const eloDiff = eloNeeded - playerElo;
         eloToNextText = eloDiff > 0 ? `${eloDiff} ELO to Level ${nextLevel}` : `You are Level ${playerLevel}`;
         nextLevelColor = LEVEL_COLORS[nextLevel];
-    } else { // Level 10
+    } else {
         eloToNextText = 'Max Level';
         nextLevelColor = LEVEL_COLORS[10];
     }
@@ -153,9 +156,10 @@ function createLevelProgressBar(playerElo, playerLevel) {
         
         let rangeText = range.max === Infinity ? `${range.min}+` : `${range.min} - ${range.max}`;
         marker.title = `Level ${range.level}: ${rangeText} ELO`;
+        
         marker.innerHTML = `
             <img src="static/level${range.level}.svg" class="level-icon-img" alt="Level ${range.level}">
-            <div class="level-elo-range">${rangeText.replace(' - ', '-<br>')}</div>
+            <div class="level-elo-range">${rangeText}</div>
         `;
         markersContainer.appendChild(marker);
     });
@@ -171,6 +175,134 @@ function createLevelProgressBar(playerElo, playerLevel) {
     observer.observe(section);
     return section;
 }
+
+function renderNewStats(statsData, mapData, historyData) {
+    const fragment = document.createDocumentFragment();
+
+    // --- Overall Stats Container ---
+    const overviewContainer = document.createElement('div');
+    overviewContainer.className = 'stats-overview-container';
+
+    let mapStatsHTML = '';
+    if (mapData && mapData.length > 0) {
+        const maxMatches = mapData[0].matches;
+        mapData.forEach(map => {
+            const barWidth = (map.matches / maxMatches) * 100;
+            mapStatsHTML += `
+                <div class="map-list-item">
+                    <div class="map-list-info">
+                        <img src="static/maps/icons/${map.name}_icon.webp" alt="${map.name}" class="map-list-icon" onerror="this.onerror=null;this.src='static/maps/icons/unknown_icon.webp';">
+                        <span class="map-list-name">${map.name}</span>
+                    </div>
+                    <div class="map-list-bar-container">
+                        <div class="map-list-bar-fill" style="width: ${barWidth}%;"></div>
+                    </div>
+                    <span class="map-list-matches">${map.matches}</span>
+                </div>
+            `;
+        });
+    } else {
+        mapStatsHTML = '<p style="color: #718096; font-size: 0.9rem;">No map data available.</p>';
+    }
+
+    const matches = safeStat(statsData.Matches, 0);
+    const wins = safeStat(statsData.Wins, 0);
+    const losses = matches - wins;
+
+    overviewContainer.innerHTML = `
+        <div class="stats-overview-grid">
+            <div class="stats-column">
+                <h3 class="stats-column-title">Performance</h3>
+                <div class="stat-item-compact">
+                    <span class="stat-label-compact">Win Rate</span>
+                    <span class="stat-value-compact">${safeStat(statsData["Win Rate %"], '0')}%</span>
+                </div>
+                <div class="stat-item-compact">
+                    <span class="stat-label-compact">Matches (W/L)</span>
+                    <span class="stat-value-compact">${formatNumber(matches)} (<span class="win">${wins}</span>/<span class="loss">${losses}</span>)</span>
+                </div>
+                 <div class="stat-item-compact">
+                    <span class="stat-label-compact">Avg. K/D Ratio</span>
+                    <span class="stat-value-compact">${safeStat(statsData["K/D Ratio"], '0.00')}</span>
+                </div>
+                <div class="stat-item-compact">
+                    <span class="stat-label-compact">Avg. HS%</span>
+                    <span class="stat-value-compact">${safeStat(statsData["Headshots %"], '0')}%</span>
+                </div>
+            </div>
+
+            <div class="stats-column">
+                <h3 class="stats-column-title">Streaks & Clutches</h3>
+                <div class="stat-item-compact">
+                    <span class="stat-label-compact">Current Streak</span>
+                    <span class="stat-value-compact win">${safeStat(statsData["Current Win Streak"], 0)}</span>
+                </div>
+                 <div class="stat-item-compact">
+                    <span class="stat-label-compact">Longest Streak</span>
+                    <span class="stat-value-compact">${safeStat(statsData["Longest Win Streak"], 0)}</span>
+                </div>
+                <div class="stat-item-compact">
+                    <span class="stat-label-compact">1v1 Win Rate</span>
+                    <span class="stat-value-compact">${Math.round(parseFloat(safeStat(statsData["1v1 Win Rate"], 0)) * 100)}%</span>
+                </div>
+                <div class="stat-item-compact">
+                    <span class="stat-label-compact">1v2 Win Rate</span>
+                    <span class="stat-value-compact">${Math.round(parseFloat(safeStat(statsData["1v2 Win Rate"], 0)) * 100)}%</span>
+                </div>
+            </div>
+
+            <div class="stats-column">
+                <h3 class="stats-column-title">Entry & Utility</h3>
+                 <div class="stat-item-compact">
+                    <span class="stat-label-compact">Entry Success</span>
+                    <span class="stat-value-compact">${Math.round(parseFloat(safeStat(statsData["Entry Rate"], 0)) * 100)}%</span>
+                </div>
+                <div class="stat-item-compact">
+                    <span class="stat-label-compact">Flashed / Round</span>
+                    <span class="stat-value-compact">${safeStat(statsData["Enemies Flashed per Round"], "N/A")}</span>
+                </div>
+                 <div class="stat-item-compact">
+                    <span class="stat-label-compact">Utility DMG / Rnd</span>
+                    <span class="stat-value-compact">${safeStat(statsData["Utility Damage per Round"], "N/A")}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="map-stats-section" style="margin-top: 1.5rem;">
+             <h3 class="stats-column-title">Most Played Maps</h3>
+             <div class="map-stats-list">
+                 ${mapStatsHTML}
+             </div>
+        </div>
+    `;
+    fragment.appendChild(overviewContainer);
+
+    // --- Recent Matches Timeline ---
+    if (historyData && historyData.length > 0) {
+        const recentMatchesContainer = document.createElement('div');
+        recentMatchesContainer.className = 'recent-matches-container';
+
+        // **MODIFICATION**: Reverse the array for correct display order and use .replace for score format.
+        let timelineHTML = '<h3 class="stats-card-title">Recent Matches</h3><div class="recent-matches-timeline">';
+        historyData.slice().reverse().forEach(match => {
+            const mapName = match.details?.mapName.replace('de_', '') || 'unknown';
+            const formattedScore = safeStat(match.score, 'N/A').replace(' - ', ':'); // Format score here
+            timelineHTML += `
+                <div class="match-point">
+                    <img src="static/maps/icons/${mapName}_icon.webp" class="match-point-icon" onerror="this.onerror=null;this.src='static/maps/icons/unknown_icon.webp';">
+                    <div class="match-point-dot ${match.result.toLowerCase()}"></div>
+                    <div class="match-point-score">${formattedScore}</div>
+                </div>
+            `;
+        });
+        timelineHTML += '</div>';
+        recentMatchesContainer.innerHTML = timelineHTML;
+        fragment.appendChild(recentMatchesContainer);
+    }
+
+    return fragment;
+}
+
 
 function formatRelativeDate(timestamp) {
     const now = new Date();
@@ -195,7 +327,6 @@ const preloadObserver = new IntersectionObserver((entries, observer) => {
 
 async function preloadScoreboardData(matchRow) {
     if (matchRow.scoreboardData) return;
-
     const matchId = matchRow.dataset.matchId;
     try {
         const response = await fetch(`http://127.0.0.1:8000/matches/${matchId}/scoreboard`);
@@ -261,15 +392,18 @@ async function handleMatchClick(event) {
     const matchRow = event.currentTarget;
     const scoreboardContainer = matchRow.querySelector('.scoreboard-container');
     const matchId = matchRow.dataset.matchId;
+    
+    const historySection = matchRow.closest('.match-history-section');
+    const mainPlayerId = historySection ? historySection.dataset.playerId : null;
 
     matchRow.classList.toggle('expanded');
 
     if (scoreboardContainer.innerHTML !== '' || !matchRow.classList.contains('expanded')) {
         return;
     }
-
+    
     if (matchRow.scoreboardData) {
-        renderScoreboard(matchRow.scoreboardData, scoreboardContainer);
+        renderScoreboard(matchRow.scoreboardData, scoreboardContainer, mainPlayerId);
         return;
     }
 
@@ -279,13 +413,13 @@ async function handleMatchClick(event) {
         if (!response.ok) throw new Error('Failed to load scoreboard.');
         const data = await response.json();
         matchRow.scoreboardData = data;
-        renderScoreboard(data, scoreboardContainer);
+        renderScoreboard(data, scoreboardContainer, mainPlayerId);
     } catch (error) {
         scoreboardContainer.innerHTML = `<p style="text-align:center; padding: 1rem; color: #f55;">${error.message}</p>`;
     }
 }
 
-function renderScoreboard(data, container) {
+function renderScoreboard(data, container, mainPlayerId) {
     let scoreboardHTML = '';
     data.teams.forEach(team => {
         const maxStats = {
@@ -310,12 +444,14 @@ function renderScoreboard(data, container) {
             };
 
             const stat = (value, isTopStat) => isTopStat ? `<span class="top-stat">${value}</span>` : value;
+            
+            const isMainPlayerClass = player.playerId === mainPlayerId ? 'is-main-player' : '';
 
             return `
-                <tr>
+                <tr class="${isMainPlayerClass}">
                     <td class="player-cell">
                         <img src="static/level${player.level}.svg" class="level-icon-sm" alt="Lvl ${player.level}">
-                        <a href="#" class="scoreboard-player-link" data-nickname="${player.nickname}">${player.nickname}</a>
+                        <a class="scoreboard-player-link" data-nickname="${player.nickname}">${player.nickname}</a>
                     </td>
                     <td>${stat(player.kills, isTop.kills)}</td>
                     <td>${stat(player.assists, isTop.assists)}</td>
@@ -363,14 +499,18 @@ function renderScoreboard(data, container) {
     });
     container.innerHTML = scoreboardHTML;
 
-    container.querySelectorAll('.scoreboard-player-link').forEach(link => {
-        link.addEventListener('click', (e) => {
+    container.querySelectorAll('.scoreboard-table tbody tr').forEach(row => {
+        row.addEventListener('click', (e) => {
             e.preventDefault();
             e.stopPropagation();
-            const nickname = e.currentTarget.dataset.nickname;
-            input.value = nickname;
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            fetchStats();
+
+            const link = row.querySelector('.scoreboard-player-link');
+            if (link && link.dataset.nickname) {
+                const nickname = link.dataset.nickname;
+                input.value = nickname;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                fetchStats();
+            }
         });
     });
 }
@@ -384,84 +524,67 @@ async function fetchMatchBatch(playerId, offset, limit) {
     return await response.json();
 }
 
-// --- UPDATED: initializeMatchHistory function ---
-async function initializeMatchHistory(playerId, placeholder) {
-    const spinner = document.createElement('div');
-    spinner.className = 'details-spinner';
-    placeholder.appendChild(spinner);
+// MODIFIED: This function now accepts pre-fetched data and starts pagination correctly.
+async function initializeMatchHistory(playerId, placeholder, initialMatches) {
+    const historySection = document.createElement('div');
+    historySection.className = 'match-history-section';
+    historySection.dataset.offset = 10; // Start next fetch from offset 10
+    historySection.dataset.playerId = playerId;
 
-    try {
-        const initialMatches = await fetchMatchBatch(playerId, 0, 5);
-        
-        const historySection = document.createElement('div');
-        historySection.className = 'match-history-section';
-        historySection.dataset.offset = initialMatches.length;
-        historySection.dataset.playerId = playerId;
+    const historyTitle = document.createElement('h2');
+    historyTitle.className = 'match-history-title';
+    historyTitle.textContent = 'Match History';
+    historySection.appendChild(historyTitle);
+    
+    const listContainer = document.createElement('div');
+    listContainer.className = 'match-list';
+    historySection.appendChild(listContainer);
 
-        const historyTitle = document.createElement('h2');
-        historyTitle.textContent = 'Match History';
-        historyTitle.className = 'match-history-title';
-        historySection.appendChild(historyTitle);
-
-        if (initialMatches.length === 0) {
-            historySection.innerHTML += `<p style="text-align:center;color:#a0aec0;margin-top:1rem;">No recent CS2 matches found.</p>`;
-            placeholder.replaceWith(historySection);
-            return;
-        }
-
-        const listContainer = document.createElement('div');
-        listContainer.className = 'match-list';
-        historySection.appendChild(listContainer);
-        renderMatches(initialMatches, listContainer);
-        
-        // Only show the button if we got a full 5 matches back initially
-        if (initialMatches.length === 5) {
-            const showMoreBtn = document.createElement('button');
-            showMoreBtn.className = 'show-more-btn';
-            showMoreBtn.textContent = 'Show More';
-            historySection.appendChild(showMoreBtn);
-            
-            showMoreBtn.addEventListener('click', async () => {
-                showMoreBtn.disabled = true;
-                showMoreBtn.innerHTML = `<span class="button-spinner" aria-label="Loading more matches"></span> Loading...`;
-                
-                try {
-                    const currentOffset = parseInt(historySection.dataset.offset, 10);
-                    
-                    // Consistently fetch 5 more matches each time
-                    const limit = 5; 
-
-                    const nextBatch = await fetchMatchBatch(playerId, currentOffset, limit);
-                    renderMatches(nextBatch, listContainer);
-                    
-                    const newOffset = currentOffset + nextBatch.length;
-                    historySection.dataset.offset = newOffset;
-
-                    // The button is removed only when the API returns fewer matches than we asked for.
-                    if (nextBatch.length < limit) {
-                        showMoreBtn.remove();
-                    } else {
-                        showMoreBtn.disabled = false;
-                        showMoreBtn.textContent = 'Show More';
-                    }
-                } catch (error) {
-                    showMoreBtn.textContent = 'Error loading matches';
-                    console.error(error);
-                }
-            });
-        }
-        
+    if (!initialMatches || initialMatches.length === 0) {
+        historySection.innerHTML += `<p style="text-align:center;color:#a0aec0;margin-top:1rem;">No recent CS2 matches found.</p>`;
         placeholder.replaceWith(historySection);
-        
-    } catch (error) {
-        console.error("Could not initialize match history:", error);
-        const errorSection = document.createElement('div');
-        errorSection.className = 'match-history-section';
-        errorSection.innerHTML = `<h2 class="match-history-title">Match History</h2><p class="details-error" style="text-align:center;color:#a0aec0;margin-top:1rem;">${error.message}</p>`;
-        placeholder.replaceWith(errorSection);
+        return;
     }
+
+    renderMatches(initialMatches, listContainer);
+    
+    // Add the "Show More" button only if the initial batch was full (i.e., 10 matches)
+    if (initialMatches.length === 10) { 
+        const showMoreBtn = document.createElement('button');
+        showMoreBtn.className = 'show-more-btn';
+        showMoreBtn.textContent = 'Show More';
+        historySection.appendChild(showMoreBtn);
+        
+        showMoreBtn.addEventListener('click', async () => {
+            showMoreBtn.disabled = true;
+            showMoreBtn.innerHTML = `<span class="button-spinner" aria-label="Loading more matches"></span> Loading...`;
+            
+            try {
+                const currentOffset = parseInt(historySection.dataset.offset, 10);
+                const limit = 10; 
+                const nextBatch = await fetchMatchBatch(playerId, currentOffset, limit);
+                renderMatches(nextBatch, listContainer);
+                
+                const newOffset = currentOffset + nextBatch.length;
+                historySection.dataset.offset = newOffset;
+
+                if (nextBatch.length < limit) {
+                    showMoreBtn.remove();
+                } else {
+                    showMoreBtn.disabled = false;
+                    showMoreBtn.textContent = 'Show More';
+                }
+            } catch (error) {
+                showMoreBtn.textContent = 'Error loading matches';
+                console.error(error);
+            }
+        });
+    }
+    
+    placeholder.replaceWith(historySection);
 }
 
+// MODIFIED: This function now passes the initial match history data to the new initializer.
 async function fetchStats() {
     let nickname = input.value.trim();
     document.getElementById('error-message').textContent = '';
@@ -489,16 +612,24 @@ async function fetchStats() {
     }
 
     try {
-        const response = await fetch(`http://127.0.0.1:8000/stats/${encodeURIComponent(nickname)}`);
-        if (!response.ok) {
+        const statsResponse = await fetch(`http://127.0.0.1:8000/stats/${encodeURIComponent(nickname)}`);
+        if (!statsResponse.ok) {
             let errorMsg = `Error: Player "${nickname}" not found or API is unavailable.`;
             try {
-                const errData = await response.json();
+                const errData = await statsResponse.json();
                 if (errData.detail) errorMsg = `Error: ${errData.detail}`;
             } catch {}
             throw new Error(errorMsg);
         }
-        const data = await response.json();
+        const statsData = await statsResponse.json();
+        
+        const [mapStatsResponse, historyResponse] = await Promise.all([
+            fetch(`http://127.0.0.1:8000/player/${statsData.player_id}/stats/maps`),
+            fetch(`http://127.0.0.1:8000/player/${statsData.player_id}/history/matches?offset=0&limit=10`)
+        ]);
+
+        const mapData = mapStatsResponse.ok ? await mapStatsResponse.json() : [];
+        const historyData = historyResponse.ok ? await historyResponse.json() : [];
 
         output.innerHTML = ''; 
         
@@ -515,9 +646,9 @@ async function fetchStats() {
 
         const mainStatsWrapper = document.createElement('div');
         mainStatsWrapper.className = 'main-stats-wrapper';
-        const levelNum = typeof data["Level in cs2"] === 'number' ? data["Level in cs2"] : 0;
-        const playerElo = data["Faceit Elo cs2"];
-        const avatarWithLevel = createAvatarWithLevelIcon(data.avatar, levelNum);
+        const levelNum = typeof statsData["Level in cs2"] === 'number' ? statsData["Level in cs2"] : 0;
+        const playerElo = statsData["Faceit Elo cs2"];
+        const avatarWithLevel = createAvatarWithLevelIcon(statsData.avatar, levelNum);
         
         const info = document.createElement('div');
         info.id = 'player-info';
@@ -529,23 +660,23 @@ async function fetchStats() {
         leftGroup.className = 'name-flag-group';
         
         const flagImg = document.createElement('img');
-        flagImg.src = `static/flags/${data.country ? data.country.toLowerCase() : 'un'}.png`;
-        flagImg.alt = `${data.country || 'Unknown'} flag`;
+        flagImg.src = `static/flags/${statsData.country ? statsData.country.toLowerCase() : 'un'}.png`;
+        flagImg.alt = `${statsData.country || 'Unknown'} flag`;
         flagImg.className = 'flag-img';
         flagImg.onerror = () => { flagImg.src = 'static/flags/un.png'; };
 
         const nameLink = document.createElement('a');
         nameLink.className = 'player-nickname-link';
-        nameLink.textContent = data.nickname;
-        if (data.steam_id_64) {
-            nameLink.href = `https://steamcommunity.com/profiles/${data.steam_id_64}`;
+        nameLink.textContent = statsData.nickname;
+        if (statsData.steam_id_64) {
+            nameLink.href = `https://steamcommunity.com/profiles/${statsData.steam_id_64}`;
             nameLink.target = '_blank';
             nameLink.rel = 'noopener noreferrer';
             nameLink.title = 'View Steam Profile';
         }
         
         const faceitLink = document.createElement('a');
-        faceitLink.href = `https://www.faceit.com/en/players/${data.nickname}`;
+        faceitLink.href = `https://www.faceit.com/en/players/${statsData.nickname}`;
         faceitLink.target = '_blank';
         faceitLink.rel = 'noopener noreferrer';
         faceitLink.className = 'faceit-link';
@@ -566,9 +697,9 @@ async function fetchStats() {
         
         const statsContainer = document.createElement('div');
         statsContainer.className = 'stats-container';
-        const kd = parseFloat((data["K/D Ratio"] || '0').toString().trim());
-        const hs = parseFloat((data["Headshots %"] || '0').toString().replace('%', '').trim());
-        const winrate = parseFloat((data["Win Rate %"] || '0').toString().replace('%', ' ').trim());
+        const kd = parseFloat((statsData["K/D Ratio"] || '0').toString().trim());
+        const hs = parseFloat((statsData["Headshots %"] || '0').toString().replace('%', '').trim());
+        const winrate = parseFloat((statsData["Win Rate %"] || '0').toString().replace('%', ' ').trim());
         const categories = [
             { title: 'K/D', value: isNaN(kd) ? 'N/A' : kd.toFixed(2) },
             { title: 'HS%', value: isNaN(hs) ? 'N/A' : hs.toFixed(0) + '%' },
@@ -593,13 +724,15 @@ async function fetchStats() {
         mainStatsWrapper.appendChild(info);
 
         const progressBarSection = createLevelProgressBar(playerElo, levelNum);
-        
+        const newStatsSection = renderNewStats(statsData, mapData, historyData);
+
         output.appendChild(mainStatsWrapper);
         output.appendChild(progressBarSection);
+        output.appendChild(newStatsSection);
         
         const matchHistoryPlaceholder = document.createElement('div');
         output.appendChild(matchHistoryPlaceholder);
-        initializeMatchHistory(data.player_id, matchHistoryPlaceholder);
+        initializeMatchHistory(statsData.player_id, matchHistoryPlaceholder, historyData);
 
     } catch (err) {
         output.innerHTML = '';
