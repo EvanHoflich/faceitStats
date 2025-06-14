@@ -4,59 +4,76 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>CS2 Faceit Stats</title>
-    <link rel="stylesheet" href="/static/styles.css" />
+    <!-- Link to the external stylesheet -->
+    <link rel="stylesheet" href="styles.css" />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
-    <link rel="icon" type="image/png" href="/static/crosshairFavicon.png" />
+    <link rel="icon" type="image/png" href="static/crosshairFavicon.png" />
 </head>
 <body>
+    <!-- Particle background container -->
     <div id="tsparticles"></div>
 
-    <header id="main-nav">
-        <div class="nav-container">
-            <a href="/" class="nav-brand">
-                FaceitStats.gg
-            </a>
-            <nav class="nav-links">
-                <a href="/" class="nav-link active">Home</a>
-                <a href="/leaderboard" class="nav-link">Leaderboard</a>
-            </nav>
-        </div>
-    </header>
-    
+    <!-- Sticky header that appears after a search -->
     <header id="main-header" class="hidden"></header>
 
+    <!-- Main content container -->
     <div class="container">
-        <a href="/" class="hero-title-link">
-            <h1 class="hero-title">FaceitStats.gg</h1>
-            <p class="hero-tagline">Your detailed CS2 stats, one search away.</p>
-        </a>
+        <!-- This view is shown on page load and is moved to the header later -->
+        <div class="initial-view-container">
+            <a href="index.html" class="hero-title-link">
+                <h1 class="hero-title">FaceitStats.gg</h1>
+                <p class="hero-tagline">Your detailed CS2 stats, one search away.</p>
+            </a>
 
-        <div class="spinner-wrapper" id="spinner-wrapper" aria-live="polite" aria-busy="false" style="display:none;">
-            <div class="spinner"></div>
+            <!-- Container for tabs and search controls -->
+            <div class="search-container">
+                <div class="tabs">
+                    <button class="tab-button active" data-view="player-search-view">Player Search</button>
+                    <button class="tab-button" data-view="leaderboard-view">Leaderboard</button>
+                </div>
+
+                <!-- Player Search View -->
+                <div id="player-search-view">
+                    <div class="search-box">
+                        <input type="text" id="nickname" placeholder="Your faceit nickname" autocomplete="off" />
+                        <button id="fetch-btn">Search</button>
+                    </div>
+                </div>
+
+                <!-- Leaderboard View (initially hidden) -->
+                <div id="leaderboard-view" class="hidden">
+                    <!-- Region selectors will be injected here by JS -->
+                </div>
+            </div>
+
+            <!-- Error message display -->
+            <div id="error-message"></div>
+
+            <!-- Featured players section -->
+            <div class="featured-players" id="featured-players">
+                <p>Or try one of these players:</p>
+                <ul></ul>
+            </div>
         </div>
 
-        <div class="search-box">
-            <input type="text" id="nickname" placeholder="Your faceit nickname" autocomplete="off" />
-            <button id="fetch-btn">Search</button>
-        </div>
-        <div id="error-message" style="color: #f55; margin-top: 10px; min-height: 1.2em;"></div>
+        <!-- Output section for player stats (initially hidden) -->
+        <div id="player-output" class="output-section hidden"></div>
+        
+        <!-- Output section for the leaderboard (initially hidden) -->
+        <div id="leaderboard-output" class="output-section hidden"></div>
 
-        <div class="featured-players" id="featured-players">
-            <p>Or try one of these players:</p>
-            <ul></ul>
-        </div>
-
-        <div id="output" class="output" style="display:none;">
-        </div>
     </div>
 
+    <!-- Footer -->
     <footer>
         <p>FaceitStats.gg is not affiliated with FACEIT.</p>
-        <p>All data is sourced from the official <a href="https://www.faceit.com/en" target="_blank" rel="noopener noreferrer">FACEIT API</a>.</p>
+        <p>All data is sourced from the official <a href="https://www.faceit.com/en" target="_blank"
+                rel="noopener noreferrer">FACEIT API</a>.</p>
         <p>&copy; 2025 FaceitStats.gg</p>
     </footer>
 
+    <!-- External JavaScript libraries and the main script -->
     <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.11.1/tsparticles.bundle.min.js"></script>
-    <script src="/static/scripts.js"></script>
+    <script src="scripts.js"></script>
 </body>
 </html>
