@@ -1,7 +1,8 @@
 import os
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles  # Import this
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 import requests
 from dotenv import load_dotenv
 import concurrent.futures
@@ -21,7 +22,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-app.mount("/static", StaticFiles(directory="static"), name="static")
 
 # --- API Configuration & Caching ---
 API_KEY = os.getenv("FACEIT_API_KEY")
@@ -31,62 +31,39 @@ if not API_KEY:
 BASE_URL = "https://open.faceit.com/data/v4"
 HEADERS = {"Authorization": f"Bearer {API_KEY}"}
 
+# Caches
 match_cache = TTLCache(maxsize=2048, ttl=43200)
 player_stats_cache = TTLCache(maxsize=512, ttl=300)
+leaderboard_cache = TTLCache(maxsize=10, ttl=3600)
 
 
-# --- Internal Helper Functions ---
+# --- HTML Page Routes ---
+@app.get("/", response_class=FileResponse)
+async def read_index():
+    return "index.html"
 
-@cached(match_cache)
-def _get_match_details_for_player(match_id: str, player_id: str):
+
+@app.get("/leaderboard", response_class=FileResponse)
+async def read_leaderboard_page():
+    return "leaderboard.html"
+
+
+# --- API Endpoints (These remain the same) ---
+
+@app.get("/api/leaderboard/{region}")
+@cached(leaderboard_cache)
+def get_leaderboard(region: str):
     try:
-        stats_url = f"{BASE_URL}/matches/{match_id}/stats"
-        stats_resp = requests.get(stats_url, headers=HEADERS, timeout=10)
-        stats_resp.raise_for_status()
-        stats_data = stats_resp.json()
-        rounds = stats_data.get("rounds", [])
-        if not rounds: return None
-        match_info = rounds[0]
-        map_name = match_info.get("round_stats", {}).get("Map", "Unknown Map")
-        player_stats_obj = None
-        for team in match_info.get("teams", []):
-            for player in team.get("players", []):
-                if player.get("player_id") == player_id:
-                    player_stats_obj = player.get("player_stats", {})
-                    break
-            if player_stats_obj: break
-        if not player_stats_obj: return None
-        return {
-            "mapName": map_name,
-            "kills": int(player_stats_obj.get("Kills", 0)),
-            "assists": int(player_stats_obj.get("Assists", 0)),
-            "deaths": int(player_stats_obj.get("Deaths", 0)),
-        }
-    except requests.RequestException:
-        return None
+        api_url = f"{BASE_URL}/rankings/games/cs2/regions/{region}"
+        params = {"limit": 100, "offset": 0}
+        response = requests.get(api_url, headers=HEADERS, params=params)
+        response.raise_for_status()
+        data = response.json()
+        return data.get("items", [])
+    except requests.RequestException as e:
+        status_code = e.response.status_code if e.response else 500
+        raise HTTPException(status_code=status_code, detail=f"Failed to fetch leaderboard from FACEIT API: {e}")
 
-
-def get_player_level(player_id: str) -> int:
-    try:
-        player_url = f"{BASE_URL}/players/{player_id}"
-        resp = requests.get(player_url, headers=HEADERS, timeout=5)
-        if resp.ok:
-            player_data = resp.json()
-            return player_data.get("games", {}).get("cs2", {}).get("skill_level", 1)
-        return 1
-    except Exception:
-        return 1
-
-
-@cached(player_stats_cache)
-def _get_player_stats_from_api(player_id: str):
-    stats_url = f"{BASE_URL}/players/{player_id}/stats/cs2"
-    stats_resp = requests.get(stats_url, headers=HEADERS)
-    stats_resp.raise_for_status()
-    return stats_resp.json()
-
-
-# --- API Endpoints ---
 
 @app.get("/stats/{nickname}")
 def get_player(nickname: str, request: Request):
@@ -100,7 +77,7 @@ def get_player(nickname: str, request: Request):
         stats_data = _get_player_stats_from_api(player_id)
         lifetime = stats_data.get("lifetime", {})
         cs2_data = profile.get("games", {}).get("cs2", {})
-        avatar = profile.get("avatar") or f"{str(request.base_url)}static/user.jpg"
+        avatar = profile.get("avatar") or "/static/user.jpg"
 
         total_kills = int(lifetime.get("Total Kills with extended stats", 0))
         kd_ratio_str = lifetime.get("Average K/D Ratio", "0")
@@ -112,15 +89,10 @@ def get_player(nickname: str, request: Request):
         except (ValueError, ZeroDivisionError):
             total_deaths = 0
 
-        # --- MODIFIED: Added all new requested stats ---
         return {
-            "player_id": player_id,
-            "nickname": profile.get("nickname"),
-            "avatar": avatar,
-            "country": profile.get("country"),
-            "steam_id_64": profile.get("steam_id_64"),
-            "Faceit Elo cs2": cs2_data.get("faceit_elo"),
-            "Level in cs2": cs2_data.get("skill_level"),
+            "player_id": player_id, "nickname": profile.get("nickname"), "avatar": avatar,
+            "country": profile.get("country"), "steam_id_64": profile.get("steam_id_64"),
+            "Faceit Elo cs2": cs2_data.get("faceit_elo"), "Level in cs2": cs2_data.get("skill_level"),
             "K/D Ratio": lifetime.get("Average K/D Ratio", "0"),
             "Headshots %": lifetime.get("Average Headshots %", "0"),
             "Win Rate %": lifetime.get("Win Rate %", "0"),
@@ -128,11 +100,8 @@ def get_player(nickname: str, request: Request):
             "Wins": int(lifetime.get("Wins", 0)),
             "Current Win Streak": int(lifetime.get("Current Win Streak", 0)),
             "Longest Win Streak": int(lifetime.get("Longest Win Streak", 0)),
-            "Total Kills": total_kills,
-            "Total Deaths": total_deaths,
-            "Total Assists": None,
+            "Total Kills": total_kills, "Total Deaths": total_deaths, "Total Assists": None,
             "Total Headshots": int(lifetime.get("Total Headshots %", 0)),
-            # --- New Stats ---
             "Enemies Flashed per Round": lifetime.get("Enemies Flashed per Round"),
             "Total Enemies Flashed": lifetime.get("Total Enemies Flashed"),
             "Total Entry Count": lifetime.get("Total Entry Count"),
@@ -271,3 +240,59 @@ def get_match_scoreboard(match_id: str):
             team_info["players"].append(player_info)
         response["teams"].append(team_info)
     return response
+
+# --- Internal Helper Functions (These remain the same) ---
+
+@cached(match_cache)
+def _get_match_details_for_player(match_id: str, player_id: str):
+    # ... (no changes to this function)
+    try:
+        stats_url = f"{BASE_URL}/matches/{match_id}/stats"
+        stats_resp = requests.get(stats_url, headers=HEADERS, timeout=10)
+        stats_resp.raise_for_status()
+        stats_data = stats_resp.json()
+        rounds = stats_data.get("rounds", [])
+        if not rounds: return None
+        match_info = rounds[0]
+        map_name = match_info.get("round_stats", {}).get("Map", "Unknown Map")
+        player_stats_obj = None
+        for team in match_info.get("teams", []):
+            for player in team.get("players", []):
+                if player.get("player_id") == player_id:
+                    player_stats_obj = player.get("player_stats", {})
+                    break
+            if player_stats_obj: break
+        if not player_stats_obj: return None
+        return {
+            "mapName": map_name,
+            "kills": int(player_stats_obj.get("Kills", 0)),
+            "assists": int(player_stats_obj.get("Assists", 0)),
+            "deaths": int(player_stats_obj.get("Deaths", 0)),
+        }
+    except requests.RequestException:
+        return None
+
+def get_player_level(player_id: str) -> int:
+    # ... (no changes to this function)
+    try:
+        player_url = f"{BASE_URL}/players/{player_id}"
+        resp = requests.get(player_url, headers=HEADERS, timeout=5)
+        if resp.ok:
+            player_data = resp.json()
+            return player_data.get("games", {}).get("cs2", {}).get("skill_level", 1)
+        return 1
+    except Exception:
+        return 1
+
+@cached(player_stats_cache)
+def _get_player_stats_from_api(player_id: str):
+    # ... (no changes to this function)
+    stats_url = f"{BASE_URL}/players/{player_id}/stats/cs2"
+    stats_resp = requests.get(stats_url, headers=HEADERS)
+    stats_resp.raise_for_status()
+    return stats_resp.json()
+
+
+# --- Mount Static Files (This must be last) ---
+# This one line handles all requests for files in the 'static' folder.
+app.mount("/static", StaticFiles(directory="static"), name="static")
