@@ -35,8 +35,9 @@ HEADERS = {"Authorization": f"Bearer {API_KEY}"}
 match_cache = TTLCache(maxsize=2048, ttl=43200)
 player_stats_cache = TTLCache(maxsize=512, ttl=300)
 master_leaderboard_cache = TTLCache(maxsize=1, ttl=600)
-# NEW: Cache for enriched player details (avatar/wins)
 player_details_cache = TTLCache(maxsize=2048, ttl=3600)
+# Cache time is set to 1800 seconds (30 minutes)
+leaderboard_data_cache = TTLCache(maxsize=128, ttl=1800)
 
 # --- Region Country Definitions ---
 EU_COUNTRIES = [
@@ -151,7 +152,6 @@ def get_master_player_list():
     return sorted_master_list
 
 
-# MODIFIED: New helper function to get detailed stats for one player
 @cached(player_details_cache)
 def _get_enriched_player_details(player_id: str):
     """Fetches detailed info (avatar, wins) for a player to enrich leaderboard data."""
@@ -175,8 +175,45 @@ def _get_enriched_player_details(player_id: str):
         return {"wins": 0, "avatar": None}
 
 
+@cached(leaderboard_data_cache)
+def _generate_enriched_leaderboard(region: str, limit: int):
+    """
+    Fetches, filters, enriches, and caches the leaderboard for a specific region and limit.
+    This is the expensive operation that is now cached for 30 minutes.
+    """
+    print(f"CACHE MISS: Generating new enriched leaderboard for region: {region}, limit: {limit}")
+    master_list = get_master_player_list()
+
+    data_to_process = []
+    region_upper = region.upper()
+
+    if region_upper == "ALL":
+        data_to_process = master_list
+    else:
+        country_filter = REGION_FILTERS.get(region_upper)
+        if country_filter:
+            data_to_process = [p for p in master_list if p.get("country", "").upper() in country_filter]
+        else:
+            return []
+
+    players_to_process = data_to_process[:limit]
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=20) as executor:
+        future_to_player = {executor.submit(_get_enriched_player_details, p['player_id']): p for p in players_to_process}
+        for future in concurrent.futures.as_completed(future_to_player):
+            player_summary_obj = future_to_player[future]
+            try:
+                enriched_data = future.result()
+                player_summary_obj.update(enriched_data)
+            except Exception as exc:
+                print(f"Could not enrich data for {player_summary_obj['player_id']}: {exc}")
+                player_summary_obj['avatar'] = player_summary_obj.get('avatar')
+                player_summary_obj['wins'] = player_summary_obj.get('wins', 0)
+
+    return players_to_process
+
+
 # --- API Endpoints ---
-# ... (all other endpoints like /stats/{nickname}, /matches/{match_id}/scoreboard, etc. remain unchanged) ...
 @app.get("/stats/{nickname}")
 def get_player(nickname: str, request: Request):
     try:
@@ -325,47 +362,14 @@ def get_match_scoreboard(match_id: str):
     return response
 
 
-# MODIFIED: This endpoint is now completely rewritten for data enrichment
 @app.get("/rankings/games/{game_id}/regions/{region}")
 def get_game_rankings(request: Request, game_id: str, region: str, limit: int = 100):
+    """
+    Serves the regional leaderboard. Data is fetched from a 30-minute cache to prevent rate-limiting.
+    """
     try:
-        master_list = get_master_player_list()
-
-        data_to_process = []
-        region_upper = region.upper()
-
-        if region_upper == "ALL":
-            data_to_process = master_list
-        else:
-            country_filter = REGION_FILTERS.get(region_upper)
-            if country_filter:
-                data_to_process = [p for p in master_list if p.get("country", "").upper() in country_filter]
-            else:
-                data_to_process = []
-
-        # Get the slice of players we actually need to render
-        players_to_render = data_to_process[:limit]
-
-        # Enrich the slice of players with detailed stats
-        with concurrent.futures.ThreadPoolExecutor(max_workers=20) as executor:
-            # Map each player_id to a future that fetches their details
-            future_to_player = {executor.submit(_get_enriched_player_details, p['player_id']): p for p in
-                                players_to_render}
-            for future in concurrent.futures.as_completed(future_to_player):
-                player_summary_obj = future_to_player[future]
-                try:
-                    enriched_data = future.result()
-                    # Update the player object with the new, correct data
-                    player_summary_obj.update(enriched_data)
-                except Exception as exc:
-                    print(f"Could not enrich data for {player_summary_obj['player_id']}: {exc}")
-                    # Ensure avatar and wins have fallback values even if enrichment fails
-                    player_summary_obj['avatar'] = player_summary_obj.get('avatar')
-                    player_summary_obj['wins'] = player_summary_obj.get('wins', 0)
-
-        # The players_to_render list now contains enriched data
-        # We can just return it directly as the format is now correct
-        return players_to_render
-
+        enriched_leaderboard = _generate_enriched_leaderboard(region.upper(), limit)
+        return enriched_leaderboard
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {e}")
+        print(f"Error serving leaderboard for {region.upper()}: {e}")
+        raise HTTPException(status_code=500, detail=f"An unexpected error occurred while fetching the leaderboard.")
