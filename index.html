@@ -4,17 +4,29 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>CS2 Faceit Stats</title>
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="/static/styles.css" />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
-    <link rel="icon" type="image/png" href="static/crosshairFavicon.png" />
+    <link rel="icon" type="image/png" href="/static/crosshairFavicon.png" />
 </head>
 <body>
     <div id="tsparticles"></div>
 
+    <header id="main-nav">
+        <div class="nav-container">
+            <a href="/" class="nav-brand">
+                FaceitStats.gg
+            </a>
+            <nav class="nav-links">
+                <a href="/" class="nav-link active">Home</a>
+                <a href="/leaderboard" class="nav-link">Leaderboard</a>
+            </nav>
+        </div>
+    </header>
+    
     <header id="main-header" class="hidden"></header>
 
     <div class="container">
-        <a href="index.html" class="hero-title-link">
+        <a href="/" class="hero-title-link">
             <h1 class="hero-title">FaceitStats.gg</h1>
             <p class="hero-tagline">Your detailed CS2 stats, one search away.</p>
         </a>
@@ -45,6 +57,6 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.11.1/tsparticles.bundle.min.js"></script>
-    <script src="scripts.js"></script>
+    <script src="/static/scripts.js"></script>
 </body>
 </html>
