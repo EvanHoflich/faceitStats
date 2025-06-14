@@ -1,6 +1,6 @@
 // --- Particle.js Configuration ---
 tsParticles.load("tsparticles", {
-    fullScreen: { enable: true, zIndex: 0 },
+    fullScreen: { enable: true, zIndex: -1 },
     particles: {
         number: { value: 80, density: { enable: true, area: 800 } },
         color: { value: "#ffffff" }, shape: { type: "circle" }, opacity: { value: 0.3 },
@@ -14,23 +14,27 @@ tsParticles.load("tsparticles", {
 // --- Constants ---
 const LEVEL_COLORS = { 0: '#718096', 1: '#b0b0b0', 2: '#1cdc05', 3: '#1cdc05', 4: '#faca04', 5: '#faca04', 6: '#faca04', 7: '#faca04', 8: '#fa630c', 9: '#fa630c', 10: '#fc1c04' };
 const LEVEL_GRADIENTS = { 0: 'linear-gradient(90deg, #718096, #5a6473)', 1: 'linear-gradient(90deg, #d3d3d3, #b0b0b0)', 2: 'linear-gradient(90deg, #71c474, #1cdc05)', 3: 'linear-gradient(90deg, #71c474, #1cdc05)', 4: 'linear-gradient(90deg, #fcec5c, #faca04)', 5: 'linear-gradient(90deg, #fcec5c, #faca04)', 6: 'linear-gradient(90deg, #fcec5c, #faca04)', 7: 'linear-gradient(90deg, #fcec5c, #faca04)', 8: 'linear-gradient(90deg, #f58544, #fa630c)', 9: 'linear-gradient(90deg, #f58a4c, #fa630c)', 10: 'linear-gradient(90deg, #de4646, #fc1c04)' };
-const TEAMS = [ { name: "Team Vitality", players: [{ name: "ZywOo", nickname: "ZywOo" }, { name: "apEX", nickname: "apEX" }, { name: "flameZ", nickname: "flameZ-" }, { name: "mezii", nickname: "mezii--" }, { name: "ropz", nickname: "ropz" }] }, { name: "FaZe Clan", players: [{ name: "karrigan", nickname: "karrigan" }, { name: "s1mple", nickname: "s1mple" }, { name: "frozen", nickname: "-fRoZen" }, { name: "rain", nickname: "rain" }, { name: "elige", nickname: "EliGE" }] }, { name: "Team Spirit", players: [{ name: "chopper", nickname: "Chopperis" }, { name: "magixx", nickname: "-MagiX" }, { name: "donk", nickname: "donk666" }, { name: "zont1x", nickname: "zont1x" }, { name: "sh1ro", nickname: "sh1ro" }] }, { name: "MOUZ", players: [{ name: "Brollan", nickname: "Brollan" }, { name: "torzsi", nickname: "torzsi" }, { name: "spinx", nickname: "Spinx" }, { name: "Jimpphat", nickname: "Jimpphat" }, { name: "xertioN", nickname: "xertioN" }] }, { name: "Natus Vincere (NAVI)", players: [{ name: "Aleksib", nickname: "Aleksib" }, { name: "jL", nickname: "jL-" }, { name: "iM", nickname: "-iM" }, { name: "b1t", nickname: "b1t" }, { name: "w0nderful", nickname: "w0nderful" }] }, { name: "G2 Esports", players: [{ name: "Snax", nickname: "Snax" }, { name: "huNter-", nickname: "hNt-" }, { name: "malbsMd", nickname: "malbsMd" }, { name: "hades", nickname: "hades--" }, { name: "HeavyGod", nickname: "HeavyGod" }] }];
+const TEAMS = [ { name: "Team Vitality", players: [{ name: "ZywOo", nickname: "ZywOo" }, { name: "apEX", nickname: "apEX" }, { name: "flameZ", nickname: "flameZ-" }, { name: "mezii", nickname: "mezii--" }, { name: "Spinx", nickname: "Spinx" }] }, { name: "FaZe Clan", players: [{ name: "karrigan", nickname: "karrigan" }, { name: "s1mple", nickname: "s1mple" }, { name: "frozen", nickname: "-fRoZen" }, { name: "rain", nickname: "rain" }, { name: "broky", nickname: "broky" }] }, { name: "Team Spirit", players: [{ name: "chopper", nickname: "Chopperis" }, { name: "magixx", nickname: "-MagiX" }, { name: "donk", nickname: "donk666" }, { name: "zont1x", nickname: "zont1x" }, { name: "sh1ro", nickname: "sh1ro" }] }, { name: "MOUZ", players: [{ name: "Brollan", nickname: "Brollan" }, { name: "torzsi", nickname: "torzsi" }, { name: "siuhy", nickname: "siuhy" }, { name: "Jimpphat", nickname: "Jimpphat" }, { name: "xertioN", nickname: "xertioN" }] }, { name: "Natus Vincere (NAVI)", players: [{ name: "Aleksib", nickname: "Aleksib" }, { name: "jL", nickname: "jL-" }, { name: "iM", nickname: "-iM" }, { name: "b1t", nickname: "b1t" }, { name: "w0nderful", nickname: "w0nderful" }] }, { name: "G2 Esports", players: [{ name: "nexa", nickname: "nexa" }, { name: "huNter-", nickname: "hNt-" }, { name: "NiKo", nickname: "NiKo" }, { name: "m0NESY", nickname: "m0NESY-" }, { name: "HooXi", nickname: "HooXi" }] }];
 
 // --- DOM Element References ---
-const mainHeader = document.getElementById('main-header');
-const titleLink = document.querySelector('.hero-title-link');
-const searchBox = document.querySelector('.search-box');
+const heroSearchBox = document.getElementById('hero-search-box');
+const heroSearchInput = document.getElementById('hero-nickname-input');
+const heroSearchBtn = document.getElementById('hero-fetch-btn');
+
+const navSearchBox = document.getElementById('nav-search-box');
+const navSearchInput = document.getElementById('nav-nickname-input');
+const navSearchBtn = document.getElementById('nav-fetch-btn');
+
 const output = document.getElementById('output');
-const input = document.getElementById('nickname');
-const fetchBtn = document.getElementById('fetch-btn');
 const featuredPlayersContainer = document.getElementById('featured-players');
-let hasShiftedUp = false;
+const errorMessageDiv = document.getElementById('error-message');
 
 // --- Helper Functions ---
 const safeStat = (value, fallback = 'N/A') => (value !== null && value !== undefined) ? value : fallback;
 const formatNumber = (num) => (typeof num === 'number') ? num.toLocaleString('en-US') : 'N/A';
 
 function displayRandomTeam() {
+    if (!featuredPlayersContainer) return;
     const randomTeam = TEAMS[Math.floor(Math.random() * TEAMS.length)];
     const textElement = featuredPlayersContainer.querySelector('p');
     const listElement = featuredPlayersContainer.querySelector('ul');
@@ -52,12 +56,12 @@ function createAvatarWithLevelIcon(avatarUrl, level) {
     const wrapper = document.createElement('div');
     wrapper.className = 'avatar-wrapper';
     const avatar = document.createElement('img');
-    avatar.src = avatarUrl || 'https://via.placeholder.com/80';
+    avatar.src = avatarUrl || '/static/user.jpg';
     avatar.alt = 'Player Avatar';
     avatar.id = 'player-avatar';
-    avatar.onerror = () => { avatar.src = 'static/user.jpg'; };
+    avatar.onerror = () => { avatar.src = '/static/user.jpg'; };
     const levelIcon = document.createElement('img');
-    const levelIconSrc = (level >= 1 && level <= 10) ? `static/level${level}.svg` : `static/level0.svg`;
+    const levelIconSrc = (level >= 1 && level <= 10) ? `/static/level${level}.svg` : `/static/level0.svg`;
     levelIcon.src = levelIconSrc;
     levelIcon.alt = `Level ${level} icon`;
     levelIcon.className = 'level-icon';
@@ -158,7 +162,7 @@ function createLevelProgressBar(playerElo, playerLevel) {
         marker.title = `Level ${range.level}: ${rangeText} ELO`;
         
         marker.innerHTML = `
-            <img src="static/level${range.level}.svg" class="level-icon-img" alt="Level ${range.level}">
+            <img src="/static/level${range.level}.svg" class="level-icon-img" alt="Level ${range.level}">
             <div class="level-elo-range">${rangeText}</div>
         `;
         markersContainer.appendChild(marker);
@@ -191,7 +195,7 @@ function renderNewStats(statsData, mapData, historyData) {
             mapStatsHTML += `
                 <div class="map-list-item">
                     <div class="map-list-info">
-                        <img src="static/maps/icons/${map.name}_icon.webp" alt="${map.name}" class="map-list-icon" onerror="this.onerror=null;this.src='static/maps/icons/unknown_icon.webp';">
+                        <img src="/static/maps/icons/${map.name}_icon.webp" alt="${map.name}" class="map-list-icon" onerror="this.onerror=null;this.src='/static/maps/icons/unknown_icon.webp';">
                         <span class="map-list-name">${map.name}</span>
                     </div>
                     <div class="map-list-bar-container">
@@ -282,14 +286,13 @@ function renderNewStats(statsData, mapData, historyData) {
         const recentMatchesContainer = document.createElement('div');
         recentMatchesContainer.className = 'recent-matches-container';
 
-        // **MODIFICATION**: Reverse the array for correct display order and use .replace for score format.
         let timelineHTML = '<h3 class="stats-card-title">Recent Matches</h3><div class="recent-matches-timeline">';
-        historyData.slice().reverse().forEach(match => {
+        historyData.slice(0, 10).reverse().forEach(match => {
             const mapName = match.details?.mapName.replace('de_', '') || 'unknown';
-            const formattedScore = safeStat(match.score, 'N/A').replace(' - ', ':'); // Format score here
+            const formattedScore = safeStat(match.score, 'N/A').replace(' - ', ':');
             timelineHTML += `
                 <div class="match-point">
-                    <img src="static/maps/icons/${mapName}_icon.webp" class="match-point-icon" onerror="this.onerror=null;this.src='static/maps/icons/unknown_icon.webp';">
+                    <img src="/static/maps/icons/${mapName}_icon.webp" class="match-point-icon" onerror="this.onerror=null;this.src='/static/maps/icons/unknown_icon.webp';">
                     <div class="match-point-dot ${match.result.toLowerCase()}"></div>
                     <div class="match-point-score">${formattedScore}</div>
                 </div>
@@ -302,7 +305,6 @@ function renderNewStats(statsData, mapData, historyData) {
 
     return fragment;
 }
-
 
 function formatRelativeDate(timestamp) {
     const now = new Date();
@@ -360,7 +362,7 @@ function renderMatches(matchesWithDetails, listContainer) {
                     </div>
                     <div class="match-meta">
                          <a href="https://www.faceit.com/en/cs2/room/${match.matchId}" class="matchroom-link" target="_blank" rel="noopener noreferrer" title="View on FACEIT" onclick="event.stopPropagation()">
-                             <img src="static/faceit.svg" class="matchroom-icon" alt="Faceit Icon">
+                             <img src="/static/faceit.svg" class="matchroom-icon" alt="Faceit Icon">
                              Faceit Matchroom
                          </a>
                         <span class="match-date">${formattedDate}</span>
@@ -368,7 +370,7 @@ function renderMatches(matchesWithDetails, listContainer) {
                 </div>
                 <div class="match-body">
                     <div class="map-info">
-                        <img src="static/maps/${mapImageName}.png" alt="${details.mapName}" class="map-image" onerror="this.onerror=null;this.src='static/maps/unknown.png';">
+                        <img src="/static/maps/${mapImageName}.png" alt="${details.mapName}" class="map-image" onerror="this.onerror=null;this.src='/static/maps/unknown.png';">
                         <span class="map-name-detail">${details.mapName}</span>
                     </div>
                     <div class="player-perf">
@@ -407,7 +409,7 @@ async function handleMatchClick(event) {
         return;
     }
 
-    scoreboardContainer.innerHTML = `<div class="details-spinner"></div>`;
+    scoreboardContainer.innerHTML = `<div class="spinner-wrapper"><div class="details-spinner"></div></div>`;
     try {
         const response = await fetch(`http://127.0.0.1:8000/matches/${matchId}/scoreboard`);
         if (!response.ok) throw new Error('Failed to load scoreboard.');
@@ -450,7 +452,7 @@ function renderScoreboard(data, container, mainPlayerId) {
             return `
                 <tr class="${isMainPlayerClass}">
                     <td class="player-cell">
-                        <img src="static/level${player.level}.svg" class="level-icon-sm" alt="Lvl ${player.level}">
+                        <img src="/static/level${player.level}.svg" class="level-icon-sm" alt="Lvl ${player.level}">
                         <a class="scoreboard-player-link" data-nickname="${player.nickname}">${player.nickname}</a>
                     </td>
                     <td>${stat(player.kills, isTop.kills)}</td>
@@ -507,9 +509,10 @@ function renderScoreboard(data, container, mainPlayerId) {
             const link = row.querySelector('.scoreboard-player-link');
             if (link && link.dataset.nickname) {
                 const nickname = link.dataset.nickname;
-                input.value = nickname;
+                // Use the nav search input as it's always available on results page
+                navSearchInput.value = nickname; 
                 window.scrollTo({ top: 0, behavior: 'smooth' });
-                fetchStats();
+                navSearchBtn.click();
             }
         });
     });
@@ -524,11 +527,10 @@ async function fetchMatchBatch(playerId, offset, limit) {
     return await response.json();
 }
 
-// MODIFIED: This function now accepts pre-fetched data and starts pagination correctly.
 async function initializeMatchHistory(playerId, placeholder, initialMatches) {
     const historySection = document.createElement('div');
     historySection.className = 'match-history-section';
-    historySection.dataset.offset = 10; // Start next fetch from offset 10
+    historySection.dataset.offset = 10;
     historySection.dataset.playerId = playerId;
 
     const historyTitle = document.createElement('h2');
@@ -548,7 +550,6 @@ async function initializeMatchHistory(playerId, placeholder, initialMatches) {
 
     renderMatches(initialMatches, listContainer);
     
-    // Add the "Show More" button only if the initial batch was full (i.e., 10 matches)
     if (initialMatches.length === 10) { 
         const showMoreBtn = document.createElement('button');
         showMoreBtn.className = 'show-more-btn';
@@ -584,32 +585,28 @@ async function initializeMatchHistory(playerId, placeholder, initialMatches) {
     placeholder.replaceWith(historySection);
 }
 
-// MODIFIED: This function now passes the initial match history data to the new initializer.
-async function fetchStats() {
-    let nickname = input.value.trim();
-    document.getElementById('error-message').textContent = '';
+// --- Main Fetch Function & State Handling ---
+async function fetchStats(event) {
+    // Determine which search input was used based on the button clicked
+    const isHeroSearch = event.currentTarget.id.includes('hero');
+    const inputElement = isHeroSearch ? heroSearchInput : navSearchInput;
+    let nickname = inputElement.value.trim();
+
+    errorMessageDiv.textContent = '';
     if (!nickname) return;
 
     const faceitUrlRegex = /^https?:\/\/(www\.)?faceit\.com\/[a-zA-Z-]+\/players\/([a-zA-Z0-9-_]+)/;
     const urlMatch = nickname.match(faceitUrlRegex);
-
     if (urlMatch && urlMatch[2]) {
         nickname = urlMatch[2];
     }
+    
+    showSpinner(isHeroSearch);
 
-    showButtonSpinner();
+    // Always display the output container, but show a spinner inside
+    output.style.display = 'flex';
+    output.innerHTML = `<div class="spinner-wrapper" style="margin: 5rem auto;"><div class="spinner"></div></div>`;
 
-    if (featuredPlayersContainer) {
-        featuredPlayersContainer.style.display = 'none';
-    }
-
-    if (hasShiftedUp) {
-        output.style.display = 'flex';
-        output.innerHTML = `<div class="details-spinner" style="margin: 5rem auto;"></div>`;
-    } else {
-        output.innerHTML = '';
-        output.style.display = 'none';
-    }
 
     try {
         const statsResponse = await fetch(`http://127.0.0.1:8000/stats/${encodeURIComponent(nickname)}`);
@@ -631,19 +628,18 @@ async function fetchStats() {
         const mapData = mapStatsResponse.ok ? await mapStatsResponse.json() : [];
         const historyData = historyResponse.ok ? await historyResponse.json() : [];
 
+        // Add 'results-shown' class to body to trigger layout changes via CSS
+        document.body.classList.add('results-shown');
+        
         output.innerHTML = ''; 
         
-        if (!hasShiftedUp) {
-            mainHeader.appendChild(titleLink);
-            mainHeader.appendChild(searchBox);
-            mainHeader.classList.remove('hidden');
-            document.body.classList.add('results-shown');
-            hasShiftedUp = true;
-        }
-        input.placeholder = nickname;
-        input.value = '';
-        output.style.display = 'flex';
+        // Clear both inputs and set placeholder
+        heroSearchInput.value = '';
+        navSearchInput.value = '';
+        heroSearchInput.placeholder = nickname; 
+        navSearchInput.placeholder = nickname; 
 
+        // RENDER MAIN PLAYER STATS
         const mainStatsWrapper = document.createElement('div');
         mainStatsWrapper.className = 'main-stats-wrapper';
         const levelNum = typeof statsData["Level in cs2"] === 'number' ? statsData["Level in cs2"] : 0;
@@ -660,10 +656,10 @@ async function fetchStats() {
         leftGroup.className = 'name-flag-group';
         
         const flagImg = document.createElement('img');
-        flagImg.src = `static/flags/${statsData.country ? statsData.country.toLowerCase() : 'un'}.png`;
+        flagImg.src = `/static/flags/${statsData.country ? statsData.country.toLowerCase() : 'un'}.png`;
         flagImg.alt = `${statsData.country || 'Unknown'} flag`;
         flagImg.className = 'flag-img';
-        flagImg.onerror = () => { flagImg.src = 'static/flags/un.png'; };
+        flagImg.onerror = () => { flagImg.src = '/static/flags/un.png'; };
 
         const nameLink = document.createElement('a');
         nameLink.className = 'player-nickname-link';
@@ -681,7 +677,7 @@ async function fetchStats() {
         faceitLink.rel = 'noopener noreferrer';
         faceitLink.className = 'faceit-link';
         faceitLink.title = 'View on Faceit';
-        faceitLink.innerHTML = `<img src="static/faceit.svg" alt="Faceit Profile" style="width: 16px; height: 16px; display: block;">`;
+        faceitLink.innerHTML = `<img src="/static/faceit.svg" alt="Faceit Profile" style="width: 16px; height: 16px; display: block;">`;
 
         leftGroup.appendChild(flagImg);
         leftGroup.appendChild(nameLink);
@@ -701,16 +697,16 @@ async function fetchStats() {
         const hs = parseFloat((statsData["Headshots %"] || '0').toString().replace('%', '').trim());
         const winrate = parseFloat((statsData["Win Rate %"] || '0').toString().replace('%', ' ').trim());
         const categories = [
-            { title: 'K/D', value: isNaN(kd) ? 'N/A' : kd.toFixed(2) },
-            { title: 'HS%', value: isNaN(hs) ? 'N/A' : hs.toFixed(0) + '%' },
-            { title: 'Win Rate', value: isNaN(winrate) ? 'N/A' : winrate.toFixed(0) + '%' }
+            { title: 'K/D', value: isNaN(kd) ? 'N/A' : kd.toFixed(2), icon: 'crosshair.png' },
+            { title: 'HS%', value: isNaN(hs) ? 'N/A' : hs.toFixed(0) + '%', icon: 'headshot.png' },
+            { title: 'Win Rate', value: isNaN(winrate) ? 'N/A' : winrate.toFixed(0) + '%', icon: 'trophy2.png' }
         ];
-        categories.forEach((stat, index) => {
+        categories.forEach(stat => {
             const item = document.createElement('div');
             item.className = 'stat-item';
             item.innerHTML = `
                 <div class="stat-title">
-                    <img src="${index === 0 ? 'static/crosshair.png' : index === 1 ? 'static/headshot.png' : 'static/trophy2.png'}" alt="${stat.title}" class="stat-icon">
+                    <img src="/static/${stat.icon}" alt="${stat.title}" class="stat-icon">
                     ${stat.title}
                 </div>
                 <div class="stat-value">${stat.value}</div>
@@ -725,7 +721,7 @@ async function fetchStats() {
 
         const progressBarSection = createLevelProgressBar(playerElo, levelNum);
         const newStatsSection = renderNewStats(statsData, mapData, historyData);
-
+        
         output.appendChild(mainStatsWrapper);
         output.appendChild(progressBarSection);
         output.appendChild(newStatsSection);
@@ -735,67 +731,57 @@ async function fetchStats() {
         initializeMatchHistory(statsData.player_id, matchHistoryPlaceholder, historyData);
 
     } catch (err) {
-        output.innerHTML = '';
+        document.body.classList.remove('results-shown'); 
         output.style.display = 'none';
-        if (featuredPlayersContainer) {
-            featuredPlayersContainer.style.display = 'block';
-        }
+        output.innerHTML = '';
         showErrorMessage(err.message);
     } finally {
-        hideButtonSpinner();
+        hideSpinner(isHeroSearch);
     }
 }
 
-function showButtonSpinner() {
-    fetchBtn.disabled = true;
-    fetchBtn.dataset.originalText = fetchBtn.textContent;
-    fetchBtn.innerHTML = `<span class="button-spinner" aria-label="Loading"></span>`;
+function showSpinner(isHero) {
+    const btn = isHero ? heroSearchBtn : navSearchBtn;
+    btn.disabled = true;
+    btn.dataset.originalText = btn.textContent;
+    btn.innerHTML = `<span class="button-spinner" aria-label="Loading"></span>`;
 }
 
-function hideButtonSpinner() {
-    fetchBtn.disabled = false;
-    fetchBtn.textContent = fetchBtn.dataset.originalText || "Search";
-}
-
-function clearOutputAndKeepShift() {
-    output.innerHTML = '';
-    output.style.display = 'none';
-    if (featuredPlayersContainer) {
-        featuredPlayersContainer.style.display = 'block';
-    }
+function hideSpinner(isHero) {
+    const btn = isHero ? heroSearchBtn : navSearchBtn;
+    btn.disabled = false;
+    btn.textContent = btn.dataset.originalText || "Search";
 }
 
 function showErrorMessage(message) {
-    document.getElementById('error-message').textContent = message;
+    if (errorMessageDiv) errorMessageDiv.textContent = message;
 }
 
+// --- Event Listeners ---
 document.addEventListener('DOMContentLoaded', () => {
     displayRandomTeam();
-    const nicknameInput = document.getElementById('nickname');
-    if (window.innerWidth <= 600) {
-        nicknameInput.placeholder = "Nickname";
-    }
 });
-fetchBtn.addEventListener('click', fetchStats);
-input.addEventListener('keydown', (event) => {
+
+heroSearchBtn.addEventListener('click', fetchStats);
+heroSearchInput.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') {
         event.preventDefault();
-        fetchStats();
+        heroSearchBtn.click();
     }
 });
+
+navSearchBtn.addEventListener('click', fetchStats);
+navSearchInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+        event.preventDefault();
+        navSearchBtn.click();
+    }
+});
+
 featuredPlayersContainer.addEventListener('click', (event) => {
     if (event.target.tagName === 'A' && event.target.dataset.nickname) {
         event.preventDefault();
-        input.value = event.target.dataset.nickname;
-        fetchStats();
-    }
-});
-
-window.addEventListener('scroll', () => {
-    const header = document.getElementById('main-header');
-    if (window.scrollY > 10) {
-        header.classList.add('scrolled');
-    } else {
-        header.classList.remove('scrolled');
+        heroSearchInput.value = event.target.dataset.nickname;
+        heroSearchBtn.click();
     }
 });
