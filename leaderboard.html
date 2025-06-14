@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leaderboard - CS2 Faceit Stats</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="/static/crosshairFavicon.png" />
+</head>
+<body>
+    <div id="tsparticles"></div>
+
+    <header id="main-nav">
+        <div class="nav-container">
+            <a href="/" class="nav-brand">
+                FaceitStats.gg
+            </a>
+            <nav class="nav-links">
+                <a href="/" class="nav-link">Home</a>
+                <a href="/leaderboard" class="nav-link active">Leaderboard</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container leaderboard-page">
+        <h1 class="page-title">Top 100 Players</h1>
+        
+        <div class="region-selector">
+            <button class="region-btn active" data-region="EU">EU</button>
+            <button class="region-btn" data-region="NA">NA</button>
+            <button class="region-btn" data-region="SA">SA</button>
+            <button class="region-btn" data-region="OCE">OCE</button>
+            <button class="region-btn" data-region="SEA">SEA</button>
+        </div>
+
+        <div class="spinner-wrapper" id="leaderboard-spinner" aria-live="polite" aria-busy="true">
+            <div class="spinner"></div>
+        </div>
+
+        <div id="leaderboard-container">
+            </div>
+    </div>
+
+    <footer>
+        <p>FaceitStats.gg is not affiliated with FACEIT.</p>
+        <p>All data is sourced from the official <a href="https://www.faceit.com/en" target="_blank" rel="noopener noreferrer">FACEIT API</a>.</p>
+        <p>&copy; 2025 FaceitStats.gg</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.11.1/tsparticles.bundle.min.js"></script>
+    <script src="/static/leaderboard.js"></script>
+</body>
+</html>
