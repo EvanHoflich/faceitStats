@@ -103,7 +103,7 @@ body.results-shown #main-header,
     align-items: center;
     justify-content: center;
     width: 100%;
-    min-height: 80vh; /* MODIFIED: Reduced height to bring footer into view */
+    min-height: 80vh;
     transition: min-height 0.6s ease, padding-top 0.6s ease;
 }
 
@@ -116,16 +116,16 @@ body.results-shown .hero-title-link {
     display: none !important;
 }
 
-/* MODIFIED: Replaced the general rule with two specific ones */
 body.results-shown.player-search-active .initial-view-container {
     min-height: 0;
     justify-content: flex-start;
     padding-top: 10vh; 
 }
+
 body.results-shown.leaderboard-active .initial-view-container {
     min-height: 0;
     justify-content: flex-start;
-    padding-top: 1.5rem; /* This removes the large gap for the leaderboard */
+    padding-top: 0;
 }
 
 
@@ -661,11 +661,15 @@ body.results-shown.leaderboard-active .initial-view-container {
     background-color: #3a3f4b;
 }
 
-#leaderboard-output { width: 100%; max-width: 900px; }
+#leaderboard-output { 
+    width: 100%; 
+    max-width: 900px;
+    margin-top: 0;
+}
 
 .leaderboard-header {
     width: 100%;
-    margin-bottom: 1.5rem;
+    margin-bottom: 0.5rem;
 }
 
 .leaderboard-title {
@@ -714,19 +718,90 @@ body.results-shown.leaderboard-active .initial-view-container {
 }
 .leaderboard-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 .leaderboard-table thead { position: sticky; top: 0; background-color: #252b35; z-index: 1; }
-.leaderboard-table th { padding: 0.75rem; text-align: left; color: #a0aec0; font-weight: 600; text-transform: uppercase; font-size: 0.75rem; }
-.leaderboard-table th:first-child, .leaderboard-table td:first-child { text-align: center; width: 60px; }
-.leaderboard-table th:nth-child(2) { width: 50%; } /* Player column */
-.leaderboard-table tbody tr { border-bottom: 1px solid #2a2d37; transition: background-color 0.2s ease; }
+.leaderboard-table th { 
+    padding: 0.75rem; 
+    text-align: left; 
+    color: #a0aec0; 
+    font-weight: 600; 
+    text-transform: uppercase; 
+    font-size: 0.75rem; 
+}
+.leaderboard-table th:first-child,
+.leaderboard-table th:nth-child(3),
+.leaderboard-table th:nth-child(4),
+.leaderboard-table th:nth-child(5) { 
+    text-align: center; 
+}
+.leaderboard-table th:first-child, .leaderboard-table td:first-child { width: 60px; }
+
+.leaderboard-table th:nth-child(2) { 
+    width: 50%; 
+    padding-left: 7rem;
+} 
+
+.leaderboard-table tbody tr { 
+    border-bottom: 1px solid #2a2d37; 
+    transition: background-color 0.2s ease; 
+    cursor: pointer;
+}
 .leaderboard-table tbody tr:last-child { border-bottom: none; }
 .leaderboard-table tbody tr:hover { background-color: #2d3748; }
-.leaderboard-table td { padding: 0.75rem; vertical-align: middle; }
+
+.leaderboard-table td {
+    padding: 0.75rem;
+    vertical-align: middle;
+    font-weight: 600;
+}
+.leaderboard-table td:first-child,
+.leaderboard-table td:nth-child(3),
+.leaderboard-table td:nth-child(4),
+.leaderboard-table td:nth-child(5) { 
+    text-align: center; 
+}
+
 .leaderboard-player-cell { display: flex; align-items: center; gap: 0.75rem; }
 .leaderboard-avatar { width: 40px; height: 40px; border-radius: 8px; }
-.leaderboard-level-icon { width: 24px; height: 24px; }
-.leaderboard-nickname { font-weight: 600; color: #fff; text-decoration: none; cursor: pointer; }
-.leaderboard-nickname:hover { text-decoration: underline; }
-.leaderboard-elo { font-weight: 700; }
+.leaderboard-level-icon {
+    width: 28px;
+    height: 28px;
+    vertical-align: middle;
+}
+
+.leaderboard-nickname { 
+    font-weight: 600; 
+    color: #fff; 
+    text-decoration: none; 
+}
+
+/* Underline nickname when the table row is hovered */
+.leaderboard-table tbody tr:hover .leaderboard-nickname { 
+    text-decoration: underline; 
+}
+
+.leaderboard-elo {
+    font-weight: 700;
+    color: #aaa;
+}
+
+/* Styling for the new Faceit icon link in the leaderboard */
+.leaderboard-faceit-link {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 8px;
+    line-height: 1; /* Prevents container stretching */
+    border-bottom: 2px solid transparent;
+    transition: border-color 0.2s ease;
+}
+
+.leaderboard-faceit-link img {
+    width: 16px;
+    height: 16px;
+}
+
+.leaderboard-faceit-link:hover {
+    border-bottom-color: #a0aec0; /* Underline effect on hover */
+}
+
 
 footer {
     width: 100%; 
@@ -983,7 +1058,7 @@ footer a { color: #a0aec0; text-decoration: underline; font-weight: 600; }
     }
     .leaderboard-title { font-size: 1.5rem; }
     .region-selector-container { max-width: none; }
-    .leaderboard-table th:nth-child(2) { width: auto; }
+    .leaderboard-table th:nth-child(2) { width: auto; padding-left: 0; }
 }
 @media (max-width: 600px) {
     .match-body {
@@ -1062,7 +1137,15 @@ footer a { color: #a0aec0; text-decoration: underline; font-weight: 600; }
 
 /* --- Color Schemes --- */
 
-/* Ranks #4-#1000 */
+/* Ranks #101-#500 (Top 500) */
+.rank-badge-container.rank-top-500 {
+    background-color: #4169E1; /* Royal Blue */
+}
+.rank-top-500 .badge-icon-wreath {
+    fill: #4169E1;
+}
+
+/* Ranks #4-#100 */
 .rank-badge-container.rank-standard {
     background-color: #e80228;
 }
