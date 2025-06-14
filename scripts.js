@@ -17,17 +17,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const LEVEL_GRADIENTS = { 0: 'linear-gradient(90deg, #718096, #5a6473)', 1: 'linear-gradient(90deg, #d3d3d3, #b0b0b0)', 2: 'linear-gradient(90deg, #71c474, #1cdc05)', 3: 'linear-gradient(90deg, #71c474, #1cdc05)', 4: 'linear-gradient(90deg, #fcec5c, #faca04)', 5: 'linear-gradient(90deg, #fcec5c, #faca04)', 6: 'linear-gradient(90deg, #fcec5c, #faca04)', 7: 'linear-gradient(90deg, #fcec5c, #faca04)', 8: 'linear-gradient(90deg, #f58544, #fa630c)', 9: 'linear-gradient(90deg, #f58a4c, #fa630c)', 10: 'linear-gradient(90deg, #de4646, #fc1c04)' };
     const TEAMS = [{ name: "Team Vitality", players: [{ name: "ZywOo", nickname: "ZywOo" }, { name: "apEX", nickname: "apEX" }, { name: "flameZ", nickname: "flameZ-" }, { name: "mezii", nickname: "mezii--" }, { name: "ropz", nickname: "ropz" }] }, { name: "FaZe Clan", players: [{ name: "karrigan", nickname: "karrigan" }, { name: "s1mple", nickname: "s1mple" }, { name: "frozen", nickname: "-fRoZen" }, { name: "rain", nickname: "rain" }, { name: "elige", nickname: "EliGE" }] }, { name: "Team Spirit", players: [{ name: "chopper", nickname: "Chopperis" }, { name: "magixx", nickname: "-MagiX" }, { name: "donk", nickname: "donk666" }, { name: "zont1x", nickname: "zont1x" }, { name: "sh1ro", nickname: "sh1ro" }] }, { name: "MOUZ", players: [{ name: "Brollan", nickname: "Brollan" }, { name: "torzsi", nickname: "torzsi" }, { name: "spinx", nickname: "Spinx" }, { name: "Jimpphat", nickname: "Jimpphat" }, { name: "xertioN", nickname: "xertioN" }] }, { name: "Natus Vincere (NAVI)", players: [{ name: "Aleksib", nickname: "Aleksib" }, { name: "jL", nickname: "jL-" }, { name: "iM", nickname: "-iM" }, { name: "b1t", nickname: "b1t" }, { name: "w0nderful", nickname: "w0nderful" }] }, { name: "G2 Esports", players: [{ name: "Snax", nickname: "Snax" }, { name: "huNter-", nickname: "hNt-" }, { name: "malbsMd", nickname: "malbsMd" }, { name: "hades", nickname: "hades--" }, { name: "HeavyGod", nickname: "HeavyGod" }] }];
     const API_BASE_URL = 'http://127.0.0.1:8000';
-    let hasShiftedUp = false;
+    let resultsAreVisible = false;
 
     // --- DOM Element References ---
     const mainHeader = document.getElementById('main-header');
-    const initialViewContainer = document.querySelector('.initial-view-container');
-    const titleLink = document.querySelector('.hero-title-link');
-    const searchContainer = document.querySelector('.search-container');
+    const headerTabsContainer = document.getElementById('header-tabs-container');
     const playerOutput = document.getElementById('player-output');
     const leaderboardOutput = document.getElementById('leaderboard-output');
     const input = document.getElementById('nickname');
     const fetchBtn = document.getElementById('fetch-btn');
+    const headerInput = document.getElementById('header-nickname');
+    const headerFetchBtn = document.getElementById('header-fetch-btn');
     const featuredPlayersContainer = document.getElementById('featured-players');
     const tabsContainer = document.querySelector('.tabs');
     const playerSearchView = document.getElementById('player-search-view');
@@ -40,38 +40,43 @@ document.addEventListener('DOMContentLoaded', () => {
     const showErrorMessage = (message) => { errorMessageEl.textContent = message; };
 
     // --- UI & Layout Management ---
-    function shiftLayoutForResults() {
-        if (hasShiftedUp) return;
-        mainHeader.appendChild(titleLink);
-        mainHeader.appendChild(searchContainer);
-        mainHeader.classList.remove('hidden');
-        initialViewContainer.classList.add('hidden');
+    function setupResultsView() {
+        if (resultsAreVisible) return;
         document.body.classList.add('results-shown');
-        hasShiftedUp = true;
+        mainHeader.classList.remove('hidden');
+        // Move the tabs container into the header's placeholder
+        headerTabsContainer.appendChild(tabsContainer);
+        resultsAreVisible = true;
     }
 
     function showView(viewId) {
-        playerSearchView.classList.add('hidden');
-        leaderboardView.classList.add('hidden');
-        playerOutput.classList.add('hidden');
-        leaderboardOutput.classList.add('hidden');
-        featuredPlayersContainer.classList.add('hidden');
-        showErrorMessage('');
-
         tabsContainer.querySelectorAll('.tab-button').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.view === viewId);
         });
-        
+
         if (viewId === 'player-search-view') {
-            playerSearchView.classList.remove('hidden');
-            featuredPlayersContainer.classList.remove('hidden');
+            leaderboardOutput.classList.add('hidden');
+            leaderboardView.classList.add('hidden');
+
+            // If no player is shown, show the "blank slate" search view
+            if (playerOutput.classList.contains('hidden')) {
+                playerSearchView.classList.remove('hidden');
+                featuredPlayersContainer.classList.remove('hidden');
+            } else {
+                playerSearchView.classList.add('hidden');
+                featuredPlayersContainer.classList.add('hidden');
+            }
         } else if (viewId === 'leaderboard-view') {
+            setupResultsView();
+            playerOutput.classList.add('hidden');
+            playerSearchView.classList.add('hidden');
+            featuredPlayersContainer.classList.add('hidden');
+            leaderboardOutput.classList.remove('hidden');
             leaderboardView.classList.remove('hidden');
-            shiftLayoutForResults();
+            
             if (!leaderboardOutput.innerHTML.trim() || leaderboardOutput.querySelector('.details-spinner')) {
                 handleRegionClick('EU');
             }
-            leaderboardOutput.classList.remove('hidden');
         }
     }
 
@@ -80,10 +85,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const regions = ['EU', 'NA', 'SA', 'OCE', 'SEA'];
         leaderboardView.innerHTML = `
             <div class="leaderboard-header">
-                 <h2 class="leaderboard-title" id="leaderboard-title-text">Top 100 Players - EU</h2>
-                 <div class="region-selector-container" id="region-selector">
+                <h2 class="leaderboard-title" id="leaderboard-title-text">Top 100 Players - EU</h2>
+                <div class="region-selector-container" id="region-selector">
                     ${regions.map(r => `<button class="region-selector-btn ${r === 'EU' ? 'active' : ''}" data-region="${r}">${r}</button>`).join('')}
-                 </div>
+                </div>
             </div>
         `;
 
@@ -179,7 +184,8 @@ document.addEventListener('DOMContentLoaded', () => {
         leaderboardOutput.querySelectorAll('.leaderboard-nickname').forEach(link => {
             link.addEventListener('click', (e) => {
                 e.preventDefault();
-                input.value = e.target.dataset.nickname;
+                input.value = '';
+                headerInput.value = e.target.dataset.nickname;
                 showView('player-search-view');
                 fetchStats();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -187,7 +193,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // --- Player Stats Fetch & Render Functions (Full implementation restored) ---
+    // --- Player Stats Fetch & Render Functions ---
 
     function createAvatarWithLevelIcon(avatarUrl, level) {
         const wrapper = document.createElement('div');
@@ -662,19 +668,26 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function fetchStats() {
-        let nickname = input.value.trim();
+        const mainNickname = input.value.trim();
+        const headerNickname = headerInput.value.trim();
+        let nickname = mainNickname || headerNickname;
+
         showErrorMessage('');
         if (!nickname) return;
+
+        showView('player-search-view');
 
         const faceitUrlRegex = /^https?:\/\/(www\.)?faceit\.com\/[a-zA-Z-]+\/players\/([a-zA-Z0-9-_]+)/;
         const urlMatch = nickname.match(faceitUrlRegex);
         if (urlMatch && urlMatch[2]) { nickname = urlMatch[2]; }
 
-        shiftLayoutForResults();
+        setupResultsView();
         showButtonSpinner();
-        playerOutput.classList.remove('hidden');
+        
         playerOutput.innerHTML = `<div class="details-spinner center-spinner"></div>`;
-        leaderboardOutput.classList.add('hidden');
+        playerOutput.classList.remove('hidden');
+        playerSearchView.classList.add('hidden');
+        featuredPlayersContainer.classList.add('hidden');
 
         try {
             const statsResponse = await fetch(`${API_BASE_URL}/stats/${encodeURIComponent(nickname)}`);
@@ -698,8 +711,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             playerOutput.innerHTML = ''; 
             
-            input.placeholder = nickname;
             input.value = '';
+            headerInput.value = '';
+            headerInput.placeholder = nickname;
 
             const mainStatsWrapper = document.createElement('div');
             mainStatsWrapper.className = 'main-stats-wrapper';
@@ -799,13 +813,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function showButtonSpinner() {
         fetchBtn.disabled = true;
-        fetchBtn.dataset.originalText = fetchBtn.textContent;
-        fetchBtn.innerHTML = `<span class="button-spinner" aria-label="Loading"></span>`;
+        fetchBtn.innerHTML = `<span class="button-spinner"></span>`;
+        headerFetchBtn.disabled = true;
+        headerFetchBtn.innerHTML = `<span class="button-spinner"></span>`;
     }
 
     function hideButtonSpinner() {
         fetchBtn.disabled = false;
-        fetchBtn.textContent = fetchBtn.dataset.originalText || "Search";
+        fetchBtn.textContent = "Search";
+        headerFetchBtn.disabled = false;
+        headerFetchBtn.textContent = "Search";
     }
 
     function displayRandomTeam() {
@@ -842,8 +859,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     
     fetchBtn.addEventListener('click', fetchStats);
+    headerFetchBtn.addEventListener('click', fetchStats);
 
     input.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            fetchStats();
+        }
+    });
+    headerInput.addEventListener('keydown', (event) => {
         if (event.key === 'Enter') {
             event.preventDefault();
             fetchStats();
@@ -859,6 +883,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     window.addEventListener('scroll', () => {
-        mainHeader.classList.toggle('scrolled', window.scrollY > 10);
+        if(resultsAreVisible) {
+            mainHeader.classList.add('scrolled');
+        } else {
+            mainHeader.classList.toggle('scrolled', window.scrollY > 10);
+        }
     });
 });
