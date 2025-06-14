@@ -63,7 +63,6 @@ body.results-shown #main-header,
     margin: 0;
 }
 
-/* ADDED: Styles to center the tabs container in the navbar */
 #header-tabs-container {
     position: absolute;
     left: 50%;
@@ -71,18 +70,18 @@ body.results-shown #main-header,
 }
 #header-tabs-container .tabs {
     margin-bottom: 0;
-    animation: none; /* No fade-in needed in the header */
+    animation: none;
     opacity: 1;
 }
 #header-tabs-container .tab-button {
-    padding: 0.5rem 1rem; /* A bit smaller for the navbar */
+    padding: 0.5rem 1rem;
 }
 
 
 #header-search-box {
     padding: 0.5rem;
     max-width: 320px;
-    animation: none; /* No fade-in needed in the header */
+    animation: none;
     opacity: 1;
 }
 
@@ -104,8 +103,8 @@ body.results-shown #main-header,
     align-items: center;
     justify-content: center;
     width: 100%;
-    min-height: 75vh;
-    transition: min-height 0.6s ease;
+    min-height: 80vh; /* MODIFIED: Reduced height to bring footer into view */
+    transition: min-height 0.6s ease, padding-top 0.6s ease;
 }
 
 body.results-shown .container {
@@ -113,15 +112,22 @@ body.results-shown .container {
     padding-top: 1rem;
 }
 
-/* MODIFIED: This rule now ONLY hides the hero title/tagline */
 body.results-shown .hero-title-link {
     display: none !important;
 }
 
-body.results-shown .initial-view-container {
+/* MODIFIED: Replaced the general rule with two specific ones */
+body.results-shown.player-search-active .initial-view-container {
     min-height: 0;
     justify-content: flex-start;
+    padding-top: 10vh; 
 }
+body.results-shown.leaderboard-active .initial-view-container {
+    min-height: 0;
+    justify-content: flex-start;
+    padding-top: 1.5rem; /* This removes the large gap for the leaderboard */
+}
+
 
 .hero-title-link {
     transition: all 0.6s ease;
@@ -135,7 +141,6 @@ body.results-shown .initial-view-container {
     font-family: 'Poppins', sans-serif;
     font-size: 3.5rem;
     font-weight: 700;
-    /* MODIFIED: Restored gradient colors */
     background: linear-gradient(90deg, #ec4899, #8b5cf6);
     background-clip: text;
     -webkit-background-clip: text;
@@ -265,7 +270,10 @@ body.results-shown .initial-view-container {
     gap: 0.5rem; width: 100%; margin-top: 1rem;
 }
 
-#player-output { max-width: 800px; }
+#player-output {
+    max-width: 800px;
+    margin-top: -6rem; 
+}
 
 
 .main-stats-wrapper {
@@ -721,8 +729,14 @@ body.results-shown .initial-view-container {
 .leaderboard-elo { font-weight: 700; }
 
 footer {
-    width: 100%; padding: 2rem; text-align: center; color: #718096;
-    font-size: 0.8rem; z-index: 1; position: relative; margin-top: auto;
+    width: 100%; 
+    padding: 0.1rem; 
+    text-align: center; 
+    color: #718096;
+    font-size: 0.8rem; 
+    z-index: 1; 
+    position: relative; 
+    margin-top: auto;
 }
 footer a { color: #a0aec0; text-decoration: underline; font-weight: 600; }
 @keyframes fadeIn { to { opacity: 1; } }
@@ -743,7 +757,13 @@ footer a { color: #a0aec0; text-decoration: underline; font-weight: 600; }
     height: 32px;
     animation: spin 1s linear infinite;
 }
-.center-spinner { margin: 5rem auto; }
+
+.spinner-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 50vh;
+}
 
 .show-more-btn {
     background: #2d3748; border: none; border-radius: 8px; color: #e2e8f0;
@@ -925,17 +945,17 @@ footer a { color: #a0aec0; text-decoration: underline; font-weight: 600; }
     #main-header {
         gap: 1rem;
         padding: 0.75rem 1rem;
-        justify-content: center; /* Center items on smaller screens */
+        justify-content: center;
     }
     #header-tabs-container {
-        position: static; /* Remove absolute positioning */
+        position: static;
         transform: none;
-        order: 3; /* Move tabs to the end */
+        order: 3;
         width: 100%;
         justify-content: center;
     }
     #header-search-box {
-        flex-grow: 1; /* Allow search to take space */
+        flex-grow: 1;
     }
 }
 @media (max-width: 768px) {
@@ -996,4 +1016,80 @@ footer a { color: #a0aec0; text-decoration: underline; font-weight: 600; }
     .leaderboard-level-icon { width: 20px; height: 20px; }
     .leaderboard-table { font-size: 0.8rem; }
     .leaderboard-table th, .leaderboard-table td { padding: 0.5rem; }
+}
+
+
+
+/* === FINAL BADGE STYLES (REVISED) - REPLACE THE OLD BADGE BLOCK WITH THIS === */
+
+.leaderboard-nickname-group {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+}
+
+/* This is the main pill-shaped container for the badge */
+.rank-badge-container {
+    display: inline-flex;
+    align-items: center;
+    height: 26px;
+    border-radius: 13px; /* Creates the pill shape */
+    padding-left: 10px;
+    padding-right: 2px;
+    line-height: 1;
+    font-family: 'Play', sans-serif; /* Use the Play font */
+}
+
+/* Styles the rank number text part */
+.rank-badge-text {
+    font-size: 13px;
+    margin-right: 4px;
+    font-weight: 700;
+    color: #000;
+}
+
+/* Sets the size of the SVG icon part */
+.rank-badge-icon {
+    width: 24px;
+    height: 24px;
+}
+
+/* MODIFIED: Make the icon background black for ALL ranks */
+.badge-icon-background {
+    fill: #121212;
+}
+
+/* --- Color Schemes --- */
+
+/* Ranks #4-#1000 */
+.rank-badge-container.rank-standard {
+    background-color: #e80228;
+}
+.rank-standard .badge-icon-wreath {
+    fill: #e80228;
+}
+
+/* Rank #1 */
+.rank-badge-container.rank-1 {
+    background-color: #ffd336;
+}
+.rank-1 .badge-icon-wreath {
+    fill: #ffd336;
+}
+
+/* Rank #2 */
+.rank-badge-container.rank-2 {
+    background-color: #def5ff;
+}
+.rank-2 .badge-icon-wreath {
+    fill: #def5ff;
+}
+
+/* Rank #3 */
+.rank-badge-container.rank-3 {
+    background-color: #ff7236;
+}
+.rank-3 .badge-icon-wreath {
+    fill: #ff7236;
 }
