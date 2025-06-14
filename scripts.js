@@ -147,16 +147,23 @@ document.addEventListener('DOMContentLoaded', () => {
         if (position > 1000) return '';
 
         let rankClass = 'rank-standard';
+        let rankText = `#${position}`;
+
         if (position === 1) {
             rankClass = 'rank-1';
         } else if (position === 2) {
             rankClass = 'rank-2';
         } else if (position === 3) {
             rankClass = 'rank-3';
+        } else if (position > 100 && position <= 500) {
+            rankClass = 'rank-top-500';
+            rankText = 'Top 500';
+        } else if (position > 3 && position <= 100) {
+            rankClass = 'rank-standard';
         }
         
-        const rankText = `#${position}`;
-        
+        if (position > 500) return '';
+
         return `
             <div class="rank-badge-container ${rankClass}" title="Rank ${position}">
                 <span class="rank-badge-text">${rankText}</span>
@@ -208,26 +215,37 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        currentLeaderboardState.data.forEach((player, index) => { // MODIFIED: Added index
+        currentLeaderboardState.data.forEach((player) => {
             const row = document.createElement('tr');
-            const level = safeStat(player.skill_level, 0);
-            const eloColor = LEVEL_COLORS[level] || LEVEL_COLORS[0];
-            
+            row.addEventListener('click', () => {
+                const nicknameLink = row.querySelector('.leaderboard-nickname');
+                if (nicknameLink) {
+                    nicknameLink.click();
+                }
+            });
+
+            const level = safeStat(player.game_skill_level, 0);
             const rankIconHTML = createRankIconHTML(player.position);
 
             row.innerHTML = `
-                <td>${index + 1}</td> <td>
+                <td>${player.position}</td>
+                <td>
                     <div class="leaderboard-player-cell">
                         <img src="${safeStat(player.avatar, 'static/user.jpg')}" alt="${safeStat(player.nickname)}" class="leaderboard-avatar" onerror="this.src='static/user.jpg';">
                         <img src="static/flags/${safeStat(player.country, 'un').toLowerCase()}.png" class="flag-img" alt="${safeStat(player.country)}" onerror="this.src='static/flags/un.png';">
                         <div class="leaderboard-nickname-group">
                             <a href="#" class="leaderboard-nickname" data-nickname="${safeStat(player.nickname)}">${safeStat(player.nickname)}</a>
+                            <a href="https://www.faceit.com/en/players/${safeStat(player.nickname)}" target="_blank" rel="noopener noreferrer" class="leaderboard-faceit-link" title="View on FACEIT" onclick="event.stopPropagation()">
+                                <img src="static/faceit.svg" alt="Faceit Profile">
+                            </a>
                             ${rankIconHTML}
                         </div>
                     </div>
                 </td>
-                <td class="leaderboard-elo" style="color: ${eloColor};">${formatNumber(player.faceit_elo)}</td>
-                <td><img src="static/level${level}.svg" class="leaderboard-level-icon" alt="Level ${level}"></td>
+                <td class="leaderboard-elo">${formatNumber(player.faceit_elo)}</td>
+                <td>
+                    <img src="static/level${level}.svg" class="leaderboard-level-icon" alt="Level ${level}" onerror="this.onerror=null; this.src='static/level0.svg';">
+                </td>
                 <td>${formatNumber(player.wins)}</td>
             `;
             tbody.appendChild(row);
@@ -238,6 +256,7 @@ document.addEventListener('DOMContentLoaded', () => {
         leaderboardOutput.querySelectorAll('.leaderboard-nickname').forEach(link => {
             link.addEventListener('click', (e) => {
                 e.preventDefault();
+                e.stopPropagation(); 
                 input.value = '';
                 headerInput.value = e.target.dataset.nickname;
                 showView('player-search-view');
@@ -264,7 +283,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // ... (The rest of your unchanged JS code follows) ...
     function createAvatarWithLevelIcon(avatarUrl, level) {
         const wrapper = document.createElement('div');
         wrapper.className = 'avatar-wrapper';
@@ -832,7 +850,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const eloSpan = document.createElement('span');
             eloSpan.className = 'player-elo';
             eloSpan.textContent = playerElo !== null ? `${playerElo} ELO` : 'N/A ELO';
-            eloSpan.style.color = LEVEL_COLORS[levelNum] || LEVEL_COLORS[0];
 
             nameElo.appendChild(leftGroup);
             nameElo.appendChild(eloSpan);
