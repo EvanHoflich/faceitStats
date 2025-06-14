@@ -1,13 +1,13 @@
 import os
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles  # Import this
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 import requests
 from dotenv import load_dotenv
 import concurrent.futures
 from cachetools import TTLCache, cached
 import datetime
+from typing import Optional
 
 # Load environment variables from .env file
 load_dotenv()
@@ -22,6 +22,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 # --- API Configuration & Caching ---
 API_KEY = os.getenv("FACEIT_API_KEY")
@@ -31,42 +32,69 @@ if not API_KEY:
 BASE_URL = "https://open.faceit.com/data/v4"
 HEADERS = {"Authorization": f"Bearer {API_KEY}"}
 
-# Caches
 match_cache = TTLCache(maxsize=2048, ttl=43200)
 player_stats_cache = TTLCache(maxsize=512, ttl=300)
-leaderboard_cache = TTLCache(maxsize=10, ttl=3600)
 
 
-# --- HTML Page Routes ---
-@app.get("/", response_class=FileResponse)
-async def read_index():
-    return "index.html"
+# --- Internal Helper Functions ---
 
-
-@app.get("/leaderboard", response_class=FileResponse)
-async def read_leaderboard_page():
-    return "leaderboard.html"
-
-
-# --- API Endpoints (These remain the same) ---
-
-@app.get("/api/leaderboard/{region}")
-@cached(leaderboard_cache)
-def get_leaderboard(region: str):
+@cached(match_cache)
+def _get_match_details_for_player(match_id: str, player_id: str):
+    """Fetches and caches detailed stats for a player from a specific match."""
     try:
-        api_url = f"{BASE_URL}/rankings/games/cs2/regions/{region}"
-        params = {"limit": 100, "offset": 0}
-        response = requests.get(api_url, headers=HEADERS, params=params)
-        response.raise_for_status()
-        data = response.json()
-        return data.get("items", [])
-    except requests.RequestException as e:
-        status_code = e.response.status_code if e.response else 500
-        raise HTTPException(status_code=status_code, detail=f"Failed to fetch leaderboard from FACEIT API: {e}")
+        stats_url = f"{BASE_URL}/matches/{match_id}/stats"
+        stats_resp = requests.get(stats_url, headers=HEADERS, timeout=10)
+        stats_resp.raise_for_status()
+        stats_data = stats_resp.json()
+        rounds = stats_data.get("rounds", [])
+        if not rounds: return None
+        match_info = rounds[0]
+        map_name = match_info.get("round_stats", {}).get("Map", "Unknown Map")
+        player_stats_obj = None
+        for team in match_info.get("teams", []):
+            for player in team.get("players", []):
+                if player.get("player_id") == player_id:
+                    player_stats_obj = player.get("player_stats", {})
+                    break
+            if player_stats_obj: break
+        if not player_stats_obj: return None
+        return {
+            "mapName": map_name,
+            "kills": int(player_stats_obj.get("Kills", 0)),
+            "assists": int(player_stats_obj.get("Assists", 0)),
+            "deaths": int(player_stats_obj.get("Deaths", 0)),
+        }
+    except requests.RequestException:
+        return None
 
+
+def get_player_level(player_id: str) -> int:
+    """Fetches a player's CS2 skill level."""
+    try:
+        player_url = f"{BASE_URL}/players/{player_id}"
+        resp = requests.get(player_url, headers=HEADERS, timeout=5)
+        if resp.ok:
+            player_data = resp.json()
+            return player_data.get("games", {}).get("cs2", {}).get("skill_level", 1)
+        return 1
+    except Exception:
+        return 1
+
+
+@cached(player_stats_cache)
+def _get_player_stats_from_api(player_id: str):
+    """Fetches and caches a player's overall CS2 stats."""
+    stats_url = f"{BASE_URL}/players/{player_id}/stats/cs2"
+    stats_resp = requests.get(stats_url, headers=HEADERS)
+    stats_resp.raise_for_status()
+    return stats_resp.json()
+
+
+# --- API Endpoints ---
 
 @app.get("/stats/{nickname}")
 def get_player(nickname: str, request: Request):
+    """Retrieves detailed Faceit stats for a given player nickname."""
     try:
         profile_url = f"{BASE_URL}/players?nickname={nickname}"
         profile_resp = requests.get(profile_url, headers=HEADERS)
@@ -77,7 +105,7 @@ def get_player(nickname: str, request: Request):
         stats_data = _get_player_stats_from_api(player_id)
         lifetime = stats_data.get("lifetime", {})
         cs2_data = profile.get("games", {}).get("cs2", {})
-        avatar = profile.get("avatar") or "/static/user.jpg"
+        avatar = profile.get("avatar") or f"{str(request.base_url)}static/user.jpg"
 
         total_kills = int(lifetime.get("Total Kills with extended stats", 0))
         kd_ratio_str = lifetime.get("Average K/D Ratio", "0")
@@ -90,9 +118,13 @@ def get_player(nickname: str, request: Request):
             total_deaths = 0
 
         return {
-            "player_id": player_id, "nickname": profile.get("nickname"), "avatar": avatar,
-            "country": profile.get("country"), "steam_id_64": profile.get("steam_id_64"),
-            "Faceit Elo cs2": cs2_data.get("faceit_elo"), "Level in cs2": cs2_data.get("skill_level"),
+            "player_id": player_id,
+            "nickname": profile.get("nickname"),
+            "avatar": avatar,
+            "country": profile.get("country"),
+            "steam_id_64": profile.get("steam_id_64"),
+            "Faceit Elo cs2": cs2_data.get("faceit_elo"),
+            "Level in cs2": cs2_data.get("skill_level"),
             "K/D Ratio": lifetime.get("Average K/D Ratio", "0"),
             "Headshots %": lifetime.get("Average Headshots %", "0"),
             "Win Rate %": lifetime.get("Win Rate %", "0"),
@@ -100,7 +132,9 @@ def get_player(nickname: str, request: Request):
             "Wins": int(lifetime.get("Wins", 0)),
             "Current Win Streak": int(lifetime.get("Current Win Streak", 0)),
             "Longest Win Streak": int(lifetime.get("Longest Win Streak", 0)),
-            "Total Kills": total_kills, "Total Deaths": total_deaths, "Total Assists": None,
+            "Total Kills": total_kills,
+            "Total Deaths": total_deaths,
+            "Total Assists": None,
             "Total Headshots": int(lifetime.get("Total Headshots %", 0)),
             "Enemies Flashed per Round": lifetime.get("Enemies Flashed per Round"),
             "Total Enemies Flashed": lifetime.get("Total Enemies Flashed"),
@@ -123,6 +157,7 @@ def get_player(nickname: str, request: Request):
 
 @app.get("/player/{player_id}/stats/maps")
 def get_player_map_stats(player_id: str):
+    """Retrieves a player's top 5 map statistics based on matches played."""
     try:
         stats_data = _get_player_stats_from_api(player_id)
         segments = stats_data.get("segments", [])
@@ -146,6 +181,7 @@ def get_player_map_stats(player_id: str):
 
 @app.get("/player/{player_id}/history/matches")
 def get_player_match_history_with_details(player_id: str, offset: int = 0, limit: int = 10):
+    """Fetches a player's match history with performance details for each match."""
     history_url = f"{BASE_URL}/players/{player_id}/history?game=cs2&offset={offset}&limit={limit}"
     history_resp = requests.get(history_url, headers=HEADERS)
     if not history_resp.ok:
@@ -192,6 +228,7 @@ def get_player_match_history_with_details(player_id: str, offset: int = 0, limit
 
 @app.get("/matches/{match_id}/scoreboard")
 def get_match_scoreboard(match_id: str):
+    """Retrieves the full scoreboard for a specific match, including player levels."""
     stats_url = f"{BASE_URL}/matches/{match_id}/stats"
     stats_resp = requests.get(stats_url, headers=HEADERS)
     if not stats_resp.ok:
@@ -241,58 +278,51 @@ def get_match_scoreboard(match_id: str):
         response["teams"].append(team_info)
     return response
 
-# --- Internal Helper Functions (These remain the same) ---
 
-@cached(match_cache)
-def _get_match_details_for_player(match_id: str, player_id: str):
-    # ... (no changes to this function)
+@app.get("/rankings/games/{game_id}/regions/{region}")
+def get_game_rankings(request: Request, game_id: str, region: str, country: Optional[str] = None):
+    """
+    Retrieves the top 100 players for a given game, region, and optional country.
+    Example: /rankings/games/cs2/regions/EU?country=SE
+    """
     try:
-        stats_url = f"{BASE_URL}/matches/{match_id}/stats"
-        stats_resp = requests.get(stats_url, headers=HEADERS, timeout=10)
-        stats_resp.raise_for_status()
-        stats_data = stats_resp.json()
-        rounds = stats_data.get("rounds", [])
-        if not rounds: return None
-        match_info = rounds[0]
-        map_name = match_info.get("round_stats", {}).get("Map", "Unknown Map")
-        player_stats_obj = None
-        for team in match_info.get("teams", []):
-            for player in team.get("players", []):
-                if player.get("player_id") == player_id:
-                    player_stats_obj = player.get("player_stats", {})
-                    break
-            if player_stats_obj: break
-        if not player_stats_obj: return None
-        return {
-            "mapName": map_name,
-            "kills": int(player_stats_obj.get("Kills", 0)),
-            "assists": int(player_stats_obj.get("Assists", 0)),
-            "deaths": int(player_stats_obj.get("Deaths", 0)),
-        }
-    except requests.RequestException:
-        return None
+        rankings_url = f"{BASE_URL}/rankings/games/{game_id}/regions/{region}"
 
-def get_player_level(player_id: str) -> int:
-    # ... (no changes to this function)
-    try:
-        player_url = f"{BASE_URL}/players/{player_id}"
-        resp = requests.get(player_url, headers=HEADERS, timeout=5)
-        if resp.ok:
-            player_data = resp.json()
-            return player_data.get("games", {}).get("cs2", {}).get("skill_level", 1)
-        return 1
-    except Exception:
-        return 1
+        params = {"limit": 100}
+        if country:
+            params["country"] = country
 
-@cached(player_stats_cache)
-def _get_player_stats_from_api(player_id: str):
-    # ... (no changes to this function)
-    stats_url = f"{BASE_URL}/players/{player_id}/stats/cs2"
-    stats_resp = requests.get(stats_url, headers=HEADERS)
-    stats_resp.raise_for_status()
-    return stats_resp.json()
+        rankings_resp = requests.get(rankings_url, headers=HEADERS, params=params, timeout=10)
+        rankings_resp.raise_for_status()
 
+        leaderboard_data = rankings_resp.json().get("items", [])
+        leaderboard = []
 
-# --- Mount Static Files (This must be last) ---
-# This one line handles all requests for files in the 'static' folder.
-app.mount("/static", StaticFiles(directory="static"), name="static")
+        for player_rank_data in leaderboard_data:
+            # The player details are in the main object, not a nested one.
+            avatar = player_rank_data.get("avatar")
+            if not avatar:
+                avatar = f"{str(request.base_url)}static/user.jpg"
+
+            player_info = {
+                "position": player_rank_data.get("position"),
+                "player_id": player_rank_data.get("player_id"),
+                "nickname": player_rank_data.get("nickname"),
+                "avatar": avatar,
+                "country": player_rank_data.get("country"),
+                "faceit_elo": player_rank_data.get("faceit_elo"),
+                "skill_level": player_rank_data.get("game_skill_level"),
+                "matches_played": player_rank_data.get("played"),
+                "wins": player_rank_data.get("wins"),
+                "win_rate_percentage": player_rank_data.get("win_rate"),
+            }
+            leaderboard.append(player_info)
+
+        return leaderboard
+
+    except requests.RequestException as e:
+        status_code = e.response.status_code if e.response else 404
+        raise HTTPException(status_code=status_code,
+                            detail=f"Failed to fetch rankings from Faceit API. Region or game may be invalid. Error: {e}")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {e}")
