@@ -1,76 +1,102 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>CS2 Faceit Stats</title>
-    <link rel="stylesheet" href="styles.css" />
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
-    
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap">
-    
-    <link rel="icon" type="image/png" href="static/crosshairFavicon.png" />
-</head>
-<body>
-    <div id="tsparticles"></div>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>CS2 Faceit Stats</title>
+		<link rel="stylesheet" href="styles.css" />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
+			rel="stylesheet"
+		/>
 
-    <header id="main-header" class="hidden">
-        <a href="index.html" class="header-title-link">
-            <h1 class="header-title">FaceitStats.gg</h1>
-        </a>
-        <div id="header-tabs-container"></div>
-        <div id="header-search-box" class="search-box">
-            <input type="text" id="header-nickname" placeholder="Search a player..." autocomplete="off" />
-            <button id="header-fetch-btn">Search</button>
-        </div>
-    </header>
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap"
+		/>
 
-    <div class="container">
-        <div class="initial-view-container">
-            <a href="index.html" class="hero-title-link">
-                <h1 class="hero-title">FaceitStats.gg</h1>
-                <p class="hero-tagline">Your detailed CS2 stats, one search away.</p>
-            </a>
+		<link rel="icon" type="image/png" href="static/crosshairFavicon.png" />
+		<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+	</head>
+	<body>
+		<div id="tsparticles"></div>
 
-            <div class="search-container">
-                <div class="tabs">
-                    <button class="tab-button active" data-view="player-search-view">Player Search</button>
-                    <button class="tab-button" data-view="leaderboard-view">Leaderboard</button>
-                </div>
+		<header id="main-header" class="hidden">
+			<a href="index.html" class="header-title-link">
+				<h1 class="header-title">FaceitStats.gg</h1>
+			</a>
+			<div id="header-tabs-container"></div>
+			<div id="header-search-box" class="search-box">
+				<input
+					type="text"
+					id="header-nickname"
+					placeholder="Search a player..."
+					autocomplete="off"
+				/>
+				<button id="header-fetch-btn">Search</button>
+			</div>
+		</header>
 
-                <div id="player-search-view">
-                    <div class="search-box">
-                        <input type="text" id="nickname" placeholder="Your faceit nickname" autocomplete="off" />
-                        <button id="fetch-btn">Search</button>
-                    </div>
-                </div>
+		<div class="container">
+			<div class="initial-view-container">
+				<a href="index.html" class="hero-title-link">
+					<h1 class="hero-title">FaceitStats.gg</h1>
+					<p class="hero-tagline">Your detailed CS2 stats, one search away.</p>
+				</a>
 
-                <div id="leaderboard-view" class="hidden">
-                    </div>
-            </div>
+				<div class="search-container">
+					<div class="tabs">
+						<button class="tab-button active" data-view="player-search-view">
+							Player Search
+						</button>
+						<button class="tab-button" data-view="leaderboard-view">
+							Leaderboard
+						</button>
+					</div>
 
-            <div id="error-message"></div>
+					<div id="player-search-view">
+						<div class="search-box">
+							<input
+								type="text"
+								id="nickname"
+								placeholder="Your faceit nickname"
+								autocomplete="off"
+							/>
+							<button id="fetch-btn">Search</button>
+						</div>
+					</div>
 
-            <div class="featured-players" id="featured-players">
-                <p>Or try one of these players:</p>
-                <ul></ul>
-            </div>
-        </div>
+					<div id="leaderboard-view" class="hidden"></div>
+				</div>
 
-        <div id="player-output" class="output-section hidden"></div>
-        
-        <div id="leaderboard-output" class="output-section hidden"></div>
+				<div id="error-message"></div>
 
-    </div>
+				<div class="featured-players" id="featured-players">
+					<p>Or try one of these players:</p>
+					<ul></ul>
+				</div>
+			</div>
 
-    <footer>
-        <p>FaceitStats.gg is not affiliated with FACEIT.</p>
-        <p>All data is sourced from the official <a href="https://www.faceit.com/en" target="_blank"
-                rel="noopener noreferrer">FACEIT API</a>.</p>
-        <p>&copy; 2025 FaceitStats.gg</p>
-    </footer>
+			<div id="player-output" class="output-section hidden"></div>
 
-    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.11.1/tsparticles.bundle.min.js"></script>
-    <script src="scripts.js"></script>
-</body>
+			<div id="leaderboard-output" class="output-section hidden"></div>
+		</div>
+
+		<footer>
+			<p>FaceitStats.gg is not affiliated with FACEIT.</p>
+			<p>
+				All data is sourced from the official
+				<a
+					href="https://www.faceit.com/en"
+					target="_blank"
+					rel="noopener noreferrer"
+					>FACEIT API</a
+				>.
+			</p>
+			<p>&copy; 2025 FaceitStats.gg</p>
+		</footer>
+
+		<script src="https://cdn.jsdelivr.net/npm/tsparticles@2.11.1/tsparticles.bundle.min.js"></script>
+		<script src="scripts.js"></script>
+	</body>
 </html>
