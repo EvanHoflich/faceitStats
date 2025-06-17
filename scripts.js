@@ -163,6 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	};
 	const showErrorMessage = (message) => {
 		errorMessageEl.textContent = message;
+		errorMessageEl.style.color = '#f87171';
 	};
 
 	function setupResultsView() {
@@ -392,6 +393,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <thead>
                     <tr>
                         <th>#</th>
+                        <th>Week Change</th>
                         <th>Player</th>
                         <th>Level</th>
                         <th>Wins</th>
@@ -443,8 +445,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 </a>`;
 			}
 
+			// Format weekly change data
+			let weeklyChangeHTML = '<td>-</td>'; // Default
+			const weeklyChange = player.weekly_change;
+
+			if (weeklyChange > 0) {
+				weeklyChangeHTML = `<td class="week-change-up">▲ +${weeklyChange}</td>`;
+			} else if (weeklyChange < 0) {
+				weeklyChangeHTML = `<td class="week-change-down">▼ ${weeklyChange}</td>`;
+			} else if (weeklyChange === 0) {
+				weeklyChangeHTML = `<td>-</td>`;
+			}
+
 			row.innerHTML = `
                 <td>${player.position}</td>
+                ${weeklyChangeHTML}
                 <td>
                     <div class="leaderboard-player-cell">
                         <img src="${safeStat(
@@ -705,7 +720,6 @@ document.addEventListener('DOMContentLoaded', () => {
 			const canvasWrapper = canvas.parentElement;
 			if (!canvasWrapper) return;
 
-			// Clear previous text elements if they exist
 			canvasWrapper.querySelectorAll('.chart-percentage').forEach((el) => el.remove());
 
 			const winPercentage = Math.round(
@@ -776,8 +790,8 @@ document.addEventListener('DOMContentLoaded', () => {
 		return container;
 	}
 
-	// --- MODIFIED: Corrected the Wins/Losses display format ---
-	function renderNewStats(statsData, mapData, historyData) {
+	// --- MODIFIED: Added new classes for centering ---
+	function renderNewStats(statsData, mapData, historyData, recentPerformanceData) {
 		const fragment = document.createDocumentFragment();
 		const container = document.createElement('div');
 		container.className = 'stats-grid-container';
@@ -785,16 +799,16 @@ document.addEventListener('DOMContentLoaded', () => {
 		const matches = safeStat(statsData.Matches, 0);
 		const wins = safeStat(statsData.Wins, 0);
 		const losses = matches > 0 ? matches - wins : 0;
-		const currentStreak = safeStat(statsData['Current Win Streak'], 0);
 		const longestStreak = safeStat(statsData['Longest Win Streak'], 0);
-		const flashedPerRound = safeStat(
-			statsData['Enemies Flashed per Round'],
-			'N/A'
-		);
-		const totalFlashed = safeStat(statsData['Total Enemies Flashed'], 'N/A');
+		const total1v1Wins = formatNumber(safeStat(statsData['Total 1v1 Wins'], 0));
+		const total1v2Wins = formatNumber(safeStat(statsData['Total 1v2 Wins'], 0));
+		const totalKills = formatNumber(safeStat(recentPerformanceData.total_kills, 0));
+		const totalDeaths = formatNumber(safeStat(recentPerformanceData.total_deaths, 0));
+        const totalEntryCount = formatNumber(safeStat(recentPerformanceData.total_entry_count, 0));
 
 		const recentResultsHTML = historyData
 			.slice(0, 5)
+			.reverse()
 			.map((match) => {
 				const result = match.result.toLowerCase();
 				return `<span class="${result}-color">${result
@@ -802,11 +816,6 @@ document.addEventListener('DOMContentLoaded', () => {
 					.toUpperCase()}</span>`;
 			})
 			.join(' ');
-
-		const streakText =
-			currentStreak > 0
-				? `(Streak: ${currentStreak})`
-				: '(No streak)';
 
 		let mapStatsHTML = '';
 		if (mapData && mapData.length > 0) {
@@ -816,7 +825,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				mapStatsHTML += `
                     <div class="map-list-item">
                         <div class="map-list-info">
-                            <img src="static/maps/icons/${map.name}_icon.webp" alt="${map.name}" class="map-list-icon" onerror="this.onerror=null;this.src='static/maps/icons/unknown_icon.webp';">
+                            <img src="static/maps/icons/${map.name}_icon.webp" alt="${map.name}" class="map-list-icon">
                             <span class="map-list-name">${map.name}</span>
                         </div>
                         <div class="map-list-bar-container">
@@ -831,25 +840,23 @@ document.addEventListener('DOMContentLoaded', () => {
 				'<p style="color: #718096; font-size: 0.9rem; text-align: center; padding-top: 1rem;">No map data available.</p>';
 		}
 
+		// --- MODIFICATION: Added 'stats-card-centered' and 'map-stats-card' classes ---
 		container.innerHTML = `
             <div class="stats-row">
-                <div class="stats-card">
+                <div class="stats-card stats-card-centered">
                     <h3 class="stats-card-title">Performance</h3>
                     <div class="stat-group">
-                        <p class="stat-main recent-wl-string">${
-													recentResultsHTML || 'N/A'
-												}</p>
-                        <p class="stat-sub">Recent Form</p>
+                        <p class="stat-main recent-wl-string">${recentResultsHTML || 'N/A'}</p>
                     </div>
                      <div class="stat-group">
-                        <p class="stat-main" style="font-size: 1.8rem;">
-                            <span class="win-color">W: ${wins}</span>&nbsp;&nbsp;&nbsp;<span class="loss-color">L: ${losses}</span>
-                        </p>
-                        <p class="stat-sub">${streakText}</p>
+                        <p class="stat-main">${formatNumber(matches)}</p>
+                        <p class="stat-sub">Matches</p>
                     </div>
                     <div class="stat-group">
-                        <p class="stat-main">${longestStreak}</p>
-                        <p class="stat-sub">Longest Win Streak</p>
+                        <p class="stat-main" style="font-size: 1.7rem;">
+                           W: ${wins}&nbsp;&nbsp;&nbsp;L: ${losses}
+                        </p>
+                        <p class="stat-sub">Longest Streak: ${longestStreak}</p>
                     </div>
                 </div>
                 <div class="stats-card clutch-card">
@@ -860,29 +867,35 @@ document.addEventListener('DOMContentLoaded', () => {
                             <div class="chart-canvas-wrapper">
                                 <canvas id="clutchChart1v1"></canvas>
                             </div>
+							<p class="chart-total-wins">${total1v1Wins} Wins</p>
                         </div>
                         <div class="chart-container">
                              <p class="chart-heading">1v2</p>
                              <div class="chart-canvas-wrapper">
                                 <canvas id="clutchChart1v2"></canvas>
                              </div>
+							 <p class="chart-total-wins">${total1v2Wins} Wins</p>
                         </div>
                     </div>
                 </div>
             </div>
             <div class="stats-row">
-                <div class="stats-card">
-                    <h3 class="stats-card-title">Flashbang Stats</h3>
+                <div class="stats-card stats-card-centered">
+                    <h3 class="stats-card-title">Overall Stats (Recent 50)</h3>
                      <div class="stat-group">
-                        <p class="stat-main">${flashedPerRound}</p>
-                        <p class="stat-sub">Flashes per Round</p>
+                        <p class="stat-main">${totalKills}</p>
+                        <p class="stat-sub">Total Kills</p>
                     </div>
-                     <div class="stat-group">
-                        <p class="stat-main">${formatNumber(totalFlashed)}</p>
-                        <p class="stat-sub">Total Flash Successes</p>
+					<div class="stat-group">
+                        <p class="stat-main">${totalDeaths}</p>
+                        <p class="stat-sub">Total Deaths</p>
+                    </div>
+                    <div class="stat-group">
+                        <p class="stat-main">${totalEntryCount}</p>
+                        <p class="stat-sub">Total Entry Count</p>
                     </div>
                 </div>
-                <div class="stats-card">
+                <div class="stats-card map-stats-card">
                     <h3 class="stats-card-title">Most Played Maps</h3>
                     <div class="map-stats-list">
                         ${mapStatsHTML}
@@ -963,7 +976,7 @@ document.addEventListener('DOMContentLoaded', () => {
 															match.matchId
 														}" class="matchroom-link" target="_blank" rel="noopener noreferrer" title="View on FACEIT" onclick="event.stopPropagation()">
                                 <img src="static/faceit.svg" class="matchroom-icon" alt="Faceit Icon">
-                                Faceit Matchroom
+                                Matchroom
                             </a>
                             <span class="match-date">${formattedDate}</span>
                         </div>
@@ -1197,6 +1210,27 @@ document.addEventListener('DOMContentLoaded', () => {
 		placeholder.replaceWith(historySection);
 	}
 
+	function displaySuggestions(suggestions) {
+		let suggestionsHTML = 'Did you mean: ';
+		suggestionsHTML += suggestions
+			.map(
+				(player) => `
+            <a href="#" class="suggestion-link" data-nickname="${player.nickname}">
+                <img src="static/level${
+									player.level || 0
+								}.svg" class="suggestion-level-icon" alt="Level ${
+					player.level || 0
+				}">
+                ${player.nickname}
+            </a>
+        `
+			)
+			.join(', ');
+
+		errorMessageEl.innerHTML = suggestionsHTML;
+		errorMessageEl.style.color = '#a0aec0';
+	}
+
 	async function fetchStats() {
 		const mainNickname = input.value.trim();
 		const headerNickname = headerInput.value.trim();
@@ -1237,15 +1271,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
 			const statsData = await statsResponse.json();
 
-			const [mapStatsResponse, historyResponse] = await Promise.all([
+			const [
+                mapStatsResponse, 
+                historyResponse, 
+                recentPerformanceResponse
+            ] = await Promise.all([
 				fetch(`${API_BASE_URL}/player/${statsData.player_id}/stats/maps`),
-				fetch(
-					`${API_BASE_URL}/player/${statsData.player_id}/history/matches?offset=0&limit=10`
-				),
+				fetch(`${API_BASE_URL}/player/${statsData.player_id}/history/matches?offset=0&limit=10`),
+                fetch(`${API_BASE_URL}/player/${statsData.player_id}/recent-performance-stats`)
 			]);
 
 			const mapData = mapStatsResponse.ok ? await mapStatsResponse.json() : [];
 			const historyData = historyResponse.ok ? await historyResponse.json() : [];
+            const recentPerformanceData = recentPerformanceResponse.ok ? await recentPerformanceResponse.json() : { total_kills: 0, total_deaths: 0, total_entry_count: 0 };
+
 
 			playerOutput.innerHTML = '';
 
@@ -1373,7 +1412,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			playerOutput.appendChild(mainStatsWrapper);
 			playerOutput.appendChild(renderRecentMatchesTimeline(historyData));
 			playerOutput.appendChild(createLevelProgressBar(playerElo, levelNum));
-			const newStatsContent = renderNewStats(statsData, mapData, historyData);
+			const newStatsContent = renderNewStats(statsData, mapData, historyData, recentPerformanceData);
 			playerOutput.appendChild(newStatsContent);
 			renderClutchCharts(statsData);
 
@@ -1387,7 +1426,33 @@ document.addEventListener('DOMContentLoaded', () => {
 		} catch (err) {
 			playerOutput.innerHTML = '';
 			playerOutput.classList.add('hidden');
-			showErrorMessage(err.message);
+
+			playerSearchView.classList.remove('hidden');
+			featuredPlayersContainer.classList.remove('hidden');
+
+			if (err.message && err.message.includes('not found')) {
+				let suggestionsFound = false;
+				try {
+					const suggestionsResponse = await fetch(
+						`${API_BASE_URL}/suggest/players/${encodeURIComponent(nickname)}`
+					);
+					if (suggestionsResponse.ok) {
+						const suggestions = await suggestionsResponse.json();
+						if (suggestions.length > 0) {
+							displaySuggestions(suggestions);
+							suggestionsFound = true;
+						}
+					}
+				} catch (suggestionError) {
+					console.error('Failed to fetch suggestions:', suggestionError);
+				}
+
+				if (!suggestionsFound) {
+					showErrorMessage(err.message);
+				}
+			} else {
+				showErrorMessage(err.message);
+			}
 		} finally {
 			hideButtonSpinner();
 		}
@@ -1458,6 +1523,17 @@ document.addEventListener('DOMContentLoaded', () => {
 		if (event.target.matches('a[data-nickname]')) {
 			event.preventDefault();
 			input.value = event.target.dataset.nickname;
+			fetchStats();
+		}
+	});
+
+	errorMessageEl.addEventListener('click', (event) => {
+		const target = event.target.closest('.suggestion-link');
+		if (target) {
+			event.preventDefault();
+			const nickname = target.dataset.nickname;
+			headerInput.value = nickname;
+			input.value = nickname;
 			fetchStats();
 		}
 	});
