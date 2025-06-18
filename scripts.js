@@ -839,6 +839,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				'<p style="color: #718096; font-size: 0.9rem; text-align: center; padding-top: 1rem;">No map data available.</p>';
 		}
 
+		// MODIFIED: Added 'overall-stats-card' class and changed title
 		container.innerHTML = `
 			<div class="stats-row">
 				<div class="stats-card stats-card-centered">
@@ -878,8 +879,8 @@ document.addEventListener('DOMContentLoaded', () => {
 				</div>
 			</div>
 			<div class="stats-row">
-				<div class="stats-card stats-card-centered">
-					<h3 class="stats-card-title">Overall Stats (Recent 50)</h3>
+				<div class="stats-card stats-card-centered overall-stats-card">
+					<h3 class="stats-card-title">Overall Stats (Recent 100)</h3>
 					 <div class="stat-group">
 						<p class="stat-main">${totalKills}</p>
 						<p class="stat-sub">Total Kills</p>
