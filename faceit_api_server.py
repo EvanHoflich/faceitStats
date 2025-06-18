@@ -46,7 +46,6 @@ ALL_REGIONS_FOR_FETCH = ["EU", "NA", "SA", "OCE", "SEA"]
 
 
 # --- Internal Helper Functions ---
-# --- MODIFIED: Helper now also returns 'first_kills' for entry count ---
 @cached(match_cache)
 def _get_match_details_for_player(match_id: str, player_id: str):
     """Fetches and caches detailed stats for a player from a specific match."""
@@ -214,8 +213,6 @@ def get_player(nickname: str, request: Request):
         avatar = profile.get("avatar") or f"{str(request.base_url)}static/user.jpg"
         global_rank = _get_global_rank(player_id)
 
-        # This endpoint now only returns stats that are reliable from this source.
-        # Kills/Deaths/Entries are fetched from the new dedicated endpoint.
         return {
             "player_id": player_id,
             "nickname": profile.get("nickname"),
@@ -245,13 +242,13 @@ def get_player(nickname: str, request: Request):
         raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {e}")
 
 
-# --- NEW: Dedicated endpoint for reliable combat stats ---
 @app.get("/player/{player_id}/recent-performance-stats")
 @cached(recent_stats_cache)
 def get_recent_performance_stats(player_id: str):
-    """Calculates total kills, deaths, and entry counts from the last 50 matches."""
+    """Calculates total kills, deaths, and entry counts from the last 100 matches."""
     try:
-        history_url = f"{BASE_URL}/players/{player_id}/history?game=cs2&offset=0&limit=50"
+        # MODIFIED: Changed limit from 50 to 100
+        history_url = f"{BASE_URL}/players/{player_id}/history?game=cs2&offset=0&limit=100"
         history_resp = requests.get(history_url, headers=HEADERS, timeout=15)
         history_resp.raise_for_status()
         matches = history_resp.json().get("items", [])
