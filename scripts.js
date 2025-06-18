@@ -216,20 +216,20 @@ document.addEventListener('DOMContentLoaded', () => {
 	function setupLeaderboardControls() {
 		const regions = ['EU', 'NA', 'SA', 'OCE', 'SEA', 'All'];
 		leaderboardView.innerHTML = `
-            <div class="leaderboard-header">
-                <h2 class="leaderboard-title" id="leaderboard-title-text">Regional Leaderboard – Europe</h2>
-                <div class="region-selector-container" id="region-selector">
-                    ${regions
-											.map(
-												(r) =>
-													`<button class="region-selector-btn ${
-														r === currentLeaderboardState.region ? 'active' : ''
-													}" data-region="${r}">${r}</button>`
-											)
-											.join('')}
-                </div>
-            </div>
-        `;
+			<div class="leaderboard-header">
+				<h2 class="leaderboard-title" id="leaderboard-title-text">Regional Leaderboard – Europe</h2>
+				<div class="region-selector-container" id="region-selector">
+					${regions
+						.map(
+							(r) =>
+								`<button class="region-selector-btn ${
+									r === currentLeaderboardState.region ? 'active' : ''
+								}" data-region="${r}">${r}</button>`
+						)
+						.join('')}
+				</div>
+			</div>
+		`;
 		leaderboardTitleText = document.getElementById('leaderboard-title-text');
 
 		document.getElementById('region-selector').addEventListener('click', (e) => {
@@ -364,16 +364,16 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 
 		return `
-            <div class="rank-badge-container ${rankClass}" title="Rank ${regionalPosition} in ${regionCode}">
-                <span class="rank-badge-text">${rankText}</span>
-                <svg class="rank-badge-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <g>
-                        <path class="badge-icon-background" d="M12 24c6.627 0 12-5.373 12-12S18.627 0 12 0 0 5.373 0 12s5.373 12 12 12"></path>
-                        <path class="badge-icon-wreath" d="M7.042 6.773a10 10 0 00-1.297-.375l-.008-.008c-.15-.442-.255-.885-.352-1.365a9.5 9.5 0 012.1-1.515 10 10 0 00-.023 1.41c.405.21.803.458 1.155.713-.57.307-1.102.69-1.575 1.14m11.213-.375c.15-.443.255-.885.353-1.365a9.5 9.5 0 00-2.1-1.515c.037.487.052.945.022 1.41-.405.21-.795.457-1.155.712a7 7 0 011.575 1.14c.413-.15.855-.285 1.297-.375zM20.85 8.28c-.27.39-.555.758-.87 1.103-.442-.09-.9-.15-1.343-.173a7.2 7.2 0 00-.99-1.672 9 9 0 011.343-.195c.21-.413.383-.84.54-1.298.54.683.982 1.433 1.32 2.235m-.487 4.53a11 11 0 001.237-.667 9.6 9.6 0 00-.308-2.573q-.482.529-1.02.968a9 9 0 00-1.304-.368c.165.63.24 1.283.232 1.935q.587.304 1.163.698zm.36 3.18a10 10 0 01-1.388.113 9 9 0 00-.788-1.11 7 7 0 00.555-1.86c.368.255.728.54 1.05.855a8 8 0 001.32-.48 9.3 9.3 0 01-.75 2.482zm-2.333 3.173c-.458-.12-.9-.278-1.328-.465v.007a8 8 0 00-.27-1.327c.503-.42.908-.938 1.268-1.478.247.39.427.78.615 1.208.45.052.937.104 1.402.09-.48.72-1.027 1.402-1.687 1.965M7.207 17.37a8 8 0 00-.27 1.328v-.008q-.641.284-1.327.465c-.66-.563-1.208-1.245-1.688-1.965.465.015.953-.03 1.403-.09.187-.428.367-.818.615-1.208.36.54.772 1.058 1.267 1.478m-2.535-1.267c.233-.39.51-.773.788-1.11a6.5 6.5 0 01-.555-1.86 8 8 0 00-1.05.855 9 9 0 01-1.32-.48c.12.862.39 1.695.75 2.482.477.067.925.112 1.387.113m.128-3.99c-.382.195-.772.435-1.162.697v.008A13 13 0 012.4 12.15a9.6 9.6 0 01.308-2.572q.482.529 1.02.967c.427-.157.87-.277 1.305-.367a7 7 0 00-.233 1.935m-.78-2.73c.442-.098.9-.15 1.342-.173a7.2 7.2 0 01.99-1.672 10 10 0 00-1.342-.195 10 10 0 01-.54-1.298A9.6 9.6 0 003.15 8.28c.27.398.555.765.87 1.103m9.02 11.536l1.345.52-.27.699L12 21.321l-2.115.817-.27-.7 1.345-.52L7.807 19.7l.27.7L12 20.517 15.923 19l.27.7zm2.004-12.781c.033-.05.114-.033.114.033v6.76c0 .033-.098.082-.146.066-.663-.26-1.49-.588-2.391-.945a586 586 0 00-6.041-2.37c-.066-.032-.033-.131.048-.131h6.251c.379-.623.8-1.28 1.402-2.22z"></path>
-                    </g>
-                </svg>
-            </div>
-        `;
+			<div class="rank-badge-container ${rankClass}" title="Rank ${regionalPosition} in ${regionCode}">
+				<span class="rank-badge-text">${rankText}</span>
+				<svg class="rank-badge-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+					<g>
+						<path class="badge-icon-background" d="M12 24c6.627 0 12-5.373 12-12S18.627 0 12 0 0 5.373 0 12s5.373 12 12 12"></path>
+						<path class="badge-icon-wreath" d="M7.042 6.773a10 10 0 00-1.297-.375l-.008-.008c-.15-.442-.255-.885-.352-1.365a9.5 9.5 0 012.1-1.515 10 10 0 00-.023 1.41c.405.21.803.458 1.155.713-.57.307-1.102.69-1.575 1.14m11.213-.375c.15-.443.255-.885.353-1.365a9.5 9.5 0 00-2.1-1.515c.037.487.052.945.022 1.41-.405.21-.795.457-1.155.712a7 7 0 011.575 1.14c.413-.15.855-.285 1.297-.375zM20.85 8.28c-.27.39-.555.758-.87 1.103-.442-.09-.9-.15-1.343-.173a7.2 7.2 0 00-.99-1.672 9 9 0 011.343-.195c.21-.413.383-.84.54-1.298.54.683.982 1.433 1.32 2.235m-.487 4.53a11 11 0 001.237-.667 9.6 9.6 0 00-.308-2.573q-.482.529-1.02.968a9 9 0 00-1.304-.368c.165.63.24 1.283.232 1.935q.587.304 1.163.698zm.36 3.18a10 10 0 01-1.388.113 9 9 0 00-.788-1.11 7 7 0 00.555-1.86c.368.255.728.54 1.05.855a8 8 0 001.32-.48 9.3 9.3 0 01-.75 2.482zm-2.333 3.173c-.458-.12-.9-.278-1.328-.465v.007a8 8 0 00-.27-1.327c.503-.42.908-.938 1.268-1.478.247.39.427.78.615 1.208.45.052.937.104 1.402.09-.48.72-1.027 1.402-1.687 1.965M7.207 17.37a8 8 0 00-.27 1.328v-.008q-.641.284-1.327.465c-.66-.563-1.208-1.245-1.688-1.965.465.015.953-.03 1.403-.09.187-.428.367-.818.615-1.208.36.54.772 1.058 1.267 1.478m-2.535-1.267c.233-.39.51-.773.788-1.11a6.5 6.5 0 01-.555-1.86 8 8 0 00-1.05.855 9 9 0 01-1.32-.48c.12.862.39 1.695.75 2.482.477.067.925.112 1.387.113m.128-3.99c-.382.195-.772.435-1.162.697v.008A13 13 0 012.4 12.15a9.6 9.6 0 01.308-2.572q.482.529 1.02.967c.427-.157.87-.277 1.305-.367a7 7 0 00-.233 1.935m-.78-2.73c.442-.098.9-.15 1.342-.173a7.2 7.2 0 01.99-1.672 10 10 0 00-1.342-.195 10 10 0 01-.54-1.298A9.6 9.6 0 003.15 8.28c.27.398.555.765.87 1.103m9.02 11.536l1.345.52-.27.699L12 21.321l-2.115.817-.27-.7 1.345-.52L7.807 19.7l.27.7L12 20.517 15.923 19l.27.7zm2.004-12.781c.033-.05.114-.033.114.033v6.76c0 .033-.098.082-.146.066-.663-.26-1.49-.588-2.391-.945a586 586 0 00-6.041-2.37c-.066-.032-.033-.131.048-.131h6.251c.379-.623.8-1.28 1.402-2.22z"></path>
+					</g>
+				</svg>
+			</div>
+		`;
 	}
 
 	function renderRankings() {
@@ -390,18 +390,18 @@ document.addEventListener('DOMContentLoaded', () => {
 			const table = document.createElement('table');
 			table.className = 'leaderboard-table';
 			table.innerHTML = `
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Week Change</th>
-                        <th>Player</th>
-                        <th>Level</th>
-                        <th>Wins</th>
-                        <th>Elo</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            `;
+				<thead>
+					<tr>
+						<th>#</th>
+						<th>Week Change</th>
+						<th>Player</th>
+						<th>Level</th>
+						<th>Wins</th>
+						<th>Elo</th>
+					</tr>
+				</thead>
+				<tbody></tbody>
+			`;
 			tableWrapper.appendChild(table);
 			container.appendChild(tableWrapper);
 			leaderboardOutput.appendChild(container);
@@ -441,8 +441,8 @@ document.addEventListener('DOMContentLoaded', () => {
 			let steamLinkHTML = '';
 			if (player.steam_id_64) {
 				steamLinkHTML = `<a href="https://steamcommunity.com/profiles/${player.steam_id_64}" target="_blank" rel="noopener noreferrer" class="leaderboard-icon-link" title="View on Steam" onclick="event.stopPropagation()">
-                    <img src="static/steam.png" alt="Steam Profile">
-                </a>`;
+					<img src="static/steam.png" alt="Steam Profile">
+				</a>`;
 			}
 
 			// Format weekly change data
@@ -458,42 +458,42 @@ document.addEventListener('DOMContentLoaded', () => {
 			}
 
 			row.innerHTML = `
-                <td>${player.position}</td>
-                ${weeklyChangeHTML}
-                <td>
-                    <div class="leaderboard-player-cell">
-                        <img src="${safeStat(
-													player.avatar,
-													'static/user.jpg'
-												)}" alt="${safeStat(
+				<td>${player.position}</td>
+				${weeklyChangeHTML}
+				<td>
+					<div class="leaderboard-player-cell">
+						<img src="${safeStat(
+							player.avatar,
+							'static/user.jpg'
+						)}" alt="${safeStat(
 				player.nickname
 			)}" class="leaderboard-avatar" onerror="this.src='static/user.jpg';">
-                        <img src="static/flags/${safeStat(
-													player.country,
-													'un'
-												).toLowerCase()}.png" class="flag-img" alt="${safeStat(
+						<img src="static/flags/${safeStat(
+							player.country,
+							'un'
+						).toLowerCase()}.png" class="flag-img" alt="${safeStat(
 				player.country
 			)}" onerror="this.src='static/flags/un.png';">
-                        <div class="leaderboard-nickname-group">
-                            <a href="#" class="leaderboard-nickname" data-nickname="${safeStat(
-															player.nickname
-														)}">${safeStat(player.nickname)}</a>
-                            ${rankIconHTML}
-                            <a href="https://www.faceit.com/en/players/${safeStat(
-															player.nickname
-														)}" target="_blank" rel="noopener noreferrer" class="leaderboard-icon-link" title="View on FACEIT" onclick="event.stopPropagation()">
-                                <img src="static/faceit.svg" alt="Faceit Profile">
-                            </a>
+						<div class="leaderboard-nickname-group">
+							<a href="#" class="leaderboard-nickname" data-nickname="${safeStat(
+								player.nickname
+							)}">${safeStat(player.nickname)}</a>
+							${rankIconHTML}
+							<a href="https://www.faceit.com/en/players/${safeStat(
+								player.nickname
+							)}" target="_blank" rel="noopener noreferrer" class="leaderboard-icon-link" title="View on FACEIT" onclick="event.stopPropagation()">
+								<img src="static/faceit.svg" alt="Faceit Profile">
+							</a>
 							${steamLinkHTML}
-                        </div>
-                    </div>
-                </td>
-                <td>
-                    <img src="static/level${level}.svg" class="leaderboard-level-icon" alt="Level ${level}" onerror="this.onerror=null; this.src='static/level0.svg';">
-                </td>
-                <td>${formatNumber(player.wins)}</td>
-                <td class="leaderboard-elo">${formatNumber(player.faceit_elo)}</td>
-            `;
+						</div>
+					</div>
+				</td>
+				<td>
+					<img src="static/level${level}.svg" class="leaderboard-level-icon" alt="Level ${level}" onerror="this.onerror=null; this.src='static/level0.svg';">
+				</td>
+				<td>${formatNumber(player.wins)}</td>
+				<td class="leaderboard-elo">${formatNumber(player.faceit_elo)}</td>
+			`;
 			tbody.appendChild(row);
 		});
 
@@ -622,21 +622,21 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 
 		section.innerHTML = `
-            <div class="progress-info">
-                <span>Level 1</span>
-                <span class="elo-to-next">${eloToNextText}</span>
-                <span>Level 10</span>
-            </div>
-            <div class="progress-bar-track">
-                <div class="progress-bar-fill"></div>
-                <div class="player-elo-marker" title="${
-									playerElo !== null && !isNaN(playerElo)
-										? playerElo + ' ELO'
-										: 'No ELO'
-								}"></div>
-            </div>
-            <div class="level-markers"></div>
-        `;
+			<div class="progress-info">
+				<span>Level 1</span>
+				<span class="elo-to-next">${eloToNextText}</span>
+				<span>Level 10</span>
+			</div>
+			<div class="progress-bar-track">
+				<div class="progress-bar-fill"></div>
+				<div class="player-elo-marker" title="${
+					playerElo !== null && !isNaN(playerElo)
+						? playerElo + ' ELO'
+						: 'No ELO'
+				}"></div>
+			</div>
+			<div class="level-markers"></div>
+		`;
 
 		const progressBarFill = section.querySelector('.progress-bar-fill');
 		progressBarFill.style.background =
@@ -680,9 +680,9 @@ document.addEventListener('DOMContentLoaded', () => {
 				range.max === Infinity ? `${range.min}+` : `${range.min} - ${range.max}`;
 			marker.title = `Level ${range.level}: ${rangeText} ELO`;
 			marker.innerHTML = `
-                <img src="static/level${range.level}.svg" class="level-icon-img" alt="Level ${range.level}">
-                <div class="level-elo-range">${rangeText}</div>
-            `;
+				<img src="static/level${range.level}.svg" class="level-icon-img" alt="Level ${range.level}">
+				<div class="level-elo-range">${rangeText}</div>
+			`;
 			markersContainer.appendChild(marker);
 		});
 
@@ -774,15 +774,15 @@ document.addEventListener('DOMContentLoaded', () => {
 			.forEach((match) => {
 				const mapName = match.details?.mapName.replace('de_', '') || 'unknown';
 				timelineHTML += `
-                <a href="https://www.faceit.com/en/cs2/room/${match.matchId}"
-                   class="match-point-link"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   title="View match ${match.matchId} on FACEIT">
-                    <img src="static/maps/icons/${mapName}_icon.webp" class="match-point-icon" title="${mapName}" onerror="this.onerror=null;this.src='static/maps/icons/unknown_icon.webp';">
-                    <div class="match-point-dot ${match.result.toLowerCase()}"></div>
-                </a>
-            `;
+					<a href="https://www.faceit.com/en/cs2/room/${match.matchId}"
+					   class="match-point-link"
+					   target="_blank"
+					   rel="noopener noreferrer"
+					   title="View match ${match.matchId} on FACEIT">
+						<img src="static/maps/icons/${mapName}_icon.webp" class="match-point-icon" title="${mapName}" onerror="this.onerror=null;this.src='static/maps/icons/unknown_icon.webp';">
+						<div class="match-point-dot ${match.result.toLowerCase()}"></div>
+					</a>
+				`;
 			});
 
 		timeline.innerHTML = timelineHTML;
@@ -790,7 +790,6 @@ document.addEventListener('DOMContentLoaded', () => {
 		return container;
 	}
 
-	// --- MODIFIED: Added new classes for centering ---
 	function renderNewStats(statsData, mapData, historyData, recentPerformanceData) {
 		const fragment = document.createDocumentFragment();
 		const container = document.createElement('div');
@@ -804,7 +803,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		const total1v2Wins = formatNumber(safeStat(statsData['Total 1v2 Wins'], 0));
 		const totalKills = formatNumber(safeStat(recentPerformanceData.total_kills, 0));
 		const totalDeaths = formatNumber(safeStat(recentPerformanceData.total_deaths, 0));
-        const totalEntryCount = formatNumber(safeStat(recentPerformanceData.total_entry_count, 0));
+		const totalEntryCount = formatNumber(safeStat(recentPerformanceData.total_entry_count, 0));
 
 		const recentResultsHTML = historyData
 			.slice(0, 5)
@@ -823,86 +822,85 @@ document.addEventListener('DOMContentLoaded', () => {
 			mapData.slice(0, 5).forEach((map) => {
 				const barWidth = maxMatches > 0 ? (map.matches / maxMatches) * 100 : 0;
 				mapStatsHTML += `
-                    <div class="map-list-item">
-                        <div class="map-list-info">
-                            <img src="static/maps/icons/${map.name}_icon.webp" alt="${map.name}" class="map-list-icon">
-                            <span class="map-list-name">${map.name}</span>
-                        </div>
-                        <div class="map-list-bar-container">
-                            <div class="map-list-bar-fill" style="width: ${barWidth}%;"></div>
-                        </div>
-                        <span class="map-list-matches">${map.matches}</span>
-                    </div>
-                `;
+					<div class="map-list-item">
+						<div class="map-list-info">
+							<img src="static/maps/icons/${map.name}_icon.webp" alt="${map.name}" class="map-list-icon">
+							<span class="map-list-name">${map.name}</span>
+						</div>
+						<div class="map-list-bar-container">
+							<div class="map-list-bar-fill" style="width: ${barWidth}%;"></div>
+						</div>
+						<span class="map-list-matches">${map.matches}</span>
+					</div>
+				`;
 			});
 		} else {
 			mapStatsHTML =
 				'<p style="color: #718096; font-size: 0.9rem; text-align: center; padding-top: 1rem;">No map data available.</p>';
 		}
 
-		// --- MODIFICATION: Added 'stats-card-centered' and 'map-stats-card' classes ---
 		container.innerHTML = `
-            <div class="stats-row">
-                <div class="stats-card stats-card-centered">
-                    <h3 class="stats-card-title">Performance</h3>
-                    <div class="stat-group">
-                        <p class="stat-main recent-wl-string">${recentResultsHTML || 'N/A'}</p>
-                    </div>
-                     <div class="stat-group">
-                        <p class="stat-main">${formatNumber(matches)}</p>
-                        <p class="stat-sub">Matches</p>
-                    </div>
-                    <div class="stat-group">
-                        <p class="stat-main" style="font-size: 1.7rem;">
-                           W: ${wins}&nbsp;&nbsp;&nbsp;L: ${losses}
-                        </p>
-                        <p class="stat-sub">Longest Streak: ${longestStreak}</p>
-                    </div>
-                </div>
-                <div class="stats-card clutch-card">
-                    <h3 class="stats-card-title">Clutch Success</h3>
-                    <div class="chart-container-wrapper">
-                        <div class="chart-container">
-                            <p class="chart-heading">1v1</p>
-                            <div class="chart-canvas-wrapper">
-                                <canvas id="clutchChart1v1"></canvas>
-                            </div>
-							<p class="chart-total-wins">${total1v1Wins} Wins</p>
-                        </div>
-                        <div class="chart-container">
-                             <p class="chart-heading">1v2</p>
-                             <div class="chart-canvas-wrapper">
-                                <canvas id="clutchChart1v2"></canvas>
-                             </div>
-							 <p class="chart-total-wins">${total1v2Wins} Wins</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="stats-row">
-                <div class="stats-card stats-card-centered">
-                    <h3 class="stats-card-title">Overall Stats (Recent 50)</h3>
-                     <div class="stat-group">
-                        <p class="stat-main">${totalKills}</p>
-                        <p class="stat-sub">Total Kills</p>
-                    </div>
+			<div class="stats-row">
+				<div class="stats-card stats-card-centered">
+					<h3 class="stats-card-title">Performance</h3>
 					<div class="stat-group">
-                        <p class="stat-main">${totalDeaths}</p>
-                        <p class="stat-sub">Total Deaths</p>
-                    </div>
-                    <div class="stat-group">
-                        <p class="stat-main">${totalEntryCount}</p>
-                        <p class="stat-sub">Total Entry Count</p>
-                    </div>
-                </div>
-                <div class="stats-card map-stats-card">
-                    <h3 class="stats-card-title">Most Played Maps</h3>
-                    <div class="map-stats-list">
-                        ${mapStatsHTML}
-                    </div>
-                </div>
-            </div>
-        `;
+						<p class="stat-main recent-wl-string">${recentResultsHTML || 'N/A'}</p>
+					</div>
+					 <div class="stat-group">
+						<p class="stat-main">${formatNumber(matches)}</p>
+						<p class="stat-sub">Matches</p>
+					</div>
+					<div class="stat-group">
+						<p class="stat-main" style="font-size: 1.7rem;">
+							W: ${wins}&nbsp;&nbsp;&nbsp;L: ${losses}
+						</p>
+						<p class="stat-sub">Longest Streak: ${longestStreak}</p>
+					</div>
+				</div>
+				<div class="stats-card clutch-card">
+					<h3 class="stats-card-title">Clutch Success</h3>
+					<div class="chart-container-wrapper">
+						<div class="chart-container">
+							<p class="chart-heading">1v1</p>
+							<div class="chart-canvas-wrapper">
+								<canvas id="clutchChart1v1"></canvas>
+							</div>
+							<p class="chart-total-wins">${total1v1Wins} Wins</p>
+						</div>
+						<div class="chart-container">
+							 <p class="chart-heading">1v2</p>
+							 <div class="chart-canvas-wrapper">
+								<canvas id="clutchChart1v2"></canvas>
+							 </div>
+							 <p class="chart-total-wins">${total1v2Wins} Wins</p>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="stats-row">
+				<div class="stats-card stats-card-centered">
+					<h3 class="stats-card-title">Overall Stats (Recent 50)</h3>
+					 <div class="stat-group">
+						<p class="stat-main">${totalKills}</p>
+						<p class="stat-sub">Total Kills</p>
+					</div>
+					<div class="stat-group">
+						<p class="stat-main">${totalDeaths}</p>
+						<p class="stat-sub">Total Deaths</p>
+					</div>
+					<div class="stat-group">
+						<p class="stat-main">${totalEntryCount}</p>
+						<p class="stat-sub">Total Entry Count</p>
+					</div>
+				</div>
+				<div class="stats-card map-stats-card">
+					<h3 class="stats-card-title">Most Played Maps</h3>
+					<div class="map-stats-list">
+						${mapStatsHTML}
+					</div>
+				</div>
+			</div>
+		`;
 
 		fragment.appendChild(container);
 		return fragment;
@@ -965,41 +963,41 @@ document.addEventListener('DOMContentLoaded', () => {
 				: '';
 
 			matchRow.innerHTML = `
-                <div class="match-content">
-                    <div class="match-header">
-                        <div class="match-result-group">
-                            <span class="match-result">${match.result}</span>
-                            <span class="elo-change">${eloChange}</span>
-                        </div>
-                        <div class="match-meta">
-                            <a href="https://www.faceit.com/en/cs2/room/${
-															match.matchId
-														}" class="matchroom-link" target="_blank" rel="noopener noreferrer" title="View on FACEIT" onclick="event.stopPropagation()">
-                                <img src="static/faceit.svg" class="matchroom-icon" alt="Faceit Icon">
-                                Matchroom
-                            </a>
-                            <span class="match-date">${formattedDate}</span>
-                        </div>
-                    </div>
-                    <div class="match-body">
-                        <div class="map-info">
-                            <img src="static/maps/${mapImageName}.png" alt="${
+				<div class="match-content">
+					<div class="match-header">
+						<div class="match-result-group">
+							<span class="match-result">${match.result}</span>
+							<span class="elo-change">${eloChange}</span>
+						</div>
+						<div class="match-meta">
+							<a href="https://www.faceit.com/en/cs2/room/${
+								match.matchId
+							}" class="matchroom-link" target="_blank" rel="noopener noreferrer" title="View on FACEIT" onclick="event.stopPropagation()">
+								<img src="static/faceit.svg" class="matchroom-icon" alt="Faceit Icon">
+								Matchroom
+							</a>
+							<span class="match-date">${formattedDate}</span>
+						</div>
+					</div>
+					<div class="match-body">
+						<div class="map-info">
+							<img src="static/maps/${mapImageName}.png" alt="${
 				details.mapName
 			}" class="map-image" onerror="this.onerror=null;this.src='static/maps/unknown.png';">
-                            <span class="map-name-detail">${details.mapName}</span>
-                        </div>
-                        <div class="player-perf">
-                            <div class="perf-item">
-                                <span class="perf-title">K - A - D</span>
-                                <span class="perf-value">${details.kills} - ${
+							<span class="map-name-detail">${details.mapName}</span>
+						</div>
+						<div class="player-perf">
+							<div class="perf-item">
+								<span class="perf-title">K - A - D</span>
+								<span class="perf-value">${details.kills} - ${
 				details.assists
 			} - ${details.deaths}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="scoreboard-container"></div>
-            `;
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="scoreboard-container"></div>
+			`;
 			listContainer.appendChild(matchRow);
 			matchRow.addEventListener('click', handleMatchClick);
 
@@ -1076,50 +1074,50 @@ document.addEventListener('DOMContentLoaded', () => {
 						player.playerId === mainPlayerId ? 'is-main-player' : '';
 
 					return `
-                        <tr class="${isMainPlayerClass}">
-                            <td class="player-cell">
-                                <img src="static/level${player.level}.svg" class="level-icon-sm" alt="Lvl ${player.level}">
-                                <a class="scoreboard-player-link" data-nickname="${player.nickname}">${player.nickname}</a>
-                            </td>
-                            <td>${stat(player.kills, isTop.kills)}</td>
-                            <td>${stat(player.assists, isTop.assists)}</td>
-                            <td>${player.deaths}</td>
-                            <td>${stat(player.kdRatio.toFixed(2), isTop.kd)}</td>
-                            <td>${stat(player.krRatio.toFixed(2), isTop.kr)}</td>
-                            <td>${stat(player.hsPercentage + '%', isTop.hs)}</td>
-                            <td>${stat(player.mvps, isTop.mvps)}</td>
-                            <td>${stat(
-															parseFloat(player.adr || 0).toFixed(1),
-															isTop.adr
-														)}</td>
-                        </tr>
-                    `;
+						<tr class="${isMainPlayerClass}">
+							<td class="player-cell">
+								<img src="static/level${player.level}.svg" class="level-icon-sm" alt="Lvl ${player.level}">
+								<a class="scoreboard-player-link" data-nickname="${player.nickname}">${player.nickname}</a>
+							</td>
+							<td>${stat(player.kills, isTop.kills)}</td>
+							<td>${stat(player.assists, isTop.assists)}</td>
+							<td>${player.deaths}</td>
+							<td>${stat(player.kdRatio.toFixed(2), isTop.kd)}</td>
+							<td>${stat(player.krRatio.toFixed(2), isTop.kr)}</td>
+							<td>${stat(player.hsPercentage + '%', isTop.hs)}</td>
+							<td>${stat(player.mvps, isTop.mvps)}</td>
+							<td>${stat(
+								parseFloat(player.adr || 0).toFixed(1),
+								isTop.adr
+							)}</td>
+						</tr>
+					`;
 				})
 				.join('');
 
 			scoreboardHTML += `
-                <div class="team-section ${team.result.toLowerCase()}">
-                    <div class="team-score-info">
-                        <div class="team-name-big">${team.name}</div>
-                        <div class="team-final-score">${team.score}</div>
-                        <div class="team-half-scores">
-                            <span>${team.firstHalf}</span>
-                            <span class="half-divider">/</span>
-                            <span>${team.secondHalf}</span>
-                        </div>
-                    </div>
-                    <div class="team-player-table">
-                        <table class="scoreboard-table">
-                            <thead>
-                                <tr>
-                                    <th>Player</th><th>K</th><th>A</th><th>D</th><th>K/D</th><th>K/R</th><th>HS%</th><th>MVPs</th><th>ADR</th>
-                                </tr>
-                            </thead>
-                            <tbody>${tableRows}</tbody>
-                        </table>
-                    </div>
-                </div>
-            `;
+				<div class="team-section ${team.result.toLowerCase()}">
+					<div class="team-score-info">
+						<div class="team-name-big">${team.name}</div>
+						<div class="team-final-score">${team.score}</div>
+						<div class="team-half-scores">
+							<span>${team.firstHalf}</span>
+							<span class="half-divider">/</span>
+							<span>${team.secondHalf}</span>
+						</div>
+					</div>
+					<div class="team-player-table">
+						<table class="scoreboard-table">
+							<thead>
+								<tr>
+									<th>Player</th><th>K</th><th>A</th><th>D</th><th>K/D</th><th>K/R</th><th>HS%</th><th>MVPs</th><th>ADR</th>
+								</tr>
+							</thead>
+							<tbody>${tableRows}</tbody>
+						</table>
+					</div>
+				</div>
+			`;
 		});
 		container.innerHTML = scoreboardHTML;
 
@@ -1155,45 +1153,51 @@ document.addEventListener('DOMContentLoaded', () => {
 	async function initializeMatchHistory(playerId, placeholder, initialMatches) {
 		const historySection = document.createElement('div');
 		historySection.className = 'match-history-section';
-		historySection.dataset.offset = 10;
+		// Start the next fetch offset at 5, since we're showing 5 initially.
+		historySection.dataset.offset = 5;
 		historySection.dataset.playerId = playerId;
-
+	
 		const historyTitle = document.createElement('h2');
 		historyTitle.className = 'match-history-title';
 		historyTitle.textContent = 'Match History';
 		historySection.appendChild(historyTitle);
-
+	
 		const listContainer = document.createElement('div');
 		listContainer.className = 'match-list';
 		historySection.appendChild(listContainer);
-
+	
 		if (!initialMatches || initialMatches.length === 0) {
 			historySection.innerHTML += `<p style="text-align:center;color:#a0aec0;margin-top:1rem;">No recent CS2 matches found.</p>`;
 			placeholder.replaceWith(historySection);
 			return;
 		}
-
-		renderMatches(initialMatches, listContainer);
-
+	
+		// Only render the first 5 matches from the initial data load.
+		const matchesToRenderInitially = initialMatches.slice(0, 5);
+		renderMatches(matchesToRenderInitially, listContainer);
+	
+		// Show the "Show More" button if the initial fetch got the full 10 matches,
+		// which implies there are more matches to load from the server.
 		if (initialMatches.length === 10) {
 			const showMoreBtn = document.createElement('button');
 			showMoreBtn.className = 'show-more-btn';
 			showMoreBtn.textContent = 'Show More';
 			historySection.appendChild(showMoreBtn);
-
+	
 			showMoreBtn.addEventListener('click', async () => {
 				showMoreBtn.disabled = true;
 				showMoreBtn.innerHTML = `<span class="button-spinner" aria-label="Loading more matches"></span> Loading...`;
-
+	
 				try {
 					const currentOffset = parseInt(historySection.dataset.offset, 10);
-					const limit = 10;
+					// Load the next 5 matches.
+					const limit = 5;
 					const nextBatch = await fetchMatchBatch(playerId, currentOffset, limit);
 					renderMatches(nextBatch, listContainer);
-
+	
 					const newOffset = currentOffset + nextBatch.length;
 					historySection.dataset.offset = newOffset;
-
+	
 					if (nextBatch.length < limit) {
 						showMoreBtn.remove();
 					} else {
@@ -1206,7 +1210,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				}
 			});
 		}
-
+	
 		placeholder.replaceWith(historySection);
 	}
 
@@ -1215,15 +1219,15 @@ document.addEventListener('DOMContentLoaded', () => {
 		suggestionsHTML += suggestions
 			.map(
 				(player) => `
-            <a href="#" class="suggestion-link" data-nickname="${player.nickname}">
-                <img src="static/level${
-									player.level || 0
-								}.svg" class="suggestion-level-icon" alt="Level ${
+					<a href="#" class="suggestion-link" data-nickname="${player.nickname}">
+						<img src="static/level${
+							player.level || 0
+						}.svg" class="suggestion-level-icon" alt="Level ${
 					player.level || 0
 				}">
-                ${player.nickname}
-            </a>
-        `
+						${player.nickname}
+					</a>
+				`
 			)
 			.join(', ');
 
@@ -1272,18 +1276,18 @@ document.addEventListener('DOMContentLoaded', () => {
 			const statsData = await statsResponse.json();
 
 			const [
-                mapStatsResponse, 
-                historyResponse, 
-                recentPerformanceResponse
-            ] = await Promise.all([
+				mapStatsResponse,
+				historyResponse,
+				recentPerformanceResponse
+			] = await Promise.all([
 				fetch(`${API_BASE_URL}/player/${statsData.player_id}/stats/maps`),
 				fetch(`${API_BASE_URL}/player/${statsData.player_id}/history/matches?offset=0&limit=10`),
-                fetch(`${API_BASE_URL}/player/${statsData.player_id}/recent-performance-stats`)
+				fetch(`${API_BASE_URL}/player/${statsData.player_id}/recent-performance-stats`)
 			]);
 
 			const mapData = mapStatsResponse.ok ? await mapStatsResponse.json() : [];
 			const historyData = historyResponse.ok ? await historyResponse.json() : [];
-            const recentPerformanceData = recentPerformanceResponse.ok ? await recentPerformanceResponse.json() : { total_kills: 0, total_deaths: 0, total_entry_count: 0 };
+			const recentPerformanceData = recentPerformanceResponse.ok ? await recentPerformanceResponse.json() : { total_kills: 0, total_deaths: 0, total_entry_count: 0 };
 
 
 			playerOutput.innerHTML = '';
@@ -1390,18 +1394,18 @@ document.addEventListener('DOMContentLoaded', () => {
 				const item = document.createElement('div');
 				item.className = 'stat-item';
 				item.innerHTML = `
-                    <div class="stat-title">
-                        <img src="${
-													index === 0
-														? 'static/crosshair.png'
-														: index === 1
-														? 'static/headshot.png'
-														: 'static/trophy2.png'
-												}" alt="${stat.title}" class="stat-icon">
-                        ${stat.title}
-                    </div>
-                    <div class="stat-value">${stat.value}</div>
-                `;
+					<div class="stat-title">
+						<img src="${
+							index === 0
+								? 'static/crosshair.png'
+								: index === 1
+								? 'static/headshot.png'
+								: 'static/trophy2.png'
+						}" alt="${stat.title}" class="stat-icon">
+						${stat.title}
+					</div>
+					<div class="stat-value">${stat.value}</div>
+				`;
 				statsContainer.appendChild(item);
 			});
 
