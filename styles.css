@@ -84,7 +84,6 @@ body.results-shown #main-header,
 	opacity: 1;
 }
 
-/* --- MODIFIED: Removed layout transitions to stop sliding --- */
 .container {
 	position: relative;
 	z-index: 1;
@@ -96,7 +95,6 @@ body.results-shown #main-header,
 	text-align: center;
 }
 
-/* --- MODIFIED: Removed layout transitions to stop sliding --- */
 .initial-view-container {
 	display: flex;
 	flex-direction: column;
@@ -196,7 +194,6 @@ body.results-shown.leaderboard-active .initial-view-container {
 	justify-content: center;
 }
 
-/* --- MODIFIED: Removed margin-top transition to stop sliding --- */
 .search-box {
 	background: #1a1a1a;
 	border: 1px solid #2e2e2e;
@@ -1091,7 +1088,7 @@ footer {
 	z-index: 1;
 	position: relative;
 	margin-top: auto;
-    margin-bottom: 20px;
+	margin-bottom: 20px;
 }
 footer a {
 	color: #a0aec0;
@@ -1190,6 +1187,12 @@ footer a {
 	gap: 1.2rem;
 	justify-content: flex-start;
 }
+
+/* MODIFIED: Add rule to make map stats card wider */
+.map-stats-card {
+	flex-grow: 2;
+}
+
 
 .stats-card.clutch-card {
 	padding-bottom: 0.5rem;
