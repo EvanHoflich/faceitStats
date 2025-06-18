@@ -1188,7 +1188,6 @@ footer a {
 	justify-content: flex-start;
 }
 
-/* MODIFIED: Add rule to make map stats card wider */
 .map-stats-card {
 	flex-grow: 2;
 }
@@ -1208,6 +1207,10 @@ footer a {
 	text-align: left;
 	border-bottom: 1px solid #2a2d37;
 	padding-bottom: 0.75rem;
+}
+
+.overall-stats-card .stats-card-title {
+	text-align: center;
 }
 
 .stat-group {
@@ -1435,6 +1438,37 @@ footer a {
 
 .match-point-score {
 	display: none;
+}
+
+/* MODIFIED: Changed layout for the summary card */
+.overall-stats-card {
+	gap: 1rem;
+	padding: 1.25rem 0.5rem;
+	justify-content: space-around;
+}
+
+.summary-stats-container {
+	display: flex;
+	flex-direction: column;
+	gap: 1.5rem;
+	padding-left: 2.5rem;
+}
+
+.stat-group-with-icon {
+	display: flex;
+	align-items: center;
+	gap: 1.25rem;
+}
+
+.summary-stat-icon {
+	width: 36px;
+	height: 36px;
+	filter: invert(70%);
+	flex-shrink: 0;
+}
+
+.stat-text-block {
+	text-align: left;
 }
 
 @media (max-width: 1000px) {
