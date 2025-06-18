@@ -839,7 +839,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				'<p style="color: #718096; font-size: 0.9rem; text-align: center; padding-top: 1rem;">No map data available.</p>';
 		}
 
-		// MODIFIED: Added 'overall-stats-card' class and changed title
+		// MODIFIED: Added a wrapper div '.summary-stats-container'
 		container.innerHTML = `
 			<div class="stats-row">
 				<div class="stats-card stats-card-centered">
@@ -879,19 +879,30 @@ document.addEventListener('DOMContentLoaded', () => {
 				</div>
 			</div>
 			<div class="stats-row">
-				<div class="stats-card stats-card-centered overall-stats-card">
-					<h3 class="stats-card-title">Overall Stats (Recent 100)</h3>
-					 <div class="stat-group">
-						<p class="stat-main">${totalKills}</p>
-						<p class="stat-sub">Total Kills</p>
-					</div>
-					<div class="stat-group">
-						<p class="stat-main">${totalDeaths}</p>
-						<p class="stat-sub">Total Deaths</p>
-					</div>
-					<div class="stat-group">
-						<p class="stat-main">${totalEntryCount}</p>
-						<p class="stat-sub">Total Entry Count</p>
+				<div class="stats-card overall-stats-card">
+					<h3 class="stats-card-title">100-Match Summary</h3>
+					<div class="summary-stats-container">
+						<div class="stat-group-with-icon">
+							<img src="static/gun.png" class="summary-stat-icon" alt="Kills">
+							<div class="stat-text-block">
+								<p class="stat-main">${totalKills}</p>
+								<p class="stat-sub">Total Kills</p>
+							</div>
+						</div>
+						<div class="stat-group-with-icon">
+							<img src="static/skull.png" class="summary-stat-icon" alt="Deaths">
+							<div class="stat-text-block">
+								<p class="stat-main">${totalDeaths}</p>
+								<p class="stat-sub">Total Deaths</p>
+							</div>
+						</div>
+						<div class="stat-group-with-icon">
+							<img src="static/right.png" class="summary-stat-icon" alt="Entry Frags">
+							<div class="stat-text-block">
+								<p class="stat-main">${totalEntryCount}</p>
+								<p class="stat-sub">Total Entry Frags</p>
+							</div>
+						</div>
 					</div>
 				</div>
 				<div class="stats-card map-stats-card">
