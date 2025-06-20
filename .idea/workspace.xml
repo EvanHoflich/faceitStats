@@ -5,8 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="fb766f24-739d-4e17-85d0-e2d28fe3106b" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/cron.log" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/faceit_api.py" beforeDir="false" afterPath="$PROJECT_DIR$/faceit_api.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -83,7 +82,7 @@
       <workItem from="1749029016391" duration="6290000" />
       <workItem from="1749328988461" duration="6652000" />
       <workItem from="1749412291294" duration="22479000" />
-      <workItem from="1749623873560" duration="70886000" />
+      <workItem from="1749623873560" duration="71139000" />
     </task>
     <servers />
   </component>
