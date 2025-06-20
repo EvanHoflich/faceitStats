@@ -1,0 +1,382 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="fb766f24-739d-4e17-85d0-e2d28fe3106b" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/../$RECYCLE.BIN/$I0W2L09.cmd" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../$RECYCLE.BIN/$IJPYMUU.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../$RECYCLE.BIN/$R0W2L09.cmd" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../$RECYCLE.BIN/$RJPYMUU.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../$RECYCLE.BIN/desktop.ini" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../.gitignore" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../.localized" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/.gitignore" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/FaceitTracker.iml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/Project_Default.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/profiles_settings.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/Icon_headshot.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/faceit.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/faze.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ad.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ae.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/af.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ag.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ai.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/al.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/am.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ao.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/aq.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ar.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/as.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/at.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/au.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/aw.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ax.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/az.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ba.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/bb.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/bd.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/be.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/bf.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/bg.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/bh.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/bi.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/bj.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/bl.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/bm.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/bn.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/bo.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/bq.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/br.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/bs.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/bt.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/bv.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/bw.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/by.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/bz.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ca.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/cc.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/cd.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/cf.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/cg.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ch.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ci.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ck.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/cl.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/cm.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/cn.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/co.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/cr.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/cu.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/cv.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/cw.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/cx.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/cy.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/cz.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/de.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/dj.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/dk.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/dm.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/do.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/dz.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ec.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ee.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/eg.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/eh.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/er.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/es.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/et.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/fi.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/fj.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/fk.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/fm.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/fo.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/fr.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ga.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/gb-eng.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/gb-nir.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/gb-sct.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/gb-wls.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/gb.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/gd.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ge.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/gf.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/gg.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/gh.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/gi.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/gl.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/gm.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/gn.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/gp.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/gq.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/gr.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/gs.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/gt.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/gu.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/gw.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/gy.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/hk.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/hm.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/hn.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/hr.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ht.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/hu.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/id.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ie.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/il.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/im.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/in.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/io.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/iq.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ir.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/is.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/it.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/je.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/jm.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/jo.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/jp.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ke.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/kg.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/kh.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ki.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/km.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/kn.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/kp.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/kr.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/kw.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ky.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/kz.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/la.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/lb.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/lc.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/li.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/lk.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/lr.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ls.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/lt.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/lu.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/lv.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ly.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ma.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/mc.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/md.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/me.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/mf.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/mg.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/mh.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/mk.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ml.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/mm.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/mn.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/mo.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/mp.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/mq.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/mr.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ms.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/mt.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/mu.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/mv.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/mw.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/mx.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/my.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/mz.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/na.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/nc.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ne.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/nf.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ng.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ni.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/nl.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/no.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/np.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/nr.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/nu.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/nz.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/om.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/pa.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/pe.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/pf.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/pg.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ph.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/pk.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/pl.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/pm.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/pn.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/pr.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ps.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/pt.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/pw.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/py.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/qa.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/re.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ro.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/rs.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ru.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/rw.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/sa.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/sb.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/sc.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/sd.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/se.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/sg.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/sh.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/si.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/sj.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/sk.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/sl.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/sm.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/sn.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/so.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/sr.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ss.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/st.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/sv.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/sx.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/sy.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/sz.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/tc.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/td.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/tf.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/tg.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/th.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/tj.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/tk.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/tl.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/tm.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/tn.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/to.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/tr.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/tt.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/tv.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/tw.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/tz.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ua.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ug.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/um.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/us.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/uy.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/uz.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/va.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/vc.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ve.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/vg.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/vi.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/vn.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/vu.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/wf.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ws.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/xk.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/ye.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/yt.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/za.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/zm.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/flags/zw.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/g2.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/gun.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/headshot.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/maps/ancient.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/maps/anubis.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/maps/dust2.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/maps/icons/ancient_icon.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/maps/icons/anubis_icon.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/maps/icons/dust2_icon.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/maps/icons/inferno_icon.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/maps/icons/mirage_icon.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/maps/icons/nuke_icon.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/maps/icons/train_icon.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/maps/icons/vertigo_icon.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/maps/inferno.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/maps/italy.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/maps/mills.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/maps/mirage.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/maps/nuke.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/maps/office.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/maps/overpass.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/maps/thera.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/maps/train.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/maps/vertigo.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/mouz.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/navi.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/right.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/skull.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/spirit.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/steam.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/trophy.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/trophy2.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/user.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/vitality.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../desktop.ini" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Python Script" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
+  </component>
+  <component name="MarkdownSettingsMigration">
+    <option name="stateVersion" value="1" />
+  </component>
+  <component name="ProjectId" id="2y2O50K4TEhXzqCrteN0iXuN4RM" />
+  <component name="ProjectLevelVcsManager">
+    <ConfirmationsSetting value="2" id="Add" />
+  </component>
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ASKED_ADD_EXTERNAL_FILES&quot;: &quot;true&quot;,
+    &quot;ASKED_SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.OpenProjectViewOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;WebServerToolWindowFactoryState&quot;: &quot;false&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  }
+}</component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="fb766f24-739d-4e17-85d0-e2d28fe3106b" name="Changes" comment="" />
+      <created>1749029014543</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1749029014543</updated>
+      <workItem from="1749029016391" duration="6290000" />
+      <workItem from="1749328988461" duration="6652000" />
+      <workItem from="1749412291294" duration="22479000" />
+      <workItem from="1749623873560" duration="69254000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <option name="ADD_EXTERNAL_FILES_SILENTLY" value="true" />
+  </component>
+  <component name="com.intellij.coverage.CoverageDataManagerImpl">
+    <SUITE FILE_PATH="coverage/FaceitTracker$top100.coverage" NAME="top100 Coverage Results" MODIFIED="1750152807089" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
+    <SUITE FILE_PATH="coverage/FaceitTracker$printdebug.coverage" NAME="printdebug Coverage Results" MODIFIED="1749029430458" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
+    <SUITE FILE_PATH="coverage/FaceitTracker$allstats.coverage" NAME="allstats Coverage Results" MODIFIED="1750396709144" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
+  </component>
+</project>
