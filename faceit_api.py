@@ -43,12 +43,10 @@ BASE_URL = "https://open.faceit.com/data/v4"
 HEADERS = {"Authorization": f"Bearer {API_KEY}"}
 API_TIMEOUT = 10
 
-# MODIFIED: Use the persistent disk path for cache files on Render
 CACHE_DIR = "/var/data/cache"
 CACHE_FILENAME = os.path.join(CACHE_DIR, "leaderboard_cache.json")
 WEEKLY_CACHE_FILENAME = os.path.join(CACHE_DIR, "weekly_leaderboard_cache.json")
 
-# MODIFIED: Ensure the cache directory exists when the app starts
 os.makedirs(CACHE_DIR, exist_ok=True)
 
 match_cache = TTLCache(maxsize=2048, ttl=43200)
@@ -338,3 +336,11 @@ def suggest_players(nickname: str, request: Request, limit: int = 3):
         return suggestions
     except (requests.RequestException, Exception):
         return []
+
+# MODIFIED: Add a new, simple endpoint for health checks
+@app.get("/health")
+def health_check():
+    """
+    A simple endpoint that Render can use to check if the service is alive.
+    """
+    return {"status": "ok"}
