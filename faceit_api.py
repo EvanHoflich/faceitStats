@@ -110,7 +110,7 @@ def _get_player_stats_and_rank_parallel(player_id: str):
 @app.get("/")
 def read_root():
     return {"message": "Faceit Stats API is running!"}
-    
+
 @app.get("/stats/{nickname}")
 @limiter.limit("15/minute")
 def get_player(nickname: str, request: Request):
@@ -202,4 +202,69 @@ def get_player_match_history_with_details(player_id: str, request: Request, offs
         raise HTTPException(status_code=500, detail="Failed to process match history.")
 
 @app.get("/matches/{match_id}/scoreboard")
-@limiter.limit("15/minute
+@limiter.limit("15/minute")
+def get_match_scoreboard(match_id: str, request: Request):
+    try:
+        stats_url = f"{BASE_URL}/matches/{match_id}/stats"
+        stats_resp = requests.get(stats_url, headers=HEADERS, timeout=API_TIMEOUT)
+        stats_resp.raise_for_status()
+        stats_data = stats_resp.json().get("rounds", [{}])[0]
+        response = {"teams": []}
+        all_players_from_match = [p for team in stats_data.get("teams", []) for p in team.get("players", [])]
+        player_ids = [p.get("player_id") for p in all_players_from_match]
+        with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
+            levels = list(executor.map(get_player_level, player_ids))
+        player_levels_map = dict(zip(player_ids, levels))
+        sorted_teams = sorted(stats_data.get("teams", []), key=lambda t: int(t.get("team_stats", {}).get("Team Win", 0)), reverse=True)
+        for team_data in sorted_teams:
+            team_stats_raw = team_data.get("team_stats", {})
+            team_info = {"name": team_stats_raw.get("Team"), "score": int(team_stats_raw.get("Final Score", 0)),
+                         "result": "Win" if team_stats_raw.get("Team Win") == "1" else "Loss",
+                         "firstHalf": int(team_stats_raw.get("First Half Score", 0)),
+                         "secondHalf": int(team_stats_raw.get("Second Half Score", 0)), "players": []}
+            sorted_players = sorted(team_data.get("players", []), key=lambda p: int(p.get("player_stats", {}).get("Kills", 0)), reverse=True)
+            for player_data in sorted_players:
+                p_stats = player_data.get("player_stats", {})
+                player_id = player_data.get("player_id")
+                team_info["players"].append({"nickname": player_data.get("nickname"), "playerId": player_id,
+                                             "level": player_levels_map.get(player_id, 1),
+                                             "kills": int(p_stats.get("Kills", 0)), "assists": int(p_stats.get("Assists", 0)),
+                                             "deaths": int(p_stats.get("Deaths", 0)), "kdRatio": float(p_stats.get("K/D Ratio", 0)),
+                                             "krRatio": float(p_stats.get("K/R Ratio", 0)), "hsPercentage": int(p_stats.get("Headshots %", 0)),
+                                             "mvps": int(p_stats.get("MVPs", 0)), "adr": p_stats.get("ADR")})
+            response["teams"].append(team_info)
+        return response
+    except requests.exceptions.Timeout:
+        raise HTTPException(status_code=504, detail="Request for scoreboard to Faceit API timed out.")
+    except requests.RequestException as e:
+        raise HTTPException(status_code=e.response.status_code if e.response else 500, detail="Could not fetch scoreboard data.")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {e}")
+
+@app.get("/rankings/games/{game_id}/regions/{region}")
+@limiter.limit("15/minute")
+def get_game_rankings(request: Request, game_id: str, region: str, limit: int = 100, offset: int = 0):
+    return []
+
+@app.get("/suggest/players/{nickname}")
+@limiter.limit("15/minute")
+def suggest_players(nickname: str, request: Request, limit: int = 3):
+    try:
+        search_url = f"{BASE_URL}/search/players"
+        params = {"nickname": nickname, "game": "cs2", "limit": limit}
+        search_resp = requests.get(search_url, headers=HEADERS, params=params, timeout=API_TIMEOUT)
+        search_resp.raise_for_status()
+        search_data = search_resp.json()
+        suggestions = []
+        for player in search_data.get("items", []):
+            if player.get("games", {}).get("cs2"):
+                suggestions.append({"nickname": player.get("nickname"),
+                                    "level": player.get("games", {}).get("cs2", {}).get("skill_level", 0),
+                                    "avatar": player.get("avatar")})
+        return suggestions
+    except (requests.RequestException, Exception):
+        return []
+
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}
