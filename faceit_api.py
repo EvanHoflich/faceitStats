@@ -17,7 +17,6 @@ from slowapi.errors import RateLimitExceeded
 load_dotenv()
 
 # --- Rate Limiting Setup ---
-# The identifier is the IP address of the user making the request.
 limiter = Limiter(key_func=get_remote_address)
 
 app = FastAPI()
@@ -42,12 +41,16 @@ if not API_KEY:
 
 BASE_URL = "https://open.faceit.com/data/v4"
 HEADERS = {"Authorization": f"Bearer {API_KEY}"}
-API_TIMEOUT = 10  # Seconds to wait for Faceit API response
+API_TIMEOUT = 10
 
-CACHE_FILENAME = "leaderboard_cache.json"
-WEEKLY_CACHE_FILENAME = "weekly_leaderboard_cache.json"
+# MODIFIED: Use the persistent disk path for cache files on Render
+CACHE_DIR = "/var/data/cache"
+CACHE_FILENAME = os.path.join(CACHE_DIR, "leaderboard_cache.json")
+WEEKLY_CACHE_FILENAME = os.path.join(CACHE_DIR, "weekly_leaderboard_cache.json")
 
-# --- Caching Setup (Leaderboard caches removed, player caches remain) ---
+# MODIFIED: Ensure the cache directory exists when the app starts
+os.makedirs(CACHE_DIR, exist_ok=True)
+
 match_cache = TTLCache(maxsize=2048, ttl=43200)
 player_stats_cache = TTLCache(maxsize=512, ttl=300)
 
@@ -137,7 +140,6 @@ def get_player(nickname: str, request: Request):
         profile_resp.raise_for_status()
         profile = profile_resp.json()
 
-        # Robust check for player_id to prevent crashes
         player_id = profile.get("player_id")
         if not player_id:
             raise HTTPException(status_code=404, detail=f"Could not resolve player ID for '{nickname}'.")
@@ -146,7 +148,7 @@ def get_player(nickname: str, request: Request):
         lifetime = stats_data.get("lifetime", {})
         cs2_data = profile.get("games", {}).get("cs2", {})
         avatar = profile.get("avatar") or f"{str(request.base_url)}static/user.jpg"
-
+        
         return {
             "player_id": player_id, "nickname": profile.get("nickname"), "avatar": avatar,
             "country": profile.get("country"), "steam_id_64": profile.get("steam_id_64"),
@@ -203,8 +205,7 @@ def get_player_match_history_with_details(player_id: str, request: Request, offs
 
         processed_matches = []
         with concurrent.futures.ThreadPoolExecutor(max_workers=limit) as executor:
-            future_to_match = {executor.submit(_get_match_details_for_player, match.get("match_id"), player_id): match
-                               for
+            future_to_match = {executor.submit(_get_match_details_for_player, match.get("match_id"), player_id): match for
                                match in raw_matches}
             for future in concurrent.futures.as_completed(future_to_match):
                 match = future_to_match[future]
@@ -230,7 +231,7 @@ def get_player_match_history_with_details(player_id: str, request: Request, offs
         processed_matches.sort(key=lambda x: x["date"], reverse=True)
         return processed_matches
     except requests.exceptions.Timeout:
-        raise HTTPException(status_code=504, detail="Request to Faceit API timed out.")
+         raise HTTPException(status_code=504, detail="Request to Faceit API timed out.")
     except Exception:
         raise HTTPException(status_code=500, detail="Failed to process match history.")
 
@@ -285,10 +286,6 @@ def get_match_scoreboard(match_id: str, request: Request):
 @app.get("/rankings/games/{game_id}/regions/{region}")
 @limiter.limit("15/minute")
 def get_game_rankings(request: Request, game_id: str, region: str, limit: int = 100, offset: int = 0):
-    """
-    Serves the regional leaderboard by reading from the cache, calculating the
-    weekly change in real-time, and returning the result.
-    """
     try:
         with open(CACHE_FILENAME, 'r') as f:
             all_leaderboards = json.load(f)
