@@ -7,14 +7,17 @@ from datetime import datetime
 import pathlib
 import copy
 
-# Use absolute paths to make the script runnable from anywhere
-SCRIPT_DIR = pathlib.Path(__file__).parent.resolve()
-CACHE_FILENAME = SCRIPT_DIR / "leaderboard_cache.json"
-DOTENV_PATH = SCRIPT_DIR / ".env"
-WEEKLY_CACHE_FILENAME = SCRIPT_DIR / "weekly_leaderboard_cache.json"
+# MODIFIED: Define cache directory to be the persistent disk mount path
+CACHE_DIR = pathlib.Path("/var/data/cache")
+CACHE_FILENAME = CACHE_DIR / "leaderboard_cache.json"
+WEEKLY_CACHE_FILENAME = CACHE_DIR / "weekly_leaderboard_cache.json"
 
-# Load environment variables from the specific .env file path
+# The .env file will be handled by Render's Environment Variables, so this path is less critical
+DOTENV_PATH = pathlib.Path(__file__).parent.resolve() / ".env"
 load_dotenv(dotenv_path=DOTENV_PATH)
+
+# MODIFIED: Ensure the cache directory exists when the script runs
+CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
 # --- API Configuration ---
 API_KEY = os.getenv("FACEIT_API_KEY")
@@ -49,11 +52,9 @@ def _get_enriched_player_details(player_id: str):
         return {"wins": 0, "avatar": None, "steam_id_64": None}
 
 
-# MODIFIED: This function now makes multiple paginated calls to get the full 300 players.
 def _fetch_regional_leaderboard(region: str):
     """Fetches the top 300 players for a region by making multiple paginated calls."""
     all_players = []
-    # Faceit API limit is 100 per call. We need 3 calls to get 300 players.
     pages_to_fetch = LEADERBOARD_LIMIT // 100
 
     for i in range(pages_to_fetch):
@@ -65,12 +66,11 @@ def _fetch_regional_leaderboard(region: str):
             resp.raise_for_status()
             players_page = resp.json().get("items", [])
             all_players.extend(players_page)
-            # If a page returns less than 100 players, we've reached the end for that region.
             if len(players_page) < 100:
                 break
         except requests.RequestException as e:
             print(f"[{datetime.now()}] Could not fetch page {i + 1} for {region}: {e}")
-            break  # Stop if one page fails
+            break
     return all_players
 
 
@@ -85,7 +85,6 @@ def build_cache():
         print(f"[{datetime.now()}] Fetching raw leaderboard for {region}...")
         regional_players = _fetch_regional_leaderboard(region)
         for idx, player in enumerate(regional_players):
-            # The 'position' from the API is already correct for the region.
             player['original_region_position'] = player.get('position', idx + 1)
             player['region_code'] = region
 
