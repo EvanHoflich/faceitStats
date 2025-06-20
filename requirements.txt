@@ -1,7 +1,3 @@
 fastapi
 uvicorn
 gunicorn
-slowapi
-requests
-python-dotenv
-cachetools
