@@ -405,7 +405,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 			const level = safeStat(player.game_skill_level, 0);
 			const rankIconHTML = createRankIconHTML(player.position, player.original_region_position, player.region_code, isAllTabActive);
-			const steamLinkHTML = player.steam_id_64 ? `<a href="https://steamcommunity.com/profiles/${player.steam_id_64}" target="_blank" rel="noopener noreferrer" class="leaderboard-icon-link" title="View on Steam" onclick="event.stopPropagation()"><img src="static/steam.png" alt="Steam Profile"></a>` : '';
+			const steamLinkHTML = player.steam_id_64 ? `<a href="https://steamcommunity.com/profiles/${player.steam_id_64}" target="_blank" rel="noopener noreferrer" class="leaderboard-icon-link" title="View on Steam" onclick="event.stopPropagation()"><img src="static/steam.svg" alt="Steam Profile"></a>` : '';
 			
 			let weeklyChangeHTML = '<td>-</td>';
 			const change = player.weekly_change;
