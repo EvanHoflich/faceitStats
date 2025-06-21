@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			],
 		},
 	];
-	const API_BASE_URL = 'http://127.0.0.1:8000';
+	const API_BASE_URL = 'https://faceit-stats-api.onrender.com';
 	const INITIAL_DISPLAY_LIMIT = 100;
 
 	let resultsAreVisible = false;
