@@ -39,6 +39,11 @@ BASE_URL = "https://open.faceit.com/data/v4"
 HEADERS = {"Authorization": f"Bearer {API_KEY}"}
 API_TIMEOUT = 10
 
+# Pointing to the 'data' folder that is now in your Git repository
+CACHE_DIR = "data"
+CACHE_FILENAME = os.path.join(CACHE_DIR, "leaderboard_cache.json")
+WEEKLY_CACHE_FILENAME = os.path.join(CACHE_DIR, "weekly_leaderboard_cache.json")
+
 match_cache = TTLCache(maxsize=2048, ttl=43200)
 player_stats_cache = TTLCache(maxsize=512, ttl=300)
 
@@ -126,7 +131,6 @@ def get_player(nickname: str, request: Request):
         lifetime = stats_data.get("lifetime", {})
         cs2_data = profile.get("games", {}).get("cs2", {})
         avatar = profile.get("avatar") or f"{str(request.base_url)}static/user.jpg"
-        # This is the dictionary that was broken before. This version is complete.
         return {
             "player_id": player_id, "nickname": profile.get("nickname"), "avatar": avatar,
             "country": profile.get("country"), "steam_id_64": profile.get("steam_id_64"),
@@ -242,10 +246,41 @@ def get_match_scoreboard(match_id: str, request: Request):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {e}")
 
+# MODIFIED: This function now reads from the JSON files in your repository.
 @app.get("/rankings/games/{game_id}/regions/{region}")
 @limiter.limit("15/minute")
 def get_game_rankings(request: Request, game_id: str, region: str, limit: int = 100, offset: int = 0):
-    return []
+    try:
+        with open(CACHE_FILENAME, 'r') as f:
+            all_leaderboards = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        raise HTTPException(status_code=503, detail="Leaderboard data file not found or is invalid.")
+
+    lookup_key = "All" if region.lower() == "all" else region.upper()
+    current_region_data = all_leaderboards.get(lookup_key)
+
+    if not current_region_data:
+        raise HTTPException(status_code=404, detail=f"Region '{region}' not found in cache file.")
+
+    weekly_ranks = {}
+    try:
+        with open(WEEKLY_CACHE_FILENAME, 'r') as f:
+            weekly_cache_data = json.load(f)
+            weekly_players = weekly_cache_data.get(lookup_key, [])
+            weekly_ranks = {p['player_id']: p['position'] for p in weekly_players}
+    except (FileNotFoundError, json.JSONDecodeError):
+        # It's okay if the weekly snapshot doesn't exist, we just won't show the change.
+        pass
+
+    for player in current_region_data:
+        last_pos = weekly_ranks.get(player['player_id'])
+        current_pos = player['position']
+        if last_pos is not None:
+            player['weekly_change'] = last_pos - current_pos
+        else:
+            player['weekly_change'] = None
+
+    return current_region_data[offset: offset + limit]
 
 @app.get("/suggest/players/{nickname}")
 @limiter.limit("15/minute")
