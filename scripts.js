@@ -1,4 +1,19 @@
 document.addEventListener('DOMContentLoaded', () => {
+	// --- Responsive Header Logic ---
+	const headerTitles = document.querySelectorAll('.header-title');
+
+	function updateHeaderTitles() {
+		const newTitle = window.innerWidth <= 730 ? 'FS.gg' : 'FaceitStats.gg';
+		headerTitles.forEach(title => {
+			if (title.parentElement.parentElement.id === 'main-header') {
+				title.textContent = newTitle;
+			}
+		});
+	}
+
+	updateHeaderTitles();
+	window.addEventListener('resize', updateHeaderTitles);
+
 	// --- Particle.js Configuration ---
 	tsParticles.load('tsparticles', {
 		fullScreen: { enable: true, zIndex: 0 },
@@ -258,7 +273,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			data: [],
 			isLoading: false,
 		};
-		
+
 		leaderboardView.dataset.initialized = '';
 		fetchRankings(true);
 	}
@@ -268,7 +283,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		currentLeaderboardState.isLoading = true;
 
 		const showMoreBtn = leaderboardOutput.querySelector('.show-more-btn');
-		
+
 		if (isNewFetch) {
 			leaderboardOutput.innerHTML = `<div class="spinner-wrapper"><div class="details-spinner"></div></div>`;
 		} else {
@@ -277,13 +292,12 @@ document.addEventListener('DOMContentLoaded', () => {
 				showMoreBtn.innerHTML = `<span class="button-spinner"></span> Loading...`;
 			}
 		}
-	
+
 		try {
 			const { region, limit, offset } = currentLeaderboardState;
 			const response = await fetch(`${API_BASE_URL}/rankings/games/cs2/regions/${region}?limit=${limit}&offset=${offset}`);
-	
+
 			if (!response.ok) {
-				// MODIFIED: Handle rate limit error specifically
 				if (response.status === 429) {
 					showErrorMessage("You are making too many requests. Please wait a moment.");
 				} else {
@@ -294,9 +308,9 @@ document.addEventListener('DOMContentLoaded', () => {
 				leaderboardView.dataset.initialized = '';
 				return;
 			}
-	
+
 			const newPlayers = await response.json();
-			
+
 			if (isNewFetch) {
 				currentLeaderboardState.data = newPlayers;
 				renderRankings(newPlayers, true, newPlayers.length < limit);
@@ -304,10 +318,10 @@ document.addEventListener('DOMContentLoaded', () => {
 				currentLeaderboardState.data.push(...newPlayers);
 				renderRankings(newPlayers, false, newPlayers.length < limit);
 			}
-			
+
 			currentLeaderboardState.offset += newPlayers.length;
 			leaderboardView.dataset.initialized = 'true';
-	
+
 		} catch (error) {
 			leaderboardOutput.innerHTML = '';
 			showErrorMessage("Failed to connect to server. Please check your connection and ensure the server is running.");
@@ -384,7 +398,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				</div>
 			`;
 		}
-		
+
 		tbody = leaderboardOutput.querySelector('tbody');
 
 		if (!tbody) return;
@@ -395,7 +409,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 
 		const isAllTabActive = currentLeaderboardState.region === 'All';
-		
+
 		playersToAdd.forEach((player) => {
 			const row = document.createElement('tr');
 			row.addEventListener('click', () => {
@@ -405,8 +419,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 			const level = safeStat(player.game_skill_level, 0);
 			const rankIconHTML = createRankIconHTML(player.position, player.original_region_position, player.region_code, isAllTabActive);
-			const steamLinkHTML = player.steam_id_64 ? `<a href="https://steamcommunity.com/profiles/${player.steam_id_64}" target="_blank" rel="noopener noreferrer" class="leaderboard-icon-link" title="View on Steam" onclick="event.stopPropagation()"><img src="static/steam.svg" alt="Steam Profile"></a>` : '';
-			
+			const steamLinkHTML = player.steam_id_64 ? `<a href="https://steamcommunity.com/profiles/${player.steam_id_64}" target="_blank" rel="noopener noreferrer" class="leaderboard-icon-link" title="View on Steam" onclick="event.stopPropagation()"><img src="static/steam.png" alt="Steam Profile"></a>` : '';
+
 			let weeklyChangeHTML = '<td>-</td>';
 			const change = player.weekly_change;
 
@@ -456,7 +470,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	function addShowMoreButton(isLastPage) {
 		let showMoreBtn = leaderboardOutput.querySelector('.show-more-btn');
 		if (showMoreBtn) showMoreBtn.remove();
-		
+
 		if (!isLastPage && currentLeaderboardState.data.length < 300) {
 			showMoreBtn = document.createElement('button');
 			showMoreBtn.className = 'show-more-btn';
@@ -592,7 +606,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		const fragment = document.createDocumentFragment();
 		const container = document.createElement('div');
 		container.className = 'stats-grid-container';
-	
+
 		// --- Overall Lifetime Stats ---
 		const matches = safeStat(statsData.Matches, 0);
 		const wins = safeStat(statsData.Wins, 0);
@@ -601,7 +615,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		const total1v1Wins = formatNumber(safeStat(statsData['Total 1v1 Wins'], 0));
 		const total1v2Wins = formatNumber(safeStat(statsData['Total 1v2 Wins'], 0));
 		const recentResultsHTML = historyData.slice(0, 5).reverse().map((match) => `<span class="${match.result.toLowerCase()}-color">${match.result.charAt(0).toUpperCase()}</span>`).join(' ');
-	
+
 		// --- Recalculated Summary Stats ---
 		let recentWins = 0;
 		let recentLosses = 0;
@@ -609,7 +623,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			if (match.result === 'Win') recentWins++;
 			else recentLosses++;
 		});
-	
+
 		// Corrected current win streak logic
 		let currentWinStreak = 0;
 		if (historyData && historyData.length > 0) {
@@ -621,19 +635,19 @@ document.addEventListener('DOMContentLoaded', () => {
 				}
 			}
 		}
-	
+
 		// --- Map Stats ---
 		let mapStatsHTML = '';
 		if (mapData && mapData.length > 0) {
 			const maxMatches = mapData[0].matches;
 			mapData.slice(0, 5).forEach((map) => {
 				const barWidth = maxMatches > 0 ? (map.matches / maxMatches) * 100 : 0;
-				mapStatsHTML += `<div class="map-list-item"><div class="map-list-info"><img src="static/maps/icons/${map.name}_icon.webp" alt="${map.name}" class="map-list-icon"><span class="map-list-name">${map.name}</span></div><div class="map-list-bar-container"><div class="map-list-bar-fill" style="width: ${barWidth}%;"></div></div><span class="map-list-matches">${map.matches}</span></div>`;
+				mapStatsHTML += `<div class="map-list-item"><div class="map-list-info"><img src="static/maps/icons/${map.name.toLowerCase()}_icon.webp" alt="${map.name}" class="map-list-icon"><span class="map-list-name">${map.name}</span></div><div class="map-list-bar-container"><div class="map-list-bar-fill" style="width: ${barWidth}%;"></div></div><span class="map-list-matches">${map.matches}</span></div>`;
 			});
 		} else {
 			mapStatsHTML = '<p style="color: #718096; font-size: 0.9rem; text-align: center; padding-top: 1rem;">No map data available.</p>';
 		}
-	
+
 		// --- Updated HTML Structure ---
 		container.innerHTML = `
 			<div class="stats-row">
@@ -669,7 +683,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			</div>
 			<div class="stats-row">
 				<div class="stats-card overall-stats-card">
-					<h3 class="stats-card-title">Performance Summary</h3>
+					<h3 class="stats-card-title">Match Stats</h3>
 					<div class="summary-stats-container">
 						<div class="stat-group-with-icon">
 							<img src="static/trophy2.png" class="summary-stat-icon" alt="Recent W/L">
@@ -743,6 +757,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			matchRow.innerHTML = `<div class="match-content"><div class="match-header"><div class="match-result-group"><span class="match-result">${match.result}</span><span class="elo-change">${eloChange}</span></div><div class="match-meta"><a href="https://www.faceit.com/en/cs2/room/${match.matchId}" class="matchroom-link" target="_blank" rel="noopener noreferrer" title="View on FACEIT" onclick="event.stopPropagation()"><img src="static/faceit.svg" class="matchroom-icon" alt="Faceit Icon"> Matchroom</a><span class="match-date">${formattedDate}</span></div></div><div class="match-body"><div class="map-info"><img src="static/maps/${mapImageName}.png" alt="${details.mapName}" class="map-image" onerror="this.onerror=null;this.src='static/maps/unknown.png';"><span class="map-name-detail">${details.mapName}</span></div><div class="player-perf"><div class="perf-item"><span class="perf-title">K - A - D</span><span class="perf-value">${details.kills} - ${details.assists} - ${details.deaths}</span></div></div></div></div><div class="scoreboard-container"></div>`;
 			listContainer.appendChild(matchRow);
 			matchRow.addEventListener('click', handleMatchClick);
+			// MODIFIED: Corrected a typo here. It should be 'matchRow', not 'entry.target'.
 			preloadObserver.observe(matchRow);
 		});
 	}
@@ -802,7 +817,6 @@ document.addEventListener('DOMContentLoaded', () => {
 	async function fetchMatchBatch(playerId, offset, limit) {
 		const response = await fetch(`${API_BASE_URL}/player/${playerId}/history/matches?offset=${offset}&limit=${limit}`);
 		if (!response.ok) {
-			// MODIFIED: Handle rate limit error specifically
 			if (response.status === 429) {
 				throw new Error("Rate limit exceeded. Please wait.");
 			}
@@ -853,7 +867,6 @@ document.addEventListener('DOMContentLoaded', () => {
 						showMoreBtn.textContent = 'Show More';
 					}
 				} catch (error) {
-					// MODIFIED: Display the error from the fetch call
 					showMoreBtn.textContent = 'Error';
 					showMoreBtn.style.backgroundColor = '#e53e3e';
 					console.error(error);
@@ -875,28 +888,27 @@ document.addEventListener('DOMContentLoaded', () => {
 		const mainNickname = input.value.trim();
 		const headerNickname = headerInput.value.trim();
 		let nickname = mainNickname || headerNickname;
-		
+
 		showErrorMessage('');
 		if (!nickname) return;
-		
+
 		showView('player-search-view');
-		
+
 		const faceitUrlRegex = /^https?:\/\/(www\.)?faceit\.com\/[a-zA-Z-]+\/players\/([a-zA-Z0-9-_]+)/;
 		const urlMatch = nickname.match(faceitUrlRegex);
 		if (urlMatch && urlMatch[2]) nickname = urlMatch[2];
-		
+
 		setupResultsView();
 		showButtonSpinner();
-		
+
 		playerOutput.innerHTML = `<div class="spinner-wrapper"><div class="details-spinner"></div></div>`;
 		playerOutput.classList.remove('hidden');
 		playerSearchView.classList.add('hidden');
 		featuredPlayersContainer.classList.add('hidden');
-		
+
 		try {
 			const statsResponse = await fetch(`${API_BASE_URL}/stats/${encodeURIComponent(nickname)}`);
-			
-			// MODIFIED: Handle rate limit error specifically
+
 			if (!statsResponse.ok) {
 				if (statsResponse.status === 429) {
 					showErrorMessage("You are making too many requests. Please wait a moment.");
@@ -909,7 +921,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				}
 
 				const errorData = await statsResponse.json().catch(() => ({ detail: `Server returned an error: ${statsResponse.status}` }));
-				
+
 				if (errorData.detail && errorData.detail.toLowerCase().includes('not found')) {
 					try {
 						const suggestionsResponse = await fetch(`${API_BASE_URL}/suggest/players/${encodeURIComponent(nickname)}`);
@@ -929,7 +941,7 @@ document.addEventListener('DOMContentLoaded', () => {
 						console.error("Suggestion fetch failed:", suggestionError);
 					}
 				}
-				
+
 				showErrorMessage(errorData.detail);
 				playerOutput.innerHTML = '';
 				playerOutput.classList.add('hidden');
@@ -938,7 +950,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				hideButtonSpinner();
 				return;
 			}
-			
+
 			const statsData = await statsResponse.json();
 
 			const [mapStatsResponse, historyResponse] = await Promise.all([
