@@ -1547,12 +1547,21 @@ footer a {
       padding: 0.4rem 0.8rem;
       font-size: 0.9rem;
    }
-   #header-search-box {
-      max-width: 240px;
-   }
 }
 
 @media (max-width: 600px) {
+   #header-search-box {
+      display: none;
+   }
+
+   .hero-title {
+      font-size: 2.5rem;
+   }
+
+   .hero-tagline {
+      font-size: 1rem;
+   }
+
    .elo-rank-group {
       margin-left: 0;
    }
@@ -1570,33 +1579,29 @@ footer a {
    .level-marker .level-elo-range {
       display: none;
    }
-   #header-search-box {
-      max-width: 200px;
-   }
-   .leaderboard-player-cell {
-      gap: 0.5rem;
-   }
-   .leaderboard-avatar {
-      width: 32px;
-      height: 32px;
-   }
-   .flag-img {
-      width: 24px;
-      height: 16px;
-   }
-   .leaderboard-level-icon {
-      width: 28px;
-      height: 28px;
-   }
+
+   /* MODIFIED: Leaderboard styles for phone screens */
    .leaderboard-table {
       font-size: 0.8rem;
    }
+
    .leaderboard-table th,
    .leaderboard-table td {
-      padding: 0.5rem;
+      padding: 0.5rem 0.25rem;
+      width: auto !important; /* Allow columns to resize freely */
    }
 
-   .leaderboard-icon-link {
+   .leaderboard-nickname {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+   }
+
+   /* Hiding all non-essential elements from the leaderboard on mobile */
+   .steam-icon-link,
+   .faceit-icon-link,
+   .leaderboard-avatar,
+   .leaderboard-player-cell .flag-img {
       display: none;
    }
 
@@ -1623,16 +1628,7 @@ footer a {
 }
 
 @media (max-width: 400px) {
-   .leaderboard-avatar,
-   .leaderboard-player-cell .flag-img {
-      display: none;
-   }
-
-   /* MODIFIED: Increased level icon size on the smallest screens */
-   .leaderboard-level-icon {
-      width: 28px;
-      height: 28px;
-   }
+   /* This media query is now empty as the 600px one covers all phone layouts */
 }
 
 .leaderboard-nickname-group {
