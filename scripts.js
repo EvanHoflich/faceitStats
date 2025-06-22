@@ -1,23 +1,23 @@
 document.addEventListener('DOMContentLoaded', () => {
-   // --- MODIFIED: Consolidated responsive element selection ---
+   // --- MODIFIED: Updated responsive element selection and logic ---
    const headerTitles = document.querySelectorAll('.header-title');
    const mainInput = document.getElementById('nickname');
    const headerInput = document.getElementById('header-nickname');
 
-   // --- MODIFIED: Created a single function for all responsive updates ---
    function updateResponsiveElements() {
-      const is730 = window.innerWidth <= 730;
       const is600 = window.innerWidth <= 600;
+      const is450 = window.innerWidth <= 450;
 
-      // Update header title
-      const newTitle = is730 ? 'FS.gg' : 'FaceitStats.gg';
+      // Update header title based on the new, narrower breakpoint
+      const newTitle = is450 ? 'FS.gg' : 'FaceitStats.gg';
       headerTitles.forEach((title) => {
-         if (title.parentElement.parentElement.id === 'main-header') {
+         // Ensure we're only changing the title in the sticky header
+         if (title.closest('#main-header')) {
             title.textContent = newTitle;
          }
       });
 
-      // Update input placeholders
+      // Update input placeholders (this logic remains the same)
       mainInput.placeholder = is600 ? 'Nickname' : 'Your faceit nickname';
       headerInput.placeholder = is600 ? 'Player...' : 'Search a player...';
    }
@@ -426,14 +426,9 @@ document.addEventListener('DOMContentLoaded', () => {
          const level = safeStat(player.game_skill_level, 0);
          const rankIconHTML = createRankIconHTML(player.position, player.original_region_position, player.region_code, isAllTabActive);
 
-         // --- MODIFIED: Conditionally generate icons based on screen width ---
-         let iconsHTML = '';
-         if (window.innerWidth > 600) {
-            const steamLink = player.steam_id_64 ? `<a href="https://steamcommunity.com/profiles/${player.steam_id_64}" target="_blank" rel="noopener noreferrer" class="leaderboard-icon-link steam-icon-link" title="View on Steam" onclick="event.stopPropagation()"><img src="static/steam.png" alt="Steam Profile"></a>` : '';
-            const faceitLink = `<a href="https://www.faceit.com/en/players/${safeStat(player.nickname)}" target="_blank" rel="noopener noreferrer" class="leaderboard-icon-link faceit-icon-link" title="View on FACEIT" onclick="event.stopPropagation()"><img src="static/faceit.svg" alt="Faceit Profile"></a>`;
-            iconsHTML = faceitLink + steamLink;
-         }
-         // --- End Modification ---
+         const steamLink = player.steam_id_64 ? `<a href="https://steamcommunity.com/profiles/${player.steam_id_64}" target="_blank" rel="noopener noreferrer" class="leaderboard-icon-link steam-icon-link" title="View on Steam" onclick="event.stopPropagation()"><img src="static/steam.png" alt="Steam Profile"></a>` : '';
+         const faceitLink = `<a href="https://www.faceit.com/en/players/${safeStat(player.nickname)}" target="_blank" rel="noopener noreferrer" class="leaderboard-icon-link faceit-icon-link" title="View on FACEIT" onclick="event.stopPropagation()"><img src="static/faceit.svg" alt="Faceit Profile"></a>`;
+         const iconsHTML = `<div class="leaderboard-icon-links">${faceitLink}${steamLink}</div>`;
 
          let weeklyChangeHTML = '<td>-</td>';
          const change = player.weekly_change;
@@ -769,7 +764,7 @@ document.addEventListener('DOMContentLoaded', () => {
          matchRow.innerHTML = `<div class="match-content"><div class="match-header"><div class="match-result-group"><span class="match-result">${match.result}</span><span class="elo-change">${eloChange}</span></div><div class="match-meta"><a href="https://www.faceit.com/en/cs2/room/${match.matchId}" class="matchroom-link" target="_blank" rel="noopener noreferrer" title="View on FACEIT" onclick="event.stopPropagation()"><img src="static/faceit.svg" class="matchroom-icon" alt="Faceit Icon"> Matchroom</a><span class="match-date">${formattedDate}</span></div></div><div class="match-body"><div class="map-info"><img src="static/maps/${mapImageName}.png" alt="${details.mapName}" class="map-image" onerror="this.onerror=null;this.src='static/maps/unknown.png';"><span class="map-name-detail">${details.mapName}</span></div><div class="player-perf"><div class="perf-item"><span class="perf-title">K - A - D</span><span class="perf-value">${details.kills} - ${details.assists} - ${details.deaths}</span></div></div></div></div><div class="scoreboard-container"></div>`;
          listContainer.appendChild(matchRow);
          matchRow.addEventListener('click', handleMatchClick);
-         preloadObserver.observe(matchRow);
+         preloadObserver.observe(entry.target);
       });
    }
 
