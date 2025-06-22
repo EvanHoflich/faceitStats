@@ -998,13 +998,28 @@ body.results-shown.leaderboard-active .initial-view-container {
    text-align: center;
 }
 
+.leaderboard-table th:first-child,
+.leaderboard-table td:first-child {
+    padding-left: 0.75rem; /* MODIFIED: Adjusted left padding */
+}
+
+.leaderboard-table th:last-child,
+.leaderboard-table td:last-child {
+    padding-right: 1rem; /* MODIFIED: Ensured right padding */
+}
+
 .leaderboard-table th:nth-child(1),
 .leaderboard-table td:nth-child(1) {
    width: 8%;
 }
 .leaderboard-table th:nth-child(2),
 .leaderboard-table td:nth-child(2) {
-   width: 12%;
+   width: 14%; /* MODIFIED: Reduced width to give Player more space */
+}
+/* MODIFIED: Added padding to create visual separation */
+.leaderboard-table th:nth-child(3),
+.leaderboard-table td:nth-child(3) {
+   padding-left: 0.5rem;
 }
 .leaderboard-table th:nth-child(4),
 .leaderboard-table td:nth-child(4) {
@@ -1569,7 +1584,7 @@ footer a {
    }
 
    .hero-title {
-      font-size: 3rem;
+      font-size: 3.2rem;
    }
 
    .hero-tagline {
@@ -1623,10 +1638,14 @@ footer a {
       text-overflow: ellipsis;
    }
 
-   /* MODIFIED: Hiding the Wins column on mobile */
    .leaderboard-table th:nth-child(6),
    .leaderboard-table td:nth-child(6) {
         display: none;
+   }
+   
+   .leaderboard-table th:nth-child(5),
+   .leaderboard-table td:nth-child(5) {
+        padding-right: 1rem;
    }
 
    .recent-matches-timeline {
