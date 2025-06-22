@@ -39,6 +39,7 @@ body {
    width: 100%;
    background: transparent;
    transition: background-color 0.3s ease, border-color 0.3s ease;
+   gap: 1.5rem;
 }
 
 body.results-shown #main-header,
@@ -50,6 +51,7 @@ body.results-shown #main-header,
 
 .header-title-link {
    text-decoration: none;
+   flex-shrink: 0;
 }
 
 .header-title {
@@ -61,12 +63,17 @@ body.results-shown #main-header,
    -webkit-text-fill-color: transparent;
    color: transparent;
    margin: 0;
+   transition: font-size 0.3s ease;
+   white-space: nowrap;
+   overflow: hidden;
+   text-overflow: ellipsis;
 }
 
 #header-tabs-container {
-   position: absolute;
-   left: 50%;
-   transform: translateX(-50%);
+   flex: 1 1 auto;
+   display: flex;
+   justify-content: center;
+   min-width: 0;
 }
 #header-tabs-container .tabs {
    margin-bottom: 0;
@@ -78,7 +85,8 @@ body.results-shown #main-header,
 }
 
 #header-search-box {
-   max-width: 320px;
+   flex: 0 1 320px;
+   min-width: 150px;
    animation: none;
    opacity: 1;
 }
@@ -923,7 +931,6 @@ body.results-shown.leaderboard-active .initial-view-container {
    font-size: 2rem;
    font-weight: 700;
    margin-bottom: 2rem;
-   white-space: nowrap;
 }
 
 .region-selector-container {
@@ -969,6 +976,7 @@ body.results-shown.leaderboard-active .initial-view-container {
    width: 100%;
    border-collapse: collapse;
    font-size: 0.9rem;
+   table-layout: fixed;
 }
 .leaderboard-table thead {
    position: sticky;
@@ -992,17 +1000,25 @@ body.results-shown.leaderboard-active .initial-view-container {
 
 .leaderboard-table th:nth-child(1),
 .leaderboard-table td:nth-child(1) {
-   width: 60px;
+   width: 8%;
 }
-
 .leaderboard-table th:nth-child(2),
 .leaderboard-table td:nth-child(2) {
-   width: 120px;
+   width: 12%;
+}
+.leaderboard-table th:nth-child(4),
+.leaderboard-table td:nth-child(4) {
+   width: 10%;
+}
+.leaderboard-table th:nth-child(5),
+.leaderboard-table td:nth-child(5) {
+   width: 15%;
+}
+.leaderboard-table th:nth-child(6),
+.leaderboard-table td:nth-child(6) {
+    width: 12%;
 }
 
-.leaderboard-table th:nth-child(3) {
-   width: 50%;
-}
 
 .week-change-up {
    color: #48bb78;
@@ -1060,9 +1076,11 @@ body.results-shown.leaderboard-active .initial-view-container {
    text-decoration: underline;
 }
 
-.leaderboard-elo {
+.leaderboard-elo,
+.leaderboard-table td:nth-child(6) {
    font-weight: 700;
    color: #fff;
+   white-space: nowrap;
 }
 
 .leaderboard-icon-link {
@@ -1083,6 +1101,11 @@ body.results-shown.leaderboard-active .initial-view-container {
 
 .leaderboard-icon-link:hover {
    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.leaderboard-icon-links {
+   display: inline-flex;
+   align-items: center;
 }
 
 footer {
@@ -1486,19 +1509,13 @@ footer a {
 @media (max-width: 1000px) {
    #main-header {
       gap: 1rem;
-      padding: 0.75rem 1rem;
-      justify-content: center;
    }
-   #header-tabs-container {
-      position: static;
-      transform: none;
-      order: 3;
-      width: 100%;
-      justify-content: center;
-   }
-   #header-search-box {
-      flex-grow: 1;
-   }
+}
+
+@media (max-width: 750px) {
+    .leaderboard-icon-links {
+        display: none;
+    }
 }
 
 @media (max-width: 768px) {
@@ -1529,16 +1546,10 @@ footer a {
    .region-selector-container {
       max-width: none;
    }
-   .leaderboard-table th:nth-child(3) {
-      width: auto;
-      padding-left: 0;
-   }
 
-   .leaderboard-table th:nth-child(2), /* Week Change - th */
-   .leaderboard-table td:nth-child(2), /* Week Change - td */
-   .leaderboard-table th:nth-child(6), /* Wins - th */
-   .leaderboard-table td:nth-child(6) { /* Wins - td */
-      display: none;
+   .leaderboard-table th,
+   .leaderboard-table td {
+      padding: 0.7rem 0.5rem;
    }
 }
 
@@ -1547,6 +1558,9 @@ footer a {
       padding: 0.4rem 0.8rem;
       font-size: 0.9rem;
    }
+    #main-header .header-title {
+        font-size: 1.25rem;
+    }
 }
 
 @media (max-width: 600px) {
@@ -1555,7 +1569,7 @@ footer a {
    }
 
    .hero-title {
-      font-size: 2.5rem;
+      font-size: 3.2rem;
    }
 
    .hero-tagline {
@@ -1565,6 +1579,10 @@ footer a {
    .elo-rank-group {
       margin-left: 0;
    }
+
+    #main-header .header-title {
+        font-size: 1.5rem;
+    }
 
    .match-body {
       gap: 0.5rem;
@@ -1580,15 +1598,23 @@ footer a {
       display: none;
    }
 
-   /* MODIFIED: Leaderboard styles for phone screens */
    .leaderboard-table {
       font-size: 0.8rem;
    }
 
    .leaderboard-table th,
    .leaderboard-table td {
-      padding: 0.5rem 0.25rem;
-      width: auto !important; /* Allow columns to resize freely */
+      padding: 0.5rem 0.3rem;
+   }
+   
+   .leaderboard-player-cell {
+        gap: 0.5rem;
+   }
+
+   .leaderboard-player-cell .flag-img {
+       width: 22px;
+       height: 15px;
+       margin-right: 4px;
    }
 
    .leaderboard-nickname {
@@ -1597,12 +1623,10 @@ footer a {
       text-overflow: ellipsis;
    }
 
-   /* Hiding all non-essential elements from the leaderboard on mobile */
-   .steam-icon-link,
-   .faceit-icon-link,
-   .leaderboard-avatar,
-   .leaderboard-player-cell .flag-img {
-      display: none;
+   /* MODIFIED: Hiding the Wins column on mobile */
+   .leaderboard-table th:nth-child(6),
+   .leaderboard-table td:nth-child(6) {
+        display: none;
    }
 
    .recent-matches-timeline {
@@ -1628,7 +1652,9 @@ footer a {
 }
 
 @media (max-width: 400px) {
-   /* This media query is now empty as the 600px one covers all phone layouts */
+   .leaderboard-avatar {
+      display: none;
+   }
 }
 
 .leaderboard-nickname-group {
