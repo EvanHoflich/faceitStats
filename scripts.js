@@ -513,8 +513,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const safePlayerLevel = typeof playerLevel === 'number' && playerLevel >= 1 && playerLevel <= 10 ? playerLevel : 0;
         
         // --- MODIFICATION START ---
-        // Defined the missing 'totalBarSpan' variable and set a virtual ELO range for level 10.
-        const VIRTUAL_ELO_FOR_LVL_10 = 2500;
+        // Defined the missing 'totalBarSpan' variable and restored the original virtual ELO range for level 10.
+        const VIRTUAL_ELO_FOR_LVL_10 = 250;
         const barStartElo = eloRanges[0].min;
         const barEndElo = eloRanges[9].min + VIRTUAL_ELO_FOR_LVL_10;
         const totalBarSpan = barEndElo - barStartElo;
@@ -771,10 +771,7 @@ document.addEventListener('DOMContentLoaded', () => {
          matchRow.innerHTML = `<div class="match-content"><div class="match-header"><div class="match-result-group"><span class="match-result">${match.result}</span><span class="elo-change">${eloChange}</span></div><div class="match-meta"><a href="https://www.faceit.com/en/cs2/room/${match.matchId}" class="matchroom-link" target="_blank" rel="noopener noreferrer" title="View on FACEIT" onclick="event.stopPropagation()"><img src="static/faceit.svg" class="matchroom-icon" alt="Faceit Icon"> Matchroom</a><span class="match-date">${formattedDate}</span></div></div><div class="match-body"><div class="map-info"><img src="static/maps/${mapImageName}.png" alt="${details.mapName}" class="map-image" onerror="this.onerror=null;this.src='static/maps/unknown.png';"><span class="map-name-detail">${details.mapName}</span></div><div class="player-perf"><div class="perf-item"><span class="perf-title">K - A - D</span><span class="perf-value">${details.kills} - ${details.assists} - ${details.deaths}</span></div></div></div></div><div class="scoreboard-container"></div>`;
          listContainer.appendChild(matchRow);
          matchRow.addEventListener('click', handleMatchClick);
-         // --- MODIFICATION START ---
-         // Fixed a bug where 'entry' was not defined. It should be 'matchRow'.
          preloadObserver.observe(matchRow);
-         // --- MODIFICATION END ---
       });
    }
 
