@@ -39,7 +39,6 @@ BASE_URL = "https://open.faceit.com/data/v4"
 HEADERS = {"Authorization": f"Bearer {API_KEY}"}
 API_TIMEOUT = 10
 
-# Pointing to the 'data' folder that is now in your Git repository
 CACHE_DIR = "data"
 CACHE_FILENAME = os.path.join(CACHE_DIR, "leaderboard_cache.json")
 WEEKLY_CACHE_FILENAME = os.path.join(CACHE_DIR, "weekly_leaderboard_cache.json")
@@ -104,10 +103,99 @@ def _get_global_rank(player_id: str) -> Optional[int]:
     except requests.RequestException:
         return None
 
+def _fetch_and_process_history(player_id: str, limit: int = 10) -> List:
+    try:
+        history_url = f"{BASE_URL}/players/{player_id}/history?game=cs2&offset=0&limit={limit}"
+        history_resp = requests.get(history_url, headers=HEADERS, timeout=API_TIMEOUT)
+        history_resp.raise_for_status()
+        raw_matches = history_resp.json().get("items", [])
+        if not raw_matches: return []
+        
+        processed_matches = []
+        with concurrent.futures.ThreadPoolExecutor(max_workers=limit) as executor:
+            future_to_match = {executor.submit(_get_match_details_for_player, match.get("match_id"), player_id): match for match in raw_matches}
+            for future in concurrent.futures.as_completed(future_to_match):
+                match = future_to_match[future]
+                details = future.result()
+                if not details: continue
+                results = match.get("results", {})
+                teams = match.get("teams", {})
+                player_faction_key = next((k for k, v in teams.items() if any(p.get("player_id") == player_id for p in v.get("players", []))), None)
+                if not player_faction_key: continue
+                processed_matches.append({
+                    "matchId": match.get("match_id"),
+                    "result": "Win" if results.get("winner") == player_faction_key else "Loss",
+                    "date": match.get("finished_at"),
+                    "eloChange": match.get("elo"),
+                    "details": details
+                })
+        processed_matches.sort(key=lambda x: x["date"], reverse=True)
+        return processed_matches
+    except requests.RequestException:
+        return []
+
 @app.get("/")
 def read_root():
     return {"message": "Faceit Stats API is running!"}
+    
+# --- NEW CONSOLIDATED ENDPOINT FOR FASTER INITIAL LOAD ---
+@app.get("/player-profile/{nickname}")
+@limiter.limit("15/minute")
+def get_full_player_profile(nickname: str, request: Request):
+    try:
+        # 1. Get player profile and ID first (this must be sequential)
+        profile_url = f"{BASE_URL}/players?nickname={nickname}"
+        profile_resp = requests.get(profile_url, headers=HEADERS, timeout=API_TIMEOUT)
+        profile_resp.raise_for_status()
+        profile_data = profile_resp.json()
+        player_id = profile_data.get("player_id")
 
+        if not player_id:
+            raise HTTPException(status_code=404, detail=f"Player '{nickname}' not found on Faceit.")
+
+        # 2. Fetch stats, history, and rank in parallel for speed
+        stats_data = {}
+        history_data = []
+        global_rank = None
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
+            future_stats = executor.submit(_get_player_stats_from_api, player_id)
+            future_history = executor.submit(_fetch_and_process_history, player_id, 10)
+            future_rank = executor.submit(_get_global_rank, player_id)
+
+            stats_data = future_stats.result()
+            history_data = future_history.result()
+            global_rank = future_rank.result()
+        
+        # 3. Extract map stats from the full stats_data (no extra API call needed)
+        segments = stats_data.get("segments", [])
+        map_stats_data = [
+            {"name": s.get("label").replace("de_", ""), "win_rate": int(s.get("stats", {}).get("Win Rate %", 0)),
+             "matches": int(s.get("stats", {}).get("Matches", 0))}
+            for s in segments if
+            s.get("mode") == "5v5" and s.get("type") == "Map" and int(s.get("stats", {}).get("Matches", 0)) > 0
+        ]
+        map_stats_data.sort(key=lambda x: x["matches"], reverse=True)
+        
+        # 4. Consolidate and return all data in one response
+        return {
+            "profile": profile_data,
+            "stats": stats_data,
+            "history": history_data,
+            "maps": map_stats_data[:5],
+            "global_rank": global_rank,
+        }
+    except requests.exceptions.Timeout:
+        raise HTTPException(status_code=504, detail="Request to Faceit API timed out.")
+    except requests.RequestException as e:
+        if e.response is not None and e.response.status_code == 404:
+            raise HTTPException(status_code=404, detail=f"Player '{nickname}' not found on Faceit.")
+        status_code = e.response.status_code if e.response else 500
+        raise HTTPException(status_code=status_code, detail="An error occurred with the Faceit API.")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"An unexpected server error occurred: {e}")
+
+# --- OLD ENDPOINTS (Still used for "Show More" and direct access) ---
 @app.get("/stats/{nickname}")
 @limiter.limit("15/minute")
 def get_player(nickname: str, request: Request):
@@ -120,13 +208,8 @@ def get_player(nickname: str, request: Request):
         if not player_id:
             raise HTTPException(status_code=404, detail=f"Could not resolve player ID for '{nickname}'.")
 
-        # --- MODIFICATION START ---
-        # Replaced the parallel (threaded) call with a sequential one to avoid
-        # potential resource exhaustion on the hosting platform (Render).
-        # This is a more stable approach.
         stats_data = _get_player_stats_from_api(player_id)
         global_rank = _get_global_rank(player_id)
-        # --- MODIFICATION END ---
 
         lifetime = stats_data.get("lifetime", {})
         cs2_data = profile.get("games", {}).get("cs2", {})
@@ -175,36 +258,11 @@ def get_player_map_stats(player_id: str, request: Request):
 @limiter.limit("15/minute")
 def get_player_match_history_with_details(player_id: str, request: Request, offset: int = 0, limit: int = 10):
     try:
-        history_url = f"{BASE_URL}/players/{player_id}/history?game=cs2&offset={offset}&limit={limit}"
-        history_resp = requests.get(history_url, headers=HEADERS, timeout=API_TIMEOUT)
-        if not history_resp.ok:
-            raise HTTPException(status_code=history_resp.status_code, detail="Failed to fetch match history")
-        raw_matches = history_resp.json().get("items", [])
-        if not raw_matches: return []
-        processed_matches = []
-        with concurrent.futures.ThreadPoolExecutor(max_workers=limit) as executor:
-            future_to_match = {executor.submit(_get_match_details_for_player, match.get("match_id"), player_id): match for match in raw_matches}
-            for future in concurrent.futures.as_completed(future_to_match):
-                match = future_to_match[future]
-                details = future.result()
-                if not details: continue
-                results = match.get("results", {})
-                teams = match.get("teams", {})
-                player_faction_key = next((k for k, v in teams.items() if any(p.get("player_id") == player_id for p in v.get("players", []))), None)
-                if not player_faction_key: continue
-                processed_matches.append({
-                    "matchId": match.get("match_id"),
-                    "result": "Win" if results.get("winner") == player_faction_key else "Loss",
-                    "date": match.get("finished_at"),
-                    "eloChange": match.get("elo"),
-                    "details": details
-                })
-        processed_matches.sort(key=lambda x: x["date"], reverse=True)
+        # Re-use the self-contained history fetching logic
+        processed_matches = _fetch_and_process_history(player_id, limit)
         return processed_matches
-    except requests.exceptions.Timeout:
-        raise HTTPException(status_code=504, detail="Request to Faceit API timed out.")
     except Exception:
-        raise HTTPException(status_code=500, detail="Failed to process match history.")
+         raise HTTPException(status_code=500, detail="Failed to process match history.")
 
 @app.get("/matches/{match_id}/scoreboard")
 @limiter.limit("15/minute")
@@ -268,7 +326,6 @@ def get_game_rankings(request: Request, game_id: str, region: str, limit: int = 
             weekly_players = weekly_cache_data.get(lookup_key, [])
             weekly_ranks = {p['player_id']: p['position'] for p in weekly_players}
     except (FileNotFoundError, json.JSONDecodeError):
-        # It's okay if the weekly snapshot doesn't exist, we just won't show the change.
         pass
 
     for player in current_region_data:
