@@ -104,14 +104,6 @@ def _get_global_rank(player_id: str) -> Optional[int]:
     except requests.RequestException:
         return None
 
-def _get_player_stats_and_rank_parallel(player_id: str):
-    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
-        future_stats = executor.submit(_get_player_stats_from_api, player_id)
-        future_rank = executor.submit(_get_global_rank, player_id)
-        stats_data = future_stats.result()
-        global_rank = future_rank.result()
-    return stats_data, global_rank
-
 @app.get("/")
 def read_root():
     return {"message": "Faceit Stats API is running!"}
@@ -127,7 +119,15 @@ def get_player(nickname: str, request: Request):
         player_id = profile.get("player_id")
         if not player_id:
             raise HTTPException(status_code=404, detail=f"Could not resolve player ID for '{nickname}'.")
-        stats_data, global_rank = _get_player_stats_and_rank_parallel(player_id)
+
+        # --- MODIFICATION START ---
+        # Replaced the parallel (threaded) call with a sequential one to avoid
+        # potential resource exhaustion on the hosting platform (Render).
+        # This is a more stable approach.
+        stats_data = _get_player_stats_from_api(player_id)
+        global_rank = _get_global_rank(player_id)
+        # --- MODIFICATION END ---
+
         lifetime = stats_data.get("lifetime", {})
         cs2_data = profile.get("games", {}).get("cs2", {})
         avatar = profile.get("avatar") or f"{str(request.base_url)}static/user.jpg"
@@ -202,7 +202,7 @@ def get_player_match_history_with_details(player_id: str, request: Request, offs
         processed_matches.sort(key=lambda x: x["date"], reverse=True)
         return processed_matches
     except requests.exceptions.Timeout:
-         raise HTTPException(status_code=504, detail="Request to Faceit API timed out.")
+        raise HTTPException(status_code=504, detail="Request to Faceit API timed out.")
     except Exception:
         raise HTTPException(status_code=500, detail="Failed to process match history.")
 
@@ -246,7 +246,6 @@ def get_match_scoreboard(match_id: str, request: Request):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {e}")
 
-# MODIFIED: This function now reads from the JSON files in your repository.
 @app.get("/rankings/games/{game_id}/regions/{region}")
 @limiter.limit("15/minute")
 def get_game_rankings(request: Request, game_id: str, region: str, limit: int = 100, offset: int = 0):
