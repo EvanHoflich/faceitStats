@@ -506,75 +506,82 @@ document.addEventListener('DOMContentLoaded', () => {
       return wrapper;
    }
 
-   function createLevelProgressBar(playerElo, playerLevel) {
-      const eloRanges = [ { level: 1, min: 1, max: 500 }, { level: 2, min: 501, max: 750 }, { level: 3, min: 751, max: 900 }, { level: 4, min: 901, max: 1050 }, { level: 5, min: 1051, max: 1200 }, { level: 6, min: 1201, max: 1350 }, { level: 7, min: 1351, max: 1530 }, { level: 8, min: 1531, max: 1750 }, { level: 9, min: 1751, max: 2000 }, { level: 10, min: 2001, max: Infinity }, ];
-      const section = document.createElement('div');
-      section.className = 'progress-section';
-      const safePlayerLevel = typeof playerLevel === 'number' && playerLevel >= 1 && playerLevel <= 10 ? playerLevel : 0;
-      const VIRTUAL_ELO_FOR_LVL_10 = 250;
-      const barStartElo = eloRanges[0].min;
-      const barEndElo = eloRanges[9].min + VIRTUAL_ELO_FOR_LVL_10;
-      let playerProgressPercentage = playerElo === null || isNaN(playerElo) ? 0 : Math.max(0, Math.min(100, ((playerElo - barStartElo) / totalBarSpan) * 100));
-      let eloToNextText = '';
-      if (safePlayerLevel === 0 || playerElo === null || isNaN(playerElo)) {
-         eloToNextText = 'Unranked or No ELO';
-      } else if (safePlayerLevel < 10) {
-         const nextLevel = safePlayerLevel + 1;
-         const eloNeeded = eloRanges.find((r) => r.level === nextLevel).min;
-         const eloDiff = eloNeeded - playerElo;
-         eloToNextText = eloDiff > 0 ? `${eloDiff} ELO to Level ${nextLevel}` : `You are Level ${playerLevel}`;
-      } else {
-         eloToNextText = 'Max Level';
-      }
-      section.innerHTML = `
-         <div class="progress-info">
-            <span>Level 1</span>
-            <span class="elo-to-next">${eloToNextText}</span>
-            <span>Level 10</span>
-         </div>
-         <div class="progress-bar-track">
-            <div class="progress-bar-fill"></div>
-            <div class="player-elo-marker" title="${playerElo !== null && !isNaN(playerElo) ? playerElo + ' ELO' : 'No ELO'}"></div>
-         </div>
-         <div class="level-markers"></div>
-      `;
-      section.querySelector('.progress-bar-fill').style.background = LEVEL_GRADIENTS[safePlayerLevel] || LEVEL_GRADIENTS[0];
-      section.style.setProperty('--progress-width', `${playerProgressPercentage}%`);
-      const progressBarTrack = section.querySelector('.progress-bar-track');
-      eloRanges.slice(1).forEach((range) => {
-         const thresholdPosition = ((range.min - barStartElo) / totalBarSpan) * 100;
-         if (thresholdPosition < 100) {
-            const markerLine = document.createElement('div');
-            markerLine.className = 'level-threshold-marker';
-            markerLine.style.left = `${thresholdPosition}%`;
-            progressBarTrack.appendChild(markerLine);
-         }
-      });
-      const markersContainer = section.querySelector('.level-markers');
-      eloRanges.forEach((range) => {
-         const marker = document.createElement('div');
-         marker.className = `level-marker ${range.level === safePlayerLevel ? 'active' : ''} ${(range.level >= 2 && range.level <= 3) || (range.level >= 4 && range.level <= 8) ? 'wrap' : ''}`;
-         const segmentStartElo = range.min;
-         const segmentEndElo = range.level < 10 ? eloRanges[range.level].min - 1 : barEndElo;
-         const segmentCenterElo = segmentStartElo + (segmentEndElo - segmentStartElo) / 2;
-         let positionPercentage = Math.max(0, Math.min(100, ((segmentCenterElo - barStartElo) / totalBarSpan) * 100));
-         marker.style.left = `${positionPercentage}%`;
-         let rangeText = range.max === Infinity ? `${range.min}+` : `${range.min} - ${range.max}`;
-         marker.title = `Level ${range.level}: ${rangeText} ELO`;
-         marker.innerHTML = `<img src="static/level${range.level}.svg" class="level-icon-img" alt="Level ${range.level}"><div class="level-elo-range">${rangeText}</div>`;
-         markersContainer.appendChild(marker);
-      });
-      const observer = new IntersectionObserver((entries) => {
-         entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-               section.classList.add('is-visible');
-               observer.unobserve(entry.target);
+    function createLevelProgressBar(playerElo, playerLevel) {
+        const eloRanges = [ { level: 1, min: 1, max: 500 }, { level: 2, min: 501, max: 750 }, { level: 3, min: 751, max: 900 }, { level: 4, min: 901, max: 1050 }, { level: 5, min: 1051, max: 1200 }, { level: 6, min: 1201, max: 1350 }, { level: 7, min: 1351, max: 1530 }, { level: 8, min: 1531, max: 1750 }, { level: 9, min: 1751, max: 2000 }, { level: 10, min: 2001, max: Infinity }, ];
+        const section = document.createElement('div');
+        section.className = 'progress-section';
+        const safePlayerLevel = typeof playerLevel === 'number' && playerLevel >= 1 && playerLevel <= 10 ? playerLevel : 0;
+        
+        // --- MODIFICATION START ---
+        // Defined the missing 'totalBarSpan' variable and set a virtual ELO range for level 10.
+        const VIRTUAL_ELO_FOR_LVL_10 = 2500;
+        const barStartElo = eloRanges[0].min;
+        const barEndElo = eloRanges[9].min + VIRTUAL_ELO_FOR_LVL_10;
+        const totalBarSpan = barEndElo - barStartElo;
+        // --- MODIFICATION END ---
+
+        let playerProgressPercentage = playerElo === null || isNaN(playerElo) ? 0 : Math.max(0, Math.min(100, ((playerElo - barStartElo) / totalBarSpan) * 100));
+        let eloToNextText = '';
+        if (safePlayerLevel === 0 || playerElo === null || isNaN(playerElo)) {
+            eloToNextText = 'Unranked or No ELO';
+        } else if (safePlayerLevel < 10) {
+            const nextLevel = safePlayerLevel + 1;
+            const eloNeeded = eloRanges.find((r) => r.level === nextLevel).min;
+            const eloDiff = eloNeeded - playerElo;
+            eloToNextText = eloDiff > 0 ? `${eloDiff} ELO to Level ${nextLevel}` : `You are Level ${playerLevel}`;
+        } else {
+            eloToNextText = 'Max Level';
+        }
+        section.innerHTML = `
+            <div class="progress-info">
+                <span>Level 1</span>
+                <span class="elo-to-next">${eloToNextText}</span>
+                <span>Level 10</span>
+            </div>
+            <div class="progress-bar-track">
+                <div class="progress-bar-fill"></div>
+                <div class="player-elo-marker" title="${playerElo !== null && !isNaN(playerElo) ? playerElo + ' ELO' : 'No ELO'}"></div>
+            </div>
+            <div class="level-markers"></div>
+        `;
+        section.querySelector('.progress-bar-fill').style.background = LEVEL_GRADIENTS[safePlayerLevel] || LEVEL_GRADIENTS[0];
+        section.style.setProperty('--progress-width', `${playerProgressPercentage}%`);
+        const progressBarTrack = section.querySelector('.progress-bar-track');
+        eloRanges.slice(1).forEach((range) => {
+            const thresholdPosition = ((range.min - barStartElo) / totalBarSpan) * 100;
+            if (thresholdPosition < 100) {
+                const markerLine = document.createElement('div');
+                markerLine.className = 'level-threshold-marker';
+                markerLine.style.left = `${thresholdPosition}%`;
+                progressBarTrack.appendChild(markerLine);
             }
-         });
-      }, { threshold: 0.5 });
-      observer.observe(section);
-      return section;
-   }
+        });
+        const markersContainer = section.querySelector('.level-markers');
+        eloRanges.forEach((range) => {
+            const marker = document.createElement('div');
+            marker.className = `level-marker ${range.level === safePlayerLevel ? 'active' : ''} ${(range.level >= 2 && range.level <= 3) || (range.level >= 4 && range.level <= 8) ? 'wrap' : ''}`;
+            const segmentStartElo = range.min;
+            const segmentEndElo = range.level < 10 ? eloRanges[range.level].min - 1 : barEndElo;
+            const segmentCenterElo = segmentStartElo + (segmentEndElo - segmentStartElo) / 2;
+            let positionPercentage = Math.max(0, Math.min(100, ((segmentCenterElo - barStartElo) / totalBarSpan) * 100));
+            marker.style.left = `${positionPercentage}%`;
+            let rangeText = range.max === Infinity ? `${range.min}+` : `${range.min} - ${range.max}`;
+            marker.title = `Level ${range.level}: ${rangeText} ELO`;
+            marker.innerHTML = `<img src="static/level${range.level}.svg" class="level-icon-img" alt="Level ${range.level}"><div class="level-elo-range">${rangeText}</div>`;
+            markersContainer.appendChild(marker);
+        });
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    section.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+        observer.observe(section);
+        return section;
+    }
+
 
    function renderClutchCharts(statsData) {
       const chartConfigs = [{ canvasId: 'clutchChart1v1', winRate: statsData['1v1 Win Rate'] }, { canvasId: 'clutchChart1v2', winRate: statsData['1v2 Win Rate'] }];
@@ -764,7 +771,10 @@ document.addEventListener('DOMContentLoaded', () => {
          matchRow.innerHTML = `<div class="match-content"><div class="match-header"><div class="match-result-group"><span class="match-result">${match.result}</span><span class="elo-change">${eloChange}</span></div><div class="match-meta"><a href="https://www.faceit.com/en/cs2/room/${match.matchId}" class="matchroom-link" target="_blank" rel="noopener noreferrer" title="View on FACEIT" onclick="event.stopPropagation()"><img src="static/faceit.svg" class="matchroom-icon" alt="Faceit Icon"> Matchroom</a><span class="match-date">${formattedDate}</span></div></div><div class="match-body"><div class="map-info"><img src="static/maps/${mapImageName}.png" alt="${details.mapName}" class="map-image" onerror="this.onerror=null;this.src='static/maps/unknown.png';"><span class="map-name-detail">${details.mapName}</span></div><div class="player-perf"><div class="perf-item"><span class="perf-title">K - A - D</span><span class="perf-value">${details.kills} - ${details.assists} - ${details.deaths}</span></div></div></div></div><div class="scoreboard-container"></div>`;
          listContainer.appendChild(matchRow);
          matchRow.addEventListener('click', handleMatchClick);
-         preloadObserver.observe(entry.target);
+         // --- MODIFICATION START ---
+         // Fixed a bug where 'entry' was not defined. It should be 'matchRow'.
+         preloadObserver.observe(matchRow);
+         // --- MODIFICATION END ---
       });
    }
 
