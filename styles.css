@@ -301,7 +301,8 @@ body.results-shown.leaderboard-active .initial-view-container {
 
 #player-output {
    max-width: 800px;
-   margin-top: -6rem;
+    /* MODIFIED: Changed margin-top from negative to positive for mobile */
+   margin-top: 1rem;
 }
 
 .main-stats-wrapper {
@@ -856,14 +857,10 @@ body.results-shown.leaderboard-active .initial-view-container {
    text-align: left;
 }
 
-/* MODIFIED: Removed fixed width to allow for flexbox-like behavior */
-.scoreboard-table th:nth-child(2),
-.scoreboard-table td:nth-child(2),
-.scoreboard-table th:nth-child(3),
-.scoreboard-table td:nth-child(3) {
-   width: 25%;
+.scoreboard-table th:not(:first-child),
+.scoreboard-table td:not(:first-child) {
+   width: 9%;
 }
-
 
 .scoreboard-table tbody tr:last-child td {
    border-bottom: none;
@@ -1525,8 +1522,6 @@ footer a {
    text-transform: uppercase;
 }
 
-/* --- MODIFICATION START: Added more specific media queries for mobile --- */
-
 @media (max-width: 1000px) {
    #main-header {
       gap: 1rem;
@@ -1584,46 +1579,86 @@ footer a {
     }
 }
 
+/* MODIFICATION: Combined and added new rules for better mobile view */
 @media (max-width: 600px) {
-    /* Title page font size reduction */
+    .container {
+        padding: 1rem;
+    }
+
    .hero-title {
-      font-size: 2.5rem;
+      font-size: 3.2rem;
    }
 
    .hero-tagline {
-      font-size: 0.9rem;
+      font-size: 1rem;
    }
 
-    /* Player header card layout */
-    #player-output {
-        margin-top: 1rem;
-    }
-   .main-stats-wrapper {
+    /* Player Header Card */
+    .main-stats-wrapper {
         flex-direction: column;
         align-items: center;
-        gap: 1rem;
+        gap: 1.5rem;
         max-width: 100%;
         padding: 1rem;
     }
+
     #player-info {
         margin-left: 0;
         align-items: center;
         text-align: center;
-        width: 100%;
     }
+    
     .name-elo-container {
         flex-direction: column;
         gap: 0.5rem;
         padding-bottom: 1rem;
         margin-bottom: 1rem;
     }
+
    .elo-rank-group {
       margin-left: 0;
       justify-content: center;
       flex-wrap: wrap;
    }
 
-    /* KAD stats layout */
+    .stats-container {
+        gap: 0.5rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .stat-item {
+        padding: 0 0.5rem;
+    }
+    .stat-value {
+        font-size: 1.1rem;
+    }
+
+    #main-header .header-title {
+        font-size: 1.5rem;
+    }
+
+    /* Performance and Stats Cards */
+    .stat-main {
+        font-size: 1.2rem;
+    }
+    .stat-main.recent-wl-string {
+        font-size: 1.4rem;
+    }
+    .stat-sub {
+        font-size: 0.8rem;
+    }
+    .stats-card-title {
+        font-size: 0.8rem;
+    }
+    .chart-container-wrapper {
+        flex-direction: column;
+    }
+    .chart-container-wrapper::before {
+        display: none; /* Hide vertical separator */
+    }
+
+    /* Match History */
    .match-body {
       gap: 0.5rem;
       flex-wrap: nowrap;
@@ -1631,91 +1666,112 @@ footer a {
    .player-perf {
       justify-content: flex-end;
    }
-    .perf-item .perf-value {
-        white-space: nowrap; /* Prevents K-A-D from wrapping */
-    }
-
-    /* ELO progress bar */
+   .scoreboard-table {
+      font-size: 0.75rem;
+   }
    .level-marker .level-elo-range {
-      display: none; /* Hide ELO range text under icons */
-   }
-    .progress-section {
-        padding-left: 1rem;
-        padding-right: 1rem;
-        overflow-x: hidden; /* Prevent bar from overflowing */
-    }
-
-    /* Map history timeline spacing */
-    .recent-matches-timeline {
-      gap: 0.25rem;
-      justify-content: space-between;
+      display: none;
    }
 
+    /* Leaderboard Table */
    .leaderboard-table {
       font-size: 0.8rem;
    }
+
    .leaderboard-table th,
    .leaderboard-table td {
       padding: 0.5rem 0.3rem;
    }
+   
    .leaderboard-player-cell {
         gap: 0.5rem;
    }
+
    .leaderboard-player-cell .flag-img {
        width: 22px;
        height: 15px;
        margin-right: 4px;
    }
+
    .leaderboard-nickname {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
    }
+
    .leaderboard-table th:nth-child(6),
    .leaderboard-table td:nth-child(6) {
         display: none;
    }
+   
    .leaderboard-table th:nth-child(5),
    .leaderboard-table td:nth-child(5) {
         padding-right: 1rem;
    }
+
+    /* Match Timeline */
+   .recent-matches-timeline {
+      gap: 0.4rem;
+      padding: 0 0.5rem;
+   }
+
+   .recent-matches-timeline::before {
+      top: 13px;
+      left: 0.5rem;
+      right: 0.5rem;
+   }
+
+   .match-point-icon {
+      width: 26px;
+      height: 26px;
+   }
+
+   .match-point-dot {
+      width: 8px;
+      height: 8px;
+   }
 }
 
 @media (max-width: 480px) {
-    /* Player name and ELO font size */
-    .name-flag-group {
-        font-size: 1.1rem;
-    }
-    .player-elo {
-        font-size: 0.9rem;
+    #player-output {
+        margin-top: 1rem; /* Ensure it doesn't overlap the header */
     }
 
-    /* Further reduce KAD stats font size */
-    .stat-value {
-        font-size: 1.1rem;
+    .main-stats-wrapper {
+        padding: 1rem;
     }
+    
+    #player-avatar {
+        width: 70px;
+        height: 70px;
+    }
+
+    .level-icon {
+        width: 35px;
+        height: 35px;
+        top: -15px;
+        left: -15px;
+    }
+
     .stats-container {
         flex-direction: column;
         gap: 0.75rem;
         align-items: stretch;
     }
+
     .stat-item:not(:first-child) {
         border-left: none;
         border-top: 1px solid #2a2d37;
         padding-top: 0.5rem;
     }
+    
+    .stats-card-centered .stat-main, .stat-main {
+        font-size: 1.3rem; /* Further reduce font size */
+    }
 
-    /* Smaller map history icons */
-    .recent-matches-timeline::before {
-        top: 13px;
-    }
-    .match-point-icon {
-        width: 26px;
-        height: 26px;
-    }
-    .match-point-dot {
-        width: 8px;
-        height: 8px;
+    .recent-matches-timeline {
+        gap: 0;
+        justify-content: space-between;
     }
 }
 
@@ -1724,8 +1780,6 @@ footer a {
       display: none;
    }
 }
-/* --- END MODIFICATION --- */
-
 
 .leaderboard-nickname-group {
    display: flex;
