@@ -103,15 +103,16 @@ def _get_global_rank(player_id: str) -> Optional[int]:
     except requests.RequestException:
         return None
 
-def _fetch_and_process_history(player_id: str, limit: int = 10) -> List:
+def _fetch_and_process_history(player_id: str, limit: int = 10, offset: int = 0) -> List:
     try:
-        history_url = f"{BASE_URL}/players/{player_id}/history?game=cs2&offset=0&limit={limit}"
+        history_url = f"{BASE_URL}/players/{player_id}/history?game=cs2&offset={offset}&limit={limit}"
         history_resp = requests.get(history_url, headers=HEADERS, timeout=API_TIMEOUT)
         history_resp.raise_for_status()
         raw_matches = history_resp.json().get("items", [])
         if not raw_matches: return []
         
         processed_matches = []
+        # Use a thread pool to fetch match details in parallel
         with concurrent.futures.ThreadPoolExecutor(max_workers=limit) as executor:
             future_to_match = {executor.submit(_get_match_details_for_player, match.get("match_id"), player_id): match for match in raw_matches}
             for future in concurrent.futures.as_completed(future_to_match):
@@ -195,7 +196,7 @@ def get_full_player_profile(nickname: str, request: Request):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"An unexpected server error occurred: {e}")
 
-# --- OLD ENDPOINTS (Still used for "Show More" and direct access) ---
+# --- OLD ENDPOINTS (Kept for compatibility or specific features like 'Show More') ---
 @app.get("/stats/{nickname}")
 @limiter.limit("15/minute")
 def get_player(nickname: str, request: Request):
@@ -258,8 +259,7 @@ def get_player_map_stats(player_id: str, request: Request):
 @limiter.limit("15/minute")
 def get_player_match_history_with_details(player_id: str, request: Request, offset: int = 0, limit: int = 10):
     try:
-        # Re-use the self-contained history fetching logic
-        processed_matches = _fetch_and_process_history(player_id, limit)
+        processed_matches = _fetch_and_process_history(player_id, limit, offset)
         return processed_matches
     except Exception:
          raise HTTPException(status_code=500, detail="Failed to process match history.")
