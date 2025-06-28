@@ -12,6 +12,7 @@ body {
     min-height: 100%;
     display: flex;
     flex-direction: column;
+    overscroll-behavior: none;
 }
 
 .hidden {
@@ -65,7 +66,7 @@ body.results-shown #main-header,
     -webkit-text-fill-color: transparent;
     color: transparent;
     margin: 0;
-    transition: font-size 0.3s ease;
+    transition: font-size: 0.3s ease;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -954,6 +955,7 @@ body.results-shown.leaderboard-active .initial-view-container {
     font-weight: 700;
     margin-bottom: 1rem;
     white-space: nowrap;
+    color: #a0aec0;
 }
 
 .region-selector-container {
@@ -964,6 +966,7 @@ body.results-shown.leaderboard-active .initial-view-container {
     padding: 0.4rem;
     max-width: 400px;
     margin: 0 auto;
+    position: relative;
 }
 
 .region-selector-btn {
@@ -976,12 +979,19 @@ body.results-shown.leaderboard-active .initial-view-container {
     border: none;
     border-radius: 50px;
     cursor: pointer;
-    transition: background-color 0.3s ease, color 0.3s ease;
+    transition: color 0.3s ease, background-color 0.3s ease;
+    position: relative;
+    z-index: 2;
+}
+
+.region-selector-btn:hover {
+    color: #fff;
+    background-color: rgba(113, 128, 150, 0.38); /* Lighter grey for hover */
 }
 
 .region-selector-btn.active {
-    background-color: #4a5568;
     color: #fff;
+    background-color: #4a5568; /* Existing active color */
 }
 
 .leaderboard-container {
