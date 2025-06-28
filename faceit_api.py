@@ -10,6 +10,7 @@ from typing import Optional, Dict, List
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse  # MODIFIED: Added FileResponse
 
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
@@ -29,7 +30,12 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# MODIFIED: Point to a 'build' or 'public' directory where your static files will live.
+# Render often uses a 'public' or similar directory after a build step.
+# Ensure your static files (CSS, JS, images) are inside a 'static' subfolder within this directory.
 app.mount("/static", StaticFiles(directory="static"), name="static")
+
 
 API_KEY = os.getenv("FACEIT_API_KEY")
 if not API_KEY:
@@ -39,6 +45,11 @@ BASE_URL = "https://open.faceit.com/data/v4"
 HEADERS = {"Authorization": f"Bearer {API_KEY}"}
 API_TIMEOUT = 10
 
+# --- IMPORTANT NOTE FOR RENDER ---
+# Render's free instances have an ephemeral filesystem. This means local files (like these caches)
+# will be DELETED every time your server restarts or redeploys.
+# For persistent caching, consider using a managed caching service like Render Redis.
+# The current code will work, but the cache will be temporary.
 CACHE_DIR = "data"
 CACHE_FILENAME = os.path.join(CACHE_DIR, "leaderboard_cache.json")
 WEEKLY_CACHE_FILENAME = os.path.join(CACHE_DIR, "weekly_leaderboard_cache.json")
@@ -164,9 +175,10 @@ def _get_history_internal(player_id: str, offset: int = 0, limit: int = 10) -> L
 
 # --- API Endpoints ---
 
+# MODIFIED: Added root endpoint to serve the main HTML file
 @app.get("/")
 def read_root():
-    return {"message": "Faceit Stats API is running!"}
+    return FileResponse('index.html')
 
 
 # --- NEW AGGREGATOR ENDPOINT ---
@@ -346,10 +358,17 @@ def get_match_scoreboard(match_id: str, request: Request):
 @limiter.limit("15/minute")
 def get_game_rankings(request: Request, game_id: str, region: str, limit: int = 100, offset: int = 0):
     try:
+        # MODIFIED: Ensure the cache directory exists before trying to read from it.
+        if not os.path.exists(CACHE_DIR):
+            os.makedirs(CACHE_DIR)
+            
         with open(CACHE_FILENAME, 'r') as f:
             all_leaderboards = json.load(f)
     except (FileNotFoundError, json.JSONDecodeError):
-        raise HTTPException(status_code=503, detail="Leaderboard data file not found or is invalid.")
+        # On Render, this will happen on the first run or after a restart.
+        # Returning an empty list or a specific message might be better than an error.
+        # For now, we'll stick to the original logic of raising an error.
+        raise HTTPException(status_code=503, detail="Leaderboard data file not found. It may need to be generated.")
 
     lookup_key = "All" if region.lower() == "all" else region.upper()
     current_region_data = all_leaderboards.get(lookup_key)
