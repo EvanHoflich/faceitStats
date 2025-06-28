@@ -647,6 +647,7 @@ body.results-shown.leaderboard-active .initial-view-container {
     overflow: hidden;
     transition: transform 0.2s ease-in-out, background-color 0.2s ease-in-out;
     cursor: pointer;
+    box-shadow: none !important;
 }
 .match-row:hover {
     transform: scale(1.01);
@@ -1596,11 +1597,11 @@ footer a {
 
 @media (max-width: 600px) {
     .hero-title {
-        font-size: 3.2rem;
+        font-size: 2.8rem;
     }
 
     .hero-tagline {
-        font-size: 1rem;
+        font-size: 0.9rem;
     }
     
     .main-stats-wrapper {
@@ -1683,7 +1684,7 @@ footer a {
     .scoreboard-table th:nth-child(n+2):nth-child(-n+5),
     .scoreboard-table td:nth-child(n+2):nth-child(-n+5) {
         text-align: left;
-        padding-left: 0.5rem;
+        padding-left: 0.2rem;
     }
     .level-marker .level-elo-range {
         display: none;
