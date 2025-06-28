@@ -46,6 +46,7 @@ WEEKLY_CACHE_FILENAME = os.path.join(CACHE_DIR, "weekly_leaderboard_cache.json")
 
 match_cache = TTLCache(maxsize=2048, ttl=43200)
 player_stats_cache = TTLCache(maxsize=512, ttl=300)
+player_rank_cache = TTLCache(maxsize=512, ttl=300)
 
 @cached(match_cache)
 def _get_match_details_for_player(match_id: str, player_id: str):
@@ -94,6 +95,7 @@ def _get_player_stats_from_api(player_id: str):
     resp.raise_for_status()
     return resp.json()
 
+@cached(player_rank_cache)
 def _get_global_rank(player_id: str) -> Optional[int]:
     try:
         rank_url = f"{BASE_URL}/rankings/games/cs2/players/{player_id}"
@@ -121,11 +123,14 @@ def get_player(nickname: str, request: Request):
             raise HTTPException(status_code=404, detail=f"Could not resolve player ID for '{nickname}'.")
 
         # --- MODIFICATION START ---
-        # Replaced the parallel (threaded) call with a sequential one to avoid
-        # potential resource exhaustion on the hosting platform (Render).
-        # This is a more stable approach.
-        stats_data = _get_player_stats_from_api(player_id)
-        global_rank = _get_global_rank(player_id)
+        # Fetch stats and rank in parallel to reduce I/O wait time.
+        # This is safe for I/O-bound operations even on constrained platforms.
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
+            future_stats = executor.submit(_get_player_stats_from_api, player_id)
+            future_rank = executor.submit(_get_global_rank, player_id)
+
+            stats_data = future_stats.result()
+            global_rank = future_rank.result()
         # --- MODIFICATION END ---
 
         lifetime = stats_data.get("lifetime", {})
