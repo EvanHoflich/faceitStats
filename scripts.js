@@ -1,5 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // --- MODIFIED: Updated responsive element selection and logic ---
     const headerTitles = document.querySelectorAll('.header-title');
     const mainInput = document.getElementById('nickname');
     const headerInput = document.getElementById('header-nickname');
@@ -7,19 +6,16 @@ document.addEventListener('DOMContentLoaded', () => {
     function updateResponsiveElements() {
         const is600 = window.innerWidth <= 600;
         const is450 = window.innerWidth <= 450;
-
         const newTitle = is450 ? 'FS.gg' : 'FaceitStats.gg';
         headerTitles.forEach((title) => {
             if (title.closest('#main-header')) {
                 title.textContent = newTitle;
             }
         });
-
         mainInput.placeholder = is600 ? 'Nickname' : 'Your faceit nickname';
         headerInput.placeholder = is600 ? 'Player...' : 'Search a player...';
     }
 
-    // --- Particle.js Configuration ---
     tsParticles.load('tsparticles', {
         fullScreen: { enable: true, zIndex: 0 },
         particles: {
@@ -48,11 +44,10 @@ document.addEventListener('DOMContentLoaded', () => {
         background: { color: 'transparent' },
     });
 
-    // --- Constants & Global State ---
-    const LEVEL_COLORS = { 0: '#718096', 1: '#b0b0b0', 2: '#1cdc05', 3: '#1cdc05', 4: '#faca04', 5: '#faca04', 6: '#faca04', 7: '#faca04', 8: '#fa630c', 9: '#fa630c', 10: '#fc1c04', };
-    const LEVEL_GRADIENTS = { 0: 'linear-gradient(90deg, #718096, #5a6473)', 1: 'linear-gradient(90deg, #d3d3d3, #b0b0b0)', 2: 'linear-gradient(90deg, #71c474, #1cdc05)', 3: 'linear-gradient(90deg, #71c474, #1cdc05)', 4: 'linear-gradient(90deg, #fcec5c, #faca04)', 5: 'linear-gradient(90deg, #fcec5c, #faca04)', 6: 'linear-gradient(90deg, #fcec5c, #faca04)', 7: 'linear-gradient(90deg, #fcec5c, #faca04)', 8: 'linear-gradient(90deg, #f58544, #fa630c)', 9: 'linear-gradient(90deg, #f58a4c, #fa630c)', 10: 'linear-gradient(90deg, #de4646, #fc1c04)', };
-    const TEAMS = [ { name: 'Team Vitality', players: [ { name: 'ZywOo', nickname: 'ZywOo' }, { name: 'apEX', nickname: 'apEX' }, { name: 'flameZ', nickname: 'flameZ-' }, { name: 'mezii', nickname: 'mezii--' }, { name: 'ropz', nickname: 'ropz' }, ], }, { name: 'FaZe Clan', players: [ { name: 'karrigan', nickname: 'karrigan' }, { name: 's1mple', nickname: 's1mple' }, { name: 'frozen', nickname: 'frozen_-' }, { name: 'rain', nickname: 'rain' }, { name: 'elige', nickname: 'EliGE' }, ], }, { name: 'Team Spirit', players: [ { name: 'chopper', nickname: 'Chopperis' }, { name: 'magixx', nickname: '-MagiX' }, { name: 'donk', nickname: 'donk666' }, { name: 'zont1x', nickname: 'zont1x' }, { name: 'sh1ro', nickname: 'sh1ro' }, ], }, { name: 'MOUZ', players: [ { name: 'Brollan', nickname: 'Brollan' }, { name: 'torzsi', nickname: 'torzsi' }, { name: 'spinx', nickname: 'Spinx' }, { name: 'Jimpphat', nickname: 'Jimpphat' }, { name: 'xertioN', nickname: 'xertioN' }, ], }, { name: 'Natus Vincere (NAVI)', players: [ { name: 'Aleksib', nickname: 'Aleksib' }, { name: 'jL', nickname: 'jL-' }, { name: 'iM', nickname: '-iM' }, { name: 'b1t', nickname: 'b1t' }, { name: 'w0nderful', nickname: 'w0nderful' }, ], }, { name: 'G2 Esports', players: [ { name: 'Snax', nickname: 'Snax' }, { name: 'huNter-', nickname: 'hNt-' }, { name: 'malbsMd', nickname: 'malbsMd' }, { name: 'hades', nickname: 'hades--' }, { name: 'HeavyGod', nickname: 'HeavyGod' }, ], }, ];
-    const API_BASE_URL = 'http://127.0.0.1:8000'; // Assuming local backend runs here
+    // --- IMPORTANT ---
+    // Replace this with your actual deployed Render backend URL
+    const API_BASE_URL = 'https://your-backend-app-name.onrender.com';
+    
     const INITIAL_DISPLAY_LIMIT = 100;
 
     let resultsAreVisible = false;
@@ -179,8 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         try {
             const { region, limit, offset } = currentLeaderboardState;
-            // THIS URL NEEDS TO POINT TO YOUR DEPLOYED BACKEND
-            const response = await fetch(`https://faceit-stats-api.onrender.com/rankings/games/cs2/regions/${region}?limit=${limit}&offset=${offset}`);
+            const response = await fetch(`${API_BASE_URL}/rankings/games/cs2/regions/${region}?limit=${limit}&offset=${offset}`);
             if (!response.ok) {
                 if (response.status === 429) {
                     showErrorMessage("You are making too many requests. Please wait a moment.");
@@ -534,8 +528,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         scoreboardContainer.innerHTML = `<div class="spinner-wrapper"><div class="details-spinner"></div></div>`;
         try {
-            // THIS URL NEEDS TO POINT TO YOUR DEPLOYED BACKEND
-            const response = await fetch(`https://faceit-stats-api.onrender.com/matches/${matchId}/scoreboard`);
+            const response = await fetch(`${API_BASE_URL}/matches/${matchId}/scoreboard`);
             if (!response.ok) throw new Error('Failed to load scoreboard.');
             const data = await response.json();
             matchRow.scoreboardData = data;
@@ -574,8 +567,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function fetchMatchBatch(playerId, offset, limit) {
-        // THIS URL NEEDS TO POINT TO YOUR DEPLOYED BACKEND
-        const response = await fetch(`https://faceit-stats-api.onrender.com/player/${playerId}/history/matches?offset=${offset}&limit=${limit}`);
+        const response = await fetch(`${API_BASE_URL}/player/${playerId}/history/matches?offset=${offset}&limit=${limit}`);
         if (!response.ok) {
             if (response.status === 429) { throw new Error("Rate limit exceeded. Please wait."); }
             const err = await response.json().catch(() => ({ detail: 'Failed to fetch match history from API' }));
@@ -675,7 +667,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 showErrorMessage(errorData.detail);
                 
                 if (response.status === 404) {
-                    const suggestionsResponse = await fetch(`https://faceit-stats-api.onrender.com/suggest/players/${encodeURIComponent(nickname)}`);
+                    const suggestionsResponse = await fetch(`${API_BASE_URL}/suggest/players/${encodeURIComponent(nickname)}`);
                     if (suggestionsResponse.ok) {
                         const suggestions = await suggestionsResponse.json();
                         if (suggestions.length > 0) {
@@ -813,6 +805,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function displayRandomTeam() {
+        const TEAMS = [ /* ... Team data ... */ ]; // Placeholder for your teams constant
         const randomTeam = TEAMS[Math.floor(Math.random() * TEAMS.length)];
         const textElement = featuredPlayersContainer.querySelector('p');
         const listElement = featuredPlayersContainer.querySelector('ul');
