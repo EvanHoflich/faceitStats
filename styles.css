@@ -1574,7 +1574,7 @@ footer a {
     }
     .leaderboard-table th:nth-child(6),
     .leaderboard-table td:nth-child(6) {
-        display: none; /* MODIFIED */
+        display: none;
     }
 }
 
@@ -1585,6 +1585,26 @@ footer a {
 
     .hero-tagline {
         font-size: 1rem;
+    }
+
+    #player-info {
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .name-elo-container {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .player-nickname-link {
+        white-space: normal;
+        text-align: center;
+    }
+
+    .stats-container {
+        flex-wrap: wrap;
     }
 
     .elo-rank-group {
@@ -1598,8 +1618,22 @@ footer a {
     .player-perf {
         justify-content: flex-end;
     }
+    .perf-item .perf-title {
+        font-size: 0.55rem;
+    }
+    .perf-item .perf-value {
+        font-size: 0.8rem;
+    }
     .scoreboard-table {
         font-size: 0.75rem;
+    }
+    .scoreboard-table th:nth-child(6),
+    .scoreboard-table td:nth-child(6),
+    .scoreboard-table th:nth-child(8),
+    .scoreboard-table td:nth-child(8),
+    .scoreboard-table th:nth-child(9),
+    .scoreboard-table td:nth-child(9) {
+        display: none;
     }
     .level-marker .level-elo-range {
         display: none;
@@ -1636,8 +1670,7 @@ footer a {
     }
 
     .recent-matches-timeline {
-        gap: 0.4rem;
-        padding: 0 0.5rem;
+        gap: 0.2rem;
     }
 
     .recent-matches-timeline::before {
@@ -1647,8 +1680,8 @@ footer a {
     }
 
     .match-point-icon {
-        width: 26px;
-        height: 26px;
+        width: 24px;
+        height: 24px;
     }
 
     .match-point-dot {
