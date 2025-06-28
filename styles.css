@@ -1628,11 +1628,11 @@ footer a {
     }
     
     .name-flag-group {
-        font-size: clamp(0.85rem, 2.5vw, 1rem);
+        font-size: clamp(0.95rem, 2.5vw, 1rem);
     }
 
     .player-elo {
-        font-size: clamp(0.75rem, 2.2vw, 0.9rem);
+        font-size: clamp(0.8rem, 2.2vw, 0.9rem);
     }
 
     .elo-rank-group {
@@ -1641,8 +1641,8 @@ footer a {
     }
     
     .stats-container {
-        gap: 0;
-        justify-content: space-between;
+        gap: 1.5rem;
+        justify-content: center;
         margin-top: 0.5rem;
     }
     .stat-item {
@@ -1657,7 +1657,7 @@ footer a {
         height: 14px;
     }
     .stat-value {
-        font-size: clamp(0.8rem, 2.5vw, 1rem);
+        font-size: clamp(0.9rem, 2.5vw, 1rem);
     }
     
     .map-info {
@@ -1871,24 +1871,30 @@ footer a {
     text-align: center;
 }
 
+.stats-card-centered .stat-sub {
+    font-size: 0.8rem;
+}
+
 .stats-card.clutch-card .stats-card-title,
 .stats-card.map-stats-card .stats-card-title {
     text-align: center;
 }
 
 /* --- Font Size Consistency Adjustments --- */
-.stat-main.recent-wl-string,
-.stats-card-centered .stat-main,
-.stat-text-block .stat-main {
-    font-size: 1.4rem;
+.stats-card-centered .stat-main {
+    font-size: 1.2rem;
 }
 .stat-main.recent-wl-string {
-    letter-spacing: 0.15rem;
+    font-size: 1.3rem;
+    letter-spacing: 0.1rem;
 }
 .chart-heading {
     font-size: 1.1rem;
 }
 .chart-percentage {
+    font-size: 1.4rem;
+}
+.stat-text-block .stat-main {
     font-size: 1.4rem;
 }
 
