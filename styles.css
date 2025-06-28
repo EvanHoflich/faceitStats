@@ -314,7 +314,7 @@ body.results-shown.leaderboard-active .initial-view-container {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.5rem;
+    gap: 1rem;
     width: 100%;
     margin-top: 1rem;
 }
@@ -499,7 +499,7 @@ body.results-shown.leaderboard-active .initial-view-container {
 .progress-section {
     width: 100%;
     max-width: 800px;
-    padding: 0.5rem 1.5rem 2.5rem;
+    padding: 1rem 1.5rem;
     background: #1a1a1a;
     border-radius: 12px;
     text-align: left;
@@ -1603,49 +1603,6 @@ footer a {
         font-size: 1rem;
     }
 
-    #player-avatar {
-        width: 60px;
-        height: 60px;
-    }
-
-    .level-icon {
-        width: 30px;
-        height: 30px;
-        top: -15px;
-        left: -15px;
-    }
-    
-    #player-info {
-        margin-left: 1rem;
-    }
-    
-    .name-flag-group {
-        font-size: 1rem;
-    }
-
-    .player-elo {
-        font-size: 0.9rem;
-    }
-    
-    .stats-container {
-        gap: 0.2rem;
-        margin-top: 0.5rem;
-    }
-    .stat-item {
-        padding: 0 0.4rem;
-    }
-    .stat-title {
-        font-size: 0.8rem;
-        gap: 4px;
-    }
-    .stat-icon {
-        width: 16px;
-        height: 16px;
-    }
-    .stat-value {
-        font-size: 1rem;
-    }
-
     .elo-rank-group {
         margin-left: 0;
     }
@@ -1675,6 +1632,11 @@ footer a {
     .scoreboard-table th:nth-child(9),
     .scoreboard-table td:nth-child(9) {
         display: none;
+    }
+    .scoreboard-table th:nth-child(n+2):nth-child(-n+5),
+    .scoreboard-table td:nth-child(n+2):nth-child(-n+5) {
+        text-align: left;
+        padding-left: 0.5rem;
     }
     .level-marker .level-elo-range {
         display: none;
