@@ -66,7 +66,7 @@ body.results-shown #main-header,
     -webkit-text-fill-color: transparent;
     color: transparent;
     margin: 0;
-    transition: font-size: 0.3s ease;
+    transition: font-size 0.3s ease;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -986,12 +986,12 @@ body.results-shown.leaderboard-active .initial-view-container {
 
 .region-selector-btn:hover {
     color: #fff;
-    background-color: rgba(113, 128, 150, 0.38); /* Lighter grey for hover */
+    background-color: #4a5568;
 }
 
 .region-selector-btn.active {
     color: #fff;
-    background-color: #4a5568; /* Existing active color */
+    background-color: #4a5568;
 }
 
 .leaderboard-container {
@@ -1785,6 +1785,21 @@ footer a {
         display: none;
     }
 }
+@media (max-width: 450px) {
+    .team-player-table {
+        overflow-x: auto;
+        position: relative;
+    }
+
+    .team-player-table::-webkit-scrollbar {
+        height: 4px;
+    }
+
+    .team-player-table::-webkit-scrollbar-thumb {
+        background: #4a5568;
+        border-radius: 2px;
+    }
+}
 @media (max-width: 440px) {
     .recent-matches-timeline .match-point-link:nth-child(n+7) {
         display: none;
@@ -1798,6 +1813,9 @@ footer a {
     .leaderboard-table th:nth-child(2) {
         padding-left: 0.2rem;
         padding-right: 0.2rem;
+    }
+    .rank-badge-region {
+        display: none;
     }
 }
 
