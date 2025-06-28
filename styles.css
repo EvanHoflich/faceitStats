@@ -771,7 +771,7 @@ body.results-shown.leaderboard-active .initial-view-container {
     max-height: 0;
     overflow: hidden;
     transition: max-height 0.3s ease-out, padding 0.3s ease-out;
-    padding: 0.5rem 1rem;
+    padding: 0 1rem;
 }
 .match-row.expanded .scoreboard-container {
     max-height: 1000px;
