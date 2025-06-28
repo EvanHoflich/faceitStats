@@ -1,123 +1,146 @@
 <!DOCTYPE html>
 <html lang="en">
-	<head>
-		<!-- Google tag (gtag.js) -->
-		<script async src="https://www.googletagmanager.com/gtag/js?id=G-V7DJPMHLEP"></script>
-		<script>
-		  window.dataLayer = window.dataLayer || [];
-		  function gtag(){dataLayer.push(arguments);}
-		  gtag('js', new Date());
+<head>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-V7DJPMHLEP"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
 
-		  gtag('config', 'G-V7DJPMHLEP');
-		</script>
-		<meta charset="UTF-8" />
-		<meta
-			name="description"
-			content="Check your CS2 ELO, K/D ratio, win rate, and match history with FaceitStats.gg. The easiest way to look up and track your FACEIT stats and view regional leaderboards."
-		/>
-		<meta
-			name="keywords"
-			content="FACEIT stats, CS2 stats, FACEIT stats checker, ELO checker, Counter-Strike 2, player search, match history"
-		/>
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
+        gtag('config', 'G-V7DJPMHLEP');
+    </script>
 
-		<title>FaceitStats.gg | CS2 & FACEIT Stats Checker</title>
+    <meta charset="UTF-8" />
+    <meta
+        name="description"
+        content="Check your CS2 ELO, K/D ratio, win rate, and match history with FaceitStats.gg. The easiest way to look up and track your FACEIT stats and view regional leaderboards."
+    />
+    <meta
+        name="keywords"
+        content="FACEIT stats, CS2 stats, FACEIT stats checker, ELO checker, Counter-Strike 2, player search, match history"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="author" content="FaceitStats.gg Team" />
 
-		<link rel="stylesheet" href="styles.css" />
-		<link
-			href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
-			rel="stylesheet"
-		/>
-		<link
-			rel="stylesheet"
-			href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap"
-		/>
-		<link rel="icon" type="image/png" href="static/crosshairFavicon.png" />
-		<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-	</head>
-	<body>
-		<div id="tsparticles"></div>
+    <title>FaceitStats.gg | CS2 & FACEIT Stats Checker</title>
+    <link rel="canonical" href="https://faceitstats.gg" />
 
-		<header id="main-header" class="hidden">
-			<a href="index.html" class="header-title-link">
-				<h1 class="header-title">FaceitStats.gg</h1>
-			</a>
-			<div id="header-tabs-container"></div>
-			<div id="header-search-box" class="search-box">
-				<input
-					type="text"
-					id="header-nickname"
-					placeholder="Search a player..."
-					autocomplete="off"
-				/>
-				<button id="header-fetch-btn">Search</button>
-			</div>
-		</header>
+    <meta property="og:title" content="FaceitStats.gg | CS2 & FACEIT Stats Checker" />
+    <meta property="og:description" content="Check your CS2 ELO, K/D ratio, win rate, and match history with FaceitStats.gg." />
+    <meta property="og:url" content="https://faceitstats.gg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://faceitstats.gg/static/preview-image.png" />
 
-		<div class="container">
-			<div class="initial-view-container">
-				<div class="hero-title-link">
-					<a href="index.html" class="header-title-link">
-						<h1 class="hero-title">FaceitStats.gg</h1>
-					</a>
-					<p class="hero-tagline">
-						Your complete CS2 FACEIT stats checker. Look up ELO, match history,
-						and more.
-					</p>
-				</div>
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="FaceitStats.gg | CS2 & FACEIT Stats Checker" />
+    <meta name="twitter:description" content="Check your CS2 ELO, K/D ratio, win rate, and match history with FaceitStats.gg." />
+    <meta name="twitter:image" content="https://faceitstats.gg/static/preview-image.png" />
 
-				<div class="search-container">
-					<div class="tabs">
-						<button class="tab-button active" data-view="player-search-view">
-							Player Search
-						</button>
-						<button class="tab-button" data-view="leaderboard-view">
-							Leaderboard
-						</button>
-					</div>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "FaceitStats.gg",
+        "url": "https://faceitstats.gg",
+        "potentialAction": {
+            "@type": "SearchAction",
+            "target": "https://faceitstats.gg/?q={search_term_string}",
+            "query-input": "required name=search_term_string"
+        }
+    }
+    </script>
 
-					<div id="player-search-view">
-						<div class="search-box">
-							<input
-								type="text"
-								id="nickname"
-								placeholder="Your faceit nickname"
-								autocomplete="off"
-							/>
-							<button id="fetch-btn">Search</button>
-						</div>
-					</div>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-					<div id="leaderboard-view" class="hidden"></div>
-				</div>
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"></noscript>
+    
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap"></noscript>
+    
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" type="image/png" href="static/crosshairFavicon.png" />
+    </head>
+<body>
+    <div id="tsparticles"></div>
 
-				<div id="error-message"></div>
+    <header id="main-header" class="hidden">
+        <a href="index.html" class="header-title-link">
+            <h1 class="header-title">FaceitStats.gg</h1>
+        </a>
+        <div id="header-tabs-container"></div>
+        <div id="header-search-box" class="search-box">
+            <input
+                type="text"
+                id="header-nickname"
+                placeholder="Search a player..."
+                autocomplete="off"
+            />
+            <button id="header-fetch-btn">Search</button>
+        </div>
+    </header>
 
-				<div class="featured-players" id="featured-players">
-					<p>Or try one of these players:</p>
-					<ul></ul>
-				</div>
-			</div>
+    <div class="container">
+        <div class="initial-view-container">
+            <div class="hero-title-link">
+                <a href="index.html" class="header-title-link">
+                    <h2 class="hero-title">FaceitStats.gg</h2>
+                </a>
+                <p class="hero-tagline">
+                    Your complete CS2 FACEIT stats checker. Look up ELO, match history,
+                    and more.
+                </p>
+            </div>
 
-			<div id="player-output" class="output-section hidden"></div>
+            <div class="search-container">
+                <div class="tabs">
+                    <button class="tab-button active" data-view="player-search-view">
+                        Player Search
+                    </button>
+                    <button class="tab-button" data-view="leaderboard-view">
+                        Leaderboard
+                    </button>
+                </div>
 
-			<div id="leaderboard-output" class="output-section hidden"></div>
-		</div>
+                <div id="player-search-view">
+                    <div class="search-box">
+                        <input
+                            type="text"
+                            id="nickname"
+                            placeholder="Your faceit nickname"
+                            autocomplete="off"
+                        />
+                        <button id="fetch-btn">Search</button>
+                    </div>
+                </div>
 
-		<footer>
-			<p>FaceitStats.gg is not affiliated with FACEIT or Valve.</p>
-			<p>
-				All data is sourced from the official
-				<a
-					href="https://www.faceit.com/en"
-					target="_blank"
-					rel="noopener noreferrer"
-					>FACEIT API</a
-				>.
-			</p>
-		</footer>
+                <div id="leaderboard-view" class="hidden"></div>
+            </div>
 
-		<script src="https://cdn.jsdelivr.net/npm/tsparticles@2.11.1/tsparticles.bundle.min.js"></script>
-		<script src="scripts.js"></script>
-	</body>
+            <div id="error-message"></div>
+
+            <div class="featured-players" id="featured-players">
+                <p>Or try one of these players:</p>
+                <ul></ul>
+            </div>
+        </div>
+
+        <div id="player-output" class="output-section hidden"></div>
+
+        <div id="leaderboard-output" class="output-section hidden"></div>
+    </div>
+
+    <footer>
+        <p>FaceitStats.gg is not affiliated with FACEIT or Valve.</p>
+        <p>
+            All data is sourced from the official
+            <a href="https://www.faceit.com/en" target="_blank" rel="noopener noreferrer">FACEIT API</a>.
+        </p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.11.1/tsparticles.bundle.min.js" defer></script>
+    <script src="scripts.js" defer></script>
+</body>
 </html>
