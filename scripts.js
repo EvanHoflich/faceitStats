@@ -675,7 +675,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <p class="stat-sub">Matches</p>
                     </div>
                     <div class="stat-group">
-                        <p class="stat-main" style="font-size: 1.7rem;">W: ${wins}&nbsp;&nbsp;&nbsp;L: ${losses}</p>
+                        <p class="stat-main" style="font-size: 1.2rem;">W: ${wins}&nbsp;&nbsp;&nbsp;L: ${losses}</p>
                         <p class="stat-sub">Longest Streak: ${longestStreak}</p>
                     </div>
                 </div>
