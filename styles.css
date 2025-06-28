@@ -639,7 +639,7 @@ body.results-shown.leaderboard-active .initial-view-container {
     gap: 0.5rem;
 }
 .match-row {
-    background-color: #2a2d37;
+    background-color: #202631;
     border-radius: 6px;
     border-left: 4px solid #4a5568;
     display: flex;
@@ -1628,11 +1628,11 @@ footer a {
     }
     
     .name-flag-group {
-        font-size: 0.9rem;
+        font-size: clamp(0.85rem, 2.5vw, 1rem);
     }
 
     .player-elo {
-        font-size: 0.8rem;
+        font-size: clamp(0.75rem, 2.2vw, 0.9rem);
     }
 
     .elo-rank-group {
@@ -1649,7 +1649,7 @@ footer a {
         padding: 0 0.2rem;
     }
     .stat-title {
-        font-size: 0.65rem;
+        font-size: clamp(0.6rem, 2vw, 0.75rem);
         gap: 3px;
     }
     .stat-icon {
@@ -1657,11 +1657,7 @@ footer a {
         height: 14px;
     }
     .stat-value {
-        font-size: 0.9rem;
-    }
-    
-    .recent-matches-timeline .match-point-link:nth-child(n+6) {
-        display: none;
+        font-size: clamp(0.8rem, 2.5vw, 1rem);
     }
     
     .map-info {
@@ -1749,6 +1745,27 @@ footer a {
     }
 }
 
+@media (max-width: 560px) {
+    .recent-matches-timeline .match-point-link:nth-child(n+10) {
+        display: none;
+    }
+}
+@media (max-width: 520px) {
+    .recent-matches-timeline .match-point-link:nth-child(n+9) {
+        display: none;
+    }
+}
+@media (max-width: 480px) {
+    .recent-matches-timeline .match-point-link:nth-child(n+8) {
+        display: none;
+    }
+}
+@media (max-width: 440px) {
+    .recent-matches-timeline .match-point-link:nth-child(n+7) {
+        display: none;
+    }
+}
+
 @media (max-width: 420px) {
     .leaderboard-table td:nth-child(1),
     .leaderboard-table th:nth-child(1),
@@ -1756,6 +1773,12 @@ footer a {
     .leaderboard-table th:nth-child(2) {
         padding-left: 0.2rem;
         padding-right: 0.2rem;
+    }
+}
+
+@media (max-width: 400px) {
+    .recent-matches-timeline .match-point-link:nth-child(n+6) {
+        display: none;
     }
 }
 
