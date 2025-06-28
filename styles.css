@@ -210,7 +210,7 @@ body.results-shown.leaderboard-active .initial-view-container {
 
 .tab-button.active::after,
 .tab-button:hover::after {
-    width: 50%;
+    width: 60%;
 }
 
 #leaderboard-view {
