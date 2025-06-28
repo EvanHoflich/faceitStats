@@ -357,6 +357,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let rankClass = 'rank-standard'; 
         let rankText = `#${regionalPosition}`; 
+        let regionText = ''; 
 
         if (regionalPosition === 1) { 
             rankClass = 'rank-1'; 
@@ -366,16 +367,15 @@ document.addEventListener('DOMContentLoaded', () => {
             rankClass = 'rank-3'; 
         } else if (regionalPosition > 3 && regionalPosition <= 500) { 
             rankClass = 'rank-standard'; 
-            rankText = `#${regionalPosition}`; 
         } 
 
         if (isAllTab && regionalPosition <= 500) { 
-            rankText = `${rankText} (${regionCode.toUpperCase()})`; 
+            regionText = ` <span class="rank-badge-region">(${regionCode.toUpperCase()})</span>`; 
         } 
 
         return ` 
             <div class="rank-badge-container ${rankClass}" title="Rank ${regionalPosition} in ${regionCode}"> 
-                <span class="rank-badge-text">${rankText}</span> 
+                <span class="rank-badge-text">${rankText}${regionText}</span> 
                 <svg class="rank-badge-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"> 
                     <g> 
                         <path class="badge-icon-background" d="M12 24c6.627 0 12-5.373 12-12S18.627 0 12 0 0 5.373 0 12s5.373 12 12 12"></path> 
