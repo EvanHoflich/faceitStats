@@ -861,7 +861,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const matchesToRenderInitially = initialMatches.slice(0, 5);
         renderMatches(matchesToRenderInitially, listContainer);
-        if (initialMatches.length === 10) {
+        
+        // MODIFIED: Check if exactly 5 matches were returned to decide if "Show More" is needed
+        if (initialMatches.length === 5) {
             const showMoreBtn = document.createElement('button');
             showMoreBtn.className = 'show-more-btn';
             showMoreBtn.textContent = 'Show More';
@@ -901,14 +903,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function fetchStats() {
-        console.time('Full player load time');
+        const startTime = performance.now(); // MODIFIED: Start timer
         const mainNickname = mainInput.value.trim();
         const headerNickname = headerInput.value.trim();
         let nickname = mainNickname || headerNickname;
 
         showErrorMessage('');
         if (!nickname) {
-            console.timeEnd('Full player load time');
+            const endTime = performance.now();
+            const duration = (endTime - startTime) / 1000;
+            console.log(`Load time = ${duration.toFixed(2)} seconds`);
             return;
         }
 
@@ -970,9 +974,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const statsData = await statsResponse.json();
 
+            // MODIFIED: Fetch 5 matches instead of 10 for faster initial load
             const [mapStatsResponse, historyResponse] = await Promise.all([
                 fetch(`${API_BASE_URL}/player/${statsData.player_id}/stats/maps`),
-                fetch(`${API_BASE_URL}/player/${statsData.player_id}/history/matches?offset=0&limit=10`),
+                fetch(`${API_BASE_URL}/player/${statsData.player_id}/history/matches?offset=0&limit=5`),
             ]);
 
             if (!mapStatsResponse.ok || !historyResponse.ok) {
@@ -1071,7 +1076,9 @@ document.addEventListener('DOMContentLoaded', () => {
             featuredPlayersContainer.classList.remove('hidden');
         } finally {
             hideButtonSpinner();
-            console.timeEnd('Full player load time');
+            const endTime = performance.now(); // MODIFIED: End and log timer
+            const duration = (endTime - startTime) / 1000;
+            console.log(`Load time = ${duration.toFixed(2)} seconds`);
         }
     }
 
