@@ -186,15 +186,31 @@ body.results-shown.leaderboard-active .initial-view-container {
     color: #a0aec0;
     background: transparent;
     border: none;
-    border-bottom: 2px solid transparent;
     cursor: pointer;
-    transition: color 0.3s, border-color 0.3s;
+    transition: color 0.3s;
     white-space: nowrap;
+    position: relative;
+}
+
+.tab-button::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 2px;
+    background-color: #8b5cf6;
+    transition: width 0.3s ease;
 }
 
 .tab-button.active {
     color: #fff;
-    border-bottom-color: #8b5cf6;
+}
+
+.tab-button.active::after,
+.tab-button:hover::after {
+    width: 50%;
 }
 
 #leaderboard-view {
@@ -1587,26 +1603,6 @@ footer a {
         font-size: 1rem;
     }
 
-    #player-info {
-        flex-direction: column;
-        align-items: center;
-        gap: 0.75rem;
-    }
-
-    .name-elo-container {
-        flex-direction: column;
-        gap: 0.5rem;
-    }
-
-    .player-nickname-link {
-        white-space: normal;
-        text-align: center;
-    }
-
-    .stats-container {
-        flex-wrap: wrap;
-    }
-
     .elo-rank-group {
         margin-left: 0;
     }
@@ -1618,6 +1614,7 @@ footer a {
     .player-perf {
         justify-content: flex-end;
     }
+
     .perf-item .perf-title {
         font-size: 0.55rem;
     }
@@ -1629,6 +1626,8 @@ footer a {
     }
     .scoreboard-table th:nth-child(6),
     .scoreboard-table td:nth-child(6),
+    .scoreboard-table th:nth-child(7),
+    .scoreboard-table td:nth-child(7),
     .scoreboard-table th:nth-child(8),
     .scoreboard-table td:nth-child(8),
     .scoreboard-table th:nth-child(9),
