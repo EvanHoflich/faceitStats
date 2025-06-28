@@ -1,5 +1,20 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // --- NEW: Preload essential images ---
+    // --- NEW: This function waits for an array of image URLs to load ---
+    function awaitImages(urls) {
+        const promises = urls.filter(url => !!url).map(url => { // Filter out any null/undefined URLs
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = resolve;
+                // We resolve on error too, so one broken image doesn't stop the UI.
+                // The `onerror` attribute on the HTML tag will handle the fallback.
+                img.onerror = resolve;
+                img.src = url;
+            });
+        });
+        return Promise.all(promises);
+    }
+    
+    // --- Preload essential static images ---
     function preloadImages() {
         const imageUrls = [
             'static/user.jpg', 'static/maps/unknown.png', 'static/maps/icons/unknown_icon.webp',
@@ -1002,6 +1017,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
  			const mapData = await mapStatsResponse.json();
  			const historyData = await historyResponse.json();
+
+            // --- MODIFIED: Gather all required images and wait for them to load ---
+            const requiredImages = [
+                statsData.avatar,
+                `static/level${statsData['Level in cs2'] || 0}.svg`,
+                `static/flags/${statsData.country ? statsData.country.toLowerCase() : 'un'}.png`
+            ];
+            historyData.slice(0, 5).forEach(match => {
+                if (match.details?.mapName) {
+                    const mapImageName = match.details.mapName.replace('de_', '');
+                    requiredImages.push(`static/maps/${mapImageName}.png`);
+                }
+            });
+            historyData.slice(0, 10).forEach(match => {
+                if (match.details?.mapName) {
+                    const mapName = match.details.mapName.replace('de_', '');
+                    requiredImages.push(`static/maps/icons/${mapName}_icon.webp`);
+                }
+            });
+            mapData.slice(0, 5).forEach(map => {
+                requiredImages.push(`static/maps/icons/${map.name.toLowerCase()}_icon.webp`);
+            });
+
+            await awaitImages(requiredImages);
+            // --- END MODIFICATION ---
 
  			playerOutput.innerHTML = '';
  			mainInput.value = '';
