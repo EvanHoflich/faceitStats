@@ -1603,6 +1603,49 @@ footer a {
         font-size: 1rem;
     }
 
+    #player-avatar {
+        width: 60px;
+        height: 60px;
+    }
+
+    .level-icon {
+        width: 30px;
+        height: 30px;
+        top: -15px;
+        left: -15px;
+    }
+    
+    #player-info {
+        margin-left: 1rem;
+    }
+    
+    .name-flag-group {
+        font-size: 1rem;
+    }
+
+    .player-elo {
+        font-size: 0.9rem;
+    }
+    
+    .stats-container {
+        gap: 0.2rem;
+        margin-top: 0.5rem;
+    }
+    .stat-item {
+        padding: 0 0.4rem;
+    }
+    .stat-title {
+        font-size: 0.8rem;
+        gap: 4px;
+    }
+    .stat-icon {
+        width: 16px;
+        height: 16px;
+    }
+    .stat-value {
+        font-size: 1rem;
+    }
+
     .elo-rank-group {
         margin-left: 0;
     }
@@ -1614,7 +1657,6 @@ footer a {
     .player-perf {
         justify-content: flex-end;
     }
-
     .perf-item .perf-title {
         font-size: 0.55rem;
     }
@@ -1669,23 +1711,21 @@ footer a {
     }
 
     .recent-matches-timeline {
-        gap: 0.2rem;
+        gap: 0.15rem;
     }
 
     .recent-matches-timeline::before {
-        top: 13px;
-        left: 0.5rem;
-        right: 0.5rem;
+        top: 11px;
     }
 
     .match-point-icon {
-        width: 24px;
-        height: 24px;
+        width: 22px;
+        height: 22px;
     }
 
     .match-point-dot {
-        width: 8px;
-        height: 8px;
+        width: 7px;
+        height: 7px;
     }
     .leaderboard-avatar {
         display: none;
