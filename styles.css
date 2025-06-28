@@ -924,6 +924,7 @@ body.results-shown.leaderboard-active .initial-view-container {
 
 .leaderboard-header {
     width: 100%;
+    padding-top: 2rem;
     margin-bottom: 0;
     text-align: center;
 }
@@ -932,7 +933,7 @@ body.results-shown.leaderboard-active .initial-view-container {
     display: inline-block;
     font-size: 2rem;
     font-weight: 700;
-    margin-bottom: 2rem;
+    margin-bottom: 1rem;
     white-space: nowrap;
 }
 
@@ -1573,7 +1574,7 @@ footer a {
     }
     .leaderboard-table th:nth-child(6),
     .leaderboard-table td:nth-child(6) {
-        display: none;
+        display: none; /* MODIFIED */
     }
 }
 
