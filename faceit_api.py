@@ -49,6 +49,7 @@ player_stats_cache = TTLCache(maxsize=512, ttl=300)
 player_rank_cache = TTLCache(maxsize=512, ttl=300)
 player_id_cache = TTLCache(maxsize=512, ttl=3600)
 
+
 @cached(player_id_cache)
 def get_player_id(nickname: str) -> Dict:
     """Gets a player's ID and basic info from their nickname."""
@@ -68,6 +69,7 @@ def get_player_id(nickname: str) -> Dict:
         "cs2_level": profile.get("games", {}).get("cs2", {}).get("skill_level"),
         "cs2_elo": profile.get("games", {}).get("cs2", {}).get("faceit_elo"),
     }
+
 
 @cached(match_cache)
 def _get_match_details_for_player(match_id: str, player_id: str):
@@ -98,6 +100,7 @@ def _get_match_details_for_player(match_id: str, player_id: str):
     except requests.RequestException:
         return None
 
+
 def get_player_level(player_id: str) -> int:
     try:
         player_url = f"{BASE_URL}/players/{player_id}"
@@ -109,12 +112,14 @@ def get_player_level(player_id: str) -> int:
     except Exception:
         return 1
 
+
 @cached(player_stats_cache)
 def _get_player_stats_from_api(player_id: str):
     stats_url = f"{BASE_URL}/players/{player_id}/stats/cs2"
     resp = requests.get(stats_url, headers=HEADERS, timeout=API_TIMEOUT)
     resp.raise_for_status()
     return resp.json()
+
 
 @cached(player_rank_cache)
 def _get_global_rank(player_id: str) -> Optional[int]:
@@ -127,6 +132,7 @@ def _get_global_rank(player_id: str) -> Optional[int]:
     except requests.RequestException:
         return None
 
+
 def _get_player_match_history(player_id: str, offset: int = 0, limit: int = 10) -> List[Dict]:
     """Internal function to fetch and process match history."""
     try:
@@ -135,20 +141,23 @@ def _get_player_match_history(player_id: str, offset: int = 0, limit: int = 10) 
         if not history_resp.ok: return []
         raw_matches = history_resp.json().get("items", [])
         if not raw_matches: return []
-        
+
         processed_matches = []
         with concurrent.futures.ThreadPoolExecutor(max_workers=limit) as executor:
-            future_to_match = {executor.submit(_get_match_details_for_player, match.get("match_id"), player_id): match for match in raw_matches}
+            future_to_match = {executor.submit(_get_match_details_for_player, match.get("match_id"), player_id): match
+                               for match in raw_matches}
             for future in concurrent.futures.as_completed(future_to_match):
                 match = future_to_match[future]
                 details = future.result()
                 if not details: continue
-                
+
                 results = match.get("results", {})
                 teams = match.get("teams", {})
-                player_faction_key = next((k for k, v in teams.items() if any(p.get("player_id") == player_id for p in v.get("players", []))), None)
+                player_faction_key = next(
+                    (k for k, v in teams.items() if any(p.get("player_id") == player_id for p in v.get("players", []))),
+                    None)
                 if not player_faction_key: continue
-                
+
                 processed_matches.append({
                     "matchId": match.get("match_id"),
                     "result": "Win" if results.get("winner") == player_faction_key else "Loss",
@@ -156,26 +165,35 @@ def _get_player_match_history(player_id: str, offset: int = 0, limit: int = 10) 
                     "eloChange": match.get("elo"),
                     "details": details
                 })
-        
+
         processed_matches.sort(key=lambda x: x["date"], reverse=True)
         return processed_matches
     except (requests.RequestException, Exception):
         return []
 
+
 @app.get("/")
 def read_root():
     return {"message": "Faceit Stats API is running!"}
 
+
 @app.get("/player/details/{nickname}")
 @limiter.limit("15/minute")
-def get_player_details(nickname: str, request: Request):
+def get_player_details(nickname: str, request: Request, offset: Optional[int] = None):
     try:
         basic_info = get_player_id(nickname)
         player_id = basic_info["player_id"]
-        
+
+        # If an offset is provided, this is a "Show More" request.
+        if offset is not None:
+            # Fetch the next 5 matches and return them directly.
+            return _get_player_match_history(player_id, offset, 5)
+
+        # Otherwise, this is an initial full load.
         with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
             future_stats = executor.submit(_get_player_stats_from_api, player_id)
             future_rank = executor.submit(_get_global_rank, player_id)
+            # Fetch the first 10 matches to satisfy both the top timeline and the initial history list.
             future_history = executor.submit(_get_player_match_history, player_id, 0, 10)
 
             stats_data = future_stats.result()
@@ -219,7 +237,7 @@ def get_player_details(nickname: str, request: Request):
     except requests.RequestException as e:
         status_code = e.response.status_code if e.response else 500
         if status_code == 404:
-             raise HTTPException(status_code=404, detail=f"Player '{nickname}' not found on Faceit.")
+            raise HTTPException(status_code=404, detail=f"Player '{nickname}' not found on Faceit.")
         raise HTTPException(status_code=status_code, detail="An error occurred with the Faceit API.")
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"An unexpected server error occurred: {e}")
@@ -239,31 +257,38 @@ def get_match_scoreboard(match_id: str, request: Request):
         with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
             levels = list(executor.map(get_player_level, player_ids))
         player_levels_map = dict(zip(player_ids, levels))
-        sorted_teams = sorted(stats_data.get("teams", []), key=lambda t: int(t.get("team_stats", {}).get("Team Win", 0)), reverse=True)
+        sorted_teams = sorted(stats_data.get("teams", []),
+                              key=lambda t: int(t.get("team_stats", {}).get("Team Win", 0)), reverse=True)
         for team_data in sorted_teams:
             team_stats_raw = team_data.get("team_stats", {})
             team_info = {"name": team_stats_raw.get("Team"), "score": int(team_stats_raw.get("Final Score", 0)),
                          "result": "Win" if team_stats_raw.get("Team Win") == "1" else "Loss",
                          "firstHalf": int(team_stats_raw.get("First Half Score", 0)),
                          "secondHalf": int(team_stats_raw.get("Second Half Score", 0)), "players": []}
-            sorted_players = sorted(team_data.get("players", []), key=lambda p: int(p.get("player_stats", {}).get("Kills", 0)), reverse=True)
+            sorted_players = sorted(team_data.get("players", []),
+                                    key=lambda p: int(p.get("player_stats", {}).get("Kills", 0)), reverse=True)
             for player_data in sorted_players:
                 p_stats = player_data.get("player_stats", {})
                 player_id = player_data.get("player_id")
                 team_info["players"].append({"nickname": player_data.get("nickname"), "playerId": player_id,
                                              "level": player_levels_map.get(player_id, 1),
-                                             "kills": int(p_stats.get("Kills", 0)), "assists": int(p_stats.get("Assists", 0)),
-                                             "deaths": int(p_stats.get("Deaths", 0)), "kdRatio": float(p_stats.get("K/D Ratio", 0)),
-                                             "krRatio": float(p_stats.get("K/R Ratio", 0)), "hsPercentage": int(p_stats.get("Headshots %", 0)),
+                                             "kills": int(p_stats.get("Kills", 0)),
+                                             "assists": int(p_stats.get("Assists", 0)),
+                                             "deaths": int(p_stats.get("Deaths", 0)),
+                                             "kdRatio": float(p_stats.get("K/D Ratio", 0)),
+                                             "krRatio": float(p_stats.get("K/R Ratio", 0)),
+                                             "hsPercentage": int(p_stats.get("Headshots %", 0)),
                                              "mvps": int(p_stats.get("MVPs", 0)), "adr": p_stats.get("ADR")})
             response["teams"].append(team_info)
         return response
     except requests.exceptions.Timeout:
         raise HTTPException(status_code=504, detail="Request for scoreboard to Faceit API timed out.")
     except requests.RequestException as e:
-        raise HTTPException(status_code=e.response.status_code if e.response else 500, detail="Could not fetch scoreboard data.")
+        raise HTTPException(status_code=e.response.status_code if e.response else 500,
+                            detail="Could not fetch scoreboard data.")
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {e}")
+
 
 @app.get("/rankings/games/{game_id}/regions/{region}")
 @limiter.limit("15/minute")
@@ -299,6 +324,7 @@ def get_game_rankings(request: Request, game_id: str, region: str, limit: int = 
 
     return current_region_data[offset: offset + limit]
 
+
 @app.get("/suggest/players/{nickname}")
 @limiter.limit("15/minute")
 def suggest_players(nickname: str, request: Request, limit: int = 3):
@@ -317,6 +343,7 @@ def suggest_players(nickname: str, request: Request, limit: int = 3):
         return suggestions
     except (requests.RequestException, Exception):
         return []
+
 
 @app.get("/health")
 def health_check():
