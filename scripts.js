@@ -1,36 +1,36 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // --- This function waits for an array of image URLs to load ---
-    function awaitImages(urls) {
-        const promises = urls.filter(url => !!url).map(url => { // Filter out any null/undefined URLs
-            return new Promise((resolve) => {
-                const img = new Image();
-                img.onload = resolve;
-                // We resolve on error too, so one broken image doesn't stop the UI.
-                // The `onerror` attribute on the HTML tag will handle the fallback.
-                img.onerror = resolve;
-                img.src = url;
-            });
-        });
-        return Promise.all(promises);
-    }
-    
-    // --- Preload essential static images ---
-    function preloadImages() {
-        const imageUrls = [
-            'static/user.jpg', 'static/maps/unknown.png', 'static/maps/icons/unknown_icon.webp',
-            'static/flags/un.png', 'static/steam.svg', 'static/faceit.svg', 'static/globe.svg',
-            'static/crosshair.png', 'static/headshot.png', 'static/trophy2.png', 'static/fire.png'
-        ];
-        for (let i = 0; i <= 10; i++) {
-            imageUrls.push(`static/level${i}.svg`);
-        }
-        imageUrls.forEach(src => {
-            const img = new Image();
-            img.src = src;
-        });
-    }
+    // --- This function waits for an array of image URLs to load ---
+    function awaitImages(urls) {
+        const promises = urls.filter(url => !!url).map(url => { // Filter out any null/undefined URLs
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = resolve;
+                // We resolve on error too, so one broken image doesn't stop the UI.
+                // The `onerror` attribute on the HTML tag will handle the fallback.
+                img.onerror = resolve;
+                img.src = url;
+            });
+        });
+        return Promise.all(promises);
+    }
+    
+    // --- Preload essential static images ---
+    function preloadImages() {
+        const imageUrls = [
+            'static/user.jpg', 'static/maps/unknown.png', 'static/maps/icons/unknown_icon.webp',
+            'static/flags/un.png', 'static/steam.svg', 'static/faceit.svg', 'static/globe.svg',
+            'static/crosshair.png', 'static/headshot.png', 'static/trophy2.png', 'static/fire.png'
+        ];
+        for (let i = 0; i <= 10; i++) {
+            imageUrls.push(`static/level${i}.svg`);
+        }
+        imageUrls.forEach(src => {
+            const img = new Image();
+            img.src = src;
+        });
+    }
 
-    preloadImages(); // Call the preloader
+    preloadImages(); // Call the preloader
 
 	// --- Updated responsive element selection and logic ---
 	const headerTitles = document.querySelectorAll('.header-title');
@@ -413,7 +413,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			const canvas = document.getElementById(config.canvasId);
 			if (!canvas) return;
 			const winPercentage = Math.round(parseFloat(safeStat(config.winRate, 0)) * 100);
-            (canvas.parentElement.querySelector('.chart-percentage') || {}).textContent = `${winPercentage}%`;
+            (canvas.parentElement.querySelector('.chart-percentage') || {}).textContent = `${winPercentage}%`;
 			new Chart(canvas, { type: 'doughnut', data: { datasets: [{ data: [winPercentage, 100 - winPercentage], backgroundColor: ['#8b5cf6', '#374151'], borderColor: '#1a1a1a', borderWidth: 2, hoverOffset: 4 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { display: false }, tooltip: { enabled: false } } } });
 		});
 	}
@@ -465,11 +465,11 @@ document.addEventListener('DOMContentLoaded', () => {
 			if (entry.isIntersecting) {
 				const matchRow = entry.target;
 				if (!matchRow.scoreboardData) {
-                    fetch(`${API_BASE_URL}/matches/${matchRow.dataset.matchId}/scoreboard`)
-                        .then(res => res.ok ? res.json() : Promise.reject())
-                        .then(data => matchRow.scoreboardData = data)
-                        .catch(err => console.error('Preload failed for match:', matchRow.dataset.matchId, err));
-                }
+                    fetch(`${API_BASE_URL}/matches/${matchRow.dataset.matchId}/scoreboard`)
+                        .then(res => res.ok ? res.json() : Promise.reject())
+                        .then(data => matchRow.scoreboardData = data)
+                        .catch(err => console.error('Preload failed for match:', matchRow.dataset.matchId, err));
+                }
 				observer.unobserve(entry.target);
 			}
 		});
@@ -521,9 +521,48 @@ document.addEventListener('DOMContentLoaded', () => {
 			const tableRows = team.players.map((player) => {
 				const isTop = { kills: player.kills === maxStats.kills && maxStats.kills > 0, assists: player.assists === maxStats.assists && maxStats.assists > 0, kd: player.kdRatio === maxStats.kdRatio && maxStats.kdRatio > 0, kr: player.krRatio === maxStats.krRatio && maxStats.krRatio > 0, hs: player.hsPercentage === maxStats.hsPercentage && maxStats.hsPercentage > 0, mvps: player.mvps === maxStats.mvps && maxStats.mvps > 0, adr: parseFloat(player.adr || 0).toFixed(1) === maxStats.adr.toFixed(1) && maxStats.adr > 0 };
 				const stat = (value, isTopStat) => isTopStat ? `<span class="top-stat">${value}</span>` : value;
-				return `<tr class="${player.playerId === mainPlayerId ? 'is-main-player' : ''}"><td class="player-cell"><img src="static/level${player.level}.svg" class="level-icon-sm" alt="Lvl ${player.level}"><a class="scoreboard-player-link" data-nickname="${player.nickname}">${player.nickname}</a></td><td>${stat(player.kills, isTop.kills)}</td><td>${stat(player.assists, isTop.assists)}</td><td>${player.deaths}</td><td>${stat(player.kdRatio.toFixed(2), isTop.kd)}</td><td>${stat(player.krRatio.toFixed(2), isTop.kr)}</td><td>${stat(player.hsPercentage + '%', isTop.hs)}</td><td>${stat(player.mvps, isTop.mvps)}</td><td>${stat(parseFloat(player.adr || 0).toFixed(1), isTop.adr)}</td></tr>`;
+				return `<tr class="${player.playerId === mainPlayerId ? 'is-main-player' : ''}">
+                          <td class="level-cell"><img src="static/level${player.level}.svg" class="level-icon-sm" alt="Lvl ${player.level}"></td>
+                          <td class="player-cell"><a class="scoreboard-player-link" data-nickname="${player.nickname}">${player.nickname}</a></td>
+                          <td>${stat(player.kills, isTop.kills)}</td>
+                          <td>${stat(player.assists, isTop.assists)}</td>
+                          <td>${player.deaths}</td>
+                          <td>${stat(player.kdRatio.toFixed(2), isTop.kd)}</td>
+                          <td>${stat(player.krRatio.toFixed(2), isTop.kr)}</td>
+                          <td>${stat(player.hsPercentage + '%', isTop.hs)}</td>
+                          <td>${stat(player.mvps, isTop.mvps)}</td>
+                          <td>${stat(parseFloat(player.adr || 0).toFixed(1), isTop.adr)}</td>
+                        </tr>`;
 			}).join('');
-			scoreboardHTML += `<div class="team-section ${team.result.toLowerCase()}"><div class="team-score-info"><div class="team-name-big">${team.name}</div><div class="team-final-score">${team.score}</div><div class="team-half-scores"><span>${team.firstHalf}</span><span class="half-divider">/</span><span>${team.secondHalf}</span></div></div><div class="team-player-table"><table class="scoreboard-table"><thead><tr><th>Player</th><th>K</th><th>A</th><th>D</th><th>K/D</th><th>K/R</th><th>HS%</th><th>MVPs</th><th>ADR</th></tr></thead><tbody>${tableRows}</tbody></table></div></div>`;
+			scoreboardHTML += `<div class="team-section ${team.result.toLowerCase()}">
+                                <div class="team-score-info">
+                                    <div class="team-name-big">${team.name}</div>
+                                    <div class="team-final-score">${team.score}</div>
+                                    <div class="team-half-scores">
+                                        <span>${team.firstHalf}</span>
+                                        <span class="half-divider">/</span>
+                                        <span>${team.secondHalf}</span>
+                                    </div>
+                                </div>
+                                <div class="team-player-table">
+                                    <table class="scoreboard-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Lvl</th>
+                                                <th>Player</th>
+                                                <th>K</th>
+                                                <th>A</th>
+                                                <th>D</th>
+                                                <th>K/D</th>
+                                                <th>HS%</th>
+                                                <th>MVPs</th>
+                                                <th>ADR</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>${tableRows}</tbody>
+                                    </table>
+                                </div>
+                            </div>`;
 		});
 		container.innerHTML = scoreboardHTML;
 		container.querySelectorAll('.scoreboard-table tbody tr').forEach(row => row.addEventListener('click', e => {
@@ -533,19 +572,19 @@ document.addEventListener('DOMContentLoaded', () => {
 		}));
 	}
 
-    async function fetchMatchBatch(nickname, offset) {
-        const response = await fetch(`${API_BASE_URL}/player/details/${encodeURIComponent(nickname)}?offset=${offset}`);
-        if (!response.ok) {
-            throw new Error(`API request failed with status ${response.status}`);
-        }
-        return await response.json();
-    }
+    async function fetchMatchBatch(nickname, offset) {
+        const response = await fetch(`${API_BASE_URL}/player/details/${encodeURIComponent(nickname)}?offset=${offset}`);
+        if (!response.ok) {
+            throw new Error(`API request failed with status ${response.status}`);
+        }
+        return await response.json();
+    }
 
 	async function initializeMatchHistory(playerId, nickname, placeholder, initialMatches) {
-        if (!initialMatches || initialMatches.length === 0) {
-            placeholder.innerHTML = `<div class="match-history-section"><h2 class="match-history-title">Match History</h2><p style="text-align:center;color:#a0aec0;margin-top:1rem;">No recent CS2 matches found.</p></div>`;
-            return;
-        }
+        if (!initialMatches || initialMatches.length === 0) {
+            placeholder.innerHTML = `<div class="match-history-section"><h2 class="match-history-title">Match History</h2><p style="text-align:center;color:#a0aec0;margin-top:1rem;">No recent CS2 matches found.</p></div>`;
+            return;
+        }
 
 		const historySection = document.createElement('div');
 		historySection.className = 'match-history-section';
@@ -553,41 +592,41 @@ document.addEventListener('DOMContentLoaded', () => {
 		historySection.innerHTML = `<h2 class="match-history-title">Match History</h2><div class="match-list"></div>`;
 		const listContainer = historySection.querySelector('.match-list');
 		
-        // The initial fetch now gets 10 matches, but we only show the first 5.
+        // The initial fetch now gets 10 matches, but we only show the first 5.
 		renderMatches(initialMatches.slice(0, 5), listContainer);
 		
-        // Show the button if the initial fetch got more than 5 matches.
+        // Show the button if the initial fetch got more than 5 matches.
 		if (initialMatches.length > 5) {
 			const showMoreBtn = document.createElement('button');
 			showMoreBtn.className = 'show-more-btn';
 			showMoreBtn.textContent = 'Show More';
 			historySection.appendChild(showMoreBtn);
 			
-            let isFirstClick = true;
+            let isFirstClick = true;
 			let currentOffset = 10; // Start the next API fetch from the 11th match.
-            const matchesPerClick = 5;
+            const matchesPerClick = 5;
 
 			showMoreBtn.addEventListener('click', async () => {
 				showMoreBtn.disabled = true;
-                showMoreBtn.innerHTML = `<span class="button-spinner"></span> Loading...`;
+                showMoreBtn.innerHTML = `<span class="button-spinner"></span> Loading...`;
 				
 				try {
-                    let nextBatch = [];
-                    if (isFirstClick) {
-                        // On the first click, render the second half of the pre-loaded matches.
-                        nextBatch = initialMatches.slice(5);
-                        isFirstClick = false;
-                    } else {
-                        // On subsequent clicks, fetch the next 5 from the API.
-					    nextBatch = await fetchMatchBatch(nickname, currentOffset);
-                    }
+                    let nextBatch = [];
+                    if (isFirstClick) {
+                        // On the first click, render the second half of the pre-loaded matches.
+                        nextBatch = initialMatches.slice(5);
+                        isFirstClick = false;
+                    } else {
+                        // On subsequent clicks, fetch the next 5 from the API.
+					    nextBatch = await fetchMatchBatch(nickname, currentOffset);
+                    }
 					
 					if (nextBatch && nextBatch.length > 0) {
 						renderMatches(nextBatch, listContainer);
-                        // Only increment the offset if we made an API call.
-                        if (!isFirstClick) {
-						    currentOffset += nextBatch.length;
-                        }
+                        // Only increment the offset if we made an API call.
+                        if (!isFirstClick) {
+						    currentOffset += nextBatch.length;
+                        }
 
 						if (nextBatch.length < matchesPerClick) {
 							showMoreBtn.remove();
@@ -615,7 +654,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	}
 
 	async function fetchStats() {
-        const startTime = performance.now();
+        const startTime = performance.now();
 		const mainNickname = mainInput.value.trim();
 		const headerNickname = headerInput.value.trim();
 		let nickname = mainNickname || headerNickname;
@@ -640,34 +679,34 @@ document.addEventListener('DOMContentLoaded', () => {
 						if (suggestionsResponse.ok) {
 							const suggestions = await suggestionsResponse.json();
 							if (suggestions.length > 0) { displaySuggestions(suggestions); }
-                            else { showErrorMessage("Player not found."); }
+                            else { showErrorMessage("Player not found."); }
 						}
 					} catch (e) { showErrorMessage("Player not found."); }
 				} else {
-                    const errorData = await response.json().catch(() => ({ detail: `Server error: ${response.status}` }));
-                    showErrorMessage(errorData.detail);
-                }
+                    const errorData = await response.json().catch(() => ({ detail: `Server error: ${response.status}` }));
+                    showErrorMessage(errorData.detail);
+                }
 				throw new Error("Failed to fetch player details");
 			}
 
 			const data = await response.json();
-            const { profile, stats, map_stats, match_history } = data;
+            const { profile, stats, map_stats, match_history } = data;
 
-            const requiredImages = [
-                profile.avatar,
-                `static/level${profile.cs2_level || 0}.svg`,
-                `static/flags/${profile.country ? profile.country.toLowerCase() : 'un'}.png`
-            ];
-            
-            match_history.forEach(match => {
-                if (match.details?.mapName) {
-                    const mapName = match.details.mapName.replace('de_', '');
-                    requiredImages.push(`static/maps/${mapName}.png`);
-                    requiredImages.push(`static/maps/icons/${mapName}_icon.webp`);
-                }
-            });
-            map_stats.slice(0, 5).forEach(map => requiredImages.push(`static/maps/icons/${map.name.toLowerCase()}_icon.webp`));
-            await awaitImages(requiredImages);
+            const requiredImages = [
+                profile.avatar,
+                `static/level${profile.cs2_level || 0}.svg`,
+                `static/flags/${profile.country ? profile.country.toLowerCase() : 'un'}.png`
+            ];
+            
+            match_history.forEach(match => {
+                if (match.details?.mapName) {
+                    const mapName = match.details.mapName.replace('de_', '');
+                    requiredImages.push(`static/maps/${mapName}.png`);
+                    requiredImages.push(`static/maps/icons/${mapName}_icon.webp`);
+                }
+            });
+            map_stats.slice(0, 5).forEach(map => requiredImages.push(`static/maps/icons/${map.name.toLowerCase()}_icon.webp`));
+            await awaitImages(requiredImages);
 
 			playerOutput.innerHTML = '';
 			mainInput.value = ''; headerInput.value = '';
@@ -699,9 +738,9 @@ document.addEventListener('DOMContentLoaded', () => {
 			featuredPlayersContainer.classList.remove('hidden');
 		} finally {
 			hideButtonSpinner();
-            const endTime = performance.now();
-            const duration = (endTime - startTime) / 1000;
-            console.log(`Load time: ${duration.toFixed(1)} seconds`);
+            const endTime = performance.now();
+            const duration = (endTime - startTime) / 1000;
+            console.log(`Load time: ${duration.toFixed(1)} seconds`);
 		}
 	}
 
