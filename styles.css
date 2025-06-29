@@ -926,13 +926,11 @@ body.results-shown.leaderboard-active .initial-view-container {
     background-color: #3a3f4b;
 }
 
-.scoreboard-table tbody tr:hover td:first-child,
 .scoreboard-table tbody tr.is-main-player td:first-child {
     border-top-left-radius: 6px;
     border-bottom-left-radius: 6px;
 }
 
-.scoreboard-table tbody tr:hover td:last-child,
 .scoreboard-table tbody tr.is-main-player td:last-child {
     border-top-right-radius: 6px;
     border-bottom-right-radius: 6px;
@@ -1774,17 +1772,17 @@ footer a {
 }
 
 @media (max-width: 560px) {
-    .recent-matches-timeline .match-point-link:nth-child(n+10) {
+    .recent-matches-timeline .match-point-link:nth-child(-n+1) {
         display: none;
     }
 }
 @media (max-width: 520px) {
-    .recent-matches-timeline .match-point-link:nth-child(n+9) {
+    .recent-matches-timeline .match-point-link:nth-child(-n+2) {
         display: none;
     }
 }
 @media (max-width: 480px) {
-    .recent-matches-timeline .match-point-link:nth-child(n+8) {
+    .recent-matches-timeline .match-point-link:nth-child(-n+3) {
         display: none;
     }
 }
@@ -1804,7 +1802,7 @@ footer a {
     }
 }
 @media (max-width: 440px) {
-    .recent-matches-timeline .match-point-link:nth-child(n+7) {
+    .recent-matches-timeline .match-point-link:nth-child(-n+4) {
         display: none;
     }
 }
@@ -1823,7 +1821,7 @@ footer a {
 }
 
 @media (max-width: 400px) {
-    .recent-matches-timeline .match-point-link:nth-child(n+6) {
+    .recent-matches-timeline .match-point-link:nth-child(-n+5) {
         display: none;
     }
 }
