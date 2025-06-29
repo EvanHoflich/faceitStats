@@ -315,9 +315,17 @@ body.results-shown.leaderboard-active .initial-view-container {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1rem;
     width: 100%;
     margin-top: 1rem;
+}
+
+.output-section > * + * {
+    margin-top: 0.25rem;
+}
+
+.progress-section,
+.match-history-section {
+    margin-top: 1.25rem;
 }
 
 #player-output {
@@ -615,11 +623,10 @@ body.results-shown.leaderboard-active .initial-view-container {
 .match-history-section {
     width: 100%;
     max-width: 800px;
-    padding: 1.25rem;
+    padding: 0.75rem 1.25rem 1.25rem;
     background: #1a1a1a;
     border-radius: 12px;
     text-align: left;
-    margin-top: 0.5rem;
     opacity: 0;
     animation: fadeIn 0.8s ease-out 0.2s forwards;
 }
@@ -630,8 +637,6 @@ body.results-shown.leaderboard-active .initial-view-container {
     font-weight: 700;
     margin-bottom: 1rem;
     color: #f0f0f0;
-    border-bottom: 1px solid #2a2d37;
-    padding-bottom: 1rem;
 }
 
 .match-list {
@@ -889,12 +894,6 @@ body.results-shown.leaderboard-active .initial-view-container {
     border-bottom: none;
 }
 
-.scoreboard-table td.player-cell {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-}
-
 .scoreboard-player-link {
     color: #fff;
     text-decoration: none;
@@ -904,12 +903,15 @@ body.results-shown.leaderboard-active .initial-view-container {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    display: block;
 }
 
 .scoreboard-table .level-icon-sm {
     width: 22px;
     height: 22px;
     flex-shrink: 0;
+    display: block;
+    margin: 0 auto;
 }
 
 .top-stat {
@@ -1703,24 +1705,25 @@ footer a {
     .perf-item .perf-value {
         font-size: 0.8rem;
     }
+    
     .scoreboard-table {
         font-size: 0.75rem;
     }
-    .scoreboard-table th:nth-child(6),
-    .scoreboard-table td:nth-child(6),
-    .scoreboard-table th:nth-child(7),
-    .scoreboard-table td:nth-child(7),
-    .scoreboard-table th:nth-child(8),
-    .scoreboard-table td:nth-child(8),
-    .scoreboard-table th:nth-child(9),
-    .scoreboard-table td:nth-child(9) {
+
+    /* Hide columns from K/R onwards */
+    .scoreboard-table th:nth-child(n+7),
+    .scoreboard-table td:nth-child(n+7) {
         display: none;
     }
-    .scoreboard-table th:nth-child(n+2):nth-child(-n+5),
-    .scoreboard-table td:nth-child(n+2):nth-child(-n+5) {
-        text-align: left;
-        padding-left: 0.2rem;
-    }
+    
+    /* Set explicit widths for the remaining 6 columns */
+    .scoreboard-table th:nth-child(1), .scoreboard-table td:nth-child(1) { width: 12%; } /* Lvl */
+    .scoreboard-table th:nth-child(2), .scoreboard-table td:nth-child(2) { width: 36%; } /* Player */
+    .scoreboard-table th:nth-child(3), .scoreboard-table td:nth-child(3) { width: 13%; text-align: center; } /* K */
+    .scoreboard-table th:nth-child(4), .scoreboard-table td:nth-child(4) { width: 13%; text-align: center; } /* A */
+    .scoreboard-table th:nth-child(5), .scoreboard-table td:nth-child(5) { width: 13%; text-align: center; } /* D */
+    .scoreboard-table th:nth-child(6), .scoreboard-table td:nth-child(6) { width: 13%; text-align: center; } /* K/D */
+
     .level-marker .level-elo-range {
         display: none;
     }
