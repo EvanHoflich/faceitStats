@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		const is600 = window.innerWidth <= 600;
 		const is450 = window.innerWidth <= 450;
 
-		const newTitle = is450 ? 'FS.gg' : 'FaceitStats.gg';
+		const newTitle = is450 ? 'FS.xyz' : 'FaceitStats.xyz';
 		headerTitles.forEach((title) => {
 			if (title.closest('#main-header')) {
 				title.textContent = newTitle;
