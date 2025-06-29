@@ -1,36 +1,38 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // --- This function waits for an array of image URLs to load ---
-    function awaitImages(urls) {
-        const promises = urls.filter(url => !!url).map(url => { // Filter out any null/undefined URLs
-            return new Promise((resolve) => {
-                const img = new Image();
-                img.onload = resolve;
-                // We resolve on error too, so one broken image doesn't stop the UI.
-                // The `onerror` attribute on the HTML tag will handle the fallback.
-                img.onerror = resolve;
-                img.src = url;
-            });
-        });
-        return Promise.all(promises);
-    }
-    
-    // --- Preload essential static images ---
-    function preloadImages() {
-        const imageUrls = [
-            'static/user.jpg', 'static/maps/unknown.png', 'static/maps/icons/unknown_icon.webp',
-            'static/flags/un.png', 'static/steam.svg', 'static/faceit.svg', 'static/globe.svg',
-            'static/crosshair.png', 'static/headshot.png', 'static/trophy2.png', 'static/fire.png'
-        ];
-        for (let i = 0; i <= 10; i++) {
-            imageUrls.push(`static/level${i}.svg`);
-        }
-        imageUrls.forEach(src => {
-            const img = new Image();
-            img.src = src;
-        });
-    }
+    const originalTitle = document.title; // Save the original title
 
-    preloadImages(); // Call the preloader
+    // --- This function waits for an array of image URLs to load ---
+    function awaitImages(urls) {
+        const promises = urls.filter(url => !!url).map(url => { // Filter out any null/undefined URLs
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = resolve;
+                // We resolve on error too, so one broken image doesn't stop the UI.
+                // The `onerror` attribute on the HTML tag will handle the fallback.
+                img.onerror = resolve;
+                img.src = url;
+            });
+        });
+        return Promise.all(promises);
+    }
+    
+    // --- Preload essential static images ---
+    function preloadImages() {
+        const imageUrls = [
+            'static/user.jpg', 'static/maps/unknown.png', 'static/maps/icons/unknown_icon.webp',
+            'static/flags/un.png', 'static/steam.svg', 'static/faceit.svg', 'static/globe.svg',
+            'static/crosshair.png', 'static/headshot.png', 'static/trophy2.png', 'static/fire.png'
+        ];
+        for (let i = 0; i <= 10; i++) {
+            imageUrls.push(`static/level${i}.svg`);
+        }
+        imageUrls.forEach(src => {
+            const img = new Image();
+            img.src = src;
+        });
+    }
+
+    preloadImages(); // Call the preloader
 
 	// --- Updated responsive element selection and logic ---
 	const headerTitles = document.querySelectorAll('.header-title');
@@ -188,6 +190,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			leaderboardOutput.classList.add('hidden');
 			leaderboardView.classList.add('hidden');
 			if (playerOutput.classList.contains('hidden')) {
+                document.title = originalTitle; // Reset title when returning to initial search
 				playerSearchView.classList.remove('hidden');
 				featuredPlayersContainer.classList.remove('hidden');
 			} else {
@@ -195,6 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				featuredPlayersContainer.classList.add('hidden');
 			}
 		} else if (viewId === 'leaderboard-view') {
+            document.title = originalTitle; // Reset title for leaderboard
 			setupResultsView();
 			playerOutput.classList.add('hidden');
 			playerSearchView.classList.add('hidden');
@@ -686,11 +690,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     const errorData = await response.json().catch(() => ({ detail: `Server error: ${response.status}` }));
                     showErrorMessage(errorData.detail);
                 }
+                document.title = originalTitle; // Reset title on failure
 				throw new Error("Failed to fetch player details");
 			}
 
 			const data = await response.json();
             const { profile, stats, map_stats, match_history } = data;
+            
+            document.title = `${profile.nickname} - ${originalTitle}`; // Set title on success
 
             const requiredImages = [
                 profile.avatar,
@@ -732,6 +739,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			playerOutput.appendChild(matchHistoryPlaceholder);
 			initializeMatchHistory(profile.player_id, profile.nickname, matchHistoryPlaceholder, match_history);
 		} catch (error) {
+            document.title = originalTitle; // Reset title on failure
 			playerOutput.innerHTML = '';
 			playerOutput.classList.add('hidden');
 			playerSearchView.classList.remove('hidden');
