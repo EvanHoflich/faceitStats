@@ -22,9 +22,17 @@ app = FastAPI()
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
+# Define the specific domains that are allowed to access your API
+origins = [
+    "https://faceitstats.gg",
+    "https://www.faceitstats.gg",
+    # You can add your local development URLs here if needed, for example:
+    # "http://127.0.0.1:5500" 
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=origins, # Use the new list of allowed origins
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
