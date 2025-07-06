@@ -1,15 +1,8 @@
 document.addEventListener('DOMContentLoaded', () => {
     const originalTitle = document.title;
 
-    /**
-     * Sanitizes a string by converting it to text content, which escapes HTML.
-     * @param {string} str The string to sanitize.
-     * @returns {string} The sanitized string.
-     */
     function sanitizeHTML(str) {
-        if (str === null || str === undefined) {
-            return '';
-        }
+        if (str === null || str === undefined) { return ''; }
         const temp = document.createElement('div');
         temp.textContent = String(str);
         return temp.innerHTML;
@@ -71,12 +64,22 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateTimestampDisplay() {
-        const timestampEl = document.getElementById('leaderboard-timestamp');
-        if (timestampEl && lastUpdatedTimestamp) {
-            timestampEl.textContent = formatTimeAgo(lastUpdatedTimestamp);
-            timestampEl.classList.remove('hidden');
-        } else if (timestampEl) {
-            timestampEl.classList.add('hidden');
+        const mobileEl = document.getElementById('timestamp-mobile');
+        const desktopEl = document.getElementById('timestamp-desktop');
+        const text = formatTimeAgo(lastUpdatedTimestamp);
+
+        if (lastUpdatedTimestamp) {
+            if (mobileEl) {
+                mobileEl.textContent = text;
+                mobileEl.classList.remove('hidden');
+            }
+            if (desktopEl) {
+                desktopEl.textContent = text;
+                desktopEl.classList.remove('hidden');
+            }
+        } else {
+            if (mobileEl) mobileEl.classList.add('hidden');
+            if (desktopEl) desktopEl.classList.add('hidden');
         }
     }
     
@@ -88,9 +91,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function stopTimestampUpdates() {
         if (timestampIntervalId) clearInterval(timestampIntervalId);
-        // Find the element and hide it. It might be in #leaderboard-output
-        const timestampEl = document.getElementById('leaderboard-timestamp');
-        if (timestampEl) timestampEl.classList.add('hidden');
+        const mobileEl = document.getElementById('timestamp-mobile');
+        const desktopEl = document.getElementById('timestamp-desktop');
+        if (mobileEl) mobileEl.classList.add('hidden');
+        if (desktopEl) desktopEl.classList.add('hidden');
     }
 
 	const LEVEL_GRADIENTS = { 0: 'linear-gradient(90deg, #718096, #5a6473)', 1: 'linear-gradient(90deg, #d3d3d3, #b0b0b0)', 2: 'linear-gradient(90deg, #71c474, #1cdc05)', 3: 'linear-gradient(90deg, #71c474, #1cdc05)', 4: 'linear-gradient(90deg, #fcec5c, #faca04)', 5: 'linear-gradient(90deg, #fcec5c, #faca04)', 6: 'linear-gradient(90deg, #fcec5c, #faca04)', 7: 'linear-gradient(90deg, #fcec5c, #faca04)', 8: 'linear-gradient(90deg, #f58544, #fa630c)', 9: 'linear-gradient(90deg, #f58a4c, #fa630c)', 10: 'linear-gradient(90deg, #de4646, #fc1c04)', };
@@ -156,7 +160,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			playerSearchView.classList.add('hidden');
 			featuredPlayersContainer.classList.add('hidden');
 			leaderboardOutput.classList.remove('hidden');
-			leaderboardView.classList.add('hidden'); // The view itself is just a trigger
+			leaderboardView.classList.remove('hidden');
 			
             if (!leaderboardOutput.dataset.initialized) {
 				handleRegionClick(currentLeaderboardState.region);
@@ -170,19 +174,24 @@ document.addEventListener('DOMContentLoaded', () => {
         const regions = ['EU', 'NA', 'SA', 'OCE', 'SEA', 'All'];
         const displayRegionName = { All: 'All Regions', EU: 'Europe', NA: 'North America', SA: 'South America', OCE: 'Oceania', SEA: 'Southeast Asia' }[region] || region.toUpperCase();
         
-        leaderboardOutput.innerHTML = `
+        // This function now builds the entire UI for the leaderboard page
+        leaderboardView.innerHTML = `
             <div class="leaderboard-header">
                 <h2 class="leaderboard-title">${`Top 100 ${sanitizeHTML(displayRegionName)}`}</h2>
-                <div id="leaderboard-timestamp" class="leaderboard-timestamp hidden"></div>
+                <div id="timestamp-mobile" class="leaderboard-timestamp hidden"></div>
             </div>
             <div class="region-selector-container" id="region-selector">
                 ${regions.map((r) =>`<button class="region-selector-btn ${r === region ? 'active' : ''}" data-region="${r}">${r}</button>`).join('')}
-            </div>
-            <div class="leaderboard-table-container">
-                <div class="spinner-wrapper"><div class="details-spinner"></div></div>
             </div>`;
         
-        document.getElementById('region-selector').addEventListener('click', (e) => {
+        leaderboardOutput.innerHTML = `
+            <div id="timestamp-desktop" class="leaderboard-timestamp hidden"></div>
+            <div class="leaderboard-table-container">
+                <div class="spinner-wrapper"><div class="details-spinner"></div></div>
+            </div>
+        `;
+        
+        leaderboardView.querySelector('#region-selector').addEventListener('click', (e) => {
 			if (e.target.matches('.region-selector-btn')) {
 				handleRegionClick(e.target.dataset.region);
 			}
@@ -291,8 +300,11 @@ document.addEventListener('DOMContentLoaded', () => {
 			showMoreBtn.addEventListener('click', () => fetchRankings(false));
 		}
 	}
-
-	function createAvatarWithLevelIcon(avatarUrl, level) {
+    
+    // The rest of your functions (createAvatarWithLevelIcon, fetchStats, etc.) remain unchanged.
+    // ...
+    // Paste the rest of your original JS code here.
+    function createAvatarWithLevelIcon(avatarUrl, level) {
 		const wrapper = document.createElement('div');
 		wrapper.className = 'avatar-wrapper';
 		const avatar = document.createElement('img');
