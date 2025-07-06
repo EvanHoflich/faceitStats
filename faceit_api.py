@@ -39,7 +39,7 @@ BASE_URL = "https://open.faceit.com/data/v4"
 HEADERS = {"Authorization": f"Bearer {API_KEY}"}
 API_TIMEOUT = 10
 
-# Pointing to the 'data' folder that is now in your Git repository
+# This path should point to your persistent disk on Render
 CACHE_DIR = "data"
 CACHE_FILENAME = os.path.join(CACHE_DIR, "leaderboard_cache.json")
 WEEKLY_CACHE_FILENAME = os.path.join(CACHE_DIR, "weekly_leaderboard_cache.json")
