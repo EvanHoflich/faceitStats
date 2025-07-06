@@ -10,13 +10,14 @@ from tqdm import tqdm
 
 load_dotenv()
 
-# This path MUST match the Mount Path of the Persistent Disk on Render
+# This path is designed to work with a Render Persistent Disk.
+# The error you see happens when the disk is not attached.
 CACHE_DIR = pathlib.Path("/var/data/cache")
 
 CACHE_FILENAME = CACHE_DIR / "leaderboard_cache.json"
 WEEKLY_CACHE_FILENAME = CACHE_DIR / "weekly_leaderboard_cache.json"
 
-# Ensure the directory exists. This is safe to run even if it's already there.
+# This line will succeed once the disk is attached.
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
 API_KEY = os.getenv("FACEIT_API_KEY")
@@ -70,12 +71,9 @@ def _fetch_regional_leaderboard(region: str):
 
 def build_cache():
     print(f"[{datetime.now()}] Starting leaderboard cache build...")
-    final_leaderboards = {}
-    regional_master_list = []
-
-    # Setup for a single progress bar
     with tqdm(total=None, desc="Initializing...", bar_format="{l_bar}{bar} | [ETA: {remaining}]") as pbar:
-        # Step 1: Fetching Regions
+        final_leaderboards = {}
+        regional_master_list = []
         pbar.set_description("Fetching Regions")
         for region in REGIONS_TO_FETCH:
             regional_players = _fetch_regional_leaderboard(region)
@@ -84,8 +82,7 @@ def build_cache():
                 player['region_code'] = region
             final_leaderboards[region] = regional_players
             regional_master_list.extend(copy.deepcopy(regional_players))
-
-        # Step 2: Building Global Leaderboard
+        
         pbar.set_description("Building Global Leaderboard")
         unique_players_for_all = {p['player_id']: p for p in regional_master_list}
         sorted_master_list = sorted(
@@ -97,7 +94,6 @@ def build_cache():
             player['position'] = i + 1
         final_leaderboards["All"] = sorted_master_list[:LEADERBOARD_LIMIT]
 
-        # Step 3: Enriching Players
         all_players_to_enrich = {p['player_id']: p for region_list in final_leaderboards.values() for p in region_list}
         
         pbar.total = len(all_players_to_enrich)
@@ -116,24 +112,20 @@ def build_cache():
                     tqdm.write(f"Could not enrich player {player_id}: {e}")
                 pbar.update(1)
 
-    # Step 4: Finalizing data
-    pbar.set_description("Finalizing data...")
-    for region, players in final_leaderboards.items():
-        for player in players:
-            details = enriched_details.get(player['player_id'])
-            if details:
-                player.update(details)
+        pbar.set_description("Finalizing data...")
+        for region, players in final_leaderboards.items():
+            for player in players:
+                details = enriched_details.get(player['player_id'])
+                if details:
+                    player.update(details)
 
     try:
-        # THIS IS THE CRITICAL LINE THAT ADDS THE TIMESTAMP
         final_leaderboards["last_updated"] = datetime.now().isoformat()
-
         with open(CACHE_FILENAME, 'w') as f:
             json.dump(final_leaderboards, f)
         print(f"\n[{datetime.now()}] Cache build complete. Successfully wrote to {CACHE_FILENAME}.")
     except Exception as e:
         print(f"\n[{datetime.now()}] CRITICAL: Could not write cache file! Error: {e}")
-
 
 if __name__ == "__main__":
     build_cache()
