@@ -7,42 +7,41 @@ from datetime import datetime
 import pathlib
 import copy
 
-# MODIFIED: Define cache directory to be the persistent disk mount path
-CACHE_DIR = pathlib.Path("/var/data/cache")
+load_dotenv()
+
+# MODIFIED: Get the directory where the script is located
+SCRIPT_DIR = pathlib.Path(__file__).parent.resolve()
+# MODIFIED: Define the cache directory relative to the script
+CACHE_DIR = SCRIPT_DIR / "data"
+
+# This was the old path that caused the error:
+# CACHE_DIR = pathlib.Path("/var/data/cache")
+
 CACHE_FILENAME = CACHE_DIR / "leaderboard_cache.json"
 WEEKLY_CACHE_FILENAME = CACHE_DIR / "weekly_leaderboard_cache.json"
 
-# The .env file will be handled by Render's Environment Variables, so this path is less critical
-DOTENV_PATH = pathlib.Path(__file__).parent.resolve() / ".env"
-load_dotenv(dotenv_path=DOTENV_PATH)
-
-# MODIFIED: Ensure the cache directory exists when the script runs
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
-# --- API Configuration ---
 API_KEY = os.getenv("FACEIT_API_KEY")
 if not API_KEY:
-    raise ValueError(f"FACEIT_API_KEY not found. Please ensure it's in the .env file at {DOTENV_PATH}")
+    raise ValueError("FACEIT_API_KEY not found in .env file.")
 
 BASE_URL = "https://open.faceit.com/data/v4"
 HEADERS = {"Authorization": f"Bearer {API_KEY}"}
 REGIONS_TO_FETCH = ["EU", "NA", "SA", "OCE", "SEA"]
-LEADERBOARD_LIMIT = 300  # This is our desired total, not the per-request limit.
+LEADERBOARD_LIMIT = 300
 
 
-# --- Helper Functions ---
 def _get_enriched_player_details(player_id: str):
     try:
         player_url = f"{BASE_URL}/players/{player_id}"
         player_resp = requests.get(player_url, headers=HEADERS, timeout=10)
         player_resp.raise_for_status()
         player_data = player_resp.json()
-
         stats_url = f"{BASE_URL}/players/{player_id}/stats/cs2"
         stats_resp = requests.get(stats_url, headers=HEADERS, timeout=10)
         stats_resp.raise_for_status()
         lifetime_stats = stats_resp.json().get("lifetime", {})
-
         return {
             "wins": int(lifetime_stats.get("Wins", 0)),
             "avatar": player_data.get("avatar"),
@@ -53,10 +52,8 @@ def _get_enriched_player_details(player_id: str):
 
 
 def _fetch_regional_leaderboard(region: str):
-    """Fetches the top 300 players for a region by making multiple paginated calls."""
     all_players = []
     pages_to_fetch = LEADERBOARD_LIMIT // 100
-
     for i in range(pages_to_fetch):
         offset = i * 100
         try:
@@ -74,20 +71,16 @@ def _fetch_regional_leaderboard(region: str):
     return all_players
 
 
-# --- Main Caching Logic ---
 def build_cache():
     print(f"[{datetime.now()}] Starting leaderboard cache build...")
-
     final_leaderboards = {}
     regional_master_list = []
-
     for region in REGIONS_TO_FETCH:
         print(f"[{datetime.now()}] Fetching raw leaderboard for {region}...")
         regional_players = _fetch_regional_leaderboard(region)
         for idx, player in enumerate(regional_players):
             player['original_region_position'] = player.get('position', idx + 1)
             player['region_code'] = region
-
         final_leaderboards[region] = regional_players
         regional_master_list.extend(copy.deepcopy(regional_players))
         print(f"[{datetime.now()}] Found {len(regional_players)} players in {region}.")
@@ -101,20 +94,8 @@ def build_cache():
     )
     for i, player in enumerate(sorted_master_list):
         player['position'] = i + 1
-
     final_leaderboards["All"] = sorted_master_list[:LEADERBOARD_LIMIT]
     print(f"[{datetime.now()}] Global leaderboard contains {len(final_leaderboards['All'])} players.")
-
-    weekly_ranks = {}
-    try:
-        with open(WEEKLY_CACHE_FILENAME, 'r') as f:
-            weekly_cache_data = json.load(f)
-            for region, players in weekly_cache_data.items():
-                weekly_ranks[region] = {p['player_id']: p['position'] for p in players}
-        print(f"[{datetime.now()}] Successfully loaded weekly snapshot for rank comparison.")
-    except (FileNotFoundError, json.JSONDecodeError):
-        print(
-            f"[{datetime.now()}] No valid weekly cache file found. Weekly changes will be calculated after the next snapshot.")
 
     all_players_to_enrich = {p['player_id']: p for region_list in final_leaderboards.values() for p in region_list}
     print(f"[{datetime.now()}] Enriching {len(all_players_to_enrich)} unique players with details...")
@@ -134,17 +115,11 @@ def build_cache():
             details = enriched_details.get(player['player_id'])
             if details:
                 player.update(details)
-            last_pos = weekly_ranks.get(region, {}).get(player['player_id'])
-            current_pos = player['position']
-            if last_pos is not None:
-                player['weekly_change'] = last_pos - current_pos
-            else:
-                player['weekly_change'] = None
 
     try:
         with open(CACHE_FILENAME, 'w') as f:
             json.dump(final_leaderboards, f)
-        print(f"[{datetime.now()}] Successfully wrote new PURE cache to {CACHE_FILENAME}.")
+        print(f"[{datetime.now()}] Successfully wrote new cache to {CACHE_FILENAME}.")
     except Exception as e:
         print(f"[{datetime.now()}] CRITICAL: Could not write cache file! Error: {e}")
 
