@@ -9,13 +9,8 @@ import copy
 
 load_dotenv()
 
-# MODIFIED: Get the directory where the script is located
-SCRIPT_DIR = pathlib.Path(__file__).parent.resolve()
-# MODIFIED: Define the cache directory relative to the script
-CACHE_DIR = SCRIPT_DIR / "data"
-
-# This was the old path that caused the error:
-# CACHE_DIR = pathlib.Path("/var/data/cache")
+# IMPORTANT: This path should match the persistent disk mount path in Render
+CACHE_DIR = pathlib.Path("/var/data/cache")
 
 CACHE_FILENAME = CACHE_DIR / "leaderboard_cache.json"
 WEEKLY_CACHE_FILENAME = CACHE_DIR / "weekly_leaderboard_cache.json"
@@ -117,6 +112,9 @@ def build_cache():
                 player.update(details)
 
     try:
+        # MODIFIED: This is the critical line that adds the timestamp.
+        final_leaderboards["last_updated"] = datetime.now().isoformat()
+
         with open(CACHE_FILENAME, 'w') as f:
             json.dump(final_leaderboards, f)
         print(f"[{datetime.now()}] Successfully wrote new cache to {CACHE_FILENAME}.")
