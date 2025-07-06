@@ -22,17 +22,9 @@ app = FastAPI()
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
-# Define the specific domains that are allowed to access your API
-origins = [
-    "https://faceitstats.gg",
-    "https://www.faceitstats.gg",
-    # You can add your local development URLs here if needed, for example:
-    # "http://127.0.0.1:5500" 
-]
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins, # Use the new list of allowed origins
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -306,6 +298,9 @@ def get_game_rankings(request: Request, game_id: str, region: str, limit: int = 
             all_leaderboards = json.load(f)
     except (FileNotFoundError, json.JSONDecodeError):
         raise HTTPException(status_code=503, detail="Leaderboard data file not found or is invalid.")
+    
+    # MODIFIED: Get timestamp from the loaded data
+    last_updated_ts = all_leaderboards.get("last_updated")
 
     lookup_key = "All" if region.lower() == "all" else region.upper()
     current_region_data = all_leaderboards.get(lookup_key)
@@ -330,7 +325,11 @@ def get_game_rankings(request: Request, game_id: str, region: str, limit: int = 
         else:
             player['weekly_change'] = None
 
-    return current_region_data[offset: offset + limit]
+    # MODIFIED: Return an object containing both players and the timestamp
+    return {
+        "players": current_region_data[offset: offset + limit],
+        "last_updated": last_updated_ts
+    }
 
 
 @app.get("/suggest/players/{nickname}")
