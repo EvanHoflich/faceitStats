@@ -3,12 +3,15 @@ from datetime import datetime
 import pathlib
 import os
 
-# MODIFIED: Define paths to use the persistent disk mount path
-CACHE_DIR = pathlib.Path("/var/data/cache")
+# MODIFIED: Get the directory where the script is located
+SCRIPT_DIR = pathlib.Path(__file__).parent.resolve()
+# MODIFIED: Define the cache directory relative to the script
+CACHE_DIR = SCRIPT_DIR / "data"
+
 HOURLY_CACHE_FILE = CACHE_DIR / "leaderboard_cache.json"
 WEEKLY_CACHE_FILE = CACHE_DIR / "weekly_leaderboard_cache.json"
 
-# MODIFIED: Ensure the cache directory exists when the script runs
+# Ensure the cache directory exists when the script runs
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
 
