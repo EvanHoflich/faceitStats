@@ -220,8 +220,6 @@ body.results-shown.leaderboard-active .initial-view-container {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    /* MODIFIED: Add relative positioning for the timestamp */
-    position: relative;
     width: 100%;
 }
 
@@ -943,6 +941,8 @@ body.results-shown.leaderboard-active .initial-view-container {
     width: 100%;
     max-width: 900px;
     margin-top: 0;
+    /* MODIFIED: Add for positioning context */
+    position: relative; 
 }
 
 .leaderboard-header {
@@ -950,15 +950,13 @@ body.results-shown.leaderboard-active .initial-view-container {
     padding-top: 2rem;
     margin-bottom: 0;
     text-align: center;
-    /* MODIFIED: Add relative positioning for timestamp */
-    position: relative; 
 }
 
 .leaderboard-title {
     display: inline-block;
     font-size: 2rem;
     font-weight: 700;
-    margin-bottom: 1rem;
+    margin-bottom: 1rem; /* Reverted */
     white-space: nowrap;
     color: #a0aec0;
 }
@@ -1994,12 +1992,22 @@ footer a {
     flex: 3;
 }
 
-/* MODIFIED: Add styling for the new timestamp element */
-#last-updated-timestamp {
-    position: absolute;
-    top: 0;
-    right: 0;
-    font-size: 0.8rem;
+/* MODIFIED: Renamed ID to class and set default subtitle styles */
+.leaderboard-timestamp {
+    font-size: 0.9rem;
     color: #a0aec0;
     font-weight: 500;
+    margin-top: -0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+/* MODIFIED: Add media query for large screens */
+@media (min-width: 1024px) {
+    .leaderboard-timestamp {
+        position: absolute;
+        top: 2.3rem; /* Align with the top of the leaderboard title */
+        right: 0; /* Position to the far right of the container */
+        margin: 0; /* Reset margins */
+        font-size: 0.8rem; /* Make it a bit smaller */
+    }
 }
