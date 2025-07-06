@@ -298,7 +298,7 @@ def get_game_rankings(request: Request, game_id: str, region: str, limit: int = 
             all_leaderboards = json.load(f)
     except (FileNotFoundError, json.JSONDecodeError):
         raise HTTPException(status_code=503, detail="Leaderboard data file not found or is invalid.")
-    
+
     # MODIFIED: Get timestamp from the loaded data
     last_updated_ts = all_leaderboards.get("last_updated")
 
