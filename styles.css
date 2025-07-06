@@ -941,8 +941,6 @@ body.results-shown.leaderboard-active .initial-view-container {
     width: 100%;
     max-width: 900px;
     margin-top: 0;
-    /* MODIFIED: Add for positioning context */
-    position: relative; 
 }
 
 .leaderboard-header {
@@ -956,7 +954,7 @@ body.results-shown.leaderboard-active .initial-view-container {
     display: inline-block;
     font-size: 2rem;
     font-weight: 700;
-    margin-bottom: 1rem; /* Reverted */
+    margin-bottom: 0.25rem;
     white-space: nowrap;
     color: #a0aec0;
 }
@@ -995,6 +993,16 @@ body.results-shown.leaderboard-active .initial-view-container {
 .region-selector-btn.active {
     color: #fff;
     background-color: #4a5568;
+}
+
+/* MODIFIED: Add wrapper for the desktop timestamp */
+.leaderboard-table-header-wrapper {
+    width: 100%;
+    max-width: 900px; /* Match the table width */
+    margin: 0 auto;
+    display: flex;
+    justify-content: flex-end;
+    padding-bottom: 0.5rem;
 }
 
 .leaderboard-container {
@@ -1566,6 +1574,12 @@ footer a {
     text-transform: uppercase;
 }
 
+@media (max-width: 1023px) { /* MODIFIED: Breakpoint changed */
+    #timestamp-desktop {
+        display: none; /* Hide desktop version on smaller screens */
+    }
+}
+
 @media (max-width: 1000px) {
     #main-header {
         gap: 1rem;
@@ -1992,22 +2006,33 @@ footer a {
     flex: 3;
 }
 
-/* MODIFIED: Renamed ID to class and set default subtitle styles */
+/* MODIFIED: Generic style for both timestamp elements */
 .leaderboard-timestamp {
     font-size: 0.9rem;
     color: #a0aec0;
     font-weight: 500;
+}
+
+/* MODIFIED: Style for the mobile version (subtitle) */
+#timestamp-mobile {
     margin-top: -0.75rem;
     margin-bottom: 1.25rem;
 }
 
-/* MODIFIED: Add media query for large screens */
+/* MODIFIED: Style for the desktop version (top-right of table) */
+#timestamp-desktop {
+    display: none; /* Hidden by default, shown via media query */
+    text-align: right;
+    padding-right: 0.5rem;
+    padding-bottom: 0.5rem;
+}
+
+/* MODIFIED: Media query to switch between the two */
 @media (min-width: 1024px) {
-    .leaderboard-timestamp {
-        position: absolute;
-        top: 2.3rem; /* Align with the top of the leaderboard title */
-        right: 0; /* Position to the far right of the container */
-        margin: 0; /* Reset margins */
-        font-size: 0.8rem; /* Make it a bit smaller */
+    #timestamp-mobile {
+        display: none; /* Hide mobile version on large screens */
+    }
+    #timestamp-desktop {
+        display: block; /* Show desktop version on large screens */
     }
 }
