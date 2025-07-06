@@ -100,34 +100,41 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- MODIFIED: Add Time Formatting Logic ---
     let lastUpdatedTimestamp = null;
 
+    /**
+     * Calculates the relative time string from an ISO 8601 timestamp.
+     * @param {string} isoString The timestamp from the server.
+     * @returns {string} A human-readable relative time string.
+     */
     function formatTimeAgo(isoString) {
         if (!isoString) return '';
         const now = new Date();
         const past = new Date(isoString);
         const seconds = Math.floor((now - past) / 1000);
         
-        let interval = seconds / 31536000;
-        if (interval > 1) return `Last updated ${Math.floor(interval)} years ago`;
-        interval = seconds / 2592000;
-        if (interval > 1) return `Last updated ${Math.floor(interval)} months ago`;
-        interval = seconds / 86400;
-        if (interval > 1) return `Last updated ${Math.floor(interval)} days ago`;
-        interval = seconds / 3600;
-        if (interval > 1) return `Last updated ${Math.floor(interval)} hours ago`;
-        interval = seconds / 60;
-        if (interval > 1) return `Last updated ${Math.floor(interval)} minutes ago`;
-        return "Last updated just now";
+        const minutes = Math.floor(seconds / 60);
+        if (minutes < 1) return "Last updated just now";
+        if (minutes < 60) return `Last updated ${minutes} minute${minutes > 1 ? 's' : ''} ago`;
+
+        const hours = Math.floor(minutes / 60);
+        if (hours < 24) return `Last updated ${hours} hour${hours > 1 ? 's' : ''} ago`;
+
+        const days = Math.floor(hours / 24);
+        return `Last updated ${days} day${days > 1 ? 's' : ''} ago`;
     }
 
+    /**
+     * Finds the timestamp element and updates its text content.
+     */
     function updateTimestampDisplay() {
         const timestampEl = document.getElementById('last-updated-timestamp');
         if (timestampEl && lastUpdatedTimestamp) {
             timestampEl.textContent = formatTimeAgo(lastUpdatedTimestamp);
+            timestampEl.style.display = 'block'; // Ensure it's visible
         }
     }
     
-    // Update the "time ago" string every minute
-    setInterval(updateTimestampDisplay, 60000);
+    // Set an interval to update the "time ago" string every 30 seconds for a live feel.
+    setInterval(updateTimestampDisplay, 30000);
 
 
 	// --- Constants & Global State ---
@@ -260,14 +267,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	function setupLeaderboardControls() {
 		const regions = ['EU', 'NA', 'SA', 'OCE', 'SEA', 'All'];
-        // MODIFIED: Added placeholder for timestamp to the dynamically generated HTML
+        // MODIFIED: The timestamp element is already in the HTML, we just add the other controls.
 		leaderboardView.innerHTML = `
 			<div class="leaderboard-header">
 				<h2 class="leaderboard-title" id="leaderboard-title-text">Top 100 Europe</h2>
 				<div class="region-selector-container" id="region-selector">
 					${regions.map((r) =>`<button class="region-selector-btn ${r === currentLeaderboardState.region ? 'active' : ''}" data-region="${r}">${r}</button>`).join('')}
 				</div>
-                <div id="last-updated-timestamp"></div>
 			</div>`;
 		leaderboardTitleText = document.getElementById('leaderboard-title-text');
 		const regionSelector = document.getElementById('region-selector');
@@ -319,14 +325,13 @@ document.addEventListener('DOMContentLoaded', () => {
 				return;
 			}
 
-            // MODIFIED: Handle new API response structure
+            // MODIFIED: Handle new API response structure and update timestamp
 			const data = await response.json();
             const newPlayers = data.players; 
             
-            // MODIFIED: Store and display the timestamp
             if (data.last_updated) {
                 lastUpdatedTimestamp = data.last_updated;
-                updateTimestampDisplay();
+                updateTimestampDisplay(); // Initial display
             }
 
 			if (isNewFetch) {
