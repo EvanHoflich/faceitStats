@@ -220,6 +220,9 @@ body.results-shown.leaderboard-active .initial-view-container {
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    /* MODIFIED: Add relative positioning for the timestamp */
+    position: relative;
+    width: 100%;
 }
 
 .search-box {
@@ -947,6 +950,8 @@ body.results-shown.leaderboard-active .initial-view-container {
     padding-top: 2rem;
     margin-bottom: 0;
     text-align: center;
+    /* MODIFIED: Add relative positioning for timestamp */
+    position: relative; 
 }
 
 .leaderboard-title {
@@ -1987,4 +1992,14 @@ footer a {
 }
 .map-stats-card {
     flex: 3;
+}
+
+/* MODIFIED: Add styling for the new timestamp element */
+#last-updated-timestamp {
+    position: absolute;
+    top: 0;
+    right: 0;
+    font-size: 0.8rem;
+    color: #a0aec0;
+    font-weight: 500;
 }
