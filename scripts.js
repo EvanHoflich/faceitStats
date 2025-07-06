@@ -21,8 +21,6 @@ document.addEventListener('DOMContentLoaded', () => {
             return new Promise((resolve) => {
                 const img = new Image();
                 img.onload = resolve;
-                // We resolve on error too, so one broken image doesn't stop the UI.
-                // The `onerror` attribute on the HTML tag will handle the fallback.
                 img.onerror = resolve;
                 img.src = url;
             });
@@ -30,7 +28,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return Promise.all(promises);
     }
     
-    // --- Preload essential static images ---
     function preloadImages() {
         const imageUrls = [
             'static/user.jpg', 'static/maps/unknown.png', 'static/maps/icons/unknown_icon.webp',
@@ -46,9 +43,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    preloadImages(); // Call the preloader
+    preloadImages();
 
-	// --- Updated responsive element selection and logic ---
 	const headerTitles = document.querySelectorAll('.header-title');
 	const mainInput = document.getElementById('nickname');
 	const headerInput = document.getElementById('header-nickname');
@@ -56,19 +52,16 @@ document.addEventListener('DOMContentLoaded', () => {
 	function updateResponsiveElements() {
 		const is600 = window.innerWidth <= 600;
 		const is450 = window.innerWidth <= 450;
-
 		const newTitle = is450 ? 'FS.gg' : 'FaceitStats.gg';
 		headerTitles.forEach((title) => {
 			if (title.closest('#main-header')) {
 				title.textContent = newTitle;
 			}
 		});
-
 		mainInput.placeholder = is600 ? 'Nickname' : 'Your faceit nickname';
 		headerInput.placeholder = is600 ? 'Player...' : 'Search a player...';
 	}
 
-	// --- Particle.js Configuration ---
 	tsParticles.load('tsparticles', {
 		fullScreen: { enable: true, zIndex: 0 },
 		particles: {
@@ -77,34 +70,17 @@ document.addEventListener('DOMContentLoaded', () => {
 			shape: { type: 'circle' },
 			opacity: { value: 0.3 },
 			size: { value: 2, random: { enable: true, minimumValue: 1 } },
-			links: {
-				enable: true,
-				distance: 120,
-				color: '#ffffff',
-				opacity: 0.2,
-				width: 1,
-			},
-			move: {
-				enable: true,
-				speed: 1,
-				direction: 'none',
-				random: false,
-				straight: false,
-				outModes: { default: 'out' },
-			},
+			links: { enable: true, distance: 120, color: '#ffffff', opacity: 0.2, width: 1, },
+			move: { enable: true, speed: 1, direction: 'none', random: false, straight: false, outModes: { default: 'out' }, },
 		},
 		detectRetina: true,
 		background: { color: 'transparent' },
 	});
 
-    // --- MODIFIED: Add Time Formatting Logic ---
+    // MODIFIED: Add Time Formatting Logic
     let lastUpdatedTimestamp = null;
+    let timestampIntervalId = null;
 
-    /**
-     * Calculates the relative time string from an ISO 8601 timestamp.
-     * @param {string} isoString The timestamp from the server.
-     * @returns {string} A human-readable relative time string.
-     */
     function formatTimeAgo(isoString) {
         if (!isoString) return '';
         const now = new Date();
@@ -112,88 +88,45 @@ document.addEventListener('DOMContentLoaded', () => {
         const seconds = Math.floor((now - past) / 1000);
         
         const minutes = Math.floor(seconds / 60);
-        if (minutes < 1) return "Last updated just now";
-        if (minutes < 60) return `Last updated ${minutes} minute${minutes > 1 ? 's' : ''} ago`;
+        if (minutes < 1) return "Last refresh just now";
+        if (minutes < 60) return `Last refresh ${minutes} minute${minutes > 1 ? 's' : ''} ago`;
 
         const hours = Math.floor(minutes / 60);
-        if (hours < 24) return `Last updated ${hours} hour${hours > 1 ? 's' : ''} ago`;
+        if (hours < 24) return `Last refresh ${hours} hour${hours > 1 ? 's' : ''} ago`;
 
         const days = Math.floor(hours / 24);
-        return `Last updated ${days} day${days > 1 ? 's' : ''} ago`;
+        return `Last refresh ${days} day${days > 1 ? 's' : ''} ago`;
     }
 
-    /**
-     * Finds the timestamp element and updates its text content.
-     */
     function updateTimestampDisplay() {
         const timestampEl = document.getElementById('last-updated-timestamp');
         if (timestampEl && lastUpdatedTimestamp) {
             timestampEl.textContent = formatTimeAgo(lastUpdatedTimestamp);
-            timestampEl.style.display = 'block'; // Ensure it's visible
+            timestampEl.classList.remove('hidden');
+        } else if (timestampEl) {
+            timestampEl.classList.add('hidden');
         }
     }
     
-    // Set an interval to update the "time ago" string every 30 seconds for a live feel.
-    setInterval(updateTimestampDisplay, 30000);
+    function startTimestampUpdates() {
+        if (timestampIntervalId) clearInterval(timestampIntervalId);
+        updateTimestampDisplay(); // Update immediately
+        timestampIntervalId = setInterval(updateTimestampDisplay, 30000); // And every 30 seconds
+    }
 
+    function stopTimestampUpdates() {
+        if (timestampIntervalId) clearInterval(timestampIntervalId);
+        const timestampEl = document.getElementById('last-updated-timestamp');
+        if (timestampEl) timestampEl.classList.add('hidden');
+    }
 
-	// --- Constants & Global State ---
-	const LEVEL_GRADIENTS = {
-		0: 'linear-gradient(90deg, #718096, #5a6473)',
-		1: 'linear-gradient(90deg, #d3d3d3, #b0b0b0)',
-		2: 'linear-gradient(90deg, #71c474, #1cdc05)',
-		3: 'linear-gradient(90deg, #71c474, #1cdc05)',
-		4: 'linear-gradient(90deg, #fcec5c, #faca04)',
-		5: 'linear-gradient(90deg, #fcec5c, #faca04)',
-		6: 'linear-gradient(90deg, #fcec5c, #faca04)',
-		7: 'linear-gradient(90deg, #fcec5c, #faca04)',
-		8: 'linear-gradient(90deg, #f58544, #fa630c)',
-		9: 'linear-gradient(90deg, #f58a4c, #fa630c)',
-		10: 'linear-gradient(90deg, #de4646, #fc1c04)',
-	};
-	const TEAMS = [
-		{
-			name: 'Team Vitality',
-			players: [
-				{ name: 'ZywOo', nickname: 'ZywOo' },
-				{ name: 'apEX', nickname: 'apEX' },
-				{ name: 'flameZ', nickname: 'flameZ-' },
-				{ name: 'mezii', nickname: 'mezii--' },
-				{ name: 'ropz', nickname: 'ropz' },
-			],
-		},
-		{
-			name: 'FaZe Clan',
-			players: [
-				{ name: 'karrigan', nickname: 'karrigan' },
-				{ name: 's1mple', nickname: 's1mple' },
-				{ name: 'frozen', nickname: 'frozen_-' },
-				{ name: 'rain', nickname: 'rain' },
-				{ name: 'elige', nickname: 'EliGE' },
-			],
-		},
-		{
-			name: 'Team Spirit',
-			players: [
-				{ name: 'chopper', nickname: 'Chopperis' },
-				{ name: 'magixx', nickname: '-MagiX' },
-				{ name: 'donk', nickname: 'donk666' },
-				{ name: 'zont1x', nickname: 'zont1x' },
-				{ name: 'sh1ro', nickname: 'sh1ro' },
-			],
-		},
-	];
+	const LEVEL_GRADIENTS = { 0: 'linear-gradient(90deg, #718096, #5a6473)', 1: 'linear-gradient(90deg, #d3d3d3, #b0b0b0)', 2: 'linear-gradient(90deg, #71c474, #1cdc05)', 3: 'linear-gradient(90deg, #71c474, #1cdc05)', 4: 'linear-gradient(90deg, #fcec5c, #faca04)', 5: 'linear-gradient(90deg, #fcec5c, #faca04)', 6: 'linear-gradient(90deg, #fcec5c, #faca04)', 7: 'linear-gradient(90deg, #fcec5c, #faca04)', 8: 'linear-gradient(90deg, #f58544, #fa630c)', 9: 'linear-gradient(90deg, #f58a4c, #fa630c)', 10: 'linear-gradient(90deg, #de4646, #fc1c04)', };
+	const TEAMS = [ { name: 'Team Vitality', players: [ { name: 'ZywOo', nickname: 'ZywOo' }, { name: 'apEX', nickname: 'apEX' }, { name: 'flameZ', nickname: 'flameZ-' }, { name: 'mezii', nickname: 'mezii--' }, { name: 'ropz', nickname: 'ropz' }, ], }, { name: 'FaZe Clan', players: [ { name: 'karrigan', nickname: 'karrigan' }, { name: 's1mple', nickname: 's1mple' }, { name: 'frozen', nickname: 'frozen_-' }, { name: 'rain', nickname: 'rain' }, { name: 'elige', nickname: 'EliGE' }, ], }, { name: 'Team Spirit', players: [ { name: 'chopper', nickname: 'Chopperis' }, { name: 'magixx', nickname: '-MagiX' }, { name: 'donk', nickname: 'donk666' }, { name: 'zont1x', nickname: 'zont1x' }, { name: 'sh1ro', nickname: 'sh1ro' }, ], }, ];
 	const API_BASE_URL = 'https://faceit-stats-api.onrender.com';
 	const INITIAL_DISPLAY_LIMIT = 100;
 
 	let resultsAreVisible = false;
-	let currentLeaderboardState = {
-		region: 'EU',
-		limit: INITIAL_DISPLAY_LIMIT,
-		offset: 0,
-		data: [],
-		isLoading: false,
-	};
+	let currentLeaderboardState = { region: 'EU', limit: INITIAL_DISPLAY_LIMIT, offset: 0, data: [], isLoading: false, };
 
 	const mainHeader = document.getElementById('main-header');
 	const headerTabsContainer = document.getElementById('header-tabs-container');
@@ -208,17 +141,9 @@ document.addEventListener('DOMContentLoaded', () => {
 	const errorMessageEl = document.getElementById('error-message');
 	let leaderboardTitleText;
 
-	const safeStat = (value, fallback = 'N/A') =>
-		value !== null && value !== undefined ? value : fallback;
-
-	const formatNumber = (num) => {
-		const parsedNum = parseFloat(num);
-		return !isNaN(parsedNum) ? parsedNum.toLocaleString('en-US') : 'N/A';
-	};
-	const showErrorMessage = (message) => {
-		errorMessageEl.textContent = message;
-		errorMessageEl.style.color = '#f87171';
-	};
+	const safeStat = (value, fallback = 'N/A') => value !== null && value !== undefined ? value : fallback;
+	const formatNumber = (num) => { const parsedNum = parseFloat(num); return !isNaN(parsedNum) ? parsedNum.toLocaleString('en-US') : 'N/A'; };
+	const showErrorMessage = (message) => { errorMessageEl.textContent = message; errorMessageEl.style.color = '#f87171'; };
 
 	function setupResultsView() {
 		if (resultsAreVisible) return;
@@ -230,6 +155,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	function showView(viewId) {
 		errorMessageEl.textContent = '';
+        stopTimestampUpdates(); // Stop updates when switching views
 
 		document.body.classList.remove('player-search-active', 'leaderboard-active');
 		if (viewId) {
@@ -261,19 +187,21 @@ document.addEventListener('DOMContentLoaded', () => {
 			leaderboardView.classList.remove('hidden');
 			if (!leaderboardView.dataset.initialized) {
 				handleRegionClick(currentLeaderboardState.region);
-			}
+			} else {
+                startTimestampUpdates(); // Restart if we are just switching back
+            }
 		}
 	}
 
 	function setupLeaderboardControls() {
 		const regions = ['EU', 'NA', 'SA', 'OCE', 'SEA', 'All'];
-        // MODIFIED: The timestamp element is already in the HTML, we just add the other controls.
 		leaderboardView.innerHTML = `
 			<div class="leaderboard-header">
 				<h2 class="leaderboard-title" id="leaderboard-title-text">Top 100 Europe</h2>
 				<div class="region-selector-container" id="region-selector">
 					${regions.map((r) =>`<button class="region-selector-btn ${r === currentLeaderboardState.region ? 'active' : ''}" data-region="${r}">${r}</button>`).join('')}
 				</div>
+                <div id="last-updated-timestamp" class="hidden"></div>
 			</div>`;
 		leaderboardTitleText = document.getElementById('leaderboard-title-text');
 		const regionSelector = document.getElementById('region-selector');
@@ -325,13 +253,12 @@ document.addEventListener('DOMContentLoaded', () => {
 				return;
 			}
 
-            // MODIFIED: Handle new API response structure and update timestamp
 			const data = await response.json();
             const newPlayers = data.players; 
             
             if (data.last_updated) {
                 lastUpdatedTimestamp = data.last_updated;
-                updateTimestampDisplay(); // Initial display
+                startTimestampUpdates();
             }
 
 			if (isNewFetch) {
@@ -369,10 +296,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 		playersToAdd.forEach((player) => {
 			const row = document.createElement('tr');
-			row.addEventListener('click', () => {
-				const nicknameLink = row.querySelector('.leaderboard-nickname');
-				if (nicknameLink) nicknameLink.click();
-			});
+			row.addEventListener('click', () => { const nicknameLink = row.querySelector('.leaderboard-nickname'); if (nicknameLink) nicknameLink.click(); });
 			const level = safeStat(player.game_skill_level, 0);
 			const steamLink = player.steam_id_64 ? `<a href="https://steamcommunity.com/profiles/${player.steam_id_64}" target="_blank" rel="noopener noreferrer" class="leaderboard-icon-link steam-icon-link" title="View on Steam" onclick="event.stopPropagation()"><img src="static/steam.svg" alt="Steam Profile"></a>` : '';
 			const faceitLink = `<a href="https://www.faceit.com/en/players/${encodeURIComponent(safeStat(player.nickname))}" target="_blank" rel="noopener noreferrer" class="leaderboard-icon-link faceit-icon-link" title="View on FACEIT" onclick="event.stopPropagation()"><img src="static/faceit.svg" alt="Faceit Profile"></a>`;
@@ -381,17 +305,12 @@ document.addEventListener('DOMContentLoaded', () => {
 			else if (player.weekly_change < 0) weeklyChangeHTML = `<td class="week-change-down">▼ ${Math.abs(player.weekly_change)}</td>`;
             const nickname = sanitizeHTML(player.nickname);
             const country = sanitizeHTML(player.country) || 'un';
-
 			row.innerHTML = `<td>${player.position}</td>${weeklyChangeHTML}<td><div class="leaderboard-player-cell"><img src="${sanitizeHTML(player.avatar) || 'static/user.jpg'}" alt="${nickname}" class="leaderboard-avatar" onerror="this.src='static/user.jpg';"><img src="static/flags/${country.toLowerCase()}.png" class="flag-img" alt="${country}" onerror="this.src='static/flags/un.png';"><div class="leaderboard-nickname-group"><a href="#" class="leaderboard-nickname" data-nickname="${nickname}">${nickname}</a><div class="leaderboard-icon-links">${faceitLink}${steamLink}</div></div></div></td><td><img src="static/level${level}.svg" class="leaderboard-level-icon" alt="Level ${level}" onerror="this.onerror=null; this.src='static/level0.svg';"></td><td class="leaderboard-elo">${formatNumber(player.faceit_elo)}</td><td>${formatNumber(player.wins)}</td>`;
 			tbody.appendChild(row);
 		});
 		addShowMoreButton(isLastPage);
 		tbody.querySelectorAll('.leaderboard-nickname').forEach((link) => {
-			link.addEventListener('click', (e) => {
-				e.preventDefault(); e.stopPropagation();
-				mainInput.value = ''; headerInput.value = e.target.dataset.nickname;
-				showView('player-search-view'); fetchStats(); window.scrollTo({ top: 0, behavior: 'smooth' });
-			});
+			link.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); mainInput.value = ''; headerInput.value = e.target.dataset.nickname; showView('player-search-view'); fetchStats(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 		});
 	}
 
@@ -533,10 +452,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			if (entry.isIntersecting) {
 				const matchRow = entry.target;
 				if (!matchRow.scoreboardData) {
-                    fetch(`${API_BASE_URL}/matches/${matchRow.dataset.matchId}/scoreboard`)
-                        .then(res => res.ok ? res.json() : Promise.reject())
-                        .then(data => matchRow.scoreboardData = data)
-                        .catch(err => console.error('Preload failed for match:', matchRow.dataset.matchId, err));
+                    fetch(`${API_BASE_URL}/matches/${matchRow.dataset.matchId}/scoreboard`).then(res => res.ok ? res.json() : Promise.reject()).then(data => matchRow.scoreboardData = data).catch(err => console.error('Preload failed for match:', matchRow.dataset.matchId, err));
                 }
 				observer.unobserve(entry.target);
 			}
@@ -590,60 +506,17 @@ document.addEventListener('DOMContentLoaded', () => {
 				const isTop = { kills: player.kills === maxStats.kills && maxStats.kills > 0, assists: player.assists === maxStats.assists && maxStats.assists > 0, kd: player.kdRatio === maxStats.kdRatio && maxStats.kdRatio > 0, kr: player.krRatio === maxStats.krRatio && maxStats.krRatio > 0, hs: player.hsPercentage === maxStats.hsPercentage && maxStats.hsPercentage > 0, mvps: player.mvps === maxStats.mvps && maxStats.mvps > 0, adr: parseFloat(player.adr || 0).toFixed(1) === maxStats.adr.toFixed(1) && maxStats.adr > 0 };
 				const stat = (value, isTopStat) => isTopStat ? `<span class="top-stat">${sanitizeHTML(value)}</span>` : sanitizeHTML(value);
                 const nickname = sanitizeHTML(player.nickname);
-				return `<tr class="${player.playerId === mainPlayerId ? 'is-main-player' : ''}">
-                                    <td class="level-cell"><img src="static/level${player.level}.svg" class="level-icon-sm" alt="Lvl ${player.level}"></td>
-                                    <td class="player-cell"><a class="scoreboard-player-link" data-nickname="${nickname}">${nickname}</a></td>
-                                    <td>${stat(player.kills, isTop.kills)}</td>
-                                    <td>${stat(player.assists, isTop.assists)}</td>
-                                    <td>${sanitizeHTML(player.deaths)}</td>
-                                    <td>${stat(player.kdRatio.toFixed(2), isTop.kd)}</td>
-                                    <td>${stat(player.krRatio.toFixed(2), isTop.kr)}</td>
-                                    <td>${stat(player.hsPercentage + '%', isTop.hs)}</td>
-                                    <td>${stat(player.mvps, isTop.mvps)}</td>
-                                    <td>${stat(parseFloat(player.adr || 0).toFixed(1), isTop.adr)}</td>
-                                </tr>`;
+				return `<tr class="${player.playerId === mainPlayerId ? 'is-main-player' : ''}"><td class="level-cell"><img src="static/level${player.level}.svg" class="level-icon-sm" alt="Lvl ${player.level}"></td><td class="player-cell"><a class="scoreboard-player-link" data-nickname="${nickname}">${nickname}</a></td><td>${stat(player.kills, isTop.kills)}</td><td>${stat(player.assists, isTop.assists)}</td><td>${sanitizeHTML(player.deaths)}</td><td>${stat(player.kdRatio.toFixed(2), isTop.kd)}</td><td>${stat(player.krRatio.toFixed(2), isTop.kr)}</td><td>${stat(player.hsPercentage + '%', isTop.hs)}</td><td>${stat(player.mvps, isTop.mvps)}</td><td>${stat(parseFloat(player.adr || 0).toFixed(1), isTop.adr)}</td></tr>`;
 			}).join('');
-			scoreboardHTML += `<div class="team-section ${team.result.toLowerCase()}">
-                                    <div class="team-score-info">
-                                        <div class="team-name-big">${sanitizeHTML(team.name)}</div>
-                                        <div class="team-final-score">${sanitizeHTML(team.score)}</div>
-                                        <div class="team-half-scores">
-                                            <span>${sanitizeHTML(team.firstHalf)}</span><span class="half-divider">/</span><span>${sanitizeHTML(team.secondHalf)}</span>
-                                        </div>
-                                    </div>
-                                    <div class="team-player-table">
-                                        <table class="scoreboard-table">
-                                            <thead>
-                                                <tr>
-                                                    <th>Lvl</th>
-                                                    <th>Player</th>
-                                                    <th>K</th>
-                                                    <th>A</th>
-                                                    <th>D</th>
-                                                    <th>K/D</th>
-                                                    <th>HS%</th>
-                                                    <th>MVPs</th>
-                                                    <th>ADR</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>${tableRows}</tbody>
-                                        </table>
-                                    </div>
-                                </div>`;
+			scoreboardHTML += `<div class="team-section ${team.result.toLowerCase()}"><div class="team-score-info"><div class="team-name-big">${sanitizeHTML(team.name)}</div><div class="team-final-score">${sanitizeHTML(team.score)}</div><div class="team-half-scores"><span>${sanitizeHTML(team.firstHalf)}</span><span class="half-divider">/</span><span>${sanitizeHTML(team.secondHalf)}</span></div></div><div class="team-player-table"><table class="scoreboard-table"><thead><tr><th>Lvl</th><th>Player</th><th>K</th><th>A</th><th>D</th><th>K/D</th><th>HS%</th><th>MVPs</th><th>ADR</th></tr></thead><tbody>${tableRows}</tbody></table></div></div>`;
 		});
 		container.innerHTML = scoreboardHTML;
-		container.querySelectorAll('.scoreboard-table tbody tr').forEach(row => row.addEventListener('click', e => {
-			e.preventDefault(); e.stopPropagation();
-			const link = row.querySelector('.scoreboard-player-link');
-			if (link?.dataset.nickname) { mainInput.value = link.dataset.nickname; window.scrollTo({ top: 0, behavior: 'smooth' }); fetchStats(); }
-		}));
+		container.querySelectorAll('.scoreboard-table tbody tr').forEach(row => row.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); const link = row.querySelector('.scoreboard-player-link'); if (link?.dataset.nickname) { mainInput.value = link.dataset.nickname; window.scrollTo({ top: 0, behavior: 'smooth' }); fetchStats(); } }));
 	}
 
     async function fetchMatchBatch(nickname, offset) {
         const response = await fetch(`${API_BASE_URL}/player/details/${encodeURIComponent(nickname)}?offset=${offset}`);
-        if (!response.ok) {
-            throw new Error(`API request failed with status ${response.status}`);
-        }
+        if (!response.ok) { throw new Error(`API request failed with status ${response.status}`); }
         return await response.json();
     }
 
@@ -652,29 +525,23 @@ document.addEventListener('DOMContentLoaded', () => {
             placeholder.innerHTML = `<div class="match-history-section"><h2 class="match-history-title">Match History</h2><p style="text-align:center;color:#a0aec0;margin-top:1rem;">No recent CS2 matches found.</p></div>`;
             return;
         }
-
 		const historySection = document.createElement('div');
 		historySection.className = 'match-history-section';
 		historySection.dataset.playerId = playerId;
 		historySection.innerHTML = `<h2 class="match-history-title">Match History</h2><div class="match-list"></div>`;
 		const listContainer = historySection.querySelector('.match-list');
-		
 		renderMatches(initialMatches.slice(0, 5), listContainer);
-		
 		if (initialMatches.length > 5) {
 			const showMoreBtn = document.createElement('button');
 			showMoreBtn.className = 'show-more-btn';
 			showMoreBtn.textContent = 'Show More';
 			historySection.appendChild(showMoreBtn);
-			
             let isFirstClick = true;
 			let currentOffset = 10;
             const matchesPerClick = 5;
-
 			showMoreBtn.addEventListener('click', async () => {
 				showMoreBtn.disabled = true;
                 showMoreBtn.innerHTML = `<span class="button-spinner"></span> Loading...`;
-				
 				try {
                     let nextBatch = [];
                     if (isFirstClick) {
@@ -683,7 +550,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     } else {
 					    nextBatch = await fetchMatchBatch(nickname, currentOffset);
                     }
-					
 					if (nextBatch && nextBatch.length > 0) {
 						renderMatches(nextBatch, listContainer);
                         if (!isFirstClick) {
@@ -705,7 +571,6 @@ document.addEventListener('DOMContentLoaded', () => {
 				}
 			});
 		}
-
 		placeholder.replaceWith(historySection);
 	}
 
@@ -730,7 +595,6 @@ document.addEventListener('DOMContentLoaded', () => {
 		playerOutput.classList.remove('hidden');
 		playerSearchView.classList.add('hidden');
 		featuredPlayersContainer.classList.add('hidden');
-
 		try {
 			const response = await fetch(`${API_BASE_URL}/player/details/${encodeURIComponent(nickname)}`);
 			if (!response.ok) {
@@ -749,15 +613,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.title = originalTitle;
 				throw new Error("Failed to fetch player details");
 			}
-
 			const data = await response.json();
             const { profile, stats, map_stats, match_history } = data;
-            
             const saneNickname = sanitizeHTML(profile.nickname);
             document.title = `${saneNickname} - ${originalTitle}`;
-
             await awaitImages([ profile.avatar, `static/level${profile.cs2_level || 0}.svg`, `static/flags/${profile.country ? profile.country.toLowerCase() : 'un'}.png`, ...match_history.flatMap(match => match.details?.mapName ? [`static/maps/${match.details.mapName.replace('de_', '')}.png`, `static/maps/icons/${match.details.mapName.replace('de_', '')}_icon.webp`] : []), ...map_stats.slice(0, 5).map(map => `static/maps/icons/${map.name.toLowerCase()}_icon.webp`) ]);
-
 			playerOutput.innerHTML = '';
 			mainInput.value = ''; headerInput.value = '';
 			headerInput.placeholder = saneNickname;
@@ -823,7 +683,6 @@ document.addEventListener('DOMContentLoaded', () => {
 		});
 	}
 
-	// --- Initial Setup and Event Listeners ---
 	updateResponsiveElements();
 	window.addEventListener('resize', updateResponsiveElements);
 	setupLeaderboardControls();
@@ -832,13 +691,8 @@ document.addEventListener('DOMContentLoaded', () => {
 	headerFetchBtn.addEventListener('click', fetchStats);
 	mainInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); fetchStats(); } });
 	headerInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); fetchStats(); } });
-	featuredPlayersContainer.addEventListener('click', (e) => {
-		if (e.target.matches('a[data-nickname]')) { e.preventDefault(); mainInput.value = e.target.dataset.nickname; fetchStats(); }
-	});
-	errorMessageEl.addEventListener('click', (e) => {
-		const target = e.target.closest('.suggestion-link');
-		if (target) { e.preventDefault(); const nickname = target.dataset.nickname; headerInput.value = nickname; mainInput.value = nickname; fetchStats(); }
-	});
+	featuredPlayersContainer.addEventListener('click', (e) => { if (e.target.matches('a[data-nickname]')) { e.preventDefault(); mainInput.value = e.target.dataset.nickname; fetchStats(); } });
+	errorMessageEl.addEventListener('click', (e) => { const target = e.target.closest('.suggestion-link'); if (target) { e.preventDefault(); const nickname = target.dataset.nickname; headerInput.value = nickname; mainInput.value = nickname; fetchStats(); } });
 	window.addEventListener('scroll', () => { mainHeader.classList.toggle('scrolled', window.scrollY > 10 || resultsAreVisible); });
 	displayRandomTeam();
 });
