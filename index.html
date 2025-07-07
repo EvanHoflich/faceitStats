@@ -21,19 +21,33 @@
     />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="author" content="FaceitStats.gg Team" />
+    
+    <script>
+      // IIFE to avoid polluting global scope and apply theme instantly
+      (function() {
+        try {
+          const savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+          if (savedTheme === 'light') {
+            document.documentElement.classList.add('light-mode');
+          }
+        } catch (e) {
+          console.error('Failed to set initial theme', e);
+        }
+      })();
+    </script>
 
     <title>FaceitStats.gg | FACEIT Stats Checker</title>
     <link rel="canonical" href="https://faceitstats.gg" />
 
     <meta property="og:title" content="FaceitStats.gg | CS2 & FACEIT Stats Checker" />
-    <meta property="og:description" content="Check your CS2 ELO, K/D ratio, win rate, and match history with FaceitStats.xyz." />
+    <meta property="og:description" content="Check your CS2 ELO, K/D ratio, win rate, and match history with FaceitStats.gg." />
     <meta property="og:url" content="https://faceitstats.gg" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://faceitstats.gg/static/preview-image.png" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="FaceitStats.gg | CS2 & FACEIT Stats Checker" />
-    <meta name="twitter:description" content="Check your CS2 ELO, K/D ratio, win rate, and match history with FaceitStats.xyz." />
+    <meta name="twitter:description" content="Check your CS2 ELO, K/D ratio, win rate, and match history with FaceitStats.gg." />
     <meta name="twitter:image" content="https://faceitstats.gg/static/preview-image.png" />
 
     <script type="application/ld+json">
