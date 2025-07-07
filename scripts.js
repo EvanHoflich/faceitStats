@@ -1,5 +1,66 @@
 document.addEventListener('DOMContentLoaded', () => {
     const originalTitle = document.title;
+    
+    // --- Theme & Particles ---
+    const themeToggleBtns = document.querySelectorAll('.theme-toggle');
+    
+    const savedTheme = localStorage.getItem('theme') || 
+                       (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+
+    const updateThemeAssets = (theme) => {
+        themeToggleBtns.forEach(btn => {
+            const img = btn.querySelector('img');
+            if (theme === 'light') {
+                img.src = 'static/dark.png';
+                img.alt = 'Toggle dark mode';
+            } else {
+                img.src = 'static/sun.svg';
+                img.alt = 'Toggle light mode';
+            }
+        });
+    };
+    
+    // Set body class immediately
+    if (savedTheme === 'light') {
+        document.body.classList.add('light-mode');
+    }
+    updateThemeAssets(savedTheme);
+
+    // Initial particle config
+    const particleColor = getComputedStyle(document.body).getPropertyValue('--particle-color').trim();
+    tsParticles.load('tsparticles', { 
+        fullScreen: { enable: true, zIndex: 0 }, 
+        particles: { 
+            number: { value: 80, density: { enable: true, area: 800 } }, 
+            color: { value: particleColor }, 
+            shape: { type: 'circle' }, 
+            opacity: { value: 0.3 }, 
+            size: { value: 2, random: { enable: true, minimumValue: 1 } }, 
+            links: { enable: true, distance: 120, color: particleColor, opacity: 0.2, width: 1 }, 
+            move: { enable: true, speed: 1, direction: 'none', random: false, straight: false, outModes: { default: 'out' } }
+        }, 
+        detectRetina: true, 
+        background: { color: 'transparent' }
+    });
+    
+    themeToggleBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const isLight = document.body.classList.toggle('light-mode');
+            const newTheme = isLight ? 'light' : 'dark';
+            localStorage.setItem('theme', newTheme);
+            updateThemeAssets(newTheme);
+
+            // Update particles
+            const particlesContainer = tsParticles.domItem(0);
+            if (particlesContainer) {
+                const newParticleColor = getComputedStyle(document.body).getPropertyValue('--particle-color').trim();
+                particlesContainer.options.particles.color.value = newParticleColor;
+                particlesContainer.options.particles.links.color = newParticleColor;
+                particlesContainer.refresh();
+            }
+        });
+    });
+    // --- End Theme & Particles ---
 
     function sanitizeHTML(str) {
         if (str === null || str === undefined) { return ''; }
@@ -21,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     
     function preloadImages() {
-        const imageUrls = [ 'static/user.jpg', 'static/maps/unknown.png', 'static/maps/icons/unknown_icon.webp', 'static/flags/un.png', 'static/steam.svg', 'static/faceit.svg', 'static/globe.svg', 'static/crosshair.png', 'static/headshot.png', 'static/trophy2.png', 'static/fire.png' ];
+        const imageUrls = [ 'static/user.jpg', 'static/maps/unknown.png', 'static/maps/icons/unknown_icon.webp', 'static/flags/un.png', 'static/steam.svg', 'static/faceit.svg', 'static/globe.svg', 'static/crosshair.png', 'static/headshot.png', 'static/trophy2.png', 'static/fire.png', 'static/sun.svg', 'static/dark.png' ];
         for (let i = 0; i <= 10; i++) { imageUrls.push(`static/level${i}.svg`); }
         imageUrls.forEach(src => { const img = new Image(); img.src = src; });
     }
@@ -40,8 +101,6 @@ document.addEventListener('DOMContentLoaded', () => {
 		mainInput.placeholder = is600 ? 'Nickname' : 'Your faceit nickname';
 		headerInput.placeholder = is600 ? 'Player...' : 'Search a player...';
 	}
-
-	tsParticles.load('tsparticles', { fullScreen: { enable: true, zIndex: 0 }, particles: { number: { value: 80, density: { enable: true, area: 800 } }, color: { value: '#ffffff' }, shape: { type: 'circle' }, opacity: { value: 0.3 }, size: { value: 2, random: { enable: true, minimumValue: 1 } }, links: { enable: true, distance: 120, color: '#ffffff', opacity: 0.2, width: 1, }, move: { enable: true, speed: 1, direction: 'none', random: false, straight: false, outModes: { default: 'out' }, }, }, detectRetina: true, background: { color: 'transparent' }, });
 
     let lastUpdatedTimestamp = null;
     let timestampIntervalId = null;
@@ -119,7 +178,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	const safeStat = (value, fallback = 'N/A') => value !== null && value !== undefined ? value : fallback;
 	const formatNumber = (num) => { const parsedNum = parseFloat(num); return !isNaN(parsedNum) ? parsedNum.toLocaleString('en-US') : 'N/A'; };
-	const showErrorMessage = (message) => { errorMessageEl.textContent = message; errorMessageEl.style.color = '#f87171'; };
+	const showErrorMessage = (message) => { errorMessageEl.textContent = message; errorMessageEl.style.color = 'var(--loss-color)'; };
 
 	function setupResultsView() {
 		if (resultsAreVisible) return;
@@ -174,7 +233,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const regions = ['EU', 'NA', 'SA', 'OCE', 'SEA', 'All'];
         const displayRegionName = { All: 'All Regions', EU: 'Europe', NA: 'North America', SA: 'South America', OCE: 'Oceania', SEA: 'Southeast Asia' }[region] || region.toUpperCase();
         
-        // This function now builds the entire UI for the leaderboard page
         leaderboardView.innerHTML = `
             <div class="leaderboard-header">
                 <h2 class="leaderboard-title">${`Top 100 ${sanitizeHTML(displayRegionName)}`}</h2>
@@ -222,7 +280,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			if (!response.ok) { throw new Error('API Error'); }
 
 			const data = await response.json();
-            const newPlayers = data.players; 
+            const newPlayers = data.players; 
             
             if (data.last_updated) {
                 lastUpdatedTimestamp = data.last_updated;
@@ -301,9 +359,6 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 	}
     
-    // The rest of your functions (createAvatarWithLevelIcon, fetchStats, etc.) remain unchanged.
-    // ...
-    // Paste the rest of your original JS code here.
     function createAvatarWithLevelIcon(avatarUrl, level) {
 		const wrapper = document.createElement('div');
 		wrapper.className = 'avatar-wrapper';
@@ -379,7 +434,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			if (!canvas) return;
 			const winPercentage = Math.round(parseFloat(safeStat(config.winRate, 0)) * 100);
             (canvas.parentElement.querySelector('.chart-percentage') || {}).textContent = `${winPercentage}%`;
-			new Chart(canvas, { type: 'doughnut', data: { datasets: [{ data: [winPercentage, 100 - winPercentage], backgroundColor: ['#8b5cf6', '#374151'], borderColor: '#1a1a1a', borderWidth: 2, hoverOffset: 4 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { display: false }, tooltip: { enabled: false } } } });
+			new Chart(canvas, { type: 'doughnut', data: { datasets: [{ data: [winPercentage, 100 - winPercentage], backgroundColor: ['var(--primary-gradient-end)', 'var(--doughnut-chart-bg)'], borderColor: 'var(--card-background)', borderWidth: 2, hoverOffset: 4 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { display: false }, tooltip: { enabled: false } } } });
 		});
 	}
 
@@ -407,7 +462,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		historyData.slice(0, 10).forEach(m => m.result === 'Win' ? recentWins++ : recentLosses++);
 		let currentWinStreak = 0;
 		for (const match of historyData) { if (match.result === 'Win') currentWinStreak++; else break; }
-		let mapStatsHTML = '<p style="color: #718096; font-size: 0.9rem; text-align: center; padding-top: 1rem;">No map data available.</p>';
+		let mapStatsHTML = '<p style="color: var(--text-color-subtle); font-size: 0.9rem; text-align: center; padding-top: 1rem;">No map data available.</p>';
 		if (mapData && mapData.length > 0) {
 			const maxMatches = mapData[0].matches;
 			mapStatsHTML = mapData.map((map) => `<div class="map-list-item"><div class="map-list-info"><img src="static/maps/icons/${sanitizeHTML(map.name.toLowerCase())}_icon.webp" alt="${sanitizeHTML(map.name)}" class="map-list-icon"><span class="map-list-name">${sanitizeHTML(map.name)}</span></div><div class="map-list-bar-container"><div class="map-list-bar-fill" style="width: ${maxMatches > 0 ? (map.matches / maxMatches) * 100 : 0}%;"></div></div><span class="map-list-matches">${sanitizeHTML(map.matches)}</span></div>`).join('');
@@ -472,7 +527,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			matchRow.scoreboardData = data;
 			renderScoreboard(data, scoreboardContainer, mainPlayerId);
 		} catch (error) {
-			scoreboardContainer.innerHTML = `<p style="text-align:center; padding: 1rem; color: #f55;">${error.message}</p>`;
+			scoreboardContainer.innerHTML = `<p style="text-align:center; padding: 1rem; color: var(--loss-color);">${error.message}</p>`;
 		}
 	}
 
@@ -500,7 +555,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	async function initializeMatchHistory(playerId, nickname, placeholder, initialMatches) {
         if (!initialMatches || initialMatches.length === 0) {
-            placeholder.innerHTML = `<div class="match-history-section"><h2 class="match-history-title">Match History</h2><p style="text-align:center;color:#a0aec0;margin-top:1rem;">No recent CS2 matches found.</p></div>`;
+            placeholder.innerHTML = `<div class="match-history-section"><h2 class="match-history-title">Match History</h2><p style="text-align:center;color:var(--text-color-muted);margin-top:1rem;">No recent CS2 matches found.</p></div>`;
             return;
         }
 		const historySection = document.createElement('div');
@@ -545,7 +600,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				} catch (error) {
 					console.error("Error fetching more matches:", error);
 					showMoreBtn.textContent = 'Error';
-					showMoreBtn.style.backgroundColor = '#e53e3e';
+					showMoreBtn.style.backgroundColor = 'var(--loss-color)';
 				}
 			});
 		}
@@ -554,7 +609,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	function displaySuggestions(suggestions) {
 		errorMessageEl.innerHTML = `Did you mean: ${suggestions.map(p => `<a href="#" class="suggestion-link" data-nickname="${sanitizeHTML(p.nickname)}"><img src="static/level${p.level||0}.svg" class="suggestion-level-icon" alt="Lvl ${p.level||0}"> ${sanitizeHTML(p.nickname)}</a>`).join(', ')}`;
-		errorMessageEl.style.color = '#a0aec0';
+		errorMessageEl.style.color = 'var(--text-color-muted)';
 	}
 
 	async function fetchStats() {
