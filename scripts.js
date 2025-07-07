@@ -20,13 +20,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
     
-    // Set body class immediately
-    if (savedTheme === 'light') {
-        document.body.classList.add('light-mode');
-    }
     updateThemeAssets(savedTheme);
 
-    // Initial particle config
     const particleColor = getComputedStyle(document.body).getPropertyValue('--particle-color').trim();
     tsParticles.load('tsparticles', { 
         fullScreen: { enable: true, zIndex: 0 }, 
@@ -45,12 +40,10 @@ document.addEventListener('DOMContentLoaded', () => {
     
     themeToggleBtns.forEach(btn => {
         btn.addEventListener('click', () => {
-            const isLight = document.body.classList.toggle('light-mode');
+            const isLight = document.documentElement.classList.toggle('light-mode');
             const newTheme = isLight ? 'light' : 'dark';
             localStorage.setItem('theme', newTheme);
             updateThemeAssets(newTheme);
-
-            // Update particles
             const particlesContainer = tsParticles.domItem(0);
             if (particlesContainer) {
                 const newParticleColor = getComputedStyle(document.body).getPropertyValue('--particle-color').trim();
@@ -60,8 +53,33 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
-    // --- End Theme & Particles ---
 
+    // --- Responsive Layout Handler for Theme Toggle ---
+    function handleThemeTogglePlacement() {
+        // Get fresh references to elements each time to avoid errors
+        const themeToggleHeader = document.getElementById('theme-toggle-header');
+        const headerControls = document.querySelector('.header-right-controls');
+        const container = document.querySelector('.container');
+
+        // Safeguard in case elements aren't available
+        if (!themeToggleHeader || !headerControls || !container) {
+            return;
+        }
+
+        const isSmallScreen = window.innerWidth < 550;
+        
+        // On small screens, move toggle to main container. Otherwise, move it back to header.
+        if (isSmallScreen && document.body.classList.contains('results-shown')) {
+            if (themeToggleHeader.parentElement !== container) {
+                container.appendChild(themeToggleHeader);
+            }
+        } else {
+            if (themeToggleHeader.parentElement !== headerControls) {
+                headerControls.appendChild(themeToggleHeader);
+            }
+        }
+    }
+    
     function sanitizeHTML(str) {
         if (str === null || str === undefined) { return ''; }
         const temp = document.createElement('div');
@@ -110,7 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const now = new Date();
         const past = new Date(isoString);
         const seconds = Math.floor((now - past) / 1000);
-        
+         
         const minutes = Math.floor(seconds / 60);
         if (minutes < 1) return "Last refresh just now";
         if (minutes < 60) return `Last refresh ${minutes} minute${minutes > 1 ? 's' : ''} ago`;
@@ -141,7 +159,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (desktopEl) desktopEl.classList.add('hidden');
         }
     }
-    
+     
     function startTimestampUpdates() {
         if (timestampIntervalId) clearInterval(timestampIntervalId);
         updateTimestampDisplay();
@@ -175,8 +193,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	const playerSearchView = document.getElementById('player-search-view');
 	const leaderboardView = document.getElementById('leaderboard-view');
 	const errorMessageEl = document.getElementById('error-message');
-
-	const safeStat = (value, fallback = 'N/A') => value !== null && value !== undefined ? value : fallback;
+    const safeStat = (value, fallback = 'N/A') => value !== null && value !== undefined ? value : fallback;
 	const formatNumber = (num) => { const parsedNum = parseFloat(num); return !isNaN(parsedNum) ? parsedNum.toLocaleString('en-US') : 'N/A'; };
 	const showErrorMessage = (message) => { errorMessageEl.textContent = message; errorMessageEl.style.color = 'var(--loss-color)'; };
 
@@ -186,6 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		mainHeader.classList.remove('hidden');
 		headerTabsContainer.appendChild(tabsContainer);
 		resultsAreVisible = true;
+        handleThemeTogglePlacement(); // Handle toggle placement when view changes
 	}
 
 	function showView(viewId) {
@@ -232,7 +250,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function buildLeaderboardShell(region) {
         const regions = ['EU', 'NA', 'SA', 'OCE', 'SEA', 'All'];
         const displayRegionName = { All: 'All Regions', EU: 'Europe', NA: 'North America', SA: 'South America', OCE: 'Oceania', SEA: 'Southeast Asia' }[region] || region.toUpperCase();
-        
+         
         leaderboardView.innerHTML = `
             <div class="leaderboard-header">
                 <h2 class="leaderboard-title">${`Top 100 ${sanitizeHTML(displayRegionName)}`}</h2>
@@ -241,25 +259,34 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="region-selector-container" id="region-selector">
                 ${regions.map((r) =>`<button class="region-selector-btn ${r === region ? 'active' : ''}" data-region="${r}">${r}</button>`).join('')}
             </div>`;
-        
+         
         leaderboardOutput.innerHTML = `
             <div id="timestamp-desktop" class="leaderboard-timestamp hidden"></div>
             <div class="leaderboard-table-container">
                 <div class="spinner-wrapper"><div class="details-spinner"></div></div>
             </div>
         `;
-        
-        leaderboardView.querySelector('#region-selector').addEventListener('click', (e) => {
-			if (e.target.matches('.region-selector-btn')) {
-				handleRegionClick(e.target.dataset.region);
-			}
-		});
     }
 
 	function handleRegionClick(region) {
+        if (leaderboardOutput.dataset.initialized) {
+            const displayRegionName = { All: 'All Regions', EU: 'Europe', NA: 'North America', SA: 'South America', OCE: 'Oceania', SEA: 'Southeast Asia' }[region] || region.toUpperCase();
+            
+            const titleEl = leaderboardView.querySelector('.leaderboard-title');
+            if (titleEl) titleEl.textContent = `Top 100 ${sanitizeHTML(displayRegionName)}`;
+
+            leaderboardView.querySelectorAll('.region-selector-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.region === region);
+            });
+
+            const tableContainer = leaderboardOutput.querySelector('.leaderboard-table-container');
+            if (tableContainer) tableContainer.innerHTML = `<div class="spinner-wrapper"><div class="details-spinner"></div></div>`;
+        } else {
+            buildLeaderboardShell(region);
+        }
+        
 		showErrorMessage('');
 		currentLeaderboardState = { region, limit: INITIAL_DISPLAY_LIMIT, offset: 0, data: [], isLoading: false };
-		buildLeaderboardShell(region);
 		fetchRankings(true);
 	}
 
@@ -281,7 +308,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 			const data = await response.json();
             const newPlayers = data.players; 
-            
+             
             if (data.last_updated) {
                 lastUpdatedTimestamp = data.last_updated;
                 startTimestampUpdates();
@@ -358,7 +385,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			showMoreBtn.addEventListener('click', () => fetchRankings(false));
 		}
 	}
-    
+     
     function createAvatarWithLevelIcon(avatarUrl, level) {
 		const wrapper = document.createElement('div');
 		wrapper.className = 'avatar-wrapper';
@@ -428,15 +455,45 @@ document.addEventListener('DOMContentLoaded', () => {
 	}
 
 	function renderClutchCharts(statsData) {
-		const chartConfigs = [{ canvasId: 'clutchChart1v1', winRate: statsData['1v1 Win Rate'] }, { canvasId: 'clutchChart1v2', winRate: statsData['1v2 Win Rate'] }];
-		chartConfigs.forEach((config) => {
-			const canvas = document.getElementById(config.canvasId);
-			if (!canvas) return;
-			const winPercentage = Math.round(parseFloat(safeStat(config.winRate, 0)) * 100);
+        const chartConfigs = [
+            { canvasId: 'clutchChart1v1', winRate: statsData['1v1 Win Rate'] },
+            { canvasId: 'clutchChart1v2', winRate: statsData['1v2 Win Rate'] }
+        ];
+
+        const style = getComputedStyle(document.documentElement);
+        const primaryColor = style.getPropertyValue('--primary-gradient-end').trim();
+        const bgColor = style.getPropertyValue('--doughnut-chart-bg').trim();
+        const cardBgColor = style.getPropertyValue('--card-background').trim();
+
+        chartConfigs.forEach((config) => {
+            const canvas = document.getElementById(config.canvasId);
+            if (!canvas) return;
+            const winPercentage = Math.round(parseFloat(safeStat(config.winRate, 0)) * 100);
             (canvas.parentElement.querySelector('.chart-percentage') || {}).textContent = `${winPercentage}%`;
-			new Chart(canvas, { type: 'doughnut', data: { datasets: [{ data: [winPercentage, 100 - winPercentage], backgroundColor: ['var(--primary-gradient-end)', 'var(--doughnut-chart-bg)'], borderColor: 'var(--card-background)', borderWidth: 2, hoverOffset: 4 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { display: false }, tooltip: { enabled: false } } } });
-		});
-	}
+
+            new Chart(canvas, {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [winPercentage, 100 - winPercentage],
+                        backgroundColor: [primaryColor, bgColor],
+                        borderColor: cardBgColor,
+                        borderWidth: 2,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false }
+                    }
+                }
+            });
+        });
+    }
 
 	function renderRecentMatchesTimeline(historyData) {
 		if (!historyData || historyData.length === 0) return document.createDocumentFragment();
@@ -715,10 +772,26 @@ document.addEventListener('DOMContentLoaded', () => {
 			listElement.appendChild(listItem);
 		});
 	}
-
+    
+    // Initial setup and event listeners
 	updateResponsiveElements();
-	window.addEventListener('resize', updateResponsiveElements);
+    handleThemeTogglePlacement(); // Initial placement check
+	window.addEventListener('resize', () => {
+        updateResponsiveElements();
+        handleThemeTogglePlacement();
+    });
+
 	tabsContainer.addEventListener('click', (e) => { if (e.target.matches('.tab-button')) showView(e.target.dataset.view); });
+    
+    leaderboardView.addEventListener('click', (e) => {
+        if (e.target.matches('.region-selector-btn')) {
+            const newRegion = e.target.dataset.region;
+            if (newRegion !== currentLeaderboardState.region) {
+                handleRegionClick(newRegion);
+            }
+        }
+    });
+
 	fetchBtn.addEventListener('click', fetchStats);
 	headerFetchBtn.addEventListener('click', fetchStats);
 	mainInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); fetchStats(); } });
