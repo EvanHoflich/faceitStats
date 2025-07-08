@@ -6,7 +6,7 @@
     --card-background: #1a1a1a;
     --card-background-alt: #202631;
     --card-background-hover: #2d3748;
-    --border-color: #2e2e2e;
+    --border-color: #202631;
     --border-color-alt: #2a2d37;
     --border-color-strong: #4a5568;
     --primary-gradient-start: #ec4899;
@@ -996,10 +996,15 @@ html.light-mode .stat-icon {
     text-align: left;
 }
 
-.scoreboard-table th:not(:first-child),
-.scoreboard-table td:not(:first-child) {
-    width: 9%;
-}
+.scoreboard-table th:nth-child(1), .scoreboard-table td:nth-child(1) { width: 10%; } /* Lvl */
+.scoreboard-table th:nth-child(2), .scoreboard-table td:nth-child(2) { width: 35%; text-align: left;} /* Player */
+.scoreboard-table th:nth-child(3), .scoreboard-table td:nth-child(3) { width: 9%; }  /* K */
+.scoreboard-table th:nth-child(4), .scoreboard-table td:nth-child(4) { width: 9%; }  /* A */
+.scoreboard-table th:nth-child(5), .scoreboard-table td:nth-child(5) { width: 9%; }  /* D */
+.scoreboard-table th:nth-child(6), .scoreboard-table td:nth-child(6) { width: 9%; }  /* K/D */
+.scoreboard-table th:nth-child(7), .scoreboard-table td:nth-child(7) { width: 9%; }  /* HS% */
+.scoreboard-table th:nth-child(8), .scoreboard-table td:nth-child(8) { width: 9%; }  /* MVPs */
+
 
 .scoreboard-table tbody tr:last-child td {
     border-bottom: none;
@@ -1849,18 +1854,14 @@ html.light-mode .summary-stat-icon {
     .scoreboard-table {
         font-size: 0.75rem;
     }
-
-    .scoreboard-table th:nth-child(n+7),
-    .scoreboard-table td:nth-child(n+7) {
-        display: none;
-    }
     
     .scoreboard-table th:nth-child(1), .scoreboard-table td:nth-child(1) { width: 12%; }
-    .scoreboard-table th:nth-child(2), .scoreboard-table td:nth-child(2) { width: 36%; }
-    .scoreboard-table th:nth-child(3), .scoreboard-table td:nth-child(3) { width: 13%; text-align: center; }
-    .scoreboard-table th:nth-child(4), .scoreboard-table td:nth-child(4) { width: 13%; text-align: center; }
-    .scoreboard-table th:nth-child(5), .scoreboard-table td:nth-child(5) { width: 13%; text-align: center; }
-    .scoreboard-table th:nth-child(6), .scoreboard-table td:nth-child(6) { width: 13%; text-align: center; }
+    .scoreboard-table th:nth-child(2), .scoreboard-table td:nth-child(2) { width: 34%; }
+    .scoreboard-table th:nth-child(3), .scoreboard-table td:nth-child(3) { width: 10%; text-align: center; }
+    .scoreboard-table th:nth-child(4), .scoreboard-table td:nth-child(4) { width: 10%; text-align: center; }
+    .scoreboard-table th:nth-child(5), .scoreboard-table td:nth-child(5) { width: 10%; text-align: center; }
+    .scoreboard-table th:nth-child(6), .scoreboard-table td:nth-child(6) { width: 12%; text-align: center; }
+    .scoreboard-table th:nth-child(7), .scoreboard-table td:nth-child(7) { width: 12%; text-align: center; }
 
     .level-marker .level-elo-range {
         display: none;
