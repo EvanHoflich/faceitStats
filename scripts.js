@@ -128,7 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const now = new Date();
         const past = new Date(isoString);
         const seconds = Math.floor((now - past) / 1000);
-         
+        
         const minutes = Math.floor(seconds / 60);
         if (minutes < 1) return "Last refresh just now";
         if (minutes < 60) return `Last refresh ${minutes} minute${minutes > 1 ? 's' : ''} ago`;
@@ -159,7 +159,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (desktopEl) desktopEl.classList.add('hidden');
         }
     }
-     
+    
     function startTimestampUpdates() {
         if (timestampIntervalId) clearInterval(timestampIntervalId);
         updateTimestampDisplay();
@@ -250,7 +250,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function buildLeaderboardShell(region) {
         const regions = ['EU', 'NA', 'SA', 'OCE', 'SEA', 'All'];
         const displayRegionName = { All: 'All Regions', EU: 'Europe', NA: 'North America', SA: 'South America', OCE: 'Oceania', SEA: 'Southeast Asia' }[region] || region.toUpperCase();
-         
+        
         leaderboardView.innerHTML = `
             <div class="leaderboard-header">
                 <h2 class="leaderboard-title">${`Top 100 ${sanitizeHTML(displayRegionName)}`}</h2>
@@ -259,7 +259,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="region-selector-container" id="region-selector">
                 ${regions.map((r) =>`<button class="region-selector-btn ${r === region ? 'active' : ''}" data-region="${r}">${r}</button>`).join('')}
             </div>`;
-         
+        
         leaderboardOutput.innerHTML = `
             <div id="timestamp-desktop" class="leaderboard-timestamp hidden"></div>
             <div class="leaderboard-table-container">
@@ -307,8 +307,8 @@ document.addEventListener('DOMContentLoaded', () => {
 			if (!response.ok) { throw new Error('API Error'); }
 
 			const data = await response.json();
-            const newPlayers = data.players; 
-             
+            const newPlayers = data.players; 
+            
             if (data.last_updated) {
                 lastUpdatedTimestamp = data.last_updated;
                 startTimestampUpdates();
@@ -385,7 +385,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			showMoreBtn.addEventListener('click', () => fetchRankings(false));
 		}
 	}
-     
+    
     function createAvatarWithLevelIcon(avatarUrl, level) {
 		const wrapper = document.createElement('div');
 		wrapper.className = 'avatar-wrapper';
@@ -591,17 +591,65 @@ document.addEventListener('DOMContentLoaded', () => {
 	function renderScoreboard(data, container, mainPlayerId) {
 		let scoreboardHTML = '';
 		data.teams.forEach((team) => {
-			const maxStats = { kills: Math.max(...team.players.map(p => p.kills)), assists: Math.max(...team.players.map(p => p.assists)), kdRatio: Math.max(...team.players.map(p => p.kdRatio)), krRatio: Math.max(...team.players.map(p => p.krRatio)), hsPercentage: Math.max(...team.players.map(p => p.hsPercentage)), mvps: Math.max(...team.players.map(p => p.mvps)), adr: Math.max(...team.players.map(p => parseFloat(p.adr||0))) };
+			const maxStats = { 
+                kills: Math.max(...team.players.map(p => p.kills)), 
+                assists: Math.max(...team.players.map(p => p.assists)), 
+                kdRatio: Math.max(...team.players.map(p => p.kdRatio)),
+                hsPercentage: Math.max(...team.players.map(p => p.hsPercentage)),
+                mvps: Math.max(...team.players.map(p => p.mvps))
+            };
 			const tableRows = team.players.map((player) => {
-				const isTop = { kills: player.kills === maxStats.kills && maxStats.kills > 0, assists: player.assists === maxStats.assists && maxStats.assists > 0, kd: player.kdRatio === maxStats.kdRatio && maxStats.kdRatio > 0, kr: player.krRatio === maxStats.krRatio && maxStats.krRatio > 0, hs: player.hsPercentage === maxStats.hsPercentage && maxStats.hsPercentage > 0, mvps: player.mvps === maxStats.mvps && maxStats.mvps > 0, adr: parseFloat(player.adr || 0).toFixed(1) === maxStats.adr.toFixed(1) && maxStats.adr > 0 };
+				const isTop = { 
+                    kills: player.kills === maxStats.kills && maxStats.kills > 0, 
+                    assists: player.assists === maxStats.assists && maxStats.assists > 0, 
+                    kd: player.kdRatio === maxStats.kdRatio && maxStats.kdRatio > 0,
+                    hs: player.hsPercentage === maxStats.hsPercentage && maxStats.hsPercentage > 0,
+                    mvps: player.mvps === maxStats.mvps && maxStats.mvps > 0
+                };
 				const stat = (value, isTopStat) => isTopStat ? `<span class="top-stat">${sanitizeHTML(value)}</span>` : sanitizeHTML(value);
                 const nickname = sanitizeHTML(player.nickname);
-				return `<tr class="${player.playerId === mainPlayerId ? 'is-main-player' : ''}"><td class="level-cell"><img src="static/level${player.level}.svg" class="level-icon-sm" alt="Lvl ${player.level}"></td><td class="player-cell"><a class="scoreboard-player-link" data-nickname="${nickname}">${nickname}</a></td><td>${stat(player.kills, isTop.kills)}</td><td>${stat(player.assists, isTop.assists)}</td><td>${sanitizeHTML(player.deaths)}</td><td>${stat(player.kdRatio.toFixed(2), isTop.kd)}</td><td>${stat(player.krRatio.toFixed(2), isTop.kr)}</td><td>${stat(player.hsPercentage + '%', isTop.hs)}</td><td>${stat(player.mvps, isTop.mvps)}</td><td>${stat(parseFloat(player.adr || 0).toFixed(1), isTop.adr)}</td></tr>`;
+				return `<tr class="${player.playerId === mainPlayerId ? 'is-main-player' : ''}">
+                            <td class="level-cell"><img src="static/level${player.level}.svg" class="level-icon-sm" alt="Lvl ${player.level}"></td>
+                            <td class="player-cell"><a class="scoreboard-player-link" data-nickname="${nickname}">${nickname}</a></td>
+                            <td>${stat(player.kills, isTop.kills)}</td>
+                            <td>${stat(player.assists, isTop.assists)}</td>
+                            <td>${sanitizeHTML(player.deaths)}</td>
+                            <td>${stat(player.kdRatio.toFixed(2), isTop.kd)}</td>
+                            <td>${stat(player.hsPercentage + '%', isTop.hs)}</td>
+                            <td>${stat(player.mvps, isTop.mvps)}</td>
+                        </tr>`;
 			}).join('');
-			scoreboardHTML += `<div class="team-section ${team.result.toLowerCase()}"><div class="team-score-info"><div class="team-name-big">${sanitizeHTML(team.name)}</div><div class="team-final-score">${sanitizeHTML(team.score)}</div><div class="team-half-scores"><span>${sanitizeHTML(team.firstHalf)}</span><span class="half-divider">/</span><span>${sanitizeHTML(team.secondHalf)}</span></div></div><div class="team-player-table"><table class="scoreboard-table"><thead><tr><th>Lvl</th><th>Player</th><th>K</th><th>A</th><th>D</th><th>K/D</th><th>HS%</th><th>MVPs</th><th>ADR</th></tr></thead><tbody>${tableRows}</tbody></table></div></div>`;
+			scoreboardHTML += `<div class="team-section ${team.result.toLowerCase()}">
+                                <div class="team-score-info">
+                                    <div class="team-name-big">${sanitizeHTML(team.name)}</div>
+                                    <div class="team-final-score">${sanitizeHTML(team.score)}</div>
+                                    <div class="team-half-scores">
+                                        <span>${sanitizeHTML(team.firstHalf)}</span>
+                                        <span class="half-divider">/</span>
+                                        <span>${sanitizeHTML(team.secondHalf)}</span>
+                                    </div>
+                                </div>
+                                <div class="team-player-table">
+                                    <table class="scoreboard-table">
+                                        <thead>
+                                            <tr><th>Lvl</th><th>Player</th><th>K</th><th>A</th><th>D</th><th>K/D</th><th>HS%</th><th>MVPs</th></tr>
+                                        </thead>
+                                        <tbody>${tableRows}</tbody>
+                                    </table>
+                                </div>
+                               </div>`;
 		});
 		container.innerHTML = scoreboardHTML;
-		container.querySelectorAll('.scoreboard-table tbody tr').forEach(row => row.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); const link = row.querySelector('.scoreboard-player-link'); if (link?.dataset.nickname) { mainInput.value = link.dataset.nickname; window.scrollTo({ top: 0, behavior: 'smooth' }); fetchStats(); } }));
+		container.querySelectorAll('.scoreboard-table tbody tr').forEach(row => row.addEventListener('click', e => { 
+            e.preventDefault(); 
+            e.stopPropagation(); 
+            const link = row.querySelector('.scoreboard-player-link'); 
+            if (link?.dataset.nickname) { 
+                mainInput.value = link.dataset.nickname; 
+                window.scrollTo({ top: 0, behavior: 'smooth' }); 
+                fetchStats(); 
+            } 
+        }));
 	}
 
     async function fetchMatchBatch(nickname, offset) {
