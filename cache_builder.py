@@ -8,6 +8,7 @@ import pathlib
 import copy
 from tqdm import tqdm
 import base64
+from zoneinfo import ZoneInfo
 
 load_dotenv()
 
@@ -33,6 +34,7 @@ HEADERS = {"Authorization": f"Bearer {API_KEY}"}
 REGIONS_TO_FETCH = ["EU", "NA", "SA", "OCE", "SEA"]
 LEADERBOARD_LIMIT = 300
 
+NZ_TZ = ZoneInfo("Pacific/Auckland")
 
 def _get_enriched_player_details(player_id: str):
     try:
@@ -83,8 +85,9 @@ def upload_to_github(json_data, repo_owner, repo_name, file_path, branch, token)
     resp = requests.get(api_url, headers=headers)
     sha = resp.json()['sha'] if resp.status_code == 200 else None
 
+    commit_time = datetime.now(NZ_TZ).isoformat()
     payload = {
-        'message': f'Update leaderboard cache ({datetime.now().isoformat()})',
+        'message': f'Update leaderboard cache ({commit_time})',
         'content': base64.b64encode(json_data.encode()).decode(),
         'branch': branch
     }
@@ -93,13 +96,14 @@ def upload_to_github(json_data, repo_owner, repo_name, file_path, branch, token)
 
     put_resp = requests.put(api_url, headers=headers, json=payload)
     if put_resp.status_code in (200, 201):
-        print(f"\n[{datetime.now()}] Successfully uploaded cache to GitHub.")
+        print(f"\n[{commit_time}] Successfully uploaded cache to GitHub.")
     else:
-        print(f"\n[{datetime.now()}] Failed to upload cache to GitHub! {put_resp.status_code}: {put_resp.text}")
+        print(f"\n[{commit_time}] Failed to upload cache to GitHub! {put_resp.status_code}: {put_resp.text}")
 
 
 def build_cache():
-    print(f"[{datetime.now()}] Starting leaderboard cache build...")
+    start_time = datetime.now(NZ_TZ)
+    print(f"[{start_time}] Starting leaderboard cache build...")
     final_leaderboards = {}
     regional_master_list = []
 
@@ -151,7 +155,7 @@ def build_cache():
                 player.update(details)
 
     try:
-        final_leaderboards["last_updated"] = datetime.now().isoformat()
+        final_leaderboards["last_updated"] = datetime.now(NZ_TZ).isoformat()
         json_data = json.dumps(final_leaderboards, indent=2)
 
         upload_to_github(
@@ -163,7 +167,8 @@ def build_cache():
             token=GITHUB_TOKEN
         )
     except Exception as e:
-        print(f"\n[{datetime.now()}] CRITICAL: Could not upload cache! Error: {e}")
+        error_time = datetime.now(NZ_TZ).isoformat()
+        print(f"\n[{error_time}] CRITICAL: Could not upload cache! Error: {e}")
 
 
 if __name__ == "__main__":
