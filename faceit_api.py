@@ -184,16 +184,16 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
         basic_info = get_player_id(nickname)
         player_id = basic_info["player_id"]
 
-        # If an offset is provided, this is a "Show More" request.
+        # If an offset is provided, this is a "Show More" request for match history.
         if offset is not None:
             # Fetch the next 5 matches and return them directly.
             return _get_player_match_history(player_id, offset, 5)
 
-        # Otherwise, this is an initial full load.
+        # Otherwise, this is an initial full load that gathers everything.
         with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
             future_stats = executor.submit(_get_player_stats_from_api, player_id)
             future_rank = executor.submit(_get_global_rank, player_id)
-            # Fetch the first 10 matches to satisfy both the top timeline and the initial history list.
+            # Fetch the first 10 matches for the initial view.
             future_history = executor.submit(_get_player_match_history, player_id, 0, 10)
 
             stats_data = future_stats.result()
@@ -299,7 +299,6 @@ def get_game_rankings(request: Request, game_id: str, region: str, limit: int = 
     except (FileNotFoundError, json.JSONDecodeError):
         raise HTTPException(status_code=503, detail="Leaderboard data file not found or is invalid.")
 
-    # MODIFIED: Get timestamp from the loaded data
     last_updated_ts = all_leaderboards.get("last_updated")
 
     lookup_key = "All" if region.lower() == "all" else region.upper()
@@ -325,7 +324,6 @@ def get_game_rankings(request: Request, game_id: str, region: str, limit: int = 
         else:
             player['weekly_change'] = None
 
-    # MODIFIED: Return an object containing both players and the timestamp
     return {
         "players": current_region_data[offset: offset + limit],
         "last_updated": last_updated_ts
