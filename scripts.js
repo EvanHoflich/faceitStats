@@ -667,16 +667,23 @@ document.addEventListener('DOMContentLoaded', () => {
 		historySection.className = 'match-history-section';
 		historySection.dataset.playerId = playerId;
 		historySection.innerHTML = `<h2 class="match-history-title">Match History</h2><div class="match-list"></div>`;
-		const listContainer = historySection.querySelector('.match-list');
-		renderMatches(initialMatches.slice(0, 5), listContainer);
+		
+        const listContainer = historySection.querySelector('.match-list');
+		const initialSlice = initialMatches.slice(0, 5);
+        renderMatches(initialSlice, listContainer);
+        
+        let matchesShown = initialSlice.length;
+
 		if (initialMatches.length > 5) {
 			const showMoreBtn = document.createElement('button');
 			showMoreBtn.className = 'show-more-btn';
 			showMoreBtn.textContent = 'Show More';
 			historySection.appendChild(showMoreBtn);
+
             let isFirstClick = true;
 			let currentOffset = 10;
             const matchesPerClick = 5;
+
 			showMoreBtn.addEventListener('click', async () => {
 				showMoreBtn.disabled = true;
                 showMoreBtn.innerHTML = `<span class="button-spinner"></span> Loading...`;
@@ -688,12 +695,16 @@ document.addEventListener('DOMContentLoaded', () => {
                     } else {
 					    nextBatch = await fetchMatchBatch(nickname, currentOffset);
                     }
+
 					if (nextBatch && nextBatch.length > 0) {
 						renderMatches(nextBatch, listContainer);
+                        matchesShown += nextBatch.length;
+
                         if (!isFirstClick) {
 						    currentOffset += nextBatch.length;
                         }
-						if (nextBatch.length < matchesPerClick) {
+
+						if (nextBatch.length < matchesPerClick || matchesShown >= 25) {
 							showMoreBtn.remove();
 						} else {
 							showMoreBtn.disabled = false;
