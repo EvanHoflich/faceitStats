@@ -6,7 +6,7 @@
     --card-background: #1a1a1a;
     --card-background-alt: #202631;
     --card-background-hover: #2d3748;
-    --border-color: #202631;
+    --border-color: #2e2e2e;
     --border-color-alt: #2a2d37;
     --border-color-strong: #4a5568;
     --primary-gradient-start: #ec4899;
@@ -166,12 +166,13 @@ body.results-shown #main-header,
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background-color 0.2s ease;
+    transition: opacity 0.2s ease;
     z-index: 5;
+    opacity: 1;
 }
 
 .theme-toggle:hover {
-    background-color: var(--card-background-hover);
+    opacity: 0.7;
 }
 
 .theme-toggle img {
@@ -204,11 +205,10 @@ body.results-shown .theme-toggle-home {
     text-align: center;
 }
 
-/* New rule to style the theme toggle when it's moved into the container */
 .container > #theme-toggle-header {
     position: absolute;
-    top: 1.5rem;
-    right: 1.5rem;
+    top: 0.1rem;
+    right: 0.1rem;
     z-index: 5;
 }
 
@@ -1003,7 +1003,7 @@ html.light-mode .stat-icon {
 .scoreboard-table th:nth-child(5), .scoreboard-table td:nth-child(5) { width: 9%; }  /* D */
 .scoreboard-table th:nth-child(6), .scoreboard-table td:nth-child(6) { width: 9%; }  /* K/D */
 .scoreboard-table th:nth-child(7), .scoreboard-table td:nth-child(7) { width: 9%; }  /* HS% */
-.scoreboard-table th:nth-child(8), .scoreboard-table td:nth-child(8) { width: 9%; }  /* MVPs */
+.scoreboard-table th:nth-child(8), .scoreboard-table td:nth-child(8) { width: 10%; }  /* MVPs */
 
 
 .scoreboard-table tbody tr:last-child td {
