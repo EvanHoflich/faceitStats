@@ -52,15 +52,15 @@
 
     <script type="application/ld+json">
     {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "FaceitStats.gg",
-        "url": "https://faceitstats.gg",
-        "potentialAction": {
-            "@type": "SearchAction",
-            "target": "https://faceitstats.gg/?q={search_term_string}",
-            "query-input": "required name=search_term_string"
-        }
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "FaceitStats.gg",
+      "url": "https://faceitstats.gg",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://faceitstats.gg/?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
     }
     </script>
 
@@ -79,7 +79,7 @@
 <body>
     <div id="tsparticles"></div>
 
-    <header id="main-header" class="hidden">
+    <header id="main-header">
         <a href="index.html" class="header-title-link">
             <h1 class="header-title">FaceitStats.gg</h1>
         </a>
@@ -101,17 +101,13 @@
     </header>
 
     <div class="container">
-        <button class="theme-toggle theme-toggle-home" id="theme-toggle-home" title="Toggle theme">
-            <img src="static/sun.svg" alt="Toggle light mode" />
-        </button>
         <div class="initial-view-container">
             <div class="hero-title-link">
-                <a href="index.html" class="header-title-link">
-                    <h2 class="hero-title">FaceitStats.gg</h2>
+                <a href="index.html" class="header-title-link" style="pointer-events: none;">
+                    <h2 class="hero-title">CS2 Stats Analysis</h2>
                 </a>
                 <p class="hero-tagline">
-                    Your complete CS2 FACEIT stats checker. Look up ELO, match history,
-                    and more.
+                    Track your FACEIT performance, analyze match history, and climb the ranks.
                 </p>
             </div>
 
@@ -152,7 +148,10 @@
 
         <div id="player-output" class="output-section hidden"></div>
 
-        <div id="leaderboard-output" class="output-section hidden"></div>
+        <div id="leaderboard-output" class="output-section hidden">
+             <div id="leaderboard-podium-container"></div>
+             <div id="leaderboard-table-container"></div>
+        </div>
     </div>
 
     <footer>
