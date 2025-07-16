@@ -196,7 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		document.body.classList.add('results-shown');
 		headerTabsContainer.appendChild(tabsContainer);
 		resultsAreVisible = true;
-        handleThemeTogglePlacement(); // Handle toggle placement when view changes
+        handleThemeTogglePlacement();
 	}
 
 	function showView(viewId) {
@@ -238,6 +238,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 startTimestampUpdates();
             }
 		}
+        updateResponsiveElements();
 	}
 
     function buildLeaderboardShell(region) {
