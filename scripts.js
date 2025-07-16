@@ -4,8 +4,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- Theme & Particles ---
     const themeToggleBtns = document.querySelectorAll('.theme-toggle');
     
-    const savedTheme = localStorage.getItem('theme') || 
-                       (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    const savedTheme = localStorage.getItem('theme') ||  
+                         (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
 
     const updateThemeAssets = (theme) => {
         themeToggleBtns.forEach(btn => {
@@ -180,7 +180,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	const INITIAL_DISPLAY_LIMIT = 100;
 
 	let resultsAreVisible = false;
-	let currentLeaderboardState = { region: 'EU', limit: INITIAL_DISPLAY_LIMIT, offset: 0, data: [], isLoading: false, };
+	let currentLeaderboardState = { region: 'EU', limit: INITIAL_DISPLAY_LIMIT, offset: 0, data: [], isLoading: false, isLastPage: false };
 
 	const mainHeader = document.getElementById('main-header');
 	const headerTabsContainer = document.getElementById('header-tabs-container');
@@ -200,7 +200,6 @@ document.addEventListener('DOMContentLoaded', () => {
 	function setupResultsView() {
 		if (resultsAreVisible) return;
 		document.body.classList.add('results-shown');
-		mainHeader.classList.remove('hidden');
 		headerTabsContainer.appendChild(tabsContainer);
 		resultsAreVisible = true;
         handleThemeTogglePlacement(); // Handle toggle placement when view changes
@@ -254,39 +253,23 @@ document.addEventListener('DOMContentLoaded', () => {
         leaderboardView.innerHTML = `
             <div class="leaderboard-header">
                 <h2 class="leaderboard-title">${`Top 100 ${sanitizeHTML(displayRegionName)}`}</h2>
-                <div id="timestamp-mobile" class="leaderboard-timestamp hidden"></div>
             </div>
             <div class="region-selector-container" id="region-selector">
                 ${regions.map((r) =>`<button class="region-selector-btn ${r === region ? 'active' : ''}" data-region="${r}">${r}</button>`).join('')}
-            </div>`;
-        
-        leaderboardOutput.innerHTML = `
-            <div id="timestamp-desktop" class="leaderboard-timestamp hidden"></div>
-            <div class="leaderboard-table-container">
-                <div class="spinner-wrapper"><div class="details-spinner"></div></div>
             </div>
-        `;
+            <div id="timestamp-mobile" class="leaderboard-timestamp hidden"></div>`;
+        
+        const podiumContainer = leaderboardOutput.querySelector('#leaderboard-podium-container');
+        const tableContainer = leaderboardOutput.querySelector('#leaderboard-table-container');
+
+        if(podiumContainer) podiumContainer.innerHTML = '';
+        if(tableContainer) tableContainer.innerHTML = `<div class="spinner-wrapper"><div class="details-spinner"></div></div>`;
     }
 
 	function handleRegionClick(region) {
-        if (leaderboardOutput.dataset.initialized) {
-            const displayRegionName = { All: 'All Regions', EU: 'Europe', NA: 'North America', SA: 'South America', OCE: 'Oceania', SEA: 'Southeast Asia' }[region] || region.toUpperCase();
-            
-            const titleEl = leaderboardView.querySelector('.leaderboard-title');
-            if (titleEl) titleEl.textContent = `Top 100 ${sanitizeHTML(displayRegionName)}`;
-
-            leaderboardView.querySelectorAll('.region-selector-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.region === region);
-            });
-
-            const tableContainer = leaderboardOutput.querySelector('.leaderboard-table-container');
-            if (tableContainer) tableContainer.innerHTML = `<div class="spinner-wrapper"><div class="details-spinner"></div></div>`;
-        } else {
-            buildLeaderboardShell(region);
-        }
-        
+        buildLeaderboardShell(region);
 		showErrorMessage('');
-		currentLeaderboardState = { region, limit: INITIAL_DISPLAY_LIMIT, offset: 0, data: [], isLoading: false };
+		currentLeaderboardState = { region, limit: INITIAL_DISPLAY_LIMIT, offset: 0, data: [], isLoading: false, isLastPage: false };
 		fetchRankings(true);
 	}
 
@@ -294,7 +277,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		if (currentLeaderboardState.isLoading) return;
 		currentLeaderboardState.isLoading = true;
 
-        const tableContainer = leaderboardOutput.querySelector('.leaderboard-table-container');
+        const tableContainer = leaderboardOutput.querySelector('#leaderboard-table-container');
 		const showMoreBtn = leaderboardOutput.querySelector('.show-more-btn');
         if (!isNewFetch && showMoreBtn) {
 			showMoreBtn.disabled = true;
@@ -314,12 +297,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 startTimestampUpdates();
             }
 
+            const isLastPage = newPlayers.length < limit;
+            currentLeaderboardState.isLastPage = isLastPage;
+
 			if (isNewFetch) {
 				currentLeaderboardState.data = newPlayers;
 			} else {
 				currentLeaderboardState.data.push(...newPlayers);
 			}
-			renderRankings(newPlayers, isNewFetch, newPlayers.length < limit);
+			renderRankings(currentLeaderboardState.data, true, isLastPage);
 			currentLeaderboardState.offset += newPlayers.length;
 			leaderboardOutput.dataset.initialized = 'true';
 		} catch (error) {
@@ -338,21 +324,79 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 	}
 
-	function renderRankings(playersToAdd, isNew, isLastPage) {
-        const tableContainer = leaderboardOutput.querySelector('.leaderboard-table-container');
-		let tbody;
-		if (isNew) {
-			tableContainer.innerHTML = `<div class="leaderboard-container"><div class="leaderboard-table-wrapper"><table class="leaderboard-table"><thead><tr><th>#</th><th>Week Change</th><th>Player</th><th>Level</th><th>Elo</th><th>Wins</th></tr></thead><tbody></tbody></table></div></div>`;
-		}
-		tbody = tableContainer.querySelector('tbody');
+    function renderPodium(podiumPlayers) {
+        const podiumContainer = document.getElementById('leaderboard-podium-container');
+        if (!podiumContainer) return;
+
+        const [p1, p2, p3] = podiumPlayers;
+        const podiumOrder = [p2, p1, p3]; // Render as #2, #1, #3
+
+        const podiumHTML = podiumOrder.map((player, index) => {
+            if (!player) return '';
+            const rank = player.position;
+            const nickname = sanitizeHTML(player.nickname);
+            const avatar = sanitizeHTML(player.avatar) || 'static/user.jpg';
+            const elo = formatNumber(player.faceit_elo);
+
+            return `
+                <div class="podium-item podium-item-${rank}" data-nickname="${nickname}">
+                    <div class="podium-rank">#${rank}</div>
+                    <img src="${avatar}" alt="${nickname}" class="podium-avatar" onerror="this.src='static/user.jpg';">
+                    <div class="podium-nickname">${nickname}</div>
+                    <div class="podium-elo">${elo} ELO</div>
+                </div>
+            `;
+        }).join('');
+
+        podiumContainer.innerHTML = `<div class="leaderboard-podium">${podiumHTML}</div>`;
+        podiumContainer.querySelectorAll('.podium-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                mainInput.value = '';
+                headerInput.value = e.currentTarget.dataset.nickname;
+                showView('player-search-view');
+                fetchStats();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+    }
+
+	function renderRankings(playersToRender, isNew, isLastPage) {
+        const tableContainer = leaderboardOutput.querySelector('#leaderboard-table-container');
+        const podiumContainer = leaderboardOutput.querySelector('#leaderboard-podium-container');
+        
+        const isDesktop = window.innerWidth > 900;
+        let allPlayers = [...playersToRender];
+        let podiumPlayers = [];
+        let tablePlayers = [];
+
+        if (isDesktop && allPlayers.length >= 3) {
+            podiumPlayers = allPlayers.slice(0, 3);
+            tablePlayers = allPlayers.slice(3);
+        } else {
+            tablePlayers = allPlayers;
+        }
+
+        if (isNew) {
+            podiumContainer.innerHTML = '';
+            if (isDesktop && podiumPlayers.length > 0) {
+                renderPodium(podiumPlayers);
+            }
+            tableContainer.innerHTML = `<div class="leaderboard-container"><div class="leaderboard-table-wrapper"><table class="leaderboard-table"><thead><tr><th>#</th><th>Week Change</th><th>Player</th><th>Level</th><th>Elo</th><th>Wins</th></tr></thead><tbody></tbody></table></div></div>`;
+        }
+        
+		let tbody = tableContainer.querySelector('tbody');
 		if (!tbody) return;
 
-		if (isNew && playersToAdd.length === 0) {
+		if (tablePlayers.length === 0 && podiumPlayers.length === 0) {
 			tableContainer.innerHTML = '<p style="text-align:center; padding: 2rem;">No players found for this region.</p>';
 			return;
 		}
 
-		playersToAdd.forEach((player) => {
+        tbody.innerHTML = ''; // Clear previous rows before rendering new ones
+
+		tablePlayers.forEach((player) => {
 			const row = document.createElement('tr');
 			row.addEventListener('click', () => { const nicknameLink = row.querySelector('.leaderboard-nickname'); if (nicknameLink) nicknameLink.click(); });
 			const level = safeStat(player.game_skill_level, 0);
@@ -609,15 +653,15 @@ document.addEventListener('DOMContentLoaded', () => {
 				const stat = (value, isTopStat) => isTopStat ? `<span class="top-stat">${sanitizeHTML(value)}</span>` : sanitizeHTML(value);
                 const nickname = sanitizeHTML(player.nickname);
 				return `<tr class="${player.playerId === mainPlayerId ? 'is-main-player' : ''}">
-                            <td class="level-cell"><img src="static/level${player.level}.svg" class="level-icon-sm" alt="Lvl ${player.level}"></td>
-                            <td class="player-cell"><a class="scoreboard-player-link" data-nickname="${nickname}">${nickname}</a></td>
-                            <td>${stat(player.kills, isTop.kills)}</td>
-                            <td>${stat(player.assists, isTop.assists)}</td>
-                            <td>${sanitizeHTML(player.deaths)}</td>
-                            <td>${stat(player.kdRatio.toFixed(2), isTop.kd)}</td>
-                            <td>${stat(player.hsPercentage + '%', isTop.hs)}</td>
-                            <td>${stat(player.mvps, isTop.mvps)}</td>
-                        </tr>`;
+                                <td class="level-cell"><img src="static/level${player.level}.svg" class="level-icon-sm" alt="Lvl ${player.level}"></td>
+                                <td class="player-cell"><a class="scoreboard-player-link" data-nickname="${nickname}">${nickname}</a></td>
+                                <td>${stat(player.kills, isTop.kills)}</td>
+                                <td>${stat(player.assists, isTop.assists)}</td>
+                                <td>${sanitizeHTML(player.deaths)}</td>
+                                <td>${stat(player.kdRatio.toFixed(2), isTop.kd)}</td>
+                                <td>${stat(player.hsPercentage + '%', isTop.hs)}</td>
+                                <td>${stat(player.mvps, isTop.mvps)}</td>
+                            </tr>`;
 			}).join('');
 			scoreboardHTML += `<div class="team-section ${team.result.toLowerCase()}">
                                 <div class="team-score-info">
@@ -857,6 +901,24 @@ document.addEventListener('DOMContentLoaded', () => {
 	headerInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); fetchStats(); } });
 	featuredPlayersContainer.addEventListener('click', (e) => { if (e.target.matches('a[data-nickname]')) { e.preventDefault(); mainInput.value = e.target.dataset.nickname; fetchStats(); } });
 	errorMessageEl.addEventListener('click', (e) => { const target = e.target.closest('.suggestion-link'); if (target) { e.preventDefault(); const nickname = target.dataset.nickname; headerInput.value = nickname; mainInput.value = nickname; fetchStats(); } });
-	window.addEventListener('scroll', () => { mainHeader.classList.toggle('scrolled', window.scrollY > 10 || resultsAreVisible); });
+	
+    window.addEventListener('scroll', () => {
+        if (document.body.classList.contains('results-shown')) {
+            mainHeader.classList.toggle('scrolled', window.scrollY > 10);
+        } else {
+            mainHeader.classList.remove('scrolled');
+        }
+    });
+
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            if (!leaderboardOutput.classList.contains('hidden') && currentLeaderboardState.data.length > 0) {
+                renderRankings(currentLeaderboardState.data, true, currentLeaderboardState.isLastPage);
+            }
+        }, 250);
+    });
+
 	displayRandomTeam();
 });
