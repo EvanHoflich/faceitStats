@@ -114,7 +114,9 @@ document.addEventListener('DOMContentLoaded', () => {
 	function updateResponsiveElements() {
 		const is600 = window.innerWidth <= 600;
 		const is450 = window.innerWidth <= 450;
-		const newTitle = is450 ? 'FS.gg' : 'FaceitStats.gg';
+        const isResults = document.body.classList.contains('results-shown');
+
+		const newTitle = (is450 && isResults) ? 'FS.gg' : 'FaceitStats.gg';
 		headerTitles.forEach((title) => { if (title.closest('#main-header')) { title.textContent = newTitle; } });
 		mainInput.placeholder = is600 ? 'Nickname' : 'Your faceit nickname';
 		headerInput.placeholder = is600 ? 'Player...' : 'Search a player...';
@@ -142,7 +144,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateTimestampDisplay() {
         const mobileEl = document.getElementById('timestamp-mobile');
-        const desktopEl = document.getElementById('timestamp-desktop');
         const text = formatTimeAgo(lastUpdatedTimestamp);
 
         if (lastUpdatedTimestamp) {
@@ -150,13 +151,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 mobileEl.textContent = text;
                 mobileEl.classList.remove('hidden');
             }
-            if (desktopEl) {
-                desktopEl.textContent = text;
-                desktopEl.classList.remove('hidden');
-            }
         } else {
             if (mobileEl) mobileEl.classList.add('hidden');
-            if (desktopEl) desktopEl.classList.add('hidden');
         }
     }
     
@@ -169,9 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function stopTimestampUpdates() {
         if (timestampIntervalId) clearInterval(timestampIntervalId);
         const mobileEl = document.getElementById('timestamp-mobile');
-        const desktopEl = document.getElementById('timestamp-desktop');
         if (mobileEl) mobileEl.classList.add('hidden');
-        if (desktopEl) desktopEl.classList.add('hidden');
     }
 
 	const LEVEL_GRADIENTS = { 0: 'linear-gradient(90deg, #718096, #5a6473)', 1: 'linear-gradient(90deg, #d3d3d3, #b0b0b0)', 2: 'linear-gradient(90deg, #71c474, #1cdc05)', 3: 'linear-gradient(90deg, #71c474, #1cdc05)', 4: 'linear-gradient(90deg, #fcec5c, #faca04)', 5: 'linear-gradient(90deg, #fcec5c, #faca04)', 6: 'linear-gradient(90deg, #fcec5c, #faca04)', 7: 'linear-gradient(90deg, #fcec5c, #faca04)', 8: 'linear-gradient(90deg, #f58544, #fa630c)', 9: 'linear-gradient(90deg, #f58a4c, #fa630c)', 10: 'linear-gradient(90deg, #de4646, #fc1c04)', };
@@ -575,7 +569,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	function formatRelativeDate(timestamp) {
 		const now = new Date();
 		const matchDate = new Date(timestamp * 1000);
-		const diffDays = Math.floor((now - matchDate) / (1000 * 60 * 60 * 24));
+		const diffDays = Math.floor((now - matchDate) / (1000 * 60 * 24));
 		if (diffDays === 0) return 'Today';
 		if (diffDays === 1) return 'Yesterday';
 		return `${diffDays} days ago`;
@@ -903,11 +897,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	errorMessageEl.addEventListener('click', (e) => { const target = e.target.closest('.suggestion-link'); if (target) { e.preventDefault(); const nickname = target.dataset.nickname; headerInput.value = nickname; mainInput.value = nickname; fetchStats(); } });
 	
     window.addEventListener('scroll', () => {
-        if (document.body.classList.contains('results-shown')) {
-            mainHeader.classList.toggle('scrolled', window.scrollY > 10);
-        } else {
-            mainHeader.classList.remove('scrolled');
-        }
+        mainHeader.classList.toggle('scrolled', window.scrollY > 10);
     });
 
     let resizeTimer;
