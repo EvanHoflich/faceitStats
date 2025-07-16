@@ -2243,19 +2243,3 @@ html.light-mode .summary-stat-icon {
     margin-top: 0.75rem;
     margin-bottom: 1.25rem;
 }
-
-#timestamp-desktop {
-    display: none;
-    text-align: right;
-    padding-right: 0.5rem;
-    padding-bottom: 0.5rem;
-}
-
-@media (min-width: 1024px) {
-    #timestamp-mobile {
-        display: none;
-    }
-    #timestamp-desktop {
-        display: block;
-    }
-}
