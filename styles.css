@@ -111,7 +111,6 @@ body:not(.results-shown) #header-tabs-container {
 #main-header.scrolled {
     background-color: var(--header-bg);
     backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--header-border);
 }
 
 .header-title-link {
@@ -1958,13 +1957,19 @@ html.light-mode .summary-stat-icon {
         font-size: 0.75rem;
     }
     
-    .scoreboard-table th:nth-child(1), .scoreboard-table td:nth-child(1) { width: 12%; }
-    .scoreboard-table th:nth-child(2), .scoreboard-table td:nth-child(2) { width: 34%; }
-    .scoreboard-table th:nth-child(3), .scoreboard-table td:nth-child(3) { width: 10%; text-align: center; }
-    .scoreboard-table th:nth-child(4), .scoreboard-table td:nth-child(4) { width: 10%; text-align: center; }
-    .scoreboard-table th:nth-child(5), .scoreboard-table td:nth-child(5) { width: 10%; text-align: center; }
-    .scoreboard-table th:nth-child(6), .scoreboard-table td:nth-child(6) { width: 12%; text-align: center; }
-    .scoreboard-table th:nth-child(7), .scoreboard-table td:nth-child(7) { width: 12%; text-align: center; }
+    .scoreboard-table th:nth-child(1), .scoreboard-table td:nth-child(1) { width: 10%; }
+    .scoreboard-table th:nth-child(2), .scoreboard-table td:nth-child(2) { width: 52%; }
+    .scoreboard-table th:nth-child(3), .scoreboard-table td:nth-child(3) { width: 9%; }
+    .scoreboard-table th:nth-child(4), .scoreboard-table td:nth-child(4) { width: 9%; }
+    .scoreboard-table th:nth-child(5), .scoreboard-table td:nth-child(5) { width: 9%; }
+    .scoreboard-table th:nth-child(6), .scoreboard-table td:nth-child(6) { width: 11%; }
+
+    .scoreboard-table th:nth-child(7),
+    .scoreboard-table td:nth-child(7),
+    .scoreboard-table th:nth-child(8),
+    .scoreboard-table td:nth-child(8) {
+        display: none;
+    }
 
     .level-marker .level-elo-range {
         display: none;
