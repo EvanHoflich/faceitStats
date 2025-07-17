@@ -116,9 +116,15 @@ document.addEventListener('DOMContentLoaded', () => {
 		const is450 = window.innerWidth <= 450;
         const isResults = document.body.classList.contains('results-shown');
 
-		const newTitle = (is450 && isResults) ? 'FS.gg' : 'FaceitStats.gg';
-		headerTitles.forEach((title) => { if (title.closest('#main-header')) { title.textContent = newTitle; } });
-		mainInput.placeholder = is600 ? 'Nickname' : 'Your faceit nickname';
+		const newTitleHTML = (is450 && isResults) ? '<span class="purple-text">F</span>S.gg' : '<span class="purple-text">faceit</span>stats.gg';
+
+		headerTitles.forEach((title) => { 
+            if (title.closest('#main-header')) { 
+                title.innerHTML = newTitleHTML;
+            } 
+        });
+		
+        mainInput.placeholder = is600 ? 'Nickname' : 'Your faceit nickname';
 		headerInput.placeholder = is600 ? 'Player...' : 'Search a player...';
 	}
 
@@ -574,7 +580,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	function formatRelativeDate(timestamp) {
 		const now = new Date();
 		const matchDate = new Date(timestamp * 1000);
-		const diffDays = Math.floor((now - matchDate) / (1000 * 60 * 60 * 24));
+		const diffDays = Math.floor((now - matchDate) / (1000 * 60 * 24));
 		if (diffDays === 0) return 'Today';
 		if (diffDays === 1) return 'Yesterday';
 		return `${diffDays} days ago`;
