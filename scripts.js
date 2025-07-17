@@ -332,13 +332,17 @@ document.addEventListener('DOMContentLoaded', () => {
             const nickname = sanitizeHTML(player.nickname);
             const avatar = sanitizeHTML(player.avatar) || 'static/user.jpg';
             const elo = formatNumber(player.faceit_elo);
+            const level = safeStat(player.game_skill_level, 0);
 
             return `
                 <div class="podium-item podium-item-${rank}" data-nickname="${nickname}">
                     <div class="podium-rank">#${rank}</div>
                     <img src="${avatar}" alt="${nickname}" class="podium-avatar" onerror="this.src='static/user.jpg';">
                     <div class="podium-nickname">${nickname}</div>
-                    <div class="podium-elo">${elo} ELO</div>
+                    <div class="podium-elo-level-group">
+                        <img src="static/level${level}.svg" class="podium-level-icon" alt="Level ${level}" onerror="this.onerror=null; this.src='static/level0.svg';">
+                        <div class="podium-elo">${elo} ELO</div>
+                    </div>
                 </div>
             `;
         }).join('');
@@ -570,7 +574,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	function formatRelativeDate(timestamp) {
 		const now = new Date();
 		const matchDate = new Date(timestamp * 1000);
-		const diffDays = Math.floor((now - matchDate) / (1000 * 60 * 24));
+		const diffDays = Math.floor((now - matchDate) / (1000 * 60 * 60 * 24));
 		if (diffDays === 0) return 'Today';
 		if (diffDays === 1) return 'Yesterday';
 		return `${diffDays} days ago`;
@@ -815,7 +819,9 @@ document.addEventListener('DOMContentLoaded', () => {
 			const info = document.createElement('div');
 			info.id = 'player-info';
 			let globalRankHTML = '';
-			if (profile.global_rank) {
+			if (profile.global_rank && profile.global_rank <= 500) {
+                globalRankHTML = `<span class="top-500-badge">Top 500</span>`;
+            } else if (profile.global_rank) {
 				globalRankHTML = `<span class="player-global-rank" title="Global Rank #${formatNumber(profile.global_rank)}"><img src="static/globe.svg" alt="World Rank"> #${formatNumber(profile.global_rank)}</span>`;
 			}
 			info.innerHTML = `<div class="name-elo-container"><div class="name-flag-group"><img src="static/flags/${profile.country ? sanitizeHTML(profile.country.toLowerCase()) : 'un'}.png" alt="${sanitizeHTML(profile.country)||'N/A'}" class="flag-img" onerror="this.src='static/flags/un.png';"><a class="player-nickname-link" href="https://steamcommunity.com/profiles/${profile.steam_id_64}" target="_blank" rel="noopener noreferrer" title="View Steam Profile">${saneNickname}</a><a href="https://www.faceit.com/en/players/${encodeURIComponent(profile.nickname)}" target="_blank" rel="noopener noreferrer" class="faceit-link" title="View on Faceit"><img src="static/faceit.svg" alt="Faceit Profile" style="width:16px;height:16px;"></a></div><div class="elo-rank-group"><span class="player-elo">${profile.cs2_elo ? formatNumber(profile.cs2_elo) + ' ELO' : 'N/A ELO'}</span>${globalRankHTML}</div></div><div class="stats-container"><div class="stat-item"><div class="stat-title"><img src="static/crosshair.png" class="stat-icon"> K/D</div><div class="stat-value">${parseFloat(stats['K/D Ratio']).toFixed(2)}</div></div><div class="stat-item"><div class="stat-title"><img src="static/headshot.png" class="stat-icon"> HS%</div><div class="stat-value">${parseFloat(stats['Headshots %']).toFixed(0)}%</div></div><div class="stat-item"><div class="stat-title"><img src="static/trophy2.png" class="stat-icon"> Win Rate</div><div class="stat-value">${parseFloat(stats['Win Rate %']).toFixed(0)}%</div></div></div>`;
