@@ -111,6 +111,7 @@ body:not(.results-shown) #header-tabs-container {
 #main-header.scrolled {
     background-color: var(--header-bg);
     backdrop-filter: blur(8px);
+    border-bottom: none !important;
 }
 
 .header-title-link {
@@ -218,7 +219,7 @@ html.light-mode .theme-toggle img {
     align-items: center;
     justify-content: center;
     width: 100%;
-    min-height: 80vh;
+    min-height: 78vh;
 }
 
 body.results-shown .container {
@@ -256,6 +257,10 @@ body.results-shown.leaderboard-active .initial-view-container {
     font-weight: 700;
     color: var(--text-color);
     margin: 0;
+}
+
+.purple-text {
+    color: var(--primary-gradient-end);
 }
 
 .hero-tagline {
@@ -564,6 +569,16 @@ body.results-shown.leaderboard-active .initial-view-container {
     width: 16px;
     height: 16px;
     opacity: 0.8;
+}
+
+.top-500-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #fff;
+    background-color: var(--primary-gradient-end);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    margin-left: 0.5rem;
 }
 
 .stats-container {
@@ -892,13 +907,19 @@ html.light-mode .stat-icon {
 }
 
 .team-section {
-    background-color: var(--border-color);
-    border-radius: 8px;
-    padding: 0.75rem;
-    margin-bottom: 0.75rem;
+    background-color: transparent;
+    border-radius: 0;
+    padding: 0.75rem 0;
+    margin-bottom: 0;
     display: flex;
     gap: 1.25rem;
     align-items: center;
+}
+
+.team-section:first-of-type {
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-color-strong);
 }
 
 .team-score-info {
@@ -1129,6 +1150,11 @@ html.light-mode .stat-icon {
     object-fit: cover;
 }
 
+.podium-level-icon {
+    width: 30px;
+    height: 30px;
+}
+
 .podium-item-1 .podium-avatar {
     border-color: var(--podium-gold);
 }
@@ -1147,6 +1173,14 @@ html.light-mode .stat-icon {
     font-weight: 600;
     font-size: 1rem;
     color: var(--text-color-muted);
+}
+
+.podium-elo-level-group {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
 }
 
 
@@ -1173,7 +1207,6 @@ html.light-mode .stat-icon {
     border: 1px solid var(--border-color);
     border-radius: 10px;
     padding: 0.25rem;
-    margin: 0 auto;
     position: relative;
     gap: 0.25rem;
 }
@@ -1786,9 +1819,7 @@ html.light-mode .summary-stat-icon {
 }
 
 @media (max-width: 1023px) {
-    #timestamp-desktop {
-        display: none;
-    }
+    /* Rule removed */
 }
 
 @media (max-width: 1000px) {
