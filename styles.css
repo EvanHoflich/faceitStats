@@ -77,7 +77,9 @@ body {
 
 body:not(.results-shown) #header-search-box,
 body:not(.results-shown) #header-tabs-container {
-    display: none;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
 }
 
 .hidden {
@@ -219,7 +221,7 @@ html.light-mode .theme-toggle img {
     align-items: center;
     justify-content: center;
     width: 100%;
-    min-height: 78vh;
+    min-height: 75vh;
 }
 
 body.results-shown .container {
@@ -1166,13 +1168,27 @@ html.light-mode .stat-icon {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    margin-bottom: 0.25rem;
+    margin-bottom: 0;
 }
 
 .podium-elo {
     font-weight: 600;
     font-size: 1rem;
     color: var(--text-color-muted);
+}
+
+.podium-name-group {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+}
+
+.podium-flag {
+    width: 24px;
+    height: auto;
+    border-radius: 2px;
 }
 
 .podium-elo-level-group {
