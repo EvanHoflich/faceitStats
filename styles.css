@@ -370,7 +370,7 @@ body.results-shown.leaderboard-active .initial-view-container {
     color: var(--button-primary-text);
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.3s ease;
+    transition: background 0.3s ease, transform 0.2s ease;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -378,6 +378,7 @@ body.results-shown.leaderboard-active .initial-view-container {
 }
 .search-box button:hover {
     background: var(--button-primary-hover-bg);
+    transform: translateY(-2px);
 }
 
 #error-message {
@@ -775,12 +776,14 @@ html.light-mode .stat-icon {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    transition: background-color 0.2s ease-in-out;
+    transition: background-color 0.2s ease-in-out, transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
     cursor: pointer;
     box-shadow: none !important;
 }
 .match-row:hover {
     background-color: var(--card-background-hover);
+    transform: translateY(-3px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1) !important;
 }
 .match-row:focus-visible {
     outline: none;
@@ -1016,12 +1019,12 @@ html.light-mode .stat-icon {
 }
 
 .scoreboard-table th:nth-child(1), .scoreboard-table td:nth-child(1) { width: 10%; } /* Lvl */
-.scoreboard-table th:nth-child(2), .scoreboard-table td:nth-child(2) { width: 35%; text-align: left;} /* Player */
-.scoreboard-table th:nth-child(3), .scoreboard-table td:nth-child(3) { width: 9%; }  /* K */
-.scoreboard-table th:nth-child(4), .scoreboard-table td:nth-child(4) { width: 9%; }  /* A */
-.scoreboard-table th:nth-child(5), .scoreboard-table td:nth-child(5) { width: 9%; }  /* D */
-.scoreboard-table th:nth-child(6), .scoreboard-table td:nth-child(6) { width: 9%; }  /* K/D */
-.scoreboard-table th:nth-child(7), .scoreboard-table td:nth-child(7) { width: 9%; }  /* HS% */
+.scoreboard-table th:nth-child(2), .scoreboard-table td:nth-child(2) { width: 35%; text-align: left; } /* Player */
+.scoreboard-table th:nth-child(3), .scoreboard-table td:nth-child(3) { width: 9%; } /* K */
+.scoreboard-table th:nth-child(4), .scoreboard-table td:nth-child(4) { width: 9%; } /* A */
+.scoreboard-table th:nth-child(5), .scoreboard-table td:nth-child(5) { width: 9%; } /* D */
+.scoreboard-table th:nth-child(6), .scoreboard-table td:nth-child(6) { width: 9%; } /* K/D */
+.scoreboard-table th:nth-child(7), .scoreboard-table td:nth-child(7) { width: 9%; } /* HS% */
 .scoreboard-table th:nth-child(8), .scoreboard-table td:nth-child(8) { width: 10%; } /* MVPs */
 
 
@@ -1080,7 +1083,7 @@ html.light-mode .stat-icon {
 /* --- Podium Styles --- */
 #leaderboard-podium-container {
     width: 100%;
-    margin-bottom: 2rem;
+    margin-bottom: 0.5rem;
 }
 
 .leaderboard-podium {
