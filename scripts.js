@@ -555,7 +555,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function formatRelativeDate(timestamp) {
         const now = new Date();
         const matchDate = new Date(timestamp * 1000);
-        const diffDays = Math.floor((now - matchDate) / (1000 * 60 * 24));
+        const diffDays = Math.floor((now - matchDate) / (1000 * 60 * 60 * 24));
         if (diffDays === 0) return 'Today';
         if (diffDays === 1) return 'Yesterday';
         return `${diffDays} days ago`;
