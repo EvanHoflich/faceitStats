@@ -1845,6 +1845,9 @@ html.light-mode .summary-stat-icon {
     #main-header {
         gap: 1rem;
     }
+    #header-tabs-container .tab-button {
+        padding: 0.5rem 0.75rem;
+    }
 }
 
 @media (max-width: 900px) {
@@ -2081,6 +2084,11 @@ html.light-mode .summary-stat-icon {
     }
 }
 @media (max-width: 480px) {
+    .leaderboard-title {
+        font-size: 1.5rem;
+        white-space: normal;
+        line-height: 1.2;
+    }
     .recent-matches-timeline .match-point-link:nth-child(-n+3) {
         display: none;
     }
