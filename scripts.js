@@ -52,32 +52,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
-
-    // --- Responsive Layout Handler for Theme Toggle ---
-    function handleThemeTogglePlacement() {
-        // Get fresh references to elements each time to avoid errors
-        const themeToggleHeader = document.getElementById('theme-toggle-header');
-        const headerControls = document.querySelector('.header-right-controls');
-        const container = document.querySelector('.container');
-
-        // Safeguard in case elements aren't available
-        if (!themeToggleHeader || !headerControls || !container) {
-            return;
-        }
-
-        const isSmallScreen = window.innerWidth < 550;
-        
-        // On small screens, move toggle to main container. Otherwise, move it back to header.
-        if (isSmallScreen && document.body.classList.contains('results-shown')) {
-            if (themeToggleHeader.parentElement !== container) {
-                container.appendChild(themeToggleHeader);
-            }
-        } else {
-            if (themeToggleHeader.parentElement !== headerControls) {
-                headerControls.appendChild(themeToggleHeader);
-            }
-        }
-    }
     
     function sanitizeHTML(str) {
         if (str === null || str === undefined) { return ''; }
@@ -112,10 +86,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateResponsiveElements() {
         const is600 = window.innerWidth <= 600;
-        const is450 = window.innerWidth <= 450;
         const isResults = document.body.classList.contains('results-shown');
 
-        const newTitleHTML = (is450 && isResults) ? '<span class="purple-text">F</span>S.gg' : '<span class="purple-text">faceit</span>stats.gg';
+        const newTitleHTML = (is600 && isResults) ? '<span class="purple-text">F</span>S.gg' : '<span class="purple-text">faceit</span>stats.gg';
 
         headerTitles.forEach((title) => { 
             if (title.closest('#main-header')) { 
@@ -201,7 +174,6 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.classList.add('results-shown');
         headerTabsContainer.appendChild(tabsContainer);
         resultsAreVisible = true;
-        handleThemeTogglePlacement();
     }
 
     function showView(viewId) {
@@ -888,10 +860,8 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // Initial setup and event listeners
     updateResponsiveElements();
-    handleThemeTogglePlacement(); // Initial placement check
     window.addEventListener('resize', () => {
         updateResponsiveElements();
-        handleThemeTogglePlacement();
     });
 
     tabsContainer.addEventListener('click', (e) => { if (e.target.matches('.tab-button')) showView(e.target.dataset.view); });
