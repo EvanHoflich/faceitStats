@@ -1,6 +1,26 @@
 document.addEventListener('DOMContentLoaded', () => {
     const originalTitle = document.title;
     
+    // --- Leaderboard Cache ---
+    let leaderboardCache = null;
+    const leaderboardCachePromise = fetch('data/leaderboard_cache.json')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok for leaderboard_cache.json');
+            }
+            return response.json();
+        })
+        .then(data => {
+            leaderboardCache = data;
+            console.log("Leaderboard cache successfully loaded.");
+            return data;
+        })
+        .catch(error => {
+            console.error("Failed to load leaderboard cache:", error);
+            leaderboardCache = {}; // In case of error, prevent site from breaking
+            return {};
+        });
+
     // --- Theme & Particles ---
     const themeToggleBtns = document.querySelectorAll('.theme-toggle');
     
@@ -144,6 +164,20 @@ document.addEventListener('DOMContentLoaded', () => {
         if (timestampIntervalId) clearInterval(timestampIntervalId);
         const mobileEl = document.getElementById('timestamp-mobile');
         if (mobileEl) mobileEl.classList.add('hidden');
+    }
+    
+    // Helper function to determine region from country code
+    function getRegionFromCountry(countryCode) {
+        if (!countryCode) return null;
+        const country = countryCode.toUpperCase();
+        const countryToRegionMap = {
+            'US': 'NA', 'CA': 'NA', 'MX': 'NA',
+            'BR': 'SA', 'AR': 'SA', 'CL': 'SA', 'PE': 'SA', 'CO': 'SA', 'UY': 'SA', 'VE': 'SA',
+            'AU': 'OCE', 'NZ': 'OCE',
+            'SG': 'SEA', 'MY': 'SEA', 'PH': 'SEA', 'ID': 'SEA', 'TH': 'SEA', 'VN': 'SEA'
+        };
+        // Default to EU if not in any other specific region map, as it's the largest region
+        return countryToRegionMap[country] || 'EU';
     }
 
     const LEVEL_GRADIENTS = { 0: 'linear-gradient(90deg, #718096, #5a6473)', 1: 'linear-gradient(90deg, #d3d3d3, #b0b0b0)', 2: 'linear-gradient(90deg, #71c474, #1cdc05)', 3: 'linear-gradient(90deg, #71c474, #1cdc05)', 4: 'linear-gradient(90deg, #fcec5c, #faca04)', 5: 'linear-gradient(90deg, #fcec5c, #faca04)', 6: 'linear-gradient(90deg, #fcec5c, #faca04)', 7: 'linear-gradient(90deg, #fcec5c, #faca04)', 8: 'linear-gradient(90deg, #f58544, #fa630c)', 9: 'linear-gradient(90deg, #f58a4c, #fa630c)', 10: 'linear-gradient(90deg, #de4646, #fc1c04)', };
@@ -633,8 +667,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 const stat = (value, isTopStat) => isTopStat ? `<span class="top-stat">${sanitizeHTML(value)}</span>` : sanitizeHTML(value);
                 const nickname = sanitizeHTML(player.nickname);
                 return `<tr class="${player.playerId === mainPlayerId ? 'is-main-player' : ''}">
-                                <td class="level-cell"><img src="static/level${player.level}.svg" class="level-icon-sm" alt="Lvl ${player.level}"></td>
-                                <td class="player-cell"><a class="scoreboard-player-link" data-nickname="${nickname}">${nickname}</a></td>
+                                <td><img src="static/level${player.level}.svg" class="level-icon-sm" alt="Lvl ${player.level}"></td>
+                                <td><a class="scoreboard-player-link" data-nickname="${nickname}">${nickname}</a></td>
                                 <td>${stat(player.kills, isTop.kills)}</td>
                                 <td>${stat(player.assists, isTop.assists)}</td>
                                 <td>${sanitizeHTML(player.deaths)}</td>
@@ -799,13 +833,28 @@ document.addEventListener('DOMContentLoaded', () => {
             mainStatsWrapper.appendChild(createAvatarWithLevelIcon(profile.avatar, profile.cs2_level));
             const info = document.createElement('div');
             info.id = 'player-info';
+
+            // --- Badge Logic Start ---
+            await leaderboardCachePromise;
+            let nameBadgeHTML = '';
+            const playerRegion = getRegionFromCountry(profile.country || '');
+            const playerId = profile.player_id;
+
+            if (leaderboardCache && playerRegion && leaderboardCache[playerRegion] && playerId) {
+                const isTopPlayer = leaderboardCache[playerRegion].some(p => p.player_id === playerId);
+                if (isTopPlayer) {
+                    nameBadgeHTML = `<span class="top-500-badge">Top 300</span>`;
+                }
+            }
+            
             let globalRankHTML = '';
-            if (profile.global_rank && profile.global_rank <= 500) {
-                globalRankHTML = `<span class="top-500-badge">Top 500</span>`;
-            } else if (profile.global_rank) {
+            if (profile.global_rank) {
                 globalRankHTML = `<span class="player-global-rank" title="Global Rank #${formatNumber(profile.global_rank)}"><img src="static/globe.svg" alt="World Rank"> #${formatNumber(profile.global_rank)}</span>`;
             }
-            info.innerHTML = `<div class="name-elo-container"><div class="name-flag-group"><img src="static/flags/${profile.country ? sanitizeHTML(profile.country.toLowerCase()) : 'un'}.png" alt="${sanitizeHTML(profile.country)||'N/A'}" class="flag-img" onerror="this.src='static/flags/un.png';"><a class="player-nickname-link" href="https://steamcommunity.com/profiles/${profile.steam_id_64}" target="_blank" rel="noopener noreferrer" title="View Steam Profile">${saneNickname}</a><a href="https://www.faceit.com/en/players/${encodeURIComponent(profile.nickname)}" target="_blank" rel="noopener noreferrer" class="faceit-link" title="View on Faceit"><img src="static/faceit.svg" alt="Faceit Profile" style="width:16px;height:16px;"></a></div><div class="elo-rank-group"><span class="player-elo">${profile.cs2_elo ? formatNumber(profile.cs2_elo) + ' ELO' : 'N/A ELO'}</span>${globalRankHTML}</div></div><div class="stats-container"><div class="stat-item"><div class="stat-title"><img src="static/crosshair.png" class="stat-icon"> K/D</div><div class="stat-value">${parseFloat(stats['K/D Ratio']).toFixed(2)}</div></div><div class="stat-item"><div class="stat-title"><img src="static/headshot.png" class="stat-icon"> HS%</div><div class="stat-value">${parseFloat(stats['Headshots %']).toFixed(0)}%</div></div><div class="stat-item"><div class="stat-title"><img src="static/trophy2.png" class="stat-icon"> Win Rate</div><div class="stat-value">${parseFloat(stats['Win Rate %']).toFixed(0)}%</div></div></div>`;
+            // --- Badge Logic End ---
+
+            info.innerHTML = `<div class="name-elo-container"><div class="name-flag-group"><img src="static/flags/${profile.country ? sanitizeHTML(profile.country.toLowerCase()) : 'un'}.png" alt="${sanitizeHTML(profile.country)||'N/A'}" class="flag-img" onerror="this.src='static/flags/un.png';"><a class="player-nickname-link" href="https://steamcommunity.com/profiles/${profile.steam_id_64}" target="_blank" rel="noopener noreferrer" title="View Steam Profile">${saneNickname}</a>${nameBadgeHTML}<a href="https://www.faceit.com/en/players/${encodeURIComponent(profile.nickname)}" target="_blank" rel="noopener noreferrer" class="faceit-link" title="View on Faceit"><img src="static/faceit.svg" alt="Faceit Profile" style="width:16px;height:16px;"></a></div><div class="elo-rank-group"><span class="player-elo">${profile.cs2_elo ? formatNumber(profile.cs2_elo) + ' ELO' : 'N/A ELO'}</span>${globalRankHTML}</div></div><div class="stats-container"><div class="stat-item"><div class="stat-title"><img src="static/crosshair.png" class="stat-icon"> K/D</div><div class="stat-value">${parseFloat(stats['K/D Ratio']).toFixed(2)}</div></div><div class="stat-item"><div class="stat-title"><img src="static/headshot.png" class="stat-icon"> HS%</div><div class="stat-value">${parseFloat(stats['Headshots %']).toFixed(0)}%</div></div><div class="stat-item"><div class="stat-title"><img src="static/trophy2.png" class="stat-icon"> Win Rate</div><div class="stat-value">${parseFloat(stats['Win Rate %']).toFixed(0)}%</div></div></div>`;
+            
             mainStatsWrapper.appendChild(info);
             playerOutput.appendChild(mainStatsWrapper);
             playerOutput.appendChild(renderRecentMatchesTimeline(match_history));
