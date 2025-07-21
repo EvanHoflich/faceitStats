@@ -489,7 +489,6 @@ body.results-shown.leaderboard-active .initial-view-container {
     justify-content: center;
     margin-left: 1.5rem;
     min-width: 0;
-    align-items: flex-start;
 }
 .name-elo-container {
     display: flex;
@@ -596,18 +595,15 @@ body.results-shown.leaderboard-active .initial-view-container {
 }
 
 .stats-container {
-    display: flex;
-    justify-content: flex-start;
-    width: fit-content;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
     margin-top: 0.75rem;
 }
 .stat-item {
     text-align: center;
     position: relative;
-    padding: 0 1rem;
-}
-.stat-item:first-child {
-    padding-left: 0;
+    padding: 0;
 }
 .stat-item:not(:first-child) {
     border-left: 1px solid var(--border-color-alt);
@@ -1941,9 +1937,11 @@ html.light-mode .summary-stat-icon {
     }
 
     .main-stats-wrapper {
+        flex-direction: column;
+        width: 100%;
+        min-width: 0;
         padding: 0.75rem;
         gap: 0.75rem;
-        max-width: 100%;
     }
 
     #player-avatar {
@@ -1959,7 +1957,8 @@ html.light-mode .summary-stat-icon {
     }
     
     #player-info {
-        margin-left: 0.75rem;
+        width: 100%;
+        margin-left: 0;
     }
     
     .name-flag-group {
@@ -1976,12 +1975,18 @@ html.light-mode .summary-stat-icon {
     }
     
     .stats-container {
-        gap: 1.5rem;
-        justify-content: center;
-        margin-top: 0.5rem;
+        display: flex;
+        justify-content: space-around;
+        margin-top: 0.75rem;
     }
     .stat-item {
-        padding: 0 0.2rem;
+        padding: 0 0.5rem;
+    }
+    .stat-item:first-child {
+        padding-left: 0;
+    }
+    .stat-item:last-child {
+        padding-right: 0;
     }
     .stat-title {
         font-size: clamp(0.7rem, 2.2vw, 0.75rem);
