@@ -507,17 +507,19 @@ body.results-shown.leaderboard-active .initial-view-container {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    gap: 0.6rem;
 }
 .faceit-link {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    margin-left: 0.5rem;
+    /* margin-left is removed and handled by the gap property in .name-flag-group */
     color: var(--link-color);
     transition: color 0.3s ease, background-color 0.3s ease;
     padding: 6px;
     border-radius: 6px;
 }
+
 .faceit-link:hover {
     color: var(--link-color-hover);
     background-color: rgba(128, 128, 128, 0.1);
