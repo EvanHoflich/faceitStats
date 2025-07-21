@@ -312,9 +312,28 @@ document.addEventListener('DOMContentLoaded', () => {
             const level = safeStat(player.game_skill_level, 0);
             const country = sanitizeHTML(player.country) || 'un';
 
+            let rankClass = 'rank-standard';
+            if (rank === 1) rankClass = 'rank-1';
+            else if (rank === 2) rankClass = 'rank-2';
+            else if (rank === 3) rankClass = 'rank-3';
+
+            let rankText = `#${rank}`;
+            const currentRegion = currentLeaderboardState.region;
+            if (currentRegion.toLowerCase() !== 'all') {
+                rankText = `#${rank} (${currentRegion.toUpperCase()})`;
+            }
+
+            const rankBadgeHTML = `<div class="rank-badge-container ${rankClass}">
+                <span class="rank-badge-text">${rankText}</span>
+                <svg class="rank-badge-icon" viewBox="0 0 24 24">
+                    <path class="badge-icon-background" d="M12 24c6.627 0 12-5.373 12-12S18.627 0 12 0 0 5.373 0 12s5.373 12 12 12"></path>
+                    <path class="badge-icon-wreath" d="${badgeWreathPath}"></path>
+                </svg>
+            </div>`;
+
             return `
                 <div class="podium-item podium-item-${rank}" data-nickname="${nickname}">
-                    <div class="podium-rank">#${rank}</div>
+                    ${rankBadgeHTML}
                     <img src="${avatar}" alt="${nickname}" class="podium-avatar" onerror="this.src='static/user.jpg';">
                     <div class="podium-name-group">
                         <img src="static/flags/${country.toLowerCase()}.png" class="podium-flag" alt="${country}" onerror="this.src='static/flags/un.png';">
