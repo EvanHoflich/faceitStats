@@ -313,7 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const country = sanitizeHTML(player.country) || 'un';
 
             return `
-                <div class="podium-item podium-item-${rank}" data-nickname="${nickname}" data-rank="${rank}" data-region="${player.region_code || currentLeaderboardState.region}">
+                <div class="podium-item podium-item-${rank}" data-nickname="${nickname}">
                     <div class="podium-rank">#${rank}</div>
                     <img src="${avatar}" alt="${nickname}" class="podium-avatar" onerror="this.src='static/user.jpg';">
                     <div class="podium-name-group">
@@ -335,10 +335,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 e.stopPropagation();
                 mainInput.value = e.currentTarget.dataset.nickname;
                 headerInput.value = e.currentTarget.dataset.nickname;
-                const rank = e.currentTarget.dataset.rank;
-                const region = e.currentTarget.dataset.region;
                 showView('player-search-view');
-                fetchStats({ rank, region });
+                fetchStats();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             });
         });
@@ -416,7 +414,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <img src="${sanitizeHTML(player.avatar) || 'static/user.jpg'}" alt="${nickname}" class="leaderboard-avatar" onerror="this.src='static/user.jpg';">
                         <div class="leaderboard-nickname-group">
                             <img src="static/flags/${country.toLowerCase()}.png" class="flag-img" alt="${country}" onerror="this.src='static/flags/un.png';">
-                            <a href="#" class="leaderboard-nickname" data-nickname="${nickname}" data-rank="${rank}" data-region="${player.region_code || currentLeaderboardState.region}">${nickname}</a>
+                            <a href="#" class="leaderboard-nickname" data-nickname="${nickname}">${nickname}</a>
                             ${badgeHTML}
                         </div>
                         <div class="leaderboard-icon-links">${faceitLink}${steamLink}</div>
@@ -436,10 +434,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 e.stopPropagation(); 
                 mainInput.value = e.target.dataset.nickname; 
                 headerInput.value = e.target.dataset.nickname; 
-                const rank = e.target.dataset.rank;
-                const region = e.target.dataset.region;
                 showView('player-search-view'); 
-                fetchStats({ rank, region }); 
+                fetchStats();
                 window.scrollTo({ top: 0, behavior: 'smooth' }); 
             });
         });
@@ -800,7 +796,7 @@ document.addEventListener('DOMContentLoaded', () => {
         errorMessageEl.style.color = 'var(--text-color-muted)';
     }
 
-    async function fetchStats(options = {}) {
+    async function fetchStats() {
         const startTime = performance.now();
         
         let nickname = (headerInput.value.trim() || mainInput.value.trim());
@@ -859,9 +855,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const info = document.createElement('div');
             info.id = 'player-info';
 
-            // Use rank passed from leaderboard click, or fall back to the rank from the API (which now includes cache data)
-            const rank = options.rank || profile.global_rank;
-            const region = options.region || profile.region;
+            const rank = profile.global_rank;
+            const region = profile.region;
             let rankBadgeHTML = '';
             let globalRankDisplayHTML = '';
 
