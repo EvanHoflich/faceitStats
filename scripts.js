@@ -1,29 +1,8 @@
 document.addEventListener('DOMContentLoaded', () => {
     const originalTitle = document.title;
     
-    // --- Leaderboard Cache ---
-    let leaderboardCache = null;
-    const leaderboardCachePromise = fetch('data/leaderboard_cache.json')
-        .then(response => {
-            if (!response.ok) {
-                throw new Error('Network response was not ok for leaderboard_cache.json');
-            }
-            return response.json();
-        })
-        .then(data => {
-            leaderboardCache = data;
-            console.log("Leaderboard cache successfully loaded.");
-            return data;
-        })
-        .catch(error => {
-            console.error("Failed to load leaderboard cache:", error);
-            leaderboardCache = {}; // In case of error, prevent site from breaking
-            return {};
-        });
-
     // --- Theme & Particles ---
     const themeToggleBtns = document.querySelectorAll('.theme-toggle');
-    
     const savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
 
     const updateThemeAssets = (theme) => {
@@ -165,20 +144,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const mobileEl = document.getElementById('timestamp-mobile');
         if (mobileEl) mobileEl.classList.add('hidden');
     }
-    
-    // Helper function to determine region from country code
-    function getRegionFromCountry(countryCode) {
-        if (!countryCode) return null;
-        const country = countryCode.toUpperCase();
-        const countryToRegionMap = {
-            'US': 'NA', 'CA': 'NA', 'MX': 'NA',
-            'BR': 'SA', 'AR': 'SA', 'CL': 'SA', 'PE': 'SA', 'CO': 'SA', 'UY': 'SA', 'VE': 'SA',
-            'AU': 'OCE', 'NZ': 'OCE',
-            'SG': 'SEA', 'MY': 'SEA', 'PH': 'SEA', 'ID': 'SEA', 'TH': 'SEA', 'VN': 'SEA'
-        };
-        // Default to EU if not in any other specific region map, as it's the largest region
-        return countryToRegionMap[country] || 'EU';
-    }
 
     const LEVEL_GRADIENTS = { 0: 'linear-gradient(90deg, #718096, #5a6473)', 1: 'linear-gradient(90deg, #d3d3d3, #b0b0b0)', 2: 'linear-gradient(90deg, #71c474, #1cdc05)', 3: 'linear-gradient(90deg, #71c474, #1cdc05)', 4: 'linear-gradient(90deg, #fcec5c, #faca04)', 5: 'linear-gradient(90deg, #fcec5c, #faca04)', 6: 'linear-gradient(90deg, #fcec5c, #faca04)', 7: 'linear-gradient(90deg, #fcec5c, #faca04)', 8: 'linear-gradient(90deg, #f58544, #fa630c)', 9: 'linear-gradient(90deg, #f58a4c, #fa630c)', 10: 'linear-gradient(90deg, #de4646, #fc1c04)', };
     const TEAMS = [ { name: 'Team Vitality', players: [ { name: 'ZywOo', nickname: 'ZywOo' }, { name: 'apEX', nickname: 'apEX' }, { name: 'flameZ', nickname: 'flameZ-' }, { name: 'mezii', nickname: 'mezii--' }, { name: 'ropz', nickname: 'ropz' }, ], }, { name: 'FaZe Clan', players: [ { name: 'karrigan', nickname: 'karrigan' }, { name: 's1mple', nickname: 's1mple' }, { name: 'frozen', nickname: 'frozen_-' }, { name: 'rain', nickname: 'rain' }, { name: 'elige', nickname: 'EliGE' }, ], }, { name: 'Team Spirit', players: [ { name: 'chopper', nickname: 'Chopperis' }, { name: 'magixx', nickname: '-MagiX' }, { name: 'donk', nickname: 'donk666' }, { name: 'zont1x', nickname: 'zont1x' }, { name: 'sh1ro', nickname: 'sh1ro' }, ], }, ];
@@ -187,6 +152,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let resultsAreVisible = false;
     let currentLeaderboardState = { region: 'EU', limit: INITIAL_DISPLAY_LIMIT, offset: 0, data: [], isLoading: false, isLastPage: false };
+    const badgeWreathPath = "M7.042 6.773a10 10 0 00-1.297-.375l-.008-.008c-.15-.442-.255-.885-.352-1.365a9.5 9.5 0 012.1-1.515 10 10 0 00-.023 1.41c.405.21.803.458 1.155.713-.57.307-1.102.69-1.575 1.14m11.213-.375c.15-.443.255-.885.353-1.365a9.5 9.5 0 00-2.1-1.515c.037.487.052.945.022 1.41-.405.21-.795.457-1.155.712a7 7 0 011.575 1.14c.413-.15.855-.285 1.297-.375zM20.85 8.28c-.27.39-.555.758-.87 1.103-.442-.09-.9-.15-1.343-.173a7.2 7.2 0 00-.99-1.672 9 9 0 011.343-.195c.21-.413.383-.84.54-1.298.54.683.982 1.433 1.32 2.235m-.487 4.53a11 11 0 001.237-.667 9.6 9.6 0 00-.308-2.573q-.482.529-1.02.968a9 9 0 00-1.304-.368c.165.63.24 1.283.232 1.935q.587.304 1.163.698zm.36 3.18a10 10 0 01-1.388.113 9 9 0 00-.788-1.11 7 7 0 00.555-1.86c.368.255.728.54 1.05.855a8 8 0 001.32-.48 9.3 9.3 0 01-.75 2.482zm-2.333 3.173c-.458-.12-.9-.278-1.328-.465v.007a8 8 0 00-.27-1.327c.503-.42.908-.938 1.268-1.478.247.39.427.78.615 1.208.45.052.937.104 1.402.09-.48.72-1.027 1.402-1.687 1.965M7.207 17.37a8 8 0 00-.27 1.328v-.008q-.641.284-1.327.465c-.66-.563-1.208-1.245-1.688-1.965.465.015.953-.03 1.403-.09.187-.428.367-.818.615-1.208.36.54.772 1.058 1.267 1.478m-2.535-1.267c.233-.39.51-.773.788-1.11a6.5 6.5 0 01-.555-1.86 8 8 0 00-1.05.855 9 9 0 01-1.32-.48c.12.862.39 1.695.75 2.482.477.067.925.112 1.387.113m.128-3.99c-.382.195-.772.435-1.162.697v.008A13 13 0 012.4 12.15a9.6 9.6 0 01.308-2.572q.482.529 1.02.967c.427-.157.87-.277 1.305-.367a7 7 0 00-.233 1.935m-.78-2.73c.442-.098.9-.15 1.342-.173a7.2 7.2 0 01.99-1.672 10 10 0 00-1.342-.195 10 10 0 01-.54-1.298A9.6 9.6 0 003.15 8.28c.27.398.555.765.87 1.103m9.02 11.536l1.345.52-.27.699L12 21.321l-2.115.817-.27-.7 1.345-.52L7.807 19.7l.27-.7L12 20.517 15.923 19l.27.7zm2.004-12.781c.033-.05.114-.033.114.033v6.76c0 .033-.098.082-.146.066-.663-.26-1.49-.588-2.391-.945a586 586 0 00-6.041-2.37c-.066-.032-.033-.131.048-.131h6.251c.379-.623.8-1.28 1.402-2.22z";
 
     const mainHeader = document.getElementById('main-header');
     const headerTabsContainer = document.getElementById('header-tabs-container');
@@ -347,7 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const country = sanitizeHTML(player.country) || 'un';
 
             return `
-                <div class="podium-item podium-item-${rank}" data-nickname="${nickname}">
+                <div class="podium-item podium-item-${rank}" data-nickname="${nickname}" data-rank="${rank}" data-region="${player.region_code || currentLeaderboardState.region}">
                     <div class="podium-rank">#${rank}</div>
                     <img src="${avatar}" alt="${nickname}" class="podium-avatar" onerror="this.src='static/user.jpg';">
                     <div class="podium-name-group">
@@ -367,10 +333,12 @@ document.addEventListener('DOMContentLoaded', () => {
             item.addEventListener('click', (e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                mainInput.value = '';
+                mainInput.value = e.currentTarget.dataset.nickname;
                 headerInput.value = e.currentTarget.dataset.nickname;
+                const rank = e.currentTarget.dataset.rank;
+                const region = e.currentTarget.dataset.region;
                 showView('player-search-view');
-                fetchStats();
+                fetchStats({ rank, region });
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             });
         });
@@ -419,16 +387,61 @@ document.addEventListener('DOMContentLoaded', () => {
             let weeklyChangeHTML = '<td>-</td>';
             if (player.weekly_change > 0) weeklyChangeHTML = `<td class="week-change-up">▲ ${player.weekly_change}</td>`;
             else if (player.weekly_change < 0) weeklyChangeHTML = `<td class="week-change-down">▼ ${Math.abs(player.weekly_change)}</td>`;
+            
+            let badgeHTML = '';
+            const rank = player.position;
+            if (rank && rank <= 300) {
+                const regionText = (player.region_code || currentLeaderboardState.region) === 'All' ? '' : ` (${(player.region_code || currentLeaderboardState.region).toUpperCase()})`;
+                let rankClass = 'rank-standard';
+                if (rank === 1) rankClass = 'rank-1';
+                else if (rank === 2) rankClass = 'rank-2';
+                else if (rank === 3) rankClass = 'rank-3';
+                
+                badgeHTML = `<div class="rank-badge-container ${rankClass}">
+                    <span class="rank-badge-text">#${rank}${regionText}</span>
+                    <svg class="rank-badge-icon" viewBox="0 0 24 24">
+                        <path class="badge-icon-background" d="M12 24c6.627 0 12-5.373 12-12S18.627 0 12 0 0 5.373 0 12s5.373 12 12 12"></path>
+                        <path class="badge-icon-wreath" d="${badgeWreathPath}"></path>
+                    </svg>
+                </div>`;
+            }
+
             const nickname = sanitizeHTML(player.nickname);
             const country = sanitizeHTML(player.country) || 'un';
-            row.innerHTML = `<td>${player.position}</td>${weeklyChangeHTML}<td><div class="leaderboard-player-cell"><img src="${sanitizeHTML(player.avatar) || 'static/user.jpg'}" alt="${nickname}" class="leaderboard-avatar" onerror="this.src='static/user.jpg';"><img src="static/flags/${country.toLowerCase()}.png" class="flag-img" alt="${country}" onerror="this.src='static/flags/un.png';"><div class="leaderboard-nickname-group"><a href="#" class="leaderboard-nickname" data-nickname="${nickname}">${nickname}</a><div class="leaderboard-icon-links">${faceitLink}${steamLink}</div></div></div></td><td><img src="static/level${level}.svg" class="leaderboard-level-icon" alt="Level ${level}" onerror="this.onerror=null; this.src='static/level0.svg';"></td><td class="leaderboard-elo">${formatNumber(player.faceit_elo)}</td><td>${formatNumber(player.wins)}</td>`;
+            row.innerHTML = `
+                <td>${player.position}</td>
+                ${weeklyChangeHTML}
+                <td>
+                    <div class="leaderboard-player-cell">
+                        <img src="${sanitizeHTML(player.avatar) || 'static/user.jpg'}" alt="${nickname}" class="leaderboard-avatar" onerror="this.src='static/user.jpg';">
+                        <div class="leaderboard-nickname-group">
+                            <img src="static/flags/${country.toLowerCase()}.png" class="flag-img" alt="${country}" onerror="this.src='static/flags/un.png';">
+                            <a href="#" class="leaderboard-nickname" data-nickname="${nickname}" data-rank="${rank}" data-region="${player.region_code || currentLeaderboardState.region}">${nickname}</a>
+                            ${badgeHTML}
+                        </div>
+                        <div class="leaderboard-icon-links">${faceitLink}${steamLink}</div>
+                    </div>
+                </td>
+                <td><img src="static/level${level}.svg" class="leaderboard-level-icon" alt="Level ${level}" onerror="this.onerror=null; this.src='static/level0.svg';"></td>
+                <td class="leaderboard-elo">${formatNumber(player.faceit_elo)}</td>
+                <td>${formatNumber(player.wins)}</td>`;
             tbody.appendChild(row);
         });
 
         addShowMoreButton(isLastPage, tableContainer);
 
         tbody.querySelectorAll('.leaderboard-nickname').forEach((link) => {
-            link.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); mainInput.value = ''; headerInput.value = e.target.dataset.nickname; showView('player-search-view'); fetchStats(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+            link.addEventListener('click', (e) => { 
+                e.preventDefault(); 
+                e.stopPropagation(); 
+                mainInput.value = e.target.dataset.nickname; 
+                headerInput.value = e.target.dataset.nickname; 
+                const rank = e.target.dataset.rank;
+                const region = e.target.dataset.region;
+                showView('player-search-view'); 
+                fetchStats({ rank, region }); 
+                window.scrollTo({ top: 0, behavior: 'smooth' }); 
+            });
         });
     }
 
@@ -704,6 +717,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const link = row.querySelector('.scoreboard-player-link'); 
             if (link?.dataset.nickname) { 
                 mainInput.value = link.dataset.nickname; 
+                headerInput.value = link.dataset.nickname;
                 window.scrollTo({ top: 0, behavior: 'smooth' }); 
                 fetchStats(); 
             } 
@@ -786,15 +800,25 @@ document.addEventListener('DOMContentLoaded', () => {
         errorMessageEl.style.color = 'var(--text-color-muted)';
     }
 
-    async function fetchStats() {
+    async function fetchStats(options = {}) {
         const startTime = performance.now();
-        const mainNickname = mainInput.value.trim();
-        const headerNickname = headerInput.value.trim();
-        let nickname = mainNickname || headerNickname;
+        
+        let nickname = (headerInput.value.trim() || mainInput.value.trim());
+        
         showErrorMessage('');
-        if (!nickname) return;
+        
+        if (!nickname) {
+            return;
+        }
+
+        mainInput.value = '';
+        headerInput.value = '';
+
         const urlMatch = nickname.match(/^https?:\/\/(www\.)?faceit\.com\/[a-zA-Z-]+\/players\/([a-zA-Z0-9-_]+)/);
-        if (urlMatch && urlMatch[2]) nickname = urlMatch[2];
+        if (urlMatch && urlMatch[2]) {
+            nickname = urlMatch[2];
+        }
+
         setupResultsView();
         showView('player-search-view');
         showButtonSpinner();
@@ -825,36 +849,41 @@ document.addEventListener('DOMContentLoaded', () => {
             const saneNickname = sanitizeHTML(profile.nickname);
             document.title = `${saneNickname} - ${originalTitle}`;
             await awaitImages([ profile.avatar, `static/level${profile.cs2_level || 0}.svg`, `static/flags/${profile.country ? profile.country.toLowerCase() : 'un'}.png`, ...match_history.flatMap(match => match.details?.mapName ? [`static/maps/${match.details.mapName.replace('de_', '')}.png`, `static/maps/icons/${match.details.mapName.replace('de_', '')}_icon.webp`] : []), ...map_stats.slice(0, 5).map(map => `static/maps/icons/${map.name.toLowerCase()}_icon.webp`) ]);
+            
             playerOutput.innerHTML = '';
-            mainInput.value = ''; headerInput.value = '';
             headerInput.placeholder = saneNickname;
+            
             const mainStatsWrapper = document.createElement('div');
             mainStatsWrapper.className = 'main-stats-wrapper';
             mainStatsWrapper.appendChild(createAvatarWithLevelIcon(profile.avatar, profile.cs2_level));
             const info = document.createElement('div');
             info.id = 'player-info';
 
-            // --- Badge Logic Start ---
-            await leaderboardCachePromise;
-            let nameBadgeHTML = '';
-            const playerRegion = getRegionFromCountry(profile.country || '');
-            const playerId = profile.player_id;
+            // Use rank passed from leaderboard click, or fall back to the rank from the API (which now includes cache data)
+            const rank = options.rank || profile.global_rank;
+            const region = options.region || profile.region;
+            let rankBadgeHTML = '';
+            let globalRankDisplayHTML = '';
 
-            if (leaderboardCache && playerRegion && leaderboardCache[playerRegion] && playerId) {
-                const isTopPlayer = leaderboardCache[playerRegion].some(p => p.player_id === playerId);
-                if (isTopPlayer) {
-                    nameBadgeHTML = `<span class="top-500-badge">Top 300</span>`;
-                }
+            if (rank && rank <= 300) {
+                const regionText = region && region !== 'All' ? ` (${region.toUpperCase()})` : '';
+                let rankClass = 'rank-standard';
+                if (rank == 1) rankClass = 'rank-1';
+                else if (rank == 2) rankClass = 'rank-2';
+                else if (rank == 3) rankClass = 'rank-3';
+                
+                rankBadgeHTML = `<div class="rank-badge-container ${rankClass}">
+                    <span class="rank-badge-text">#${rank}${regionText}</span>
+                    <svg class="rank-badge-icon" viewBox="0 0 24 24">
+                        <path class="badge-icon-background" d="M12 24c6.627 0 12-5.373 12-12S18.627 0 12 0 0 5.373 0 12s5.373 12 12 12"></path>
+                        <path class="badge-icon-wreath" d="${badgeWreathPath}"></path>
+                    </svg>
+                </div>`;
+            } else if (rank) {
+                globalRankDisplayHTML = `<span class="player-global-rank" title="Global Rank #${formatNumber(rank)}"><img src="static/globe.svg" alt="World Rank"> #${formatNumber(rank)}</span>`;
             }
-            
-            let globalRankHTML = '';
-            if (profile.global_rank) {
-                globalRankHTML = `<span class="player-global-rank" title="Global Rank #${formatNumber(profile.global_rank)}"><img src="static/globe.svg" alt="World Rank"> #${formatNumber(profile.global_rank)}</span>`;
-            }
-            // --- Badge Logic End ---
 
-            info.innerHTML = `<div class="name-elo-container"><div class="name-flag-group"><img src="static/flags/${profile.country ? sanitizeHTML(profile.country.toLowerCase()) : 'un'}.png" alt="${sanitizeHTML(profile.country)||'N/A'}" class="flag-img" onerror="this.src='static/flags/un.png';"><a class="player-nickname-link" href="https://steamcommunity.com/profiles/${profile.steam_id_64}" target="_blank" rel="noopener noreferrer" title="View Steam Profile">${saneNickname}</a>${nameBadgeHTML}<a href="https://www.faceit.com/en/players/${encodeURIComponent(profile.nickname)}" target="_blank" rel="noopener noreferrer" class="faceit-link" title="View on Faceit"><img src="static/faceit.svg" alt="Faceit Profile" style="width:16px;height:16px;"></a></div><div class="elo-rank-group"><span class="player-elo">${profile.cs2_elo ? formatNumber(profile.cs2_elo) + ' ELO' : 'N/A ELO'}</span>${globalRankHTML}</div></div><div class="stats-container"><div class="stat-item"><div class="stat-title"><img src="static/crosshair.png" class="stat-icon"> K/D</div><div class="stat-value">${parseFloat(stats['K/D Ratio']).toFixed(2)}</div></div><div class="stat-item"><div class="stat-title"><img src="static/headshot.png" class="stat-icon"> HS%</div><div class="stat-value">${parseFloat(stats['Headshots %']).toFixed(0)}%</div></div><div class="stat-item"><div class="stat-title"><img src="static/trophy2.png" class="stat-icon"> Win Rate</div><div class="stat-value">${parseFloat(stats['Win Rate %']).toFixed(0)}%</div></div></div>`;
-            
+            info.innerHTML = `<div class="name-elo-container"><div class="name-flag-group"><img src="static/flags/${profile.country ? sanitizeHTML(profile.country.toLowerCase()) : 'un'}.png" alt="${sanitizeHTML(profile.country)||'N/A'}" class="flag-img" onerror="this.src='static/flags/un.png';"><a class="player-nickname-link" href="https://steamcommunity.com/profiles/${profile.steam_id_64}" target="_blank" rel="noopener noreferrer" title="View Steam Profile">${saneNickname}</a>${rankBadgeHTML}<a href="https://www.faceit.com/en/players/${encodeURIComponent(profile.nickname)}" target="_blank" rel="noopener noreferrer" class="faceit-link" title="View on Faceit"><img src="static/faceit.svg" alt="Faceit Profile" style="width:16px;height:16px;"></a></div><div class="elo-rank-group"><span class="player-elo">${profile.cs2_elo ? formatNumber(profile.cs2_elo) + ' ELO' : 'N/A ELO'}</span>${globalRankDisplayHTML}</div></div><div class="stats-container"><div class="stat-item"><div class="stat-title"><img src="static/crosshair.png" class="stat-icon"> K/D</div><div class="stat-value">${parseFloat(stats['K/D Ratio']).toFixed(2)}</div></div><div class="stat-item"><div class="stat-title"><img src="static/headshot.png" class="stat-icon"> HS%</div><div class="stat-value">${parseFloat(stats['Headshots %']).toFixed(0)}%</div></div><div class="stat-item"><div class="stat-title"><img src="static/trophy2.png" class="stat-icon"> Win Rate</div><div class="stat-value">${parseFloat(stats['Win Rate %']).toFixed(0)}%</div></div></div>`;
             mainStatsWrapper.appendChild(info);
             playerOutput.appendChild(mainStatsWrapper);
             playerOutput.appendChild(renderRecentMatchesTimeline(match_history));
@@ -924,8 +953,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    fetchBtn.addEventListener('click', fetchStats);
-    headerFetchBtn.addEventListener('click', fetchStats);
+    fetchBtn.addEventListener('click', () => fetchStats());
+    headerFetchBtn.addEventListener('click', () => fetchStats());
     mainInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); fetchStats(); } });
     headerInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); fetchStats(); } });
     featuredPlayersContainer.addEventListener('click', (e) => { if (e.target.matches('a[data-nickname]')) { e.preventDefault(); mainInput.value = e.target.dataset.nickname; fetchStats(); } });
