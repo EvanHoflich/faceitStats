@@ -454,8 +454,9 @@ body.results-shown.leaderboard-active .initial-view-container {
     flex-direction: row;
     align-items: center;
     justify-content: flex-start;
-    width: 100%;
-    max-width: 550px; /* Changed to match other content cards */
+    width: fit-content;
+    min-width: 450px;
+    max-width: 800px;
     padding: 1.25rem;
     background: var(--card-background);
     border-radius: 12px;
@@ -488,11 +489,13 @@ body.results-shown.leaderboard-active .initial-view-container {
     justify-content: center;
     margin-left: 1.5rem;
     min-width: 0;
+    align-items: flex-start;
 }
 .name-elo-container {
     display: flex;
     align-items: center;
-    /* justify-content: space-between; -- This is removed */
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
     width: 100%;
     border-bottom: 1px solid var(--border-color-alt);
     padding-bottom: 0.75rem;
@@ -508,6 +511,7 @@ body.results-shown.leaderboard-active .initial-view-container {
     text-overflow: ellipsis;
     white-space: nowrap;
     gap: 0.6rem;
+    flex-grow: 1;
 }
 .faceit-link {
     display: inline-flex;
@@ -547,8 +551,8 @@ body.results-shown.leaderboard-active .initial-view-container {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    margin-left: auto; /* This pushes the ELO group to the right */
-    padding-left: 1.5rem; /* Ensures space between name and ELO */
+    margin-left: auto;
+    padding-left: 1.5rem;
     flex-shrink: 0;
 }
 
@@ -593,14 +597,14 @@ body.results-shown.leaderboard-active .initial-view-container {
 
 .stats-container {
     display: flex;
-    justify-content: space-around;
+    justify-content: flex-start;
+    width: fit-content;
     margin-top: 0.75rem;
-    width: 100%;
 }
 .stat-item {
     text-align: center;
     position: relative;
-    padding: 0 0.75rem;
+    padding: 0 1rem;
 }
 .stat-item:first-child {
     padding-left: 0;
@@ -1129,28 +1133,26 @@ html.light-mode .stat-icon {
 }
 
 .podium-rank {
-    position: absolute;
-    top: -15px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 1.5rem;
-    font-weight: 600;
-    padding: 0.25rem 0.75rem;
-    border-radius: 8px;
-    line-height: 1;
+    display: none;
 }
 
-.podium-item-1 .podium-rank {
-    color: #000;
-    background-color: var(--podium-gold);
+.podium-item .rank-badge-container {
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    height: 32px;
+    padding-left: 12px;
+    padding-right: 4px;
 }
-.podium-item-2 .podium-rank {
-    color: #000;
-    background-color: var(--podium-silver);
+
+.podium-item .rank-badge-text {
+    font-size: 16px;
 }
-.podium-item-3 .podium-rank {
-    color: #000;
-    background-color: var(--podium-bronze);
+
+.podium-item .rank-badge-icon {
+    width: 28px;
+    height: 28px;
 }
 
 .podium-avatar {
@@ -1862,6 +1864,9 @@ html.light-mode .summary-stat-icon {
         display: none;
     }
     #leaderboard-podium-container {
+        display: none;
+    }
+    .leaderboard-table .rank-badge-container {
         display: none;
     }
 }
