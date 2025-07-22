@@ -3,12 +3,11 @@ import json
 import requests
 import concurrent.futures
 from dotenv import load_dotenv
-from datetime import datetime, timezone # 1. Import timezone
+from datetime import datetime, timezone
 import pathlib
 import copy
 from tqdm import tqdm
 import base64
-import time
 
 load_dotenv()
 
@@ -33,28 +32,6 @@ BASE_URL = "https://open.faceit.com/data/v4"
 HEADERS = {"Authorization": f"Bearer {API_KEY}"}
 REGIONS_TO_FETCH = ["EU", "NA", "SA", "OCE", "SEA"]
 LEADERBOARD_LIMIT = 1000
-
-
-def _get_player_essentials(player_id: str):
-    """
-    Fetches essential details (avatar, steam_id) for a player.
-    This is more reliable than the data from the leaderboard endpoint.
-    """
-    try:
-        player_url = f"{BASE_URL}/players/{player_id}"
-        player_resp = requests.get(player_url, headers=HEADERS, timeout=10)
-        player_resp.raise_for_status()
-        player_data = player_resp.json()
-        
-        time.sleep(0.3)
-        
-        return {
-            "avatar": player_data.get("avatar"),
-            "steam_id_64": player_data.get("steam_id_64")
-        }
-    except requests.RequestException:
-        time.sleep(0.3)
-        return {"avatar": None, "steam_id_64": None}
 
 
 def _fetch_regional_leaderboard(region: str):
@@ -129,34 +106,8 @@ def build_cache():
         player['position'] = i + 1
     final_leaderboards["All"] = sorted_master_list[:LEADERBOARD_LIMIT]
 
-    all_players_to_enrich = {p['player_id']: p for region_list in final_leaderboards.values() for p in region_list}
-
-    pbar.total = len(all_players_to_enrich)
-    pbar.bar_format = "{l_bar}{bar} | {n_fmt}/{total_fmt} [ETA: {remaining}]"
-    pbar.set_description(f"Enriching {len(all_players_to_enrich)} player details")
-
-    with concurrent.futures.ThreadPoolExecutor(max_workers=20) as executor:
-        future_to_player_id = {executor.submit(_get_player_essentials, pid): pid for pid in
-                               all_players_to_enrich.keys()}
-        enriched_details = {}
-
-        for future in concurrent.futures.as_completed(future_to_player_id):
-            player_id = future_to_player_id[future]
-            try:
-                enriched_details[player_id] = future.result()
-            except Exception as e:
-                tqdm.write(f"Could not enrich player {player_id}: {e}")
-            pbar.update(1)
-
-    pbar.set_description("Finalizing data...")
-    for region, players in final_leaderboards.items():
-        for player in players:
-            details = enriched_details.get(player['player_id'])
-            if details:
-                player.update(details)
-
+    tqdm.write("Finalizing and uploading data...")
     try:
-        # 2. Use timezone.utc to get the current time in GMT/UTC
         final_leaderboards["last_updated"] = datetime.now(timezone.utc).isoformat()
         json_data = json.dumps(final_leaderboards, indent=2)
 
