@@ -463,7 +463,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function addShowMoreButton(isLastPage, container) {
         let showMoreBtn = container.querySelector('.show-more-btn');
         if (showMoreBtn) showMoreBtn.remove();
-        if (!isLastPage && currentLeaderboardState.data.length < 300) {
+        if (!isLastPage && currentLeaderboardState.data.length < 1000) {
             showMoreBtn = document.createElement('button');
             showMoreBtn.className = 'show-more-btn';
             showMoreBtn.textContent = 'Show More';
@@ -693,10 +693,36 @@ document.addEventListener('DOMContentLoaded', () => {
                     mvps: player.mvps === maxStats.mvps && maxStats.mvps > 0
                 };
                 const stat = (value, isTopStat) => isTopStat ? `<span class="top-stat">${sanitizeHTML(value)}</span>` : sanitizeHTML(value);
+                
+                let badgeHTML = '';
+                const rank = player.global_rank;
+                const region = player.region;
+
+                if (rank && rank <= 300) {
+                    const regionText = region && region !== 'All' ? ` (${region.toUpperCase()})` : '';
+                    let rankClass = 'rank-standard';
+                    if (rank == 1) rankClass = 'rank-1';
+                    else if (rank == 2) rankClass = 'rank-2';
+                    else if (rank == 3) rankClass = 'rank-3';
+                    
+                    badgeHTML = `<div class="rank-badge-container scoreboard-badge ${rankClass}">
+                        <span class="rank-badge-text">#${rank}${regionText}</span>
+                        <svg class="rank-badge-icon" viewBox="0 0 24 24">
+                            <path class="badge-icon-background" d="M12 24c6.627 0 12-5.373 12-12S18.627 0 12 0 0 5.373 0 12s5.373 12 12 12"></path>
+                            <path class="badge-icon-wreath" d="${badgeWreathPath}"></path>
+                        </svg>
+                    </div>`;
+                }
+
                 const nickname = sanitizeHTML(player.nickname);
                 return `<tr class="${player.playerId === mainPlayerId ? 'is-main-player' : ''}">
                                 <td><img src="static/level${player.level}.svg" class="level-icon-sm" alt="Lvl ${player.level}"></td>
-                                <td><a class="scoreboard-player-link" data-nickname="${nickname}">${nickname}</a></td>
+                                <td>
+                                    <div class="scoreboard-player-cell">
+                                        <a class="scoreboard-player-link" data-nickname="${nickname}">${nickname}</a>
+                                        ${badgeHTML}
+                                    </div>
+                                </td>
                                 <td>${stat(player.kills, isTop.kills)}</td>
                                 <td>${stat(player.assists, isTop.assists)}</td>
                                 <td>${sanitizeHTML(player.deaths)}</td>
