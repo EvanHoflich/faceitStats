@@ -302,7 +302,7 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
 
 
 @app.get("/matches/{match_id}/scoreboard")
-# ... (The rest of the file is unchanged and correct)
+@limiter.limit("15/minute")
 def get_match_scoreboard(match_id: str, request: Request):
     try:
         stats_url = f"{BASE_URL}/matches/{match_id}/stats"
@@ -328,15 +328,31 @@ def get_match_scoreboard(match_id: str, request: Request):
             for player_data in sorted_players:
                 p_stats = player_data.get("player_stats", {})
                 player_id = player_data.get("player_id")
-                team_info["players"].append({"nickname": player_data.get("nickname"), "playerId": player_id,
-                                             "level": player_levels_map.get(player_id, 1),
-                                             "kills": int(p_stats.get("Kills", 0)),
-                                             "assists": int(p_stats.get("Assists", 0)),
-                                             "deaths": int(p_stats.get("Deaths", 0)),
-                                             "kdRatio": float(p_stats.get("K/D Ratio", 0)),
-                                             "krRatio": float(p_stats.get("K/R Ratio", 0)),
-                                             "hsPercentage": int(p_stats.get("Headshots %", 0)),
-                                             "mvps": int(p_stats.get("MVPs", 0)), "adr": p_stats.get("ADR")})
+                nickname = player_data.get("nickname")
+                
+                # Check for rank info from our local cache
+                rank_info = find_player_in_cache(nickname)
+
+                player_json = {
+                    "nickname": nickname, 
+                    "playerId": player_id,
+                    "level": player_levels_map.get(player_id, 1),
+                    "kills": int(p_stats.get("Kills", 0)),
+                    "assists": int(p_stats.get("Assists", 0)),
+                    "deaths": int(p_stats.get("Deaths", 0)),
+                    "kdRatio": float(p_stats.get("K/D Ratio", 0)),
+                    "krRatio": float(p_stats.get("K/R Ratio", 0)),
+                    "hsPercentage": int(p_stats.get("Headshots %", 0)),
+                    "mvps": int(p_stats.get("MVPs", 0)), 
+                    "adr": p_stats.get("ADR")
+                }
+                
+                # Add rank info to the player object if found
+                if rank_info:
+                    player_json["global_rank"] = rank_info.get("global_rank")
+                    player_json["region"] = rank_info.get("region")
+                
+                team_info["players"].append(player_json)
             response["teams"].append(team_info)
         return response
     except requests.exceptions.Timeout:
