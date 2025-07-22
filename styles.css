@@ -1025,6 +1025,12 @@ html.light-mode .stat-icon {
     text-align: left;
 }
 
+.scoreboard-player-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
 .scoreboard-table th:nth-child(1), .scoreboard-table td:nth-child(1) { width: 10%; } /* Lvl */
 .scoreboard-table th:nth-child(2), .scoreboard-table td:nth-child(2) { width: 35%; text-align: left; } /* Player */
 .scoreboard-table th:nth-child(3), .scoreboard-table td:nth-child(3) { width: 9%; } /* K */
@@ -1428,6 +1434,20 @@ html.light-mode .stat-icon {
 .leaderboard-icon-links {
     display: inline-flex;
     align-items: center;
+}
+
+.scoreboard-badge {
+    height: 22px;
+    padding-left: 8px;
+}
+
+.scoreboard-badge .rank-badge-text {
+    font-size: 11px;
+}
+
+.scoreboard-badge .rank-badge-icon {
+    width: 20px;
+    height: 20px;
 }
 
 footer {
@@ -1862,7 +1882,8 @@ html.light-mode .summary-stat-icon {
     #leaderboard-podium-container {
         display: none;
     }
-    .leaderboard-table .rank-badge-container {
+    .leaderboard-table .rank-badge-container,
+    .scoreboard-badge {
         display: none;
     }
 }
@@ -1937,7 +1958,7 @@ html.light-mode .summary-stat-icon {
     }
 
     .main-stats-wrapper {
-        flex-direction: column;
+        flex-direction: row;
         width: 100%;
         min-width: 0;
         padding: 0.75rem;
@@ -1960,6 +1981,15 @@ html.light-mode .summary-stat-icon {
         width: 100%;
         margin-left: 0;
     }
+
+    .name-elo-container {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+        padding-bottom: 0.5rem;
+    }
     
     .name-flag-group {
         font-size: clamp(0.95rem, 3vw, 1rem);
@@ -1971,22 +2001,18 @@ html.light-mode .summary-stat-icon {
 
     .elo-rank-group {
         gap: 0.5rem;
-        margin-left: 0.5rem;
+        margin-left: 0;
+        padding-left: 0;
     }
     
     .stats-container {
-        display: flex;
-        justify-content: space-around;
-        margin-top: 0.75rem;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        width: 100%;
+        margin-top: 0;
     }
     .stat-item {
-        padding: 0 0.5rem;
-    }
-    .stat-item:first-child {
-        padding-left: 0;
-    }
-    .stat-item:last-child {
-        padding-right: 0;
+        padding: 0;
     }
     .stat-title {
         font-size: clamp(0.7rem, 2.2vw, 0.75rem);
