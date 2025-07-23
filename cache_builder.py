@@ -116,6 +116,9 @@ def build_cache():
                 for future in tqdm(concurrent.futures.as_completed(future_to_player), total=len(regional_players_basic), desc=f"Fetching Avatars for {region}"):
                     regional_players_detailed.append(future.result())
 
+            # FIX: Re-sort the list by position, as concurrent execution disrupts the original order.
+            regional_players_detailed.sort(key=lambda p: p.get('position', float('inf')))
+
             for idx, player in enumerate(regional_players_detailed):
                 player['original_region_position'] = player.get('position', idx + 1)
                 player['region_code'] = region
