@@ -147,46 +147,73 @@ def _get_global_rank(player_id: str) -> Optional[int]:
 def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit: int = 10) -> List[Dict]:
     """
     Fetches match history from the unofficial stats API and calculates ELO change.
+    Fetches limit + 1 matches to ensure ELO change can be calculated for all 'limit' matches.
     """
     try:
-        history_url = f"{UNOFFICIAL_API_BASE_URL}/{player_id}/games/cs2?size={limit}&page={offset // limit if limit > 0 else 0}"
+        # We fetch one extra match to calculate the ELO for the last match in the current batch
+        fetch_limit = limit + 1
+        page = offset // limit if limit > 0 else 0
+        
+        history_url = f"{UNOFFICIAL_API_BASE_URL}/{player_id}/games/cs2?size={fetch_limit}&page={page}"
         history_resp = requests.get(history_url, timeout=API_TIMEOUT)
         history_resp.raise_for_status()
         raw_matches = history_resp.json()
-        if not raw_matches: return []
+        
+        if not raw_matches or len(raw_matches) == 0:
+            return []
 
-        with concurrent.futures.ThreadPoolExecutor(max_workers=limit) as executor:
+        # Pre-fetch match details concurrently
+        with concurrent.futures.ThreadPoolExecutor(max_workers=fetch_limit) as executor:
             future_to_match_id = {
-                executor.submit(_get_match_stats_details, m.get("matchId"), player_id): m.get("matchId") for m in
-                raw_matches}
+                executor.submit(_get_match_stats_details, m.get("matchId"), player_id): m.get("matchId") for m in raw_matches
+            }
             stats_map = {future_to_match_id[f]: f.result() for f in concurrent.futures.as_completed(future_to_match_id)}
 
         processed_matches = []
-        for i, match in enumerate(raw_matches):
+        # Iterate over the fetched matches to calculate ELO change and determine results
+        for i in range(len(raw_matches)):
+            # Stop once we have processed the number of matches the user actually requested
+            if len(processed_matches) >= limit:
+                break
+
+            match = raw_matches[i]
             stats_details = stats_map.get(match.get("matchId"))
-            if not stats_details: continue
+            if not stats_details:
+                continue
 
             elo_change = None
-            if i < len(raw_matches) - 1:
+            result = "Unknown"
+
+            # Calculate ELO change if there's a subsequent match in our fetched list
+            if i + 1 < len(raw_matches):
                 current_elo = match.get("elo")
                 previous_elo = raw_matches[i + 1].get("elo")
                 if current_elo is not None and previous_elo is not None:
-                    elo_change = int(current_elo) - int(previous_elo)
-            
-            # FIX: Correctly determine win/loss from unofficial API data
-            # i1 = player's team, i18 = winning team
-            is_win = match.get("i1") == match.get("i18")
+                    try:
+                        elo_change = int(current_elo) - int(previous_elo)
+                    except (ValueError, TypeError):
+                        pass  # Keep elo_change as None if conversion fails
+
+            # Determine result based on ELO change
+            if elo_change is not None:
+                if elo_change > 0:
+                    result = "Win"
+                elif elo_change < 0:
+                    result = "Loss"
+                else:
+                    result = "Draw"
 
             processed_matches.append({
                 "matchId": match.get("matchId"),
-                "result": "Win" if is_win else "Loss",
+                "result": result,
                 "date": match.get("date"),
                 "eloChange": elo_change,
                 "details": stats_details
             })
-        
+
         return processed_matches
     except (requests.RequestException, Exception):
+        # In case of any error, return an empty list to prevent frontend from breaking
         return []
 
 
@@ -201,7 +228,7 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
     try:
         basic_info = get_player_id(nickname)
         player_id = basic_info["player_id"]
-        
+
         if offset is not None:
             return _get_player_match_history_unofficial(player_id, offset, 5)
 
