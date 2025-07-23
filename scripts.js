@@ -608,16 +608,31 @@ document.addEventListener('DOMContentLoaded', () => {
             mapStatsHTML = mapData.map((map) => {
                 const eloData = mapEloChanges ? mapEloChanges[map.name] : null;
                 let eloDisplayHTML = '';
-                if (eloData) {
+                if (eloData && (eloData.gains > 0 || eloData.losses > 0)) {
                     const netElo = eloData.gains - eloData.losses;
                     const colorClass = netElo > 0 ? 'win-color' : (netElo < 0 ? 'loss-color' : '');
                     const sign = netElo > 0 ? '+' : '';
                     if (netElo !== 0) {
-                        eloDisplayHTML = ` <span class="${colorClass}" style="font-size: 0.8rem;">(${sign}${netElo})</span>`;
+                        eloDisplayHTML = ` <span class="${colorClass}">(${sign}${netElo})</span>`;
                     }
                 }
-
-                return `<div class="map-list-item"><div class="map-list-info"><img src="static/maps/icons/${sanitizeHTML(map.name.toLowerCase())}_icon.webp" alt="${sanitizeHTML(map.name)}" class="map-list-icon"><span class="map-list-name">${sanitizeHTML(map.name)}</span></div><div class="map-list-bar-container"><div class="map-list-bar-fill" style="width: ${maxMatches > 0 ? (map.matches / maxMatches) * 100 : 0}%;"></div></div><span class="map-list-matches">${sanitizeHTML(map.matches)}${eloDisplayHTML}</span></div>`;
+    
+                const totalMatches = parseInt(map.matches, 10);
+                const winRate = parseInt(map.win_rate, 10);
+                const mapWins = Math.round(totalMatches * (winRate / 100));
+                const mapLosses = totalMatches - mapWins;
+                const winLossDisplay = `W:${mapWins} L:${mapLosses}`;
+    
+                return `<div class="map-list-item">
+                            <div class="map-list-info">
+                                <img src="static/maps/icons/${sanitizeHTML(map.name.toLowerCase())}_icon.webp" alt="${sanitizeHTML(map.name)}" class="map-list-icon" onerror="this.src='static/maps/icons/unknown_icon.webp';">
+                                <span class="map-list-name">${sanitizeHTML(map.name)}</span>
+                            </div>
+                            <div class="map-list-bar-container">
+                                <div class="map-list-bar-fill" style="width: ${maxMatches > 0 ? (map.matches / maxMatches) * 100 : 0}%;"></div>
+                            </div>
+                            <span class="map-list-matches">${winLossDisplay}${eloDisplayHTML}</span>
+                        </div>`;
             }).join('');
         }
         container.innerHTML = `<div class="stats-row"><div class="stats-card stats-card-centered"><h3 class="stats-card-title">Performance</h3><div class="stat-group"><p class="stat-main recent-wl-string">${recentResultsHTML||'N/A'}</p></div><div class="stat-group"><p class="stat-main">${formatNumber(matches)}</p><p class="stat-sub">Matches</p></div><div class="stat-group"><p class="stat-main" style="font-size: 1.2rem;">W: ${wins}&nbsp;&nbsp;&nbsp;L: ${matches > 0 ? matches - wins : 0}</p><p class="stat-sub">Longest Streak: ${safeStat(statsData['Longest Win Streak'], 0)}</p></div></div><div class="stats-card clutch-card"><h3 class="stats-card-title">Clutch Success</h3><div class="chart-container-wrapper"><div class="chart-container"><p class="chart-heading">1v1</p><div class="chart-canvas-wrapper"><canvas id="clutchChart1v1"></canvas><div class="chart-percentage"></div></div><p class="chart-total-wins">${formatNumber(safeStat(statsData['Total 1v1 Wins'], 0))} Wins</p></div><div class="chart-container"><p class="chart-heading">1v2</p><div class="chart-canvas-wrapper"><canvas id="clutchChart1v2"></canvas><div class="chart-percentage"></div></div><p class="chart-total-wins">${formatNumber(safeStat(statsData['Total 1v2 Wins'], 0))} Wins</p></div></div></div></div><div class="stats-row"><div class="stats-card overall-stats-card"><h3 class="stats-card-title">Match Stats</h3><div class="summary-stats-container"><div class="stat-group-with-icon"><img src="static/trophy2.png" class="summary-stat-icon" alt="Recent W/L"><div class="stat-text-block"><p class="stat-main">${recentWins}W - ${recentLosses}L</p><p class="stat-sub">Last 10</p></div></div><div class="stat-group-with-icon"><img src="static/fire.png" class="summary-stat-icon" alt="Win Streak"><div class="stat-text-block"><p class="stat-main">${currentWinStreak}</p><p class="stat-sub">Win Streak</p></div></div></div></div><div class="stats-card map-stats-card"><h3 class="stats-card-title">Most Played Maps</h3><div class="map-stats-list">${mapStatsHTML}</div></div></div>`;
@@ -625,8 +640,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function formatRelativeDate(timestamp) {
+        // FIX: Unofficial API provides a millisecond timestamp
         const now = new Date();
-        const matchDate = new Date(timestamp); // Unofficial API provides a different timestamp format
+        const matchDate = new Date(timestamp);
         const diffDays = Math.floor((now - matchDate) / (1000 * 60 * 60 * 24));
         if (diffDays === 0) return 'Today';
         if (diffDays === 1) return 'Yesterday';
@@ -657,16 +673,14 @@ document.addEventListener('DOMContentLoaded', () => {
             matchRow.dataset.matchId = match.matchId;
             const mapImageName = sanitizeHTML(details.mapName.replace('de_', ''));
             
-            // --- MODIFIED CODE BLOCK FOR ELO DISPLAY ---
             let eloChangeHTML = '';
             if (match.eloChange !== null && match.eloChange !== undefined) {
                 const sign = match.eloChange > 0 ? '+' : '';
                 const colorClass = match.eloChange > 0 ? 'win-color' : 'loss-color';
-                eloChangeHTML = `<span class="elo-change ${colorClass}">(${sign}${match.eloChange})</span>`;
+                eloChangeHTML = `<div class="perf-item elo-change-item"><span class="perf-title">ELO</span><span class="perf-value ${colorClass}">${sign}${match.eloChange}</span></div>`;
             }
-            // --- END OF MODIFIED CODE BLOCK ---
-
-            matchRow.innerHTML = `<div class="match-content"><div class="match-header"><div class="match-result-group"><span class="match-result">${sanitizeHTML(match.result)}</span>${eloChangeHTML}</div><div class="match-meta"><a href="https://www.faceit.com/en/cs2/room/${match.matchId}" class="matchroom-link" target="_blank" rel="noopener noreferrer" title="View on FACEIT" onclick="event.stopPropagation()"><img src="static/faceit.svg" class="matchroom-icon" alt="Faceit Icon"> Matchroom</a><span class="match-date">${formatRelativeDate(match.date)}</span></div></div><div class="match-body"><div class="map-info"><img src="static/maps/${mapImageName}.png" alt="${sanitizeHTML(details.mapName)}" class="map-image" onerror="this.onerror=null;this.src='static/maps/unknown.png';"><span class="map-name-detail">${mapImageName}</span></div><div class="player-perf"><div class="perf-item"><span class="perf-title">K-A-D</span><span class="perf-value">${details.kills}-${details.assists}-${details.deaths}</span></div></div></div></div><div class="scoreboard-container"></div>`;
+            
+            matchRow.innerHTML = `<div class="match-content"><div class="match-header"><div class="match-result-group"><span class="match-result">${sanitizeHTML(match.result)}</span></div><div class="match-meta"><a href="https://www.faceit.com/en/cs2/room/${match.matchId}" class="matchroom-link" target="_blank" rel="noopener noreferrer" title="View on FACEIT" onclick="event.stopPropagation()"><img src="static/faceit.svg" class="matchroom-icon" alt="Faceit Icon"> Matchroom</a><span class="match-date">${formatRelativeDate(match.date)}</span></div></div><div class="match-body"><div class="map-info"><img src="static/maps/${mapImageName}.png" alt="${sanitizeHTML(details.mapName)}" class="map-image" onerror="this.onerror=null;this.src='static/maps/unknown.png';"><span class="map-name-detail">${mapImageName}</span></div><div class="player-perf"><div class="perf-item"><span class="perf-title">K-A-D</span><span class="perf-value">${details.kills}-${details.assists}-${details.deaths}</span></div>${eloChangeHTML}</div></div></div><div class="scoreboard-container"></div>`;
             listContainer.appendChild(matchRow);
             matchRow.addEventListener('click', handleMatchClick);
             preloadObserver.observe(matchRow);
