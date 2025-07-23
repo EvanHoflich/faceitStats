@@ -117,15 +117,6 @@ def _get_match_stats_details(match_id: str, player_id: str):
         return None
 
 
-def get_player_level(player_id: str) -> int:
-    try:
-        player_url = f"{BASE_URL}/players/{player_id}"
-        resp = requests.get(player_url, headers=HEADERS, timeout=API_TIMEOUT)
-        return resp.json().get("games", {}).get("cs2", {}).get("skill_level", 1) if resp.ok else 1
-    except Exception:
-        return 1
-
-
 @cached(player_stats_cache)
 def _get_player_stats_from_api(player_id: str):
     stats_url = f"{BASE_URL}/players/{player_id}/stats/cs2"
@@ -196,8 +187,8 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
                 "matchId": match.get("matchId"),
                 "result": result,
                 "date": match.get("date"),
-                "elo": match.get("elo"),
                 "eloChange": elo_change,
+                "elo": match.get("elo"),
                 "details": stats_details
             })
 
@@ -227,7 +218,7 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
         with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
             future_stats = executor.submit(_get_player_stats_from_api, player_id)
             future_rank_api = executor.submit(_get_global_rank, player_id)
-            future_history = executor.submit(_get_player_match_history_unofficial, player_id, 0, 50)
+            future_history = executor.submit(_get_player_match_history_unofficial, player_id, 0, 10)
 
             stats_data = future_stats.result()
             global_rank_from_api = future_rank_api.result()
@@ -310,10 +301,21 @@ def get_match_scoreboard(match_id: str, request: Request):
         stats_data = stats_resp.json().get("rounds", [{}])[0]
         response = {"teams": []}
         all_players_from_match = [p for team in stats_data.get("teams", []) for p in team.get("players", [])]
-        player_ids = [p.get("player_id") for p in all_players_from_match]
+        
         with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
-            levels = list(executor.map(get_player_level, player_ids))
-        player_levels_map = dict(zip(player_ids, levels))
+            future_to_player_id = {executor.submit(get_player_id, p.get("nickname")): p.get("player_id") for p in all_players_from_match}
+            player_details_map = {}
+            for future in concurrent.futures.as_completed(future_to_player_id):
+                player_id = future_to_player_id[future]
+                try:
+                    details = future.result()
+                    player_details_map[player_id] = {
+                        "level": details.get("cs2_level", 1),
+                        "country": details.get("country", "un")
+                    }
+                except Exception:
+                    player_details_map[player_id] = {"level": 1, "country": "un"}
+
         sorted_teams = sorted(stats_data.get("teams", []),
                               key=lambda t: int(t.get("team_stats", {}).get("Team Win", 0)), reverse=True)
         for team_data in sorted_teams:
@@ -329,17 +331,14 @@ def get_match_scoreboard(match_id: str, request: Request):
                 player_id = player_data.get("player_id")
                 nickname = player_data.get("nickname")
                 rank_info = find_player_in_cache(nickname)
+                player_details = player_details_map.get(player_id, {"level": 1, "country": "un"})
+                
                 player_json = {
                     "nickname": nickname,
                     "playerId": player_id,
-                    "level": player_levels_map.get(player_id, 1),
+                    "country": player_details["country"],
                     "kills": int(p_stats.get("Kills", 0)),
-                    "assists": int(p_stats.get("Assists", 0)),
                     "deaths": int(p_stats.get("Deaths", 0)),
-                    "kdRatio": float(p_stats.get("K/D Ratio", 0)),
-                    "krRatio": float(p_stats.get("K/R Ratio", 0)),
-                    "hsPercentage": int(p_stats.get("Headshots %", 0)),
-                    "mvps": int(p_stats.get("MVPs", 0)),
                     "adr": p_stats.get("ADR")
                 }
                 if rank_info:
