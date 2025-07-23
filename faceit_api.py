@@ -2,7 +2,6 @@ import os
 import json
 import requests
 import concurrent.futures
-from itertools import repeat
 from dotenv import load_dotenv
 from datetime import datetime, timezone
 from cachetools import TTLCache, cached
@@ -52,6 +51,10 @@ player_id_cache = TTLCache(maxsize=512, ttl=3600)
 
 
 def find_player_in_cache(nickname: str) -> Optional[Dict]:
+    """
+    Loads the leaderboard cache from file and searches for a player by nickname.
+    Returns a dictionary with rank and region if found, otherwise None.
+    """
     if not os.path.exists(CACHE_FILENAME):
         return None
     try:
@@ -68,11 +71,13 @@ def find_player_in_cache(nickname: str) -> Optional[Dict]:
                     }
     except Exception:
         return None
+
     return None
 
 
 @cached(player_id_cache)
 def get_player_id(nickname: str) -> Dict:
+    """Gets a player's ID and basic info from their nickname."""
     profile_url = f"{BASE_URL}/players?nickname={nickname}"
     profile_resp = requests.get(profile_url, headers=HEADERS, timeout=API_TIMEOUT)
     profile_resp.raise_for_status()
@@ -92,8 +97,8 @@ def get_player_id(nickname: str) -> Dict:
 
 
 @cached(match_cache)
-def _get_match_details_and_result(match_id: str, player_id: str) -> Optional[Dict]:
-    """Gets detailed stats (KDA) and reliable win/loss state from the official /stats endpoint."""
+def _get_match_stats_details(match_id: str, player_id: str):
+    """Gets ONLY the in-game stats for a player from a specific match."""
     try:
         stats_url = f"{BASE_URL}/matches/{match_id}/stats"
         stats_resp = requests.get(stats_url, headers=HEADERS, timeout=API_TIMEOUT)
@@ -103,73 +108,27 @@ def _get_match_details_and_result(match_id: str, player_id: str) -> Optional[Dic
         if not rounds: return None
 
         match_info = rounds[0]
+        map_name = match_info.get("round_stats", {}).get("Map", "Unknown Map")
         player_stats_obj = None
-        result = "Loss"
 
         for team in match_info.get("teams", []):
-            team_won = team.get("team_stats", {}).get("Team Win") == "1"
             for player in team.get("players", []):
                 if player.get("player_id") == player_id:
                     player_stats_obj = player.get("player_stats", {})
-                    if team_won:
-                        result = "Win"
                     break
-            if player_stats_obj:
-                break
+            if player_stats_obj: break
 
         if not player_stats_obj: return None
 
         return {
-            "result": result,
-            "details": {
-                "mapName": match_info.get("round_stats", {}).get("Map", "unknown").replace("de_", ""),
-                "kills": int(player_stats_obj.get("Kills", 0)),
-                "assists": int(player_stats_obj.get("Assists", 0)),
-                "deaths": int(player_stats_obj.get("Deaths", 0)),
-            }
+            "mapName": map_name,
+            "kills": int(player_stats_obj.get("Kills", 0)),
+            "assists": int(player_stats_obj.get("Assists", 0)),
+            "deaths": int(player_stats_obj.get("Deaths", 0)),
+            "first_kills": int(player_stats_obj.get("First Kills", 0))
         }
     except requests.RequestException:
         return None
-
-
-def _get_player_match_history(player_id: str, offset: int = 0, limit: int = 10) -> List[Dict]:
-    """Fetches match history by combining the official /history and /stats endpoints."""
-    try:
-        # 1. Get base match list from /history (source of truth for elo and date)
-        history_url = f"{BASE_URL}/players/{player_id}/history?game=cs2&offset={offset}&limit={limit}"
-        history_resp = requests.get(history_url, headers=HEADERS, timeout=API_TIMEOUT)
-        history_resp.raise_for_status()
-        raw_matches = history_resp.json().get("items", [])
-        if not raw_matches: return []
-
-        # 2. In parallel, get reliable result and KDA from /stats for each match
-        with concurrent.futures.ThreadPoolExecutor(max_workers=limit) as executor:
-            future_to_match = {
-                executor.submit(_get_match_details_and_result, m.get("match_id"), player_id): m for m in raw_matches
-            }
-            
-            processed_matches = []
-            for future in concurrent.futures.as_completed(future_to_match):
-                base_match_data = future_to_match[future]
-                detailed_stats_data = future.result()
-
-                if not detailed_stats_data:
-                    continue
-
-                # 3. Combine data from both sources
-                processed_matches.append({
-                    "matchId": base_match_data.get("match_id"),
-                    "eloChange": base_match_data.get("elo"),
-                    "date": base_match_data.get("finished_at"),
-                    "result": detailed_stats_data.get("result"),
-                    "details": detailed_stats_data.get("details")
-                })
-
-        # 4. Sort by date descending (newest first)
-        processed_matches.sort(key=lambda x: x.get("date", 0), reverse=True)
-        return processed_matches
-    except (requests.RequestException, Exception):
-        return []
 
 
 def get_player_level(player_id: str) -> int:
@@ -202,6 +161,75 @@ def _get_global_rank(player_id: str) -> Optional[int]:
         return None
     except requests.RequestException:
         return None
+
+
+def _get_player_match_history(player_id: str, offset: int = 0, limit: int = 10) -> List[Dict]:
+    """
+    Internal function to fetch and process match history using the correct hybrid approach.
+    ELO is parsed from the history endpoint, stats are fetched from the stats endpoint.
+    """
+    try:
+        history_url = f"{BASE_URL}/players/{player_id}/history?game=cs2&offset={offset}&limit={limit}"
+        history_resp = requests.get(history_url, headers=HEADERS, timeout=API_TIMEOUT)
+        history_resp.raise_for_status()
+        raw_matches = history_resp.json().get("items", [])
+        if not raw_matches: return []
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=limit) as executor:
+            future_to_match_id = {
+                executor.submit(_get_match_stats_details, m.get("match_id"), player_id): m.get("match_id") for m in
+                raw_matches}
+            stats_map = {future_to_match_id[f]: f.result() for f in concurrent.futures.as_completed(future_to_match_id)}
+
+        processed_matches = []
+        for match in raw_matches:
+            match_id = match.get("match_id")
+            stats_details = stats_map.get(match_id)
+
+            if not stats_details:
+                stats_details = {}
+
+            teams = match.get("teams", {})
+            player_faction_key = next(
+                (k for k, v in teams.items() if any(p.get("player_id") == player_id for p in v.get("players", []))),
+                None)
+            if not player_faction_key: continue
+
+            starting_elo = None
+            elo_change_val = match.get("elo")
+
+            player_faction_data = teams.get(player_faction_key, {})
+            player_in_faction = next(
+                (p for p in player_faction_data.get("players", []) if p.get("player_id") == player_id), None)
+
+            if player_in_faction and elo_change_val is not None:
+                elo_after_match = player_in_faction.get("faceit_elo")
+                if elo_after_match is not None:
+                    try:
+                        starting_elo = int(elo_after_match) - int(elo_change_val)
+                    except (ValueError, TypeError):
+                        pass
+
+            is_win = False
+            try:
+                # A win is determined by a positive ELO change.
+                is_win = elo_change_val is not None and int(elo_change_val) > 0
+            except (ValueError, TypeError):
+                is_win = False
+
+            processed_matches.append({
+                "matchId": match_id,
+                "result": "Win" if is_win else "Loss",
+                "date": match.get("finished_at"),
+                "eloChange": elo_change_val,
+                "startingElo": starting_elo,
+                "details": stats_details
+            })
+
+        processed_matches.sort(key=lambda x: x["date"], reverse=True)
+        return processed_matches
+    except (requests.RequestException, Exception):
+        return []
 
 
 @app.get("/")
