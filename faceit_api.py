@@ -189,6 +189,7 @@ def _get_player_match_history(player_id: str, offset: int = 0, limit: int = 10) 
             if not stats_details:
                 stats_details = {}
 
+            results = match.get("results", {})
             teams = match.get("teams", {})
             player_faction_key = next(
                 (k for k, v in teams.items() if any(p.get("player_id") == player_id for p in v.get("players", []))),
@@ -210,16 +211,9 @@ def _get_player_match_history(player_id: str, offset: int = 0, limit: int = 10) 
                     except (ValueError, TypeError):
                         pass
 
-            is_win = False
-            try:
-                # A win is determined by a positive ELO change.
-                is_win = elo_change_val is not None and int(elo_change_val) > 0
-            except (ValueError, TypeError):
-                is_win = False
-
             processed_matches.append({
                 "matchId": match_id,
-                "result": "Win" if is_win else "Loss",
+                "result": "Win" if results.get("winner") == player_faction_key else "Loss",
                 "date": match.get("finished_at"),
                 "eloChange": elo_change_val,
                 "startingElo": starting_elo,
