@@ -159,7 +159,8 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
         history_resp.raise_for_status()
         raw_matches = history_resp.json()
         
-        if not raw_matches or len(raw_matches) == 0:
+        if not raw_matches or len(raw_matches) < 2:
+            # If we have 0 or 1 match, we can't calculate any ELO changes.
             return []
 
         # Pre-fetch match details concurrently
@@ -170,16 +171,12 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
             stats_map = {future_to_match_id[f]: f.result() for f in concurrent.futures.as_completed(future_to_match_id)}
 
         processed_matches = []
-        # Iterate over the fetched matches to calculate ELO change and determine results
-        for i in range(len(raw_matches)):
-            # Stop once we have processed the number of matches the user actually requested
-            if len(processed_matches) >= limit:
-                break
-
+        # Iterate up to the original limit, ensuring we don't go out of bounds
+        for i in range(min(limit, len(raw_matches))):
             match = raw_matches[i]
             stats_details = stats_map.get(match.get("matchId"))
             if not stats_details:
-                continue
+                continue # Skip if we couldn't get match details
 
             elo_change = None
             result = "Unknown"
