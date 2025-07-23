@@ -352,10 +352,9 @@ document.addEventListener('DOMContentLoaded', () => {
             item.addEventListener('click', (e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                mainInput.value = e.currentTarget.dataset.nickname;
-                headerInput.value = e.currentTarget.dataset.nickname;
+                const nickname = e.currentTarget.dataset.nickname;
                 showView('player-search-view');
-                fetchStats();
+                fetchStats(nickname);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             });
         });
@@ -382,7 +381,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (isDesktop && podiumPlayers.length > 0) {
                 renderPodium(podiumPlayers);
             }
-            tableContainer.innerHTML = `<div class="leaderboard-container"><div class="leaderboard-table-wrapper"><table class="leaderboard-table"><thead><tr><th>#</th><th>Week Change</th><th>Player</th><th>Level</th><th>Elo</th><th>Wins</th></tr></thead><tbody></tbody></table></div></div>`;
+            // Removed 'Wins' from the table header
+            tableContainer.innerHTML = `<div class="leaderboard-container"><div class="leaderboard-table-wrapper"><table class="leaderboard-table"><thead><tr><th>#</th><th>Week Change</th><th>Player</th><th>Level</th><th>Elo</th></tr></thead><tbody></tbody></table></div></div>`;
         }
         
         let tbody = tableContainer.querySelector('tbody');
@@ -407,7 +407,7 @@ document.addEventListener('DOMContentLoaded', () => {
             
             let badgeHTML = '';
             const rank = player.position;
-            if (rank && rank <= 300) {
+            if (rank && rank <= 1000) {
                 const regionText = (player.region_code || currentLeaderboardState.region) === 'All' ? '' : ` (${(player.region_code || currentLeaderboardState.region).toUpperCase()})`;
                 let rankClass = 'rank-standard';
                 if (rank === 1) rankClass = 'rank-1';
@@ -425,6 +425,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const nickname = sanitizeHTML(player.nickname);
             const country = sanitizeHTML(player.country) || 'un';
+            // Removed the '<td>' for wins from the row innerHTML
             row.innerHTML = `
                 <td>${player.position}</td>
                 ${weeklyChangeHTML}
@@ -440,8 +441,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                 </td>
                 <td><img src="static/level${level}.svg" class="leaderboard-level-icon" alt="Level ${level}" onerror="this.onerror=null; this.src='static/level0.svg';"></td>
-                <td class="leaderboard-elo">${formatNumber(player.faceit_elo)}</td>
-                <td>${formatNumber(player.wins)}</td>`;
+                <td class="leaderboard-elo">${formatNumber(player.faceit_elo)}</td>`;
             tbody.appendChild(row);
         });
 
@@ -451,10 +451,9 @@ document.addEventListener('DOMContentLoaded', () => {
             link.addEventListener('click', (e) => { 
                 e.preventDefault(); 
                 e.stopPropagation(); 
-                mainInput.value = e.target.dataset.nickname; 
-                headerInput.value = e.target.dataset.nickname; 
+                const nickname = e.target.dataset.nickname;
                 showView('player-search-view'); 
-                fetchStats();
+                fetchStats(nickname);
                 window.scrollTo({ top: 0, behavior: 'smooth' }); 
             });
         });
@@ -698,7 +697,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const rank = player.global_rank;
                 const region = player.region;
 
-                if (rank && rank <= 300) {
+                if (rank && rank <= 1000) {
                     const regionText = region && region !== 'All' ? ` (${region.toUpperCase()})` : '';
                     let rankClass = 'rank-standard';
                     if (rank == 1) rankClass = 'rank-1';
@@ -757,10 +756,9 @@ document.addEventListener('DOMContentLoaded', () => {
             e.stopPropagation(); 
             const link = row.querySelector('.scoreboard-player-link'); 
             if (link?.dataset.nickname) { 
-                mainInput.value = link.dataset.nickname; 
-                headerInput.value = link.dataset.nickname;
+                const nickname = link.dataset.nickname;
+                fetchStats(nickname); 
                 window.scrollTo({ top: 0, behavior: 'smooth' }); 
-                fetchStats(); 
             } 
         }));
     }
@@ -841,10 +839,10 @@ document.addEventListener('DOMContentLoaded', () => {
         errorMessageEl.style.color = 'var(--text-color-muted)';
     }
 
-    async function fetchStats() {
+    async function fetchStats(nicknameFromClick = null) {
         const startTime = performance.now();
         
-        let nickname = (headerInput.value.trim() || mainInput.value.trim());
+        const nickname = nicknameFromClick || (headerInput.value.trim() || mainInput.value.trim());
         
         showErrorMessage('');
         
@@ -852,13 +850,13 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        mainInput.value = '';
-        headerInput.value = '';
-
-        const urlMatch = nickname.match(/^https?:\/\/(www\.)?faceit\.com\/[a-zA-Z-]+\/players\/([a-zA-Z0-9-_]+)/);
-        if (urlMatch && urlMatch[2]) {
-            nickname = urlMatch[2];
+        if (!nicknameFromClick) {
+            mainInput.value = '';
+            headerInput.value = '';
         }
+        
+        const urlMatch = nickname.match(/^https?:\/\/(www\.)?faceit\.com\/[a-zA-Z-]+\/players\/([a-zA-Z0-9-_]+)/);
+        const finalNickname = (urlMatch && urlMatch[2]) ? urlMatch[2] : nickname;
 
         setupResultsView();
         showView('player-search-view');
@@ -868,11 +866,11 @@ document.addEventListener('DOMContentLoaded', () => {
         playerSearchView.classList.add('hidden');
         featuredPlayersContainer.classList.add('hidden');
         try {
-            const response = await fetch(`${API_BASE_URL}/player/details/${encodeURIComponent(nickname)}`);
+            const response = await fetch(`${API_BASE_URL}/player/details/${encodeURIComponent(finalNickname)}`);
             if (!response.ok) {
                 if (response.status === 404) {
                     try {
-                        const suggestionsResponse = await fetch(`${API_BASE_URL}/suggest/players/${encodeURIComponent(nickname)}`);
+                        const suggestionsResponse = await fetch(`${API_BASE_URL}/suggest/players/${encodeURIComponent(finalNickname)}`);
                         if (suggestionsResponse.ok) {
                             const suggestions = await suggestionsResponse.json();
                             if (suggestions.length > 0) { displaySuggestions(suggestions); } else { showErrorMessage("Player not found."); }
@@ -905,7 +903,7 @@ document.addEventListener('DOMContentLoaded', () => {
             let rankBadgeHTML = '';
             let globalRankDisplayHTML = '';
 
-            if (rank && rank <= 300) {
+            if (rank && rank <= 1000) {
                 const regionText = region && region !== 'All' ? ` (${region.toUpperCase()})` : '';
                 let rankClass = 'rank-standard';
                 if (rank == 1) rankClass = 'rank-1';
@@ -997,8 +995,8 @@ document.addEventListener('DOMContentLoaded', () => {
     headerFetchBtn.addEventListener('click', () => fetchStats());
     mainInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); fetchStats(); } });
     headerInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); fetchStats(); } });
-    featuredPlayersContainer.addEventListener('click', (e) => { if (e.target.matches('a[data-nickname]')) { e.preventDefault(); mainInput.value = e.target.dataset.nickname; fetchStats(); } });
-    errorMessageEl.addEventListener('click', (e) => { const target = e.target.closest('.suggestion-link'); if (target) { e.preventDefault(); const nickname = target.dataset.nickname; headerInput.value = nickname; mainInput.value = nickname; fetchStats(); } });
+    featuredPlayersContainer.addEventListener('click', (e) => { if (e.target.matches('a[data-nickname]')) { e.preventDefault(); fetchStats(e.target.dataset.nickname); } });
+    errorMessageEl.addEventListener('click', (e) => { const target = e.target.closest('.suggestion-link'); if (target) { e.preventDefault(); const nickname = target.dataset.nickname; fetchStats(nickname); } });
     
     window.addEventListener('scroll', () => {
         mainHeader.classList.toggle('scrolled', window.scrollY > 10);
