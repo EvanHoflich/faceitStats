@@ -310,11 +310,11 @@ def get_match_scoreboard(match_id: str, request: Request):
                 try:
                     details = future.result()
                     player_details_map[player_id] = {
-                        "level": details.get("cs2_level", 1),
-                        "country": details.get("country", "un")
+                        "country": details.get("country", "un"),
+                        "avatar": details.get("avatar")
                     }
                 except Exception:
-                    player_details_map[player_id] = {"level": 1, "country": "un"}
+                    player_details_map[player_id] = {"country": "un", "avatar": None}
 
         sorted_teams = sorted(stats_data.get("teams", []),
                               key=lambda t: int(t.get("team_stats", {}).get("Team Win", 0)), reverse=True)
@@ -331,11 +331,12 @@ def get_match_scoreboard(match_id: str, request: Request):
                 player_id = player_data.get("player_id")
                 nickname = player_data.get("nickname")
                 rank_info = find_player_in_cache(nickname)
-                player_details = player_details_map.get(player_id, {"level": 1, "country": "un"})
+                player_details = player_details_map.get(player_id, {"country": "un", "avatar": None})
                 
                 player_json = {
                     "nickname": nickname,
                     "playerId": player_id,
+                    "avatar": player_details["avatar"],
                     "country": player_details["country"],
                     "kills": int(p_stats.get("Kills", 0)),
                     "deaths": int(p_stats.get("Deaths", 0)),
