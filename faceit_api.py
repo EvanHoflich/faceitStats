@@ -173,9 +173,8 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
                 if current_elo is not None and previous_elo is not None:
                     elo_change = int(current_elo) - int(previous_elo)
             
-            # FIX: Correctly determine win/loss from unofficial API data
-            # i1 = player's team, i18 = winning team
-            is_win = match.get("i1") == match.get("i18")
+            # FIX: The field 'i2' indicates a win ('1') or a loss ('0')
+            is_win = match.get("i2") == "1"
 
             processed_matches.append({
                 "matchId": match.get("matchId"),
