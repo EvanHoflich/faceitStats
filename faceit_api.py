@@ -36,7 +36,6 @@ if not API_KEY:
     raise ValueError("FACEIT_API_KEY not found in environment variables.")
 
 BASE_URL = "https://open.faceit.com/data/v4"
-UNOFFICIAL_API_BASE_URL = "https://api.faceit.com/stats/v1/stats/time/users"
 HEADERS = {"Authorization": f"Bearer {API_KEY}"}
 API_TIMEOUT = 10
 
@@ -52,23 +51,33 @@ player_id_cache = TTLCache(maxsize=512, ttl=3600)
 
 
 def find_player_in_cache(nickname: str) -> Optional[Dict]:
+    """
+    Loads the leaderboard cache from file and searches for a player by nickname.
+    Returns a dictionary with rank and region if found, otherwise None.
+    """
     if not os.path.exists(CACHE_FILENAME):
         return None
     try:
         with open(CACHE_FILENAME, 'r', encoding='utf-8') as f:
             cache_data = json.load(f)
+
         search_nickname = nickname.lower()
         for region, players in cache_data.items():
             for player in players:
                 if player.get('nickname', '').lower() == search_nickname:
-                    return {"global_rank": player.get("position"), "region": player.get("region_code")}
+                    return {
+                        "global_rank": player.get("position"),
+                        "region": player.get("region_code")
+                    }
     except Exception:
         return None
+
     return None
 
 
 @cached(player_id_cache)
 def get_player_id(nickname: str) -> Dict:
+    """Gets a player's ID and basic info from their nickname."""
     profile_url = f"{BASE_URL}/players?nickname={nickname}"
     profile_resp = requests.get(profile_url, headers=HEADERS, timeout=API_TIMEOUT)
     profile_resp.raise_for_status()
@@ -88,7 +97,8 @@ def get_player_id(nickname: str) -> Dict:
 
 
 @cached(match_cache)
-def _get_match_stats_details(match_id: str, player_id: str):
+def _get_match_details_with_result(match_id: str, player_id: str):
+    """Gets in-game stats and win status for a player from a specific match."""
     try:
         stats_url = f"{BASE_URL}/matches/{match_id}/stats"
         stats_resp = requests.get(stats_url, headers=HEADERS, timeout=API_TIMEOUT)
@@ -96,22 +106,32 @@ def _get_match_stats_details(match_id: str, player_id: str):
         stats_data = stats_resp.json()
         rounds = stats_data.get("rounds", [])
         if not rounds: return None
+
         match_info = rounds[0]
         map_name = match_info.get("round_stats", {}).get("Map", "Unknown Map")
         player_stats_obj = None
+        result = "Loss"
+
         for team in match_info.get("teams", []):
+            team_won = team.get("team_stats", {}).get("Team Win") == "1"
             for player in team.get("players", []):
                 if player.get("player_id") == player_id:
                     player_stats_obj = player.get("player_stats", {})
+                    if team_won:
+                        result = "Win"
                     break
-            if player_stats_obj: break
+            if player_stats_obj:
+                break
+
         if not player_stats_obj: return None
+
         return {
             "mapName": map_name,
             "kills": int(player_stats_obj.get("Kills", 0)),
             "assists": int(player_stats_obj.get("Assists", 0)),
             "deaths": int(player_stats_obj.get("Deaths", 0)),
-            "first_kills": int(player_stats_obj.get("First Kills", 0))
+            "first_kills": int(player_stats_obj.get("First Kills", 0)),
+            "result": result
         }
     except requests.RequestException:
         return None
@@ -121,7 +141,10 @@ def get_player_level(player_id: str) -> int:
     try:
         player_url = f"{BASE_URL}/players/{player_id}"
         resp = requests.get(player_url, headers=HEADERS, timeout=API_TIMEOUT)
-        return resp.json().get("games", {}).get("cs2", {}).get("skill_level", 1) if resp.ok else 1
+        if resp.ok:
+            player_data = resp.json()
+            return player_data.get("games", {}).get("cs2", {}).get("skill_level", 1)
+        return 1
     except Exception:
         return 1
 
@@ -139,51 +162,72 @@ def _get_global_rank(player_id: str) -> Optional[int]:
     try:
         rank_url = f"{BASE_URL}/rankings/games/cs2/players/{player_id}"
         rank_resp = requests.get(rank_url, headers=HEADERS, timeout=API_TIMEOUT)
-        return rank_resp.json().get("position") if rank_resp.ok else None
+        if rank_resp.ok:
+            return rank_resp.json().get("position")
+        return None
     except requests.RequestException:
         return None
 
 
-def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit: int = 10) -> List[Dict]:
+def _get_player_match_history(player_id: str, offset: int = 0, limit: int = 10) -> List[Dict]:
     """
-    Fetches match history from the unofficial stats API and calculates ELO change.
+    Internal function to fetch and process match history using the correct hybrid approach.
+    ELO is parsed from the history endpoint, stats are fetched from the stats endpoint.
     """
     try:
-        history_url = f"{UNOFFICIAL_API_BASE_URL}/{player_id}/games/cs2?size={limit}&page={offset // limit if limit > 0 else 0}"
-        history_resp = requests.get(history_url, timeout=API_TIMEOUT)
+        history_url = f"{BASE_URL}/players/{player_id}/history?game=cs2&offset={offset}&limit={limit}"
+        history_resp = requests.get(history_url, headers=HEADERS, timeout=API_TIMEOUT)
         history_resp.raise_for_status()
-        raw_matches = history_resp.json()
+        raw_matches = history_resp.json().get("items", [])
         if not raw_matches: return []
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=limit) as executor:
             future_to_match_id = {
-                executor.submit(_get_match_stats_details, m.get("matchId"), player_id): m.get("matchId") for m in
+                executor.submit(_get_match_details_with_result, m.get("match_id"), player_id): m.get("match_id") for m in
                 raw_matches}
             stats_map = {future_to_match_id[f]: f.result() for f in concurrent.futures.as_completed(future_to_match_id)}
 
         processed_matches = []
-        for i, match in enumerate(raw_matches):
-            stats_details = stats_map.get(match.get("matchId"))
-            if not stats_details: continue
+        for match in raw_matches:
+            match_id = match.get("match_id")
+            stats_details_with_result = stats_map.get(match_id)
 
-            elo_change = None
-            if i < len(raw_matches) - 1:
-                current_elo = match.get("elo")
-                previous_elo = raw_matches[i + 1].get("elo")
-                if current_elo is not None and previous_elo is not None:
-                    elo_change = int(current_elo) - int(previous_elo)
-            
-            # FIX: The field 'i2' indicates a win ('1') or a loss ('0')
-            is_win = match.get("i2") == "1"
+            if not stats_details_with_result:
+                continue
+
+            result = stats_details_with_result.pop("result", "Loss")
+
+            teams = match.get("teams", {})
+            player_faction_key = next(
+                (k for k, v in teams.items() if any(p.get("player_id") == player_id for p in v.get("players", []))),
+                None)
+            if not player_faction_key: continue
+
+            starting_elo = None
+            elo_change_val = match.get("elo")
+
+            player_faction_data = teams.get(player_faction_key, {})
+            player_in_faction = next(
+                (p for p in player_faction_data.get("players", []) if p.get("player_id") == player_id), None)
+
+            if player_in_faction and elo_change_val is not None:
+                elo_after_match = player_in_faction.get("faceit_elo")
+                if elo_after_match is not None:
+                    try:
+                        starting_elo = int(elo_after_match) - int(elo_change_val)
+                    except (ValueError, TypeError):
+                        pass
 
             processed_matches.append({
-                "matchId": match.get("matchId"),
-                "result": "Win" if is_win else "Loss",
-                "date": match.get("date"),
-                "eloChange": elo_change,
-                "details": stats_details
+                "matchId": match_id,
+                "result": result,
+                "date": match.get("finished_at"),
+                "eloChange": elo_change_val,
+                "startingElo": starting_elo,
+                "details": stats_details_with_result
             })
-        
+
+        processed_matches.sort(key=lambda x: x["date"], reverse=True)
         return processed_matches
     except (requests.RequestException, Exception):
         return []
@@ -200,37 +244,21 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
     try:
         basic_info = get_player_id(nickname)
         player_id = basic_info["player_id"]
-        
-        if offset is not None:
-            return _get_player_match_history_unofficial(player_id, offset, 5)
+        canonical_nickname = basic_info["nickname"]
 
-        rank_info_from_cache = find_player_in_cache(basic_info["nickname"])
+        if offset is not None:
+            return _get_player_match_history(player_id, offset, 5)
+
+        rank_info_from_cache = find_player_in_cache(canonical_nickname)
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
             future_stats = executor.submit(_get_player_stats_from_api, player_id)
             future_rank_api = executor.submit(_get_global_rank, player_id)
-            future_history = executor.submit(_get_player_match_history_unofficial, player_id, 0, 10)
+            future_history = executor.submit(_get_player_match_history, player_id, 0, 10)
 
             stats_data = future_stats.result()
             global_rank_from_api = future_rank_api.result()
             history_data = future_history.result()
-
-        map_elo_changes = {}
-        for match in history_data:
-            elo_change = match.get("eloChange")
-            map_name = match.get("details", {}).get("mapName")
-            if elo_change is not None and map_name:
-                clean_map_name = map_name.replace("de_", "")
-                if clean_map_name not in map_elo_changes:
-                    map_elo_changes[clean_map_name] = {"gains": 0, "losses": 0}
-                try:
-                    elo_value = int(elo_change)
-                    if elo_value > 0:
-                        map_elo_changes[clean_map_name]["gains"] += elo_value
-                    else:
-                        map_elo_changes[clean_map_name]["losses"] += abs(elo_value)
-                except (ValueError, TypeError):
-                    continue
 
         lifetime = stats_data.get("lifetime", {})
         full_stats = {
@@ -267,7 +295,6 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
             "stats": full_stats,
             "map_stats": map_stats[:5],
             "match_history": history_data,
-            "map_elo_changes": map_elo_changes,
         }
 
     except requests.exceptions.Timeout:
@@ -310,7 +337,10 @@ def get_match_scoreboard(match_id: str, request: Request):
                 p_stats = player_data.get("player_stats", {})
                 player_id = player_data.get("player_id")
                 nickname = player_data.get("nickname")
+
+                # Check for rank info from our local cache
                 rank_info = find_player_in_cache(nickname)
+
                 player_json = {
                     "nickname": nickname,
                     "playerId": player_id,
@@ -324,9 +354,12 @@ def get_match_scoreboard(match_id: str, request: Request):
                     "mvps": int(p_stats.get("MVPs", 0)),
                     "adr": p_stats.get("ADR")
                 }
+
+                # Add rank info to the player object if found
                 if rank_info:
                     player_json["global_rank"] = rank_info.get("global_rank")
                     player_json["region"] = rank_info.get("region")
+
                 team_info["players"].append(player_json)
             response["teams"].append(team_info)
         return response
