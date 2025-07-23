@@ -196,6 +196,7 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
                 "matchId": match.get("matchId"),
                 "result": result,
                 "date": match.get("date"),
+                "elo": match.get("elo"),
                 "eloChange": elo_change,
                 "details": stats_details
             })
@@ -226,7 +227,7 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
         with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
             future_stats = executor.submit(_get_player_stats_from_api, player_id)
             future_rank_api = executor.submit(_get_global_rank, player_id)
-            future_history = executor.submit(_get_player_match_history_unofficial, player_id, 0, 10)
+            future_history = executor.submit(_get_player_match_history_unofficial, player_id, 0, 50)
 
             stats_data = future_stats.result()
             global_rank_from_api = future_rank_api.result()
