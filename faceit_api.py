@@ -2,6 +2,7 @@ import os
 import json
 import requests
 import concurrent.futures
+from itertools import repeat
 from dotenv import load_dotenv
 from datetime import datetime, timezone
 from cachetools import TTLCache, cached
@@ -90,54 +91,82 @@ def get_player_id(nickname: str) -> Dict:
     }
 
 
-def _get_player_match_history(player_id: str, offset: int = 0, limit: int = 10) -> List[Dict]:
-    """Fetches match history from the unofficial stats API and calculates ELO change."""
+@cached(match_cache)
+def _get_match_details_and_result(match_id: str, player_id: str) -> Optional[Dict]:
+    """Gets detailed stats (KDA) and reliable win/loss state from the official /stats endpoint."""
     try:
-        # Convert offset/limit to page/size for the unofficial API
-        page = offset // limit
-        # Fetch one extra match to calculate ELO difference for the last item on the page
-        size = limit + 1
-
-        stats_url = f"https://api.faceit.com/stats/v1/stats/time/users/{player_id}/games/cs2?size={size}&page={page}"
+        stats_url = f"{BASE_URL}/matches/{match_id}/stats"
         stats_resp = requests.get(stats_url, headers=HEADERS, timeout=API_TIMEOUT)
         stats_resp.raise_for_status()
+        stats_data = stats_resp.json()
+        rounds = stats_data.get("rounds", [])
+        if not rounds: return None
 
-        raw_matches = stats_resp.json()
-        if not isinstance(raw_matches, list):
-            return []
+        match_info = rounds[0]
+        player_stats_obj = None
+        result = "Loss"
 
-        processed_matches = []
-        for i, match in enumerate(raw_matches):
-            # Stop after processing the number of matches requested by the 'limit'
-            if i >= limit:
+        for team in match_info.get("teams", []):
+            team_won = team.get("team_stats", {}).get("Team Win") == "1"
+            for player in team.get("players", []):
+                if player.get("player_id") == player_id:
+                    player_stats_obj = player.get("player_stats", {})
+                    if team_won:
+                        result = "Win"
+                    break
+            if player_stats_obj:
                 break
 
-            elo_change = None
-            # Calculate ELO change by comparing with the next match in the list
-            if (i + 1) < len(raw_matches):
-                current_elo_str = match.get("elo")
-                next_match_elo_str = raw_matches[i + 1].get("elo")
+        if not player_stats_obj: return None
 
-                if current_elo_str is not None and next_match_elo_str is not None:
-                    try:
-                        elo_change = int(current_elo_str) - int(next_match_elo_str)
-                    except (ValueError, TypeError):
-                        pass  # ELO is not a valid number, leave change as None
+        return {
+            "result": result,
+            "details": {
+                "mapName": match_info.get("round_stats", {}).get("Map", "unknown").replace("de_", ""),
+                "kills": int(player_stats_obj.get("Kills", 0)),
+                "assists": int(player_stats_obj.get("Assists", 0)),
+                "deaths": int(player_stats_obj.get("Deaths", 0)),
+            }
+        }
+    except requests.RequestException:
+        return None
 
-            # Map unofficial API keys to the structure the frontend expects
-            date_ms = match.get("c2")
-            processed_matches.append({
-                "matchId": match.get("matchId"),
-                "result": "Win" if match.get("i1") == "1" else "Loss",
-                "date": int(date_ms) // 1000 if date_ms is not None else None,
-                "eloChange": elo_change,
-                "details": {
-                    "mapName": match.get("i2", "unknown").replace("de_", ""),
-                    "kills": int(match.get("i6", 0)),
-                    "assists": int(match.get("i7", 0)),
-                    "deaths": int(match.get("i8", 0)),
-                }
-            })
+
+def _get_player_match_history(player_id: str, offset: int = 0, limit: int = 10) -> List[Dict]:
+    """Fetches match history by combining the official /history and /stats endpoints."""
+    try:
+        # 1. Get base match list from /history (source of truth for elo and date)
+        history_url = f"{BASE_URL}/players/{player_id}/history?game=cs2&offset={offset}&limit={limit}"
+        history_resp = requests.get(history_url, headers=HEADERS, timeout=API_TIMEOUT)
+        history_resp.raise_for_status()
+        raw_matches = history_resp.json().get("items", [])
+        if not raw_matches: return []
+
+        # 2. In parallel, get reliable result and KDA from /stats for each match
+        with concurrent.futures.ThreadPoolExecutor(max_workers=limit) as executor:
+            future_to_match = {
+                executor.submit(_get_match_details_and_result, m.get("match_id"), player_id): m for m in raw_matches
+            }
+            
+            processed_matches = []
+            for future in concurrent.futures.as_completed(future_to_match):
+                base_match_data = future_to_match[future]
+                detailed_stats_data = future.result()
+
+                if not detailed_stats_data:
+                    continue
+
+                # 3. Combine data from both sources
+                processed_matches.append({
+                    "matchId": base_match_data.get("match_id"),
+                    "eloChange": base_match_data.get("elo"),
+                    "date": base_match_data.get("finished_at"),
+                    "result": detailed_stats_data.get("result"),
+                    "details": detailed_stats_data.get("details")
+                })
+
+        # 4. Sort by date descending (newest first)
+        processed_matches.sort(key=lambda x: x.get("date", 0), reverse=True)
         return processed_matches
     except (requests.RequestException, Exception):
         return []
