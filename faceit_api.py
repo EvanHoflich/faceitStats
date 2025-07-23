@@ -149,14 +149,12 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
     Fetches match history from the unofficial stats API and calculates ELO change.
     """
     try:
-        # Use the new unofficial endpoint
         history_url = f"{UNOFFICIAL_API_BASE_URL}/{player_id}/games/cs2?size={limit}&page={offset // limit if limit > 0 else 0}"
-        history_resp = requests.get(history_url, timeout=API_TIMEOUT) # No auth header needed
+        history_resp = requests.get(history_url, timeout=API_TIMEOUT)
         history_resp.raise_for_status()
         raw_matches = history_resp.json()
         if not raw_matches: return []
 
-        # Concurrently fetch official match details for KDA, map, etc.
         with concurrent.futures.ThreadPoolExecutor(max_workers=limit) as executor:
             future_to_match_id = {
                 executor.submit(_get_match_stats_details, m.get("matchId"), player_id): m.get("matchId") for m in
@@ -168,17 +166,20 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
             stats_details = stats_map.get(match.get("matchId"))
             if not stats_details: continue
 
-            # Calculate ELO change by subtracting the next match's ELO from the current one
             elo_change = None
             if i < len(raw_matches) - 1:
                 current_elo = match.get("elo")
                 previous_elo = raw_matches[i + 1].get("elo")
                 if current_elo is not None and previous_elo is not None:
                     elo_change = int(current_elo) - int(previous_elo)
+            
+            # FIX: Correctly determine win/loss from unofficial API data
+            # i1 = player's team, i18 = winning team
+            is_win = match.get("i1") == match.get("i18")
 
             processed_matches.append({
                 "matchId": match.get("matchId"),
-                "result": "Win" if match.get("i2") == "1" else "Loss",
+                "result": "Win" if is_win else "Loss",
                 "date": match.get("date"),
                 "eloChange": elo_change,
                 "details": stats_details
@@ -209,7 +210,6 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
         with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
             future_stats = executor.submit(_get_player_stats_from_api, player_id)
             future_rank_api = executor.submit(_get_global_rank, player_id)
-            # Use the new unofficial history function
             future_history = executor.submit(_get_player_match_history_unofficial, player_id, 0, 10)
 
             stats_data = future_stats.result()
