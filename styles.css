@@ -826,12 +826,10 @@ html.light-mode .stat-icon {
     font-size: 0.75rem;
     font-weight: 600;
 }
-.match-row.win .match-result,
-.match-row.win .elo-change {
+.match-row.win .match-result {
     color: var(--win-color);
 }
-.match-row.loss .match-result,
-.match-row.loss .elo-change {
+.match-row.loss .match-result {
     color: var(--loss-color);
 }
 .match-meta {
@@ -1737,8 +1735,9 @@ footer a {
 .map-list-matches {
     font-size: 1rem;
     font-weight: 600;
-    min-width: 30px;
+    min-width: 90px;
     text-align: right;
+    white-space: nowrap;
 }
 
 .timeline-container {
@@ -2304,7 +2303,7 @@ html.light-mode .summary-stat-icon {
 }
 
 .map-list-matches {
-    font-size: 1rem;
+    font-size: 0.9rem;
 }
 
 /* --- Compact Layout Adjustments --- */
@@ -2349,4 +2348,17 @@ html.light-mode .summary-stat-icon {
 #timestamp-mobile {
     margin-top: 0.75rem;
     margin-bottom: 1.25rem;
+}
+
+.elo-change-item .perf-value {
+    font-size: 0.85rem;
+    font-weight: 700; /* Make it bold to stand out */
+}
+
+.elo-change-item .perf-value.win-color {
+    color: var(--win-color);
+}
+
+.elo-change-item .perf-value.loss-color {
+    color: var(--loss-color);
 }
