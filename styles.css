@@ -984,7 +984,7 @@ html.light-mode .stat-icon {
 .scoreboard-table {
     width: 100%;
     border-collapse: separate;
-    border-spacing: 0;
+    border-spacing: 0 4px;
     font-size: 0.8rem;
     table-layout: fixed;
 }
@@ -994,8 +994,8 @@ html.light-mode .stat-icon {
     color: var(--text-color-muted);
     font-weight: 600;
     text-transform: uppercase;
-    font-size: 0.65rem;
-    border-bottom: 1px solid var(--border-color-strong);
+    font-size: 0.75rem;
+    border-bottom: 2px solid var(--border-color-strong);
     text-align: center;
     white-space: nowrap;
 }
@@ -1003,6 +1003,7 @@ html.light-mode .stat-icon {
 .scoreboard-table tbody tr {
     transition: background-color 0.2s ease;
     cursor: pointer;
+    background-color: var(--card-background-alt);
 }
 
 .scoreboard-table tbody tr:hover {
@@ -1010,37 +1011,50 @@ html.light-mode .stat-icon {
 }
 
 .scoreboard-table tbody td {
-    padding: 0.25rem 0.4rem;
-    border-bottom: 1px solid var(--border-color-alt);
+    padding: 0.5rem 0.4rem;
+    border-bottom: none;
     font-weight: 600;
     vertical-align: middle;
     text-align: center;
     color: var(--text-color);
 }
 
-.scoreboard-table thead th:first-child,
-.scoreboard-table tbody td:first-child {
+.scoreboard-table th:first-child,
+.scoreboard-table td:first-child {
     text-align: left;
+    width: 60%;
+}
+
+.scoreboard-table th:nth-child(2),
+.scoreboard-table td:nth-child(2),
+.scoreboard-table th:nth-child(3),
+.scoreboard-table td:nth-child(3),
+.scoreboard-table th:nth-child(4),
+.scoreboard-table td:nth-child(4) {
+    width: 13.33%;
+}
+
+.plus-minus-positive {
+    color: var(--win-color);
+    font-weight: 700;
+}
+
+.plus-minus-negative {
+    color: var(--loss-color);
+    font-weight: 700;
 }
 
 .scoreboard-player-cell {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.75rem;
 }
 
-.scoreboard-table th:nth-child(1), .scoreboard-table td:nth-child(1) { width: 10%; } /* Lvl */
-.scoreboard-table th:nth-child(2), .scoreboard-table td:nth-child(2) { width: 35%; text-align: left; } /* Player */
-.scoreboard-table th:nth-child(3), .scoreboard-table td:nth-child(3) { width: 9%; } /* K */
-.scoreboard-table th:nth-child(4), .scoreboard-table td:nth-child(4) { width: 9%; } /* A */
-.scoreboard-table th:nth-child(5), .scoreboard-table td:nth-child(5) { width: 9%; } /* D */
-.scoreboard-table th:nth-child(6), .scoreboard-table td:nth-child(6) { width: 9%; } /* K/D */
-.scoreboard-table th:nth-child(7), .scoreboard-table td:nth-child(7) { width: 9%; } /* HS% */
-.scoreboard-table th:nth-child(8), .scoreboard-table td:nth-child(8) { width: 10%; } /* MVPs */
-
-
-.scoreboard-table tbody tr:last-child td {
-    border-bottom: none;
+.scoreboard-player-cell .flag-img {
+    width: 22px;
+    height: 15px;
+    border-radius: 2px;
+    flex-shrink: 0;
 }
 
 .scoreboard-player-link {
@@ -1055,14 +1069,6 @@ html.light-mode .stat-icon {
     display: block;
 }
 
-.scoreboard-table .level-icon-sm {
-    width: 22px;
-    height: 22px;
-    flex-shrink: 0;
-    display: block;
-    margin: 0 auto;
-}
-
 .top-stat {
     display: inline-block;
     padding-bottom: 1px;
@@ -1071,7 +1077,7 @@ html.light-mode .stat-icon {
     color: var(--text-color);
 }
 
-.scoreboard-table tbody tr.is-main-player td {
+.scoreboard-table tbody tr.is-main-player {
     background-color: var(--card-background-hover);
 }
 
@@ -2052,19 +2058,10 @@ html.light-mode .summary-stat-icon {
         font-size: 0.75rem;
     }
     
-    .scoreboard-table th:nth-child(1), .scoreboard-table td:nth-child(1) { width: 10%; }
-    .scoreboard-table th:nth-child(2), .scoreboard-table td:nth-child(2) { width: 48%; }
-    .scoreboard-table th:nth-child(3), .scoreboard-table td:nth-child(3) { width: 10%; }
-    .scoreboard-table th:nth-child(4), .scoreboard-table td:nth-child(4) { width: 10%; }
-    .scoreboard-table th:nth-child(5), .scoreboard-table td:nth-child(5) { width: 10%; }
-    .scoreboard-table th:nth-child(6), .scoreboard-table td:nth-child(6) { width: 12%; }
-
-    .scoreboard-table th:nth-child(7),
-    .scoreboard-table td:nth-child(7),
-    .scoreboard-table th:nth-child(8),
-    .scoreboard-table td:nth-child(8) {
-        display: none;
-    }
+    .scoreboard-table th:nth-child(1), .scoreboard-table td:nth-child(1) { width: 55%; }
+    .scoreboard-table th:nth-child(2), .scoreboard-table td:nth-child(2) { width: 15%; }
+    .scoreboard-table th:nth-child(3), .scoreboard-table td:nth-child(3) { width: 15%; }
+    .scoreboard-table th:nth-child(4), .scoreboard-table td:nth-child(4) { width: 15%; }
 
     .level-marker .level-elo-range {
         display: none;
@@ -2351,8 +2348,8 @@ html.light-mode .summary-stat-icon {
 }
 
 .elo-change-item .perf-value {
-    font-size: 0.85rem;
-    font-weight: 700; /* Make it bold to stand out */
+    font-size: 1.1rem;
+    font-weight: 700;
 }
 
 .elo-change-item .perf-value.win-color {
@@ -2361,4 +2358,59 @@ html.light-mode .summary-stat-icon {
 
 .elo-change-item .perf-value.loss-color {
     color: var(--loss-color);
+}
+
+.elo-chart-section {
+    width: 100%;
+    max-width: 800px;
+    padding: 1rem 1.5rem 1.5rem;
+    background: var(--card-background);
+    border-radius: 12px;
+    text-align: left;
+    margin-top: 0.25rem;
+    opacity: 0;
+    animation: fadeIn 0.8s ease-out 0.4s forwards;
+}
+
+.elo-chart-title {
+    text-align: center;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: var(--text-color);
+}
+
+.elo-chart-container {
+    position: relative;
+    height: 250px;
+}
+
+.elo-chart-controls {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    margin-top: -0.25rem;
+}
+
+.chart-period-btn {
+    padding: 0.3rem 1rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-color-muted);
+    background-color: var(--card-background-alt);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: color 0.3s, background-color 0.3s;
+}
+
+.chart-period-btn:not(.active):hover {
+    background-color: var(--card-background-hover);
+    color: var(--text-color);
+}
+
+.chart-period-btn.active {
+    color: #ffffff;
+    background-color: var(--primary-gradient-end);
 }
