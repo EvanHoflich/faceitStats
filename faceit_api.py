@@ -149,7 +149,9 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
     Fetches match history from the unofficial stats API and calculates ELO change.
     """
     try:
-        history_url = f"{UNOFFICIAL_API_BASE_URL}/{player_id}/games/cs2?size={limit}&page={offset // limit if limit > 0 else 0}"
+        # Fetch one extra match to correctly calculate ELO for the last match in the limit
+        fetch_limit = limit + 1
+        history_url = f"{UNOFFICIAL_API_BASE_URL}/{player_id}/games/cs2?size={fetch_limit}&page={offset // limit if limit > 0 else 0}"
         history_resp = requests.get(history_url, timeout=API_TIMEOUT)
         history_resp.raise_for_status()
         raw_matches = history_resp.json()
@@ -162,24 +164,37 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
             stats_map = {future_to_match_id[f]: f.result() for f in concurrent.futures.as_completed(future_to_match_id)}
 
         processed_matches = []
-        for i, match in enumerate(raw_matches):
+        # Iterate up to the original limit, not the fetch_limit
+        for i in range(min(limit, len(raw_matches))):
+            match = raw_matches[i]
             stats_details = stats_map.get(match.get("matchId"))
             if not stats_details: continue
 
             elo_change = None
-            if i < len(raw_matches) - 1:
+            result = "Unknown"
+
+            # Calculate ELO change by comparing with the next match in the list (chronologically previous)
+            if i + 1 < len(raw_matches):
                 current_elo = match.get("elo")
                 previous_elo = raw_matches[i + 1].get("elo")
                 if current_elo is not None and previous_elo is not None:
-                    elo_change = int(current_elo) - int(previous_elo)
+                    try:
+                        elo_change = int(current_elo) - int(previous_elo)
+                    except (ValueError, TypeError):
+                        pass # Keep elo_change as None
 
-            # FIX: Correctly determine win/loss from unofficial API data
-            # i1 = player's team, i18 = winning team
-            is_win = match.get("i1") == match.get("i18")
+            # Determine Win/Loss/Draw based on ELO change
+            if isinstance(elo_change, int):
+                if elo_change > 0:
+                    result = "Win"
+                elif elo_change < 0:
+                    result = "Loss"
+                else:
+                    result = "Draw" # Should be rare, but handle it
 
             processed_matches.append({
                 "matchId": match.get("matchId"),
-                "result": "Win" if is_win else "Loss",
+                "result": result,
                 "date": match.get("date"),
                 "eloChange": elo_change,
                 "details": stats_details
@@ -203,6 +218,7 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
         player_id = basic_info["player_id"]
 
         if offset is not None:
+            # When loading more matches, we need an extra one to calculate ELO change
             return _get_player_match_history_unofficial(player_id, offset, 5)
 
         rank_info_from_cache = find_player_in_cache(basic_info["nickname"])
