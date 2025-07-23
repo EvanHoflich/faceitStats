@@ -104,9 +104,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function formatTimeAgo(isoString) {
         if (!isoString) return '';
-        const now = new Date();
-        const past = new Date(isoString);
-        const seconds = Math.floor((now - past) / 1000);
+        // Get the current time in UTC milliseconds
+        const now_utc = Date.now(); 
+        // Get the server-provided time in UTC milliseconds
+        const past_utc = new Date(isoString).getTime();
+        // Calculate the difference in a timezone-correct way
+        const seconds = Math.floor((now_utc - past_utc) / 1000);
         
         const minutes = Math.floor(seconds / 60);
         if (minutes < 1) return "Last refresh just now";
@@ -611,15 +614,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         container.innerHTML = `<div class="stats-row"><div class="stats-card stats-card-centered"><h3 class="stats-card-title">Performance</h3><div class="stat-group"><p class="stat-main recent-wl-string">${recentResultsHTML||'N/A'}</p></div><div class="stat-group"><p class="stat-main">${formatNumber(matches)}</p><p class="stat-sub">Matches</p></div><div class="stat-group"><p class="stat-main" style="font-size: 1.2rem;">W: ${wins}&nbsp;&nbsp;&nbsp;L: ${matches > 0 ? matches - wins : 0}</p><p class="stat-sub">Longest Streak: ${safeStat(statsData['Longest Win Streak'], 0)}</p></div></div><div class="stats-card clutch-card"><h3 class="stats-card-title">Clutch Success</h3><div class="chart-container-wrapper"><div class="chart-container"><p class="chart-heading">1v1</p><div class="chart-canvas-wrapper"><canvas id="clutchChart1v1"></canvas><div class="chart-percentage"></div></div><p class="chart-total-wins">${formatNumber(safeStat(statsData['Total 1v1 Wins'], 0))} Wins</p></div><div class="chart-container"><p class="chart-heading">1v2</p><div class="chart-canvas-wrapper"><canvas id="clutchChart1v2"></canvas><div class="chart-percentage"></div></div><p class="chart-total-wins">${formatNumber(safeStat(statsData['Total 1v2 Wins'], 0))} Wins</p></div></div></div></div><div class="stats-row"><div class="stats-card overall-stats-card"><h3 class="stats-card-title">Match Stats</h3><div class="summary-stats-container"><div class="stat-group-with-icon"><img src="static/trophy2.png" class="summary-stat-icon" alt="Recent W/L"><div class="stat-text-block"><p class="stat-main">${recentWins}W - ${recentLosses}L</p><p class="stat-sub">Last 10</p></div></div><div class="stat-group-with-icon"><img src="static/fire.png" class="summary-stat-icon" alt="Win Streak"><div class="stat-text-block"><p class="stat-main">${currentWinStreak}</p><p class="stat-sub">Win Streak</p></div></div></div></div><div class="stats-card map-stats-card"><h3 class="stats-card-title">Most Played Maps</h3><div class="map-stats-list">${mapStatsHTML}</div></div></div>`;
         return container;
-    }
-
-    function formatRelativeDate(timestamp) {
-        const now = new Date();
-        const matchDate = new Date(timestamp * 1000);
-        const diffDays = Math.floor((now - matchDate) / (1000 * 60 * 60 * 24));
-        if (diffDays === 0) return 'Today';
-        if (diffDays === 1) return 'Yesterday';
-        return `${diffDays} days ago`;
     }
 
     const preloadObserver = new IntersectionObserver((entries, observer) => {
