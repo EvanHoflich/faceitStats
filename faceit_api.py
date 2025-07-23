@@ -171,8 +171,9 @@ def _get_global_rank(player_id: str) -> Optional[int]:
 
 def _get_player_match_history(player_id: str, offset: int = 0, limit: int = 10) -> List[Dict]:
     """
-    Internal function to fetch and process match history using the correct hybrid approach.
-    ELO is parsed from the history endpoint, stats are fetched from the stats endpoint.
+    Internal function to fetch and process match history.
+    - Result is from the reliable match stats endpoint.
+    - ELO change is from the history endpoint.
     """
     try:
         history_url = f"{BASE_URL}/players/{player_id}/history?game=cs2&offset={offset}&limit={limit}"
@@ -181,52 +182,36 @@ def _get_player_match_history(player_id: str, offset: int = 0, limit: int = 10) 
         raw_matches = history_resp.json().get("items", [])
         if not raw_matches: return []
 
-        with concurrent.futures.ThreadPoolExecutor(max_workers=limit) as executor:
-            future_to_match_id = {
-                executor.submit(_get_match_details_with_result, m.get("match_id"), player_id): m.get("match_id") for m in
-                raw_matches}
-            stats_map = {future_to_match_id[f]: f.result() for f in concurrent.futures.as_completed(future_to_match_id)}
-
         processed_matches = []
-        for match in raw_matches:
-            match_id = match.get("match_id")
-            stats_details_with_result = stats_map.get(match_id)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=limit) as executor:
+            # Map each future to the original match item it corresponds to
+            future_to_match = {
+                executor.submit(_get_match_details_with_result, m.get("match_id"), player_id): m for m in raw_matches
+            }
 
-            if not stats_details_with_result:
-                continue
+            for future in concurrent.futures.as_completed(future_to_match):
+                original_match_item = future_to_match[future]
+                stats_details_with_result = future.result()
 
-            result = stats_details_with_result.pop("result", "Loss")
+                if not stats_details_with_result:
+                    continue
 
-            teams = match.get("teams", {})
-            player_faction_key = next(
-                (k for k, v in teams.items() if any(p.get("player_id") == player_id for p in v.get("players", []))),
-                None)
-            if not player_faction_key: continue
+                # Pop the reliable result from the stats details
+                result = stats_details_with_result.pop("result", "Loss")
 
-            starting_elo = None
-            elo_change_val = match.get("elo")
+                # Get the ELO change from the original history item
+                elo_change_val = original_match_item.get("elo")
 
-            player_faction_data = teams.get(player_faction_key, {})
-            player_in_faction = next(
-                (p for p in player_faction_data.get("players", []) if p.get("player_id") == player_id), None)
+                processed_matches.append({
+                    "matchId": original_match_item.get("match_id"),
+                    "result": result,
+                    "date": original_match_item.get("finished_at"),
+                    "eloChange": elo_change_val,
+                    "startingElo": None,  # This can be calculated if needed later
+                    "details": stats_details_with_result
+                })
 
-            if player_in_faction and elo_change_val is not None:
-                elo_after_match = player_in_faction.get("faceit_elo")
-                if elo_after_match is not None:
-                    try:
-                        starting_elo = int(elo_after_match) - int(elo_change_val)
-                    except (ValueError, TypeError):
-                        pass
-
-            processed_matches.append({
-                "matchId": match_id,
-                "result": result,
-                "date": match.get("finished_at"),
-                "eloChange": elo_change_val,
-                "startingElo": starting_elo,
-                "details": stats_details_with_result
-            })
-
+        # Sort by date after all matches are processed
         processed_matches.sort(key=lambda x: x["date"], reverse=True)
         return processed_matches
     except (requests.RequestException, Exception):
