@@ -35,6 +35,7 @@ LEADERBOARD_LIMIT = 1000
 
 
 def _fetch_regional_leaderboard(region: str):
+    """Fetches the basic player list from a region's leaderboard."""
     all_players = []
     pages_to_fetch = LEADERBOARD_LIMIT // 100
     for i in range(pages_to_fetch):
@@ -52,6 +53,25 @@ def _fetch_regional_leaderboard(region: str):
             tqdm.write(f"Could not fetch page {i + 1} for {region}: {e}")
             break
     return all_players
+
+
+def _fetch_player_details(player_data):
+    """Fetches full player details (like avatar) for a given player ID and merges it."""
+    player_id = player_data.get("player_id")
+    if not player_id:
+        player_data['avatar'] = ''
+        return player_data
+
+    try:
+        url = f"{BASE_URL}/players/{player_id}"
+        resp = requests.get(url, headers=HEADERS, timeout=10)
+        resp.raise_for_status()
+        details = resp.json()
+        player_data['avatar'] = details.get('avatar', '')
+    except requests.RequestException:
+        player_data['avatar'] = ''
+    
+    return player_data
 
 
 def upload_to_github(json_data, repo_owner, repo_name, file_path, branch, token):
@@ -84,15 +104,26 @@ def build_cache():
     final_leaderboards = {}
     regional_master_list = []
 
-    with tqdm(total=len(REGIONS_TO_FETCH), desc="Fetching Regions") as pbar:
+    with tqdm(total=len(REGIONS_TO_FETCH), desc="Processing Regions") as pbar:
         for region in REGIONS_TO_FETCH:
-            regional_players = _fetch_regional_leaderboard(region)
-            for idx, player in enumerate(regional_players):
-                player['original_region_position'] = player.get('position', idx + (pbar.n * 100) + 1)
+            pbar.set_description(f"Fetching {region} leaderboard")
+            regional_players_basic = _fetch_regional_leaderboard(region)
+            
+            regional_players_detailed = []
+            with concurrent.futures.ThreadPoolExecutor(max_workers=20) as executor:
+                future_to_player = {executor.submit(_fetch_player_details, player): player for player in regional_players_basic}
+                
+                for future in tqdm(concurrent.futures.as_completed(future_to_player), total=len(regional_players_basic), desc=f"Fetching Avatars for {region}"):
+                    regional_players_detailed.append(future.result())
+
+            for idx, player in enumerate(regional_players_detailed):
+                player['original_region_position'] = player.get('position', idx + 1)
                 player['region_code'] = region
-            final_leaderboards[region] = regional_players
-            regional_master_list.extend(copy.deepcopy(regional_players))
-            pbar.set_description(f"Fetched Top {len(regional_players)} for {region}")
+            
+            final_leaderboards[region] = regional_players_detailed
+            regional_master_list.extend(copy.deepcopy(regional_players_detailed))
+            
+            pbar.set_description(f"Processed {region}")
             pbar.update(1)
 
     tqdm.write("Building Global Leaderboard...")
