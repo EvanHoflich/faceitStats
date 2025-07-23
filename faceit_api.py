@@ -204,7 +204,7 @@ def read_root():
 
 @app.get("/player/details/{nickname}")
 @limiter.limit("15/minute")
-def get_player_details(nickname: str, request: Request, offset: Optional[int] = None):
+def get_player_details(nickname: str, request: Request, offset: Optional[int] = None, limit: Optional[int] = 50):
     try:
         basic_info = get_player_id(nickname)
         player_id = basic_info["player_id"]
@@ -218,7 +218,7 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
         with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
             future_stats = executor.submit(_get_player_stats_from_api, player_id)
             future_rank_api = executor.submit(_get_global_rank, player_id)
-            future_history = executor.submit(_get_player_match_history_unofficial, player_id, 0, 10)
+            future_history = executor.submit(_get_player_match_history_unofficial, player_id, 0, limit)
 
             stats_data = future_stats.result()
             global_rank_from_api = future_rank_api.result()
