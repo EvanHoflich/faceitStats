@@ -2101,9 +2101,6 @@ html.light-mode .summary-stat-icon {
         padding-right: 1rem;
     }
     
-    .leaderboard-avatar {
-        display: none;
-    }
     .leaderboard-table th:nth-child(2) {
         font-size: 0;
     }
