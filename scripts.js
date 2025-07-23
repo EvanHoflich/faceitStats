@@ -104,11 +104,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function formatTimeAgo(isoString) {
         if (!isoString) return '';
-        // Get the current time in UTC milliseconds
         const now_utc = Date.now(); 
-        // Get the server-provided time in UTC milliseconds
         const past_utc = new Date(isoString).getTime();
-        // Calculate the difference in a timezone-correct way
         const seconds = Math.floor((now_utc - past_utc) / 1000);
         
         const minutes = Math.floor(seconds / 60);
@@ -384,7 +381,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (isDesktop && podiumPlayers.length > 0) {
                 renderPodium(podiumPlayers);
             }
-            // Removed 'Wins' from the table header
             tableContainer.innerHTML = `<div class="leaderboard-container"><div class="leaderboard-table-wrapper"><table class="leaderboard-table"><thead><tr><th>#</th><th>Week Change</th><th>Player</th><th>Level</th><th>Elo</th></tr></thead><tbody></tbody></table></div></div>`;
         }
         
@@ -396,7 +392,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        tbody.innerHTML = ''; // Clear previous rows before rendering new ones
+        tbody.innerHTML = '';
 
         tablePlayers.forEach((player) => {
             const row = document.createElement('tr');
@@ -428,7 +424,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const nickname = sanitizeHTML(player.nickname);
             const country = sanitizeHTML(player.country) || 'un';
-            // Removed the '<td>' for wins from the row innerHTML
             row.innerHTML = `
                 <td>${player.position}</td>
                 ${weeklyChangeHTML}
@@ -597,7 +592,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return container;
     }
 
-    function renderNewStats(statsData, mapData, historyData) {
+    function renderNewStats(statsData, mapData, historyData, mapEloChanges) {
         const container = document.createElement('div');
         container.className = 'stats-grid-container';
         const matches = safeStat(statsData.Matches, 0);
@@ -610,10 +605,32 @@ document.addEventListener('DOMContentLoaded', () => {
         let mapStatsHTML = '<p style="color: var(--text-color-subtle); font-size: 0.9rem; text-align: center; padding-top: 1rem;">No map data available.</p>';
         if (mapData && mapData.length > 0) {
             const maxMatches = mapData[0].matches;
-            mapStatsHTML = mapData.map((map) => `<div class="map-list-item"><div class="map-list-info"><img src="static/maps/icons/${sanitizeHTML(map.name.toLowerCase())}_icon.webp" alt="${sanitizeHTML(map.name)}" class="map-list-icon"><span class="map-list-name">${sanitizeHTML(map.name)}</span></div><div class="map-list-bar-container"><div class="map-list-bar-fill" style="width: ${maxMatches > 0 ? (map.matches / maxMatches) * 100 : 0}%;"></div></div><span class="map-list-matches">${sanitizeHTML(map.matches)}</span></div>`).join('');
+            mapStatsHTML = mapData.map((map) => {
+                const eloData = mapEloChanges ? mapEloChanges[map.name] : null;
+                let eloDisplayHTML = '';
+                if (eloData) {
+                    const netElo = eloData.gains - eloData.losses;
+                    const colorClass = netElo > 0 ? 'win-color' : (netElo < 0 ? 'loss-color' : '');
+                    const sign = netElo > 0 ? '+' : '';
+                    if (netElo !== 0) {
+                        eloDisplayHTML = ` <span class="${colorClass}" style="font-size: 0.8rem;">(${sign}${netElo})</span>`;
+                    }
+                }
+
+                return `<div class="map-list-item"><div class="map-list-info"><img src="static/maps/icons/${sanitizeHTML(map.name.toLowerCase())}_icon.webp" alt="${sanitizeHTML(map.name)}" class="map-list-icon"><span class="map-list-name">${sanitizeHTML(map.name)}</span></div><div class="map-list-bar-container"><div class="map-list-bar-fill" style="width: ${maxMatches > 0 ? (map.matches / maxMatches) * 100 : 0}%;"></div></div><span class="map-list-matches">${sanitizeHTML(map.matches)}${eloDisplayHTML}</span></div>`;
+            }).join('');
         }
         container.innerHTML = `<div class="stats-row"><div class="stats-card stats-card-centered"><h3 class="stats-card-title">Performance</h3><div class="stat-group"><p class="stat-main recent-wl-string">${recentResultsHTML||'N/A'}</p></div><div class="stat-group"><p class="stat-main">${formatNumber(matches)}</p><p class="stat-sub">Matches</p></div><div class="stat-group"><p class="stat-main" style="font-size: 1.2rem;">W: ${wins}&nbsp;&nbsp;&nbsp;L: ${matches > 0 ? matches - wins : 0}</p><p class="stat-sub">Longest Streak: ${safeStat(statsData['Longest Win Streak'], 0)}</p></div></div><div class="stats-card clutch-card"><h3 class="stats-card-title">Clutch Success</h3><div class="chart-container-wrapper"><div class="chart-container"><p class="chart-heading">1v1</p><div class="chart-canvas-wrapper"><canvas id="clutchChart1v1"></canvas><div class="chart-percentage"></div></div><p class="chart-total-wins">${formatNumber(safeStat(statsData['Total 1v1 Wins'], 0))} Wins</p></div><div class="chart-container"><p class="chart-heading">1v2</p><div class="chart-canvas-wrapper"><canvas id="clutchChart1v2"></canvas><div class="chart-percentage"></div></div><p class="chart-total-wins">${formatNumber(safeStat(statsData['Total 1v2 Wins'], 0))} Wins</p></div></div></div></div><div class="stats-row"><div class="stats-card overall-stats-card"><h3 class="stats-card-title">Match Stats</h3><div class="summary-stats-container"><div class="stat-group-with-icon"><img src="static/trophy2.png" class="summary-stat-icon" alt="Recent W/L"><div class="stat-text-block"><p class="stat-main">${recentWins}W - ${recentLosses}L</p><p class="stat-sub">Last 10</p></div></div><div class="stat-group-with-icon"><img src="static/fire.png" class="summary-stat-icon" alt="Win Streak"><div class="stat-text-block"><p class="stat-main">${currentWinStreak}</p><p class="stat-sub">Win Streak</p></div></div></div></div><div class="stats-card map-stats-card"><h3 class="stats-card-title">Most Played Maps</h3><div class="map-stats-list">${mapStatsHTML}</div></div></div>`;
         return container;
+    }
+
+    function formatRelativeDate(timestamp) {
+        const now = new Date();
+        const matchDate = new Date(timestamp); // Unofficial API provides a different timestamp format
+        const diffDays = Math.floor((now - matchDate) / (1000 * 60 * 60 * 24));
+        if (diffDays === 0) return 'Today';
+        if (diffDays === 1) return 'Yesterday';
+        return `${diffDays} days ago`;
     }
 
     const preloadObserver = new IntersectionObserver((entries, observer) => {
@@ -631,13 +648,25 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderMatches(matchesWithDetails, listContainer) {
         matchesWithDetails.forEach((match) => {
             const details = match.details;
-            if (!details) return;
+            if (!details || !details.mapName) {
+                console.error("Skipping match with incomplete details:", match);
+                return;
+            }
             const matchRow = document.createElement('div');
             matchRow.className = `match-row ${match.result.toLowerCase()}`;
             matchRow.dataset.matchId = match.matchId;
             const mapImageName = sanitizeHTML(details.mapName.replace('de_', ''));
-            const eloChange = match.eloChange ? `(${match.eloChange > 0 ? '+' : ''}${match.eloChange})` : '';
-            matchRow.innerHTML = `<div class="match-content"><div class="match-header"><div class="match-result-group"><span class="match-result">${sanitizeHTML(match.result)}</span><span class="elo-change">${sanitizeHTML(eloChange)}</span></div><div class="match-meta"><a href="https://www.faceit.com/en/cs2/room/${match.matchId}" class="matchroom-link" target="_blank" rel="noopener noreferrer" title="View on FACEIT" onclick="event.stopPropagation()"><img src="static/faceit.svg" class="matchroom-icon" alt="Faceit Icon"> Matchroom</a><span class="match-date">${formatRelativeDate(match.date)}</span></div></div><div class="match-body"><div class="map-info"><img src="static/maps/${mapImageName}.png" alt="${sanitizeHTML(details.mapName)}" class="map-image" onerror="this.onerror=null;this.src='static/maps/unknown.png';"><span class="map-name-detail">${mapImageName}</span></div><div class="player-perf"><div class="perf-item"><span class="perf-title">K-A-D</span><span class="perf-value">${details.kills}-${details.assists}-${details.deaths}</span></div></div></div></div><div class="scoreboard-container"></div>`;
+            
+            // --- MODIFIED CODE BLOCK FOR ELO DISPLAY ---
+            let eloChangeHTML = '';
+            if (match.eloChange !== null && match.eloChange !== undefined) {
+                const sign = match.eloChange > 0 ? '+' : '';
+                const colorClass = match.eloChange > 0 ? 'win-color' : 'loss-color';
+                eloChangeHTML = `<span class="elo-change ${colorClass}">(${sign}${match.eloChange})</span>`;
+            }
+            // --- END OF MODIFIED CODE BLOCK ---
+
+            matchRow.innerHTML = `<div class="match-content"><div class="match-header"><div class="match-result-group"><span class="match-result">${sanitizeHTML(match.result)}</span>${eloChangeHTML}</div><div class="match-meta"><a href="https://www.faceit.com/en/cs2/room/${match.matchId}" class="matchroom-link" target="_blank" rel="noopener noreferrer" title="View on FACEIT" onclick="event.stopPropagation()"><img src="static/faceit.svg" class="matchroom-icon" alt="Faceit Icon"> Matchroom</a><span class="match-date">${formatRelativeDate(match.date)}</span></div></div><div class="match-body"><div class="map-info"><img src="static/maps/${mapImageName}.png" alt="${sanitizeHTML(details.mapName)}" class="map-image" onerror="this.onerror=null;this.src='static/maps/unknown.png';"><span class="map-name-detail">${mapImageName}</span></div><div class="player-perf"><div class="perf-item"><span class="perf-title">K-A-D</span><span class="perf-value">${details.kills}-${details.assists}-${details.deaths}</span></div></div></div></div><div class="scoreboard-container"></div>`;
             listContainer.appendChild(matchRow);
             matchRow.addEventListener('click', handleMatchClick);
             preloadObserver.observe(matchRow);
@@ -878,7 +907,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error("Failed to fetch player details");
             }
             const data = await response.json();
-            const { profile, stats, map_stats, match_history } = data;
+            const { profile, stats, map_stats, match_history, map_elo_changes } = data;
             const saneNickname = sanitizeHTML(profile.nickname);
             document.title = `${saneNickname} - ${originalTitle}`;
             await awaitImages([ profile.avatar, `static/level${profile.cs2_level || 0}.svg`, `static/flags/${profile.country ? profile.country.toLowerCase() : 'un'}.png`, ...match_history.flatMap(match => match.details?.mapName ? [`static/maps/${match.details.mapName.replace('de_', '')}.png`, `static/maps/icons/${match.details.mapName.replace('de_', '')}_icon.webp`] : []), ...map_stats.slice(0, 5).map(map => `static/maps/icons/${map.name.toLowerCase()}_icon.webp`) ]);
@@ -920,7 +949,7 @@ document.addEventListener('DOMContentLoaded', () => {
             playerOutput.appendChild(mainStatsWrapper);
             playerOutput.appendChild(renderRecentMatchesTimeline(match_history));
             playerOutput.appendChild(createLevelProgressBar(profile.cs2_elo, profile.cs2_level));
-            const newStatsContent = renderNewStats(stats, map_stats, match_history);
+            const newStatsContent = renderNewStats(stats, map_stats, match_history, map_elo_changes);
             playerOutput.appendChild(newStatsContent);
             renderClutchCharts(stats);
             const matchHistoryPlaceholder = document.createElement('div');
