@@ -210,10 +210,16 @@ def _get_player_match_history(player_id: str, offset: int = 0, limit: int = 10) 
                         starting_elo = int(elo_after_match) - int(elo_change_val)
                     except (ValueError, TypeError):
                         pass
+            
+            # Explicitly determine win/loss from match data
+            winner_faction = results.get("winner")
+            result_str = "Loss"  # Default to Loss
+            if winner_faction and winner_faction == player_faction_key:
+                result_str = "Win"
 
             processed_matches.append({
                 "matchId": match_id,
-                "result": "Win" if results.get("winner") == player_faction_key else "Loss",
+                "result": result_str,
                 "date": match.get("finished_at"),
                 "eloChange": elo_change_val,
                 "startingElo": starting_elo,
