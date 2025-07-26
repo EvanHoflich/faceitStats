@@ -31,30 +31,30 @@
 }
 
 html.light-mode {
-    --background-color: #f7f9fc;
-    --text-color: #1a202c;
-    --text-color-muted: #4a5568;
-    --text-color-subtle: #718096;
+    --background-color: #f0f2f5;
+    --text-color: #1c1e21;
+    --text-color-muted: #606770;
+    --text-color-subtle: #8a929c;
     --card-background: #ffffff;
-    --card-background-alt: #f0f3f8;
-    --card-background-hover: #e2e8f0;
-    --border-color: #e2e8f0;
-    --border-color-alt: #d1d5db;
-    --border-color-strong: #c1c8d4;
-    --win-color: #2f855a;
-    --loss-color: #c53030;
-    --link-color: #4a5568;
-    --link-color-hover: #000000;
-    --button-primary-bg: #1a202c;
+    --card-background-alt: #f7f8fa;
+    --card-background-hover: #e9ecef;
+    --border-color: #dce1e6;
+    --border-color-alt: #ced4da;
+    --border-color-strong: #adb5bd;
+    --win-color: #1e8e3e;
+    --loss-color: #d93025;
+    --link-color: #0366d6;
+    --link-color-hover: #024a94;
+    --button-primary-bg: #1c1e21;
     --button-primary-text: #ffffff;
-    --button-primary-hover-bg: #4a5568;
+    --button-primary-hover-bg: #343a40;
     --spinner-base: rgba(0, 0, 0, 0.1);
     --spinner-top: #1a202c;
-    --header-bg: rgba(247, 249, 252, 0.85);
-    --header-border: rgba(0, 0, 0, 0.08);
-    --doughnut-chart-bg: #e2e8f0;
-    --progress-bar-bg: #e2e8f0;
-    --particle-color: #2a2d37;
+    --header-bg: rgba(255, 255, 255, 0.85);
+    --header-border: rgba(0, 0, 0, 0.1);
+    --doughnut-chart-bg: #e9ecef;
+    --progress-bar-bg: #e9ecef;
+    --particle-color: #495057;
 }
 
 * {
@@ -439,7 +439,6 @@ body.results-shown.leaderboard-active .initial-view-container {
     margin-top: 0.25rem;
 }
 
-.progress-section,
 .match-history-section {
     margin-top: 1.25rem;
 }
@@ -447,6 +446,47 @@ body.results-shown.leaderboard-active .initial-view-container {
 #player-output {
     max-width: 800px;
     margin-top: -6rem;
+}
+
+.player-header-container {
+    position: relative;
+    width: fit-content;
+    margin: 0 auto;
+    margin-bottom: 0.25rem;
+}
+
+#refresh-stats-btn {
+    position: absolute;
+    top: 0.75rem;
+    left: 100%;
+    margin-left: 0.5rem;
+    background: none;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    width: 44px;
+    height: 44px;
+    padding: 0.5rem;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.2s;
+}
+
+#refresh-stats-btn:hover {
+    opacity: 0.7;
+}
+
+#refresh-stats-btn img {
+    width: 24px;
+    height: 24px;
+    filter: invert(70%);
+    transition: filter 0.3s ease;
+}
+
+html.light-mode #refresh-stats-btn img {
+    filter: invert(30%);
 }
 
 .main-stats-wrapper {
@@ -899,7 +939,7 @@ html.light-mode .stat-icon {
     text-transform: uppercase;
 }
 .perf-item .perf-value {
-    font-size: 0.85rem;
+    font-size: 1rem;
     font-weight: 600;
     margin-top: 1px;
 }
@@ -909,26 +949,26 @@ html.light-mode .stat-icon {
     max-height: 0;
     overflow: hidden;
     transition: max-height 0.3s ease-out, padding 0.3s ease-out;
-    padding: 0 1rem;
+    padding: 0 0.75rem;
 }
 .match-row.expanded .scoreboard-container {
     max-height: 1000px;
-    padding: 0.5rem 1rem;
+    padding: 0.35rem 0.75rem 0.1rem;
 }
 
 .team-section {
     background-color: transparent;
     border-radius: 0;
-    padding: 0.75rem 0;
+    padding: 0.6rem 0;
     margin-bottom: 0;
     display: flex;
-    gap: 1.25rem;
+    gap: 1.1rem;
     align-items: center;
 }
 
 .team-section:first-of-type {
-    padding-bottom: 0.75rem;
-    margin-bottom: 0.75rem;
+    padding-bottom: 0.6rem;
+    margin-bottom: 0.6rem;
     border-bottom: 1px solid var(--border-color-strong);
 }
 
@@ -938,16 +978,24 @@ html.light-mode .stat-icon {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 150px;
+    width: 130px;
     border-right: 1px solid var(--border-color-strong);
-    padding-right: 1.25rem;
+    padding-right: 1.1rem;
     text-align: center;
 }
 
-.team-name-big {
+.team-score-label {
+    font-size: 0.75rem;
     font-weight: 600;
-    font-size: 1rem;
     color: var(--text-color-muted);
+    text-transform: uppercase;
+    margin-bottom: 0.2rem;
+}
+
+.team-name-big {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--text-color);
     margin-bottom: 0.25rem;
     word-wrap: break-word;
 }
@@ -967,7 +1015,7 @@ html.light-mode .stat-icon {
 }
 
 .team-half-scores {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: var(--text-color-subtle);
     margin-top: 0.25rem;
 }
@@ -984,17 +1032,17 @@ html.light-mode .stat-icon {
 .scoreboard-table {
     width: 100%;
     border-collapse: separate;
-    border-spacing: 0 4px;
-    font-size: 0.8rem;
+    border-spacing: 0 2px;
+    font-size: 0.95rem;
     table-layout: fixed;
 }
 
 .scoreboard-table thead th {
-    padding: 0.25rem 0.2rem;
+    padding: 0.25rem 0.3rem;
     color: var(--text-color-muted);
     font-weight: 600;
     text-transform: uppercase;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     border-bottom: 2px solid var(--border-color-strong);
     text-align: center;
     white-space: nowrap;
@@ -1011,7 +1059,7 @@ html.light-mode .stat-icon {
 }
 
 .scoreboard-table tbody td {
-    padding: 0.5rem 0.4rem;
+    padding: 0.2rem 0.35rem;
     border-bottom: none;
     font-weight: 600;
     vertical-align: middle;
@@ -1022,7 +1070,7 @@ html.light-mode .stat-icon {
 .scoreboard-table th:first-child,
 .scoreboard-table td:first-child {
     text-align: left;
-    width: 60%;
+    width: 70%;
 }
 
 .scoreboard-table th:nth-child(2),
@@ -1031,15 +1079,15 @@ html.light-mode .stat-icon {
 .scoreboard-table td:nth-child(3),
 .scoreboard-table th:nth-child(4),
 .scoreboard-table td:nth-child(4) {
-    width: 13.33%;
+    width: 10%;
 }
 
-.plus-minus-positive {
+.scoreboard-table td.plus-minus-positive {
     color: var(--win-color);
     font-weight: 700;
 }
 
-.plus-minus-negative {
+.scoreboard-table td.plus-minus-negative {
     color: var(--loss-color);
     font-weight: 700;
 }
@@ -1047,14 +1095,7 @@ html.light-mode .stat-icon {
 .scoreboard-player-cell {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-}
-
-.scoreboard-player-cell .flag-img {
-    width: 22px;
-    height: 15px;
-    border-radius: 2px;
-    flex-shrink: 0;
+    gap: 0.6rem;
 }
 
 .scoreboard-player-link {
@@ -1563,17 +1604,16 @@ footer a {
     justify-content: flex-start;
 }
 
-.map-stats-card {
+.performance-card {
     flex: 2;
+}
+
+.map-stats-card {
+    flex: 3;
 }
 
 .overall-stats-card {
     flex: 1;
-}
-
-.stats-card.clutch-card {
-    padding-bottom: 0.5rem;
-    gap: 0.5rem;
 }
 
 .stats-card-title {
@@ -1587,7 +1627,9 @@ footer a {
     padding-bottom: 0.75rem;
 }
 
-.overall-stats-card .stats-card-title {
+.overall-stats-card .stats-card-title,
+.performance-card .stats-card-title,
+.map-stats-card .stats-card-title {
     text-align: center;
 }
 
@@ -1623,71 +1665,6 @@ footer a {
     color: var(--loss-color);
 }
 
-.chart-container-wrapper::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    height: 60%;
-    width: 2px;
-    background-color: var(--border-color-alt);
-}
-
-.chart-container-wrapper {
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    gap: 1rem;
-    padding-top: 0.5rem;
-    position: relative;
-}
-
-.chart-container {
-    position: relative;
-    width: 110px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.chart-canvas-wrapper {
-    position: relative;
-    width: 110px;
-    height: 110px;
-}
-
-.chart-container canvas {
-    max-width: 100%;
-    max-height: 100%;
-}
-
-.chart-percentage {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: var(--text-color);
-    pointer-events: none;
-}
-
-.chart-heading {
-    font-size: 1.0rem;
-    font-weight: 600;
-    color: var(--text-color);
-    text-transform: uppercase;
-}
-
-.chart-total-wins {
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--text-color-muted);
-    margin-top: 0.25rem;
-}
-
 .map-stats-list {
     margin-top: 0.5rem;
     display: flex;
@@ -1698,7 +1675,6 @@ footer a {
 .map-list-item {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 0.75rem;
 }
 
@@ -1706,7 +1682,8 @@ footer a {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    flex-basis: 50%;
+    flex-basis: auto;
+    flex-shrink: 0;
     min-width: 0;
 }
 
@@ -1769,10 +1746,6 @@ footer a {
 .stats-card-centered {
     flex: 1;
     justify-content: space-around;
-}
-
-.clutch-card {
-    flex: 3;
 }
 
 .recent-matches-timeline::before {
@@ -1969,6 +1942,10 @@ html.light-mode .summary-stat-icon {
         padding: 0.75rem;
         gap: 0.75rem;
     }
+    
+    #refresh-stats-btn {
+        margin-top: 0.75rem;
+    }
 
     #player-avatar {
         width: 60px;
@@ -2055,13 +2032,13 @@ html.light-mode .summary-stat-icon {
     }
     
     .scoreboard-table {
-        font-size: 0.75rem;
+        font-size: 0.85rem;
     }
     
-    .scoreboard-table th:nth-child(1), .scoreboard-table td:nth-child(1) { width: 55%; }
-    .scoreboard-table th:nth-child(2), .scoreboard-table td:nth-child(2) { width: 15%; }
-    .scoreboard-table th:nth-child(3), .scoreboard-table td:nth-child(3) { width: 15%; }
-    .scoreboard-table th:nth-child(4), .scoreboard-table td:nth-child(4) { width: 15%; }
+    .scoreboard-table th:nth-child(1), .scoreboard-table td:nth-child(1) { width: 64%; }
+    .scoreboard-table th:nth-child(2), .scoreboard-table td:nth-child(2) { width: 12%; }
+    .scoreboard-table th:nth-child(3), .scoreboard-table td:nth-child(3) { width: 12%; }
+    .scoreboard-table th:nth-child(4), .scoreboard-table td:nth-child(4) { width: 12%; }
 
     .level-marker .level-elo-range {
         display: none;
@@ -2266,7 +2243,6 @@ html.light-mode .summary-stat-icon {
     font-size: 0.7rem;
 }
 
-.stats-card.clutch-card .stats-card-title,
 .stats-card.map-stats-card .stats-card-title {
     text-align: center;
 }
@@ -2285,12 +2261,7 @@ html.light-mode .summary-stat-icon {
 .overall-stats-card .stat-text-block .stat-sub {
     font-size: 0.7rem;
 }
-.chart-heading {
-    font-size: 1.0rem;
-}
-.chart-percentage {
-    font-size: 1.2rem;
-}
+
 .stat-text-block .stat-main {
     font-size: 1.4rem;
 }
@@ -2308,10 +2279,7 @@ html.light-mode .summary-stat-icon {
     gap: 0.6rem;
     padding: 0.8rem 1rem;
 }
-.chart-canvas-wrapper {
-    width: 110px;
-    height: 110px;
-}
+
 .map-stats-list {
     gap: 0.6rem;
 }
@@ -2329,12 +2297,6 @@ html.light-mode .summary-stat-icon {
     width: 34px;
     height: 34px;
 }
-.overall-stats-card {
-    flex: 1;
-}
-.map-stats-card {
-    flex: 3;
-}
 
 .leaderboard-timestamp {
     font-size: 0.9rem;
@@ -2345,11 +2307,6 @@ html.light-mode .summary-stat-icon {
 #timestamp-mobile {
     margin-top: 0.75rem;
     margin-bottom: 1.25rem;
-}
-
-.elo-change-item .perf-value {
-    font-size: 1.1rem;
-    font-weight: 700;
 }
 
 .elo-change-item .perf-value.win-color {
@@ -2413,4 +2370,112 @@ html.light-mode .summary-stat-icon {
 .chart-period-btn.active {
     color: #ffffff;
     background-color: var(--primary-gradient-end);
+}
+
+.elo-difference-display {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-left: 0.75rem;
+}
+
+#chartjs-tooltip {
+    opacity: 1;
+    pointer-events: none;
+    position: absolute;
+    background: var(--card-background-hover);
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.8rem;
+    transition: opacity 0.1s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    border: 1px solid var(--border-color-strong);
+    white-space: nowrap;
+}
+
+#chartjs-tooltip table {
+    border-spacing: 0;
+}
+
+#chartjs-tooltip th, #chartjs-tooltip td {
+    padding: 2px 0;
+}
+
+#chartjs-tooltip .tooltip-title {
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--text-color);
+}
+
+#chartjs-tooltip .tooltip-body {
+    font-weight: 600;
+    color: var(--text-color-muted);
+}
+
+#chartjs-tooltip .tooltip-body-level {
+    font-weight: 700;
+}
+
+.scoreboard-flag {
+    width: 24px;
+    height: 16px;
+    border-radius: 2px;
+    flex-shrink: 0;
+}
+
+.scoreboard-level-icon {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+}
+
+.scoreboard-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+.scoreboard-player-link {
+    color: var(--text-color);
+    text-decoration: none;
+}
+
+#chart-selection-tooltip {
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+    background: var(--card-background-hover);
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    transition: opacity 0.1s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    border: 1px solid var(--border-color-strong);
+    white-space: nowrap;
+    z-index: 15;
+    transform: translate(-50%, -120%);
+}
+
+#chartjs-tooltip .purple-text {
+    color: var(--primary-gradient-end);
+    font-weight: 700;
+}
+
+.match-history-section {
+    width: 100%;
+    max-width: 800px;
+    padding: 0.75rem 1.25rem 1.25rem;
+    background: var(--card-background);
+    border-radius: 12px;
+    text-align: left;
+    opacity: 0;
+    animation: fadeIn 0.8s ease-out 0.2s forwards;
+    margin-top: 0.25rem;
+}
+
+#refresh-stats-btn.is-loading img {
+    animation: spin 1s linear infinite;
 }
