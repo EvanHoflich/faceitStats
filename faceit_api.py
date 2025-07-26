@@ -2,6 +2,7 @@ import os
 import json
 import requests
 import concurrent.futures
+import urllib3
 from dotenv import load_dotenv
 from datetime import datetime, timezone
 from cachetools import TTLCache, cached
@@ -14,6 +15,8 @@ from fastapi.staticfiles import StaticFiles
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
+
+# --- Configuration & Setup ---
 
 load_dotenv()
 
@@ -39,6 +42,9 @@ BASE_URL = "https://open.faceit.com/data/v4"
 UNOFFICIAL_API_BASE_URL = "https://api.faceit.com/stats/v1/stats/time/users"
 HEADERS = {"Authorization": f"Bearer {API_KEY}"}
 API_TIMEOUT = 10
+STATUS_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+}
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CACHE_DIR = os.path.join(BASE_DIR, "data")
@@ -51,6 +57,8 @@ player_rank_cache = TTLCache(maxsize=512, ttl=300)
 player_id_cache = TTLCache(maxsize=512, ttl=3600)
 player_basic_info_cache = TTLCache(maxsize=1024, ttl=1800)
 
+
+# --- Helper Functions ---
 
 def find_player_in_cache(nickname: str) -> Optional[Dict]:
     if not os.path.exists(CACHE_FILENAME):
@@ -192,9 +200,12 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
                         pass
 
             if isinstance(elo_change, int):
-                if elo_change > 0: result = "Win"
-                elif elo_change < 0: result = "Loss"
-                else: result = "Draw"
+                if elo_change > 0:
+                    result = "Win"
+                elif elo_change < 0:
+                    result = "Loss"
+                else:
+                    result = "Draw"
 
             processed_matches.append({
                 "matchId": match.get("matchId"),
@@ -210,9 +221,94 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
         return []
 
 
+# --- API Endpoints ---
+
 @app.get("/")
 def read_root():
     return {"message": "Faceit Stats API is running!"}
+
+
+@app.get("/api/status")
+@limiter.limit("5/minute")
+def get_api_status(request: Request):
+    """Endpoint to get the live status of external game services."""
+
+    def check_faceit_status():
+        """Checks https://www.faceitstatus.com/ for detailed component status."""
+        url = "https://www.faceitstatus.com/api/v2/summary.json"
+        try:
+            response = requests.get(url, headers=STATUS_HEADERS, timeout=API_TIMEOUT)
+            response.raise_for_status()
+            data = response.json()
+
+            components_to_show = {
+                "Login": "Unknown",
+                "Play": "Unknown",
+                "Anti-cheat": "Unknown",
+                "Subscriptions": "Unknown"
+            }
+            key_statuses = []
+
+            for component in data.get('components', []):
+                name = component.get('name', '')
+                normalized_name = name.lower().replace('-', ' ')
+                status_val = component.get('status', 'unknown')
+                status_text = status_val.replace('_', ' ').title()
+
+                found_key = None
+                if "login" in normalized_name:
+                    found_key = "Login"
+                elif "play" in normalized_name:
+                    found_key = "Play"
+                elif "anti cheat" in normalized_name:
+                    found_key = "Anti-cheat"
+                elif "subscriptions" in normalized_name:
+                    found_key = "Subscriptions"
+
+                if found_key:
+                    components_to_show[found_key] = status_text
+                    key_statuses.append(status_val)
+
+            overall_status = "operational"
+            page_indicator = data.get("status", {}).get("indicator", "none")
+
+            if page_indicator in ["critical", "major"]:
+                overall_status = "down"
+            elif page_indicator == "minor" or any(s != 'operational' for s in key_statuses):
+                overall_status = "degraded"
+
+            return {"status": overall_status, "components": components_to_show}
+
+        except Exception:
+            return {"status": "error", "components": {
+                "Login": "Error", "Play": "Error", "Anti-cheat": "Error", "Subscriptions": "Error"
+            }}
+
+    def check_steam_status():
+        """Checks the official Steam Web API server info."""
+        url = "https://api.steampowered.com/ISteamWebAPIUtil/GetServerInfo/v1/"
+        try:
+            response = requests.get(url, headers=STATUS_HEADERS, timeout=API_TIMEOUT, verify=False)
+            response.raise_for_status()
+            data = response.json()
+
+            response_data = data.get('response', data)
+            if response_data and 'servertimestring' in response_data:
+                return {"status": "operational", "message": "API is online and responsive."}
+            else:
+                return {"status": "down", "message": "API is unresponsive."}
+        except Exception:
+            return {"status": "error", "message": "Could not connect to Steam API."}
+
+    urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
+        future_faceit = executor.submit(check_faceit_status)
+        future_steam = executor.submit(check_steam_status)
+        faceit_status = future_faceit.result()
+        steam_status = future_steam.result()
+
+    return {"faceit": faceit_status, "steam": steam_status}
 
 
 @app.get("/player/details/{nickname}")
@@ -292,12 +388,14 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
         }
 
     except requests.exceptions.Timeout:
-        raise HTTPException(status_code=504, detail="The request to Faceit's services timed out. Please try again later.")
+        raise HTTPException(status_code=504,
+                            detail="The request to Faceit's services timed out. Please try again later.")
     except requests.RequestException as e:
         if e.response is not None and e.response.status_code == 404:
             raise HTTPException(status_code=404, detail="Player does not exist.")
         else:
-            raise HTTPException(status_code=502, detail="A problem occurred while communicating with Faceit's services. Please try again later.")
+            raise HTTPException(status_code=502,
+                                detail="A problem occurred while communicating with Faceit's services. Please try again later.")
     except Exception as e:
         raise HTTPException(status_code=500, detail="An unexpected internal server error occurred.")
 
@@ -358,14 +456,17 @@ def get_match_scoreboard(match_id: str, request: Request):
             response["teams"].append(team_info)
         return response
     except requests.exceptions.Timeout:
-        raise HTTPException(status_code=504, detail="The request for scoreboard data timed out. Please try again later.")
+        raise HTTPException(status_code=504,
+                            detail="The request for scoreboard data timed out. Please try again later.")
     except requests.RequestException as e:
         if e.response is not None and e.response.status_code == 404:
             raise HTTPException(status_code=404, detail="Scoreboard data for this match could not be found.")
         else:
-            raise HTTPException(status_code=502, detail="A problem occurred while fetching scoreboard data from Faceit.")
+            raise HTTPException(status_code=502,
+                                detail="A problem occurred while fetching scoreboard data from Faceit.")
     except Exception as e:
-        raise HTTPException(status_code=500, detail="An unexpected internal server error occurred while processing the scoreboard.")
+        raise HTTPException(status_code=500,
+                            detail="An unexpected internal server error occurred while processing the scoreboard.")
 
 
 @app.get("/rankings/games/{game_id}/regions/{region}")
@@ -375,7 +476,8 @@ def get_game_rankings(request: Request, game_id: str, region: str, limit: int = 
         with open(CACHE_FILENAME, 'r') as f:
             all_leaderboards = json.load(f)
     except (FileNotFoundError, json.JSONDecodeError):
-        raise HTTPException(status_code=503, detail="Leaderboard data is currently unavailable. Please try again in a few minutes.")
+        raise HTTPException(status_code=503,
+                            detail="Leaderboard data is currently unavailable. Please try again in a few minutes.")
 
     # Correctly get the timestamp from the main leaderboard file.
     last_updated_ts = all_leaderboards.get("last_updated")
