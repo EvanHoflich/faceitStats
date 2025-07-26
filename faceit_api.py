@@ -49,6 +49,7 @@ match_cache = TTLCache(maxsize=2048, ttl=43200)
 player_stats_cache = TTLCache(maxsize=512, ttl=300)
 player_rank_cache = TTLCache(maxsize=512, ttl=300)
 player_id_cache = TTLCache(maxsize=512, ttl=3600)
+player_basic_info_cache = TTLCache(maxsize=1024, ttl=1800)
 
 
 def find_player_in_cache(nickname: str) -> Optional[Dict]:
@@ -117,6 +118,24 @@ def _get_match_stats_details(match_id: str, player_id: str):
         return None
 
 
+@cached(player_basic_info_cache)
+def get_player_basic_info(player_id: str) -> Dict:
+    try:
+        player_url = f"{BASE_URL}/players/{player_id}"
+        resp = requests.get(player_url, headers=HEADERS, timeout=API_TIMEOUT)
+        if resp.ok:
+            data = resp.json()
+            cs2_data = data.get("games", {}).get("cs2", {})
+            return {
+                "level": cs2_data.get("skill_level", 0),
+                "avatar": data.get("avatar"),
+                "country": data.get("country"),
+            }
+        return {"level": 0, "avatar": None, "country": None}
+    except Exception:
+        return {"level": 0, "avatar": None, "country": None}
+
+
 @cached(player_stats_cache)
 def _get_player_stats_from_api(player_id: str):
     stats_url = f"{BASE_URL}/players/{player_id}/stats/cs2"
@@ -140,7 +159,6 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
     Fetches match history from the unofficial stats API and calculates ELO change.
     """
     try:
-        # Fetch one extra match to correctly calculate ELO for the last match in the limit
         fetch_limit = limit + 1
         history_url = f"{UNOFFICIAL_API_BASE_URL}/{player_id}/games/cs2?size={fetch_limit}&page={offset // limit if limit > 0 else 0}"
         history_resp = requests.get(history_url, timeout=API_TIMEOUT)
@@ -155,16 +173,15 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
             stats_map = {future_to_match_id[f]: f.result() for f in concurrent.futures.as_completed(future_to_match_id)}
 
         processed_matches = []
-        # Iterate up to the original limit, not the fetch_limit
         for i in range(min(limit, len(raw_matches))):
             match = raw_matches[i]
             stats_details = stats_map.get(match.get("matchId"))
             if not stats_details: continue
 
+            elo = match.get("elo")
             elo_change = None
             result = "Unknown"
 
-            # Calculate ELO change by comparing with the next match in the list (chronologically previous)
             if i + 1 < len(raw_matches):
                 current_elo = match.get("elo")
                 previous_elo = raw_matches[i + 1].get("elo")
@@ -172,23 +189,19 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
                     try:
                         elo_change = int(current_elo) - int(previous_elo)
                     except (ValueError, TypeError):
-                        pass # Keep elo_change as None
+                        pass
 
-            # Determine Win/Loss/Draw based on ELO change
             if isinstance(elo_change, int):
-                if elo_change > 0:
-                    result = "Win"
-                elif elo_change < 0:
-                    result = "Loss"
-                else:
-                    result = "Draw" # Should be rare, but handle it
+                if elo_change > 0: result = "Win"
+                elif elo_change < 0: result = "Loss"
+                else: result = "Draw"
 
             processed_matches.append({
                 "matchId": match.get("matchId"),
                 "result": result,
                 "date": match.get("date"),
+                "elo": elo,
                 "eloChange": elo_change,
-                "elo": match.get("elo"),
                 "details": stats_details
             })
 
@@ -204,13 +217,12 @@ def read_root():
 
 @app.get("/player/details/{nickname}")
 @limiter.limit("15/minute")
-def get_player_details(nickname: str, request: Request, offset: Optional[int] = None, limit: Optional[int] = 50):
+def get_player_details(nickname: str, request: Request, offset: Optional[int] = None):
     try:
         basic_info = get_player_id(nickname)
         player_id = basic_info["player_id"]
 
         if offset is not None:
-            # When loading more matches, we need an extra one to calculate ELO change
             return _get_player_match_history_unofficial(player_id, offset, 5)
 
         rank_info_from_cache = find_player_in_cache(basic_info["nickname"])
@@ -218,7 +230,7 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
         with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
             future_stats = executor.submit(_get_player_stats_from_api, player_id)
             future_rank_api = executor.submit(_get_global_rank, player_id)
-            future_history = executor.submit(_get_player_match_history_unofficial, player_id, 0, limit)
+            future_history = executor.submit(_get_player_match_history_unofficial, player_id, 0, 50)
 
             stats_data = future_stats.result()
             global_rank_from_api = future_rank_api.result()
@@ -280,15 +292,14 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
         }
 
     except requests.exceptions.Timeout:
-        raise HTTPException(status_code=504, detail="Request to Faceit API timed out.")
+        raise HTTPException(status_code=504, detail="The request to Faceit's services timed out. Please try again later.")
     except requests.RequestException as e:
-        status_code = e.response.status_code if e.response else 500
-        if status_code == 404:
-            raise HTTPException(status_code=404, detail=f"Player '{nickname}' not found on Faceit.")
-        raise HTTPException(status_code=status_code,
-                            detail=f"Faceit API Error: Status {status_code} - {e.response.text}")
+        if e.response is not None and e.response.status_code == 404:
+            raise HTTPException(status_code=404, detail="Player does not exist.")
+        else:
+            raise HTTPException(status_code=502, detail="A problem occurred while communicating with Faceit's services. Please try again later.")
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"An unexpected server error occurred: {e}")
+        raise HTTPException(status_code=500, detail="An unexpected internal server error occurred.")
 
 
 @app.get("/matches/{match_id}/scoreboard")
@@ -300,21 +311,13 @@ def get_match_scoreboard(match_id: str, request: Request):
         stats_resp.raise_for_status()
         stats_data = stats_resp.json().get("rounds", [{}])[0]
         response = {"teams": []}
+
         all_players_from_match = [p for team in stats_data.get("teams", []) for p in team.get("players", [])]
-        
+        player_ids = [p.get("player_id") for p in all_players_from_match]
+
         with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
-            future_to_player_id = {executor.submit(get_player_id, p.get("nickname")): p.get("player_id") for p in all_players_from_match}
-            player_details_map = {}
-            for future in concurrent.futures.as_completed(future_to_player_id):
-                player_id = future_to_player_id[future]
-                try:
-                    details = future.result()
-                    player_details_map[player_id] = {
-                        "level": details.get("cs2_level", 1),
-                        "country": details.get("country", "un")
-                    }
-                except Exception:
-                    player_details_map[player_id] = {"level": 1, "country": "un"}
+            player_infos = list(executor.map(get_player_basic_info, player_ids))
+        player_info_map = dict(zip(player_ids, player_infos))
 
         sorted_teams = sorted(stats_data.get("teams", []),
                               key=lambda t: int(t.get("team_stats", {}).get("Team Win", 0)), reverse=True)
@@ -330,15 +333,22 @@ def get_match_scoreboard(match_id: str, request: Request):
                 p_stats = player_data.get("player_stats", {})
                 player_id = player_data.get("player_id")
                 nickname = player_data.get("nickname")
+                info = player_info_map.get(player_id, {"level": 0, "avatar": None, "country": None})
                 rank_info = find_player_in_cache(nickname)
-                player_details = player_details_map.get(player_id, {"level": 1, "country": "un"})
-                
+
                 player_json = {
                     "nickname": nickname,
                     "playerId": player_id,
-                    "country": player_details["country"],
+                    "avatar": info.get("avatar"),
+                    "level": info.get("level"),
+                    "country": info.get("country"),
                     "kills": int(p_stats.get("Kills", 0)),
+                    "assists": int(p_stats.get("Assists", 0)),
                     "deaths": int(p_stats.get("Deaths", 0)),
+                    "kdRatio": float(p_stats.get("K/D Ratio", 0)),
+                    "krRatio": float(p_stats.get("K/R Ratio", 0)),
+                    "hsPercentage": int(p_stats.get("Headshots %", 0)),
+                    "mvps": int(p_stats.get("MVPs", 0)),
                     "adr": p_stats.get("ADR")
                 }
                 if rank_info:
@@ -348,12 +358,14 @@ def get_match_scoreboard(match_id: str, request: Request):
             response["teams"].append(team_info)
         return response
     except requests.exceptions.Timeout:
-        raise HTTPException(status_code=504, detail="Request for scoreboard to Faceit API timed out.")
+        raise HTTPException(status_code=504, detail="The request for scoreboard data timed out. Please try again later.")
     except requests.RequestException as e:
-        raise HTTPException(status_code=e.response.status_code if e.response else 500,
-                            detail="Could not fetch scoreboard data.")
+        if e.response is not None and e.response.status_code == 404:
+            raise HTTPException(status_code=404, detail="Scoreboard data for this match could not be found.")
+        else:
+            raise HTTPException(status_code=502, detail="A problem occurred while fetching scoreboard data from Faceit.")
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {e}")
+        raise HTTPException(status_code=500, detail="An unexpected internal server error occurred while processing the scoreboard.")
 
 
 @app.get("/rankings/games/{game_id}/regions/{region}")
@@ -363,7 +375,10 @@ def get_game_rankings(request: Request, game_id: str, region: str, limit: int = 
         with open(CACHE_FILENAME, 'r') as f:
             all_leaderboards = json.load(f)
     except (FileNotFoundError, json.JSONDecodeError):
-        raise HTTPException(status_code=503, detail="Leaderboard data file not found or is invalid.")
+        raise HTTPException(status_code=503, detail="Leaderboard data is currently unavailable. Please try again in a few minutes.")
+
+    # Correctly get the timestamp from the main leaderboard file.
+    last_updated_ts = all_leaderboards.get("last_updated")
 
     lookup_key = "All" if region.lower() == "all" else region.upper()
     current_region_data = all_leaderboards.get(lookup_key)
@@ -372,26 +387,13 @@ def get_game_rankings(request: Request, game_id: str, region: str, limit: int = 
         raise HTTPException(status_code=404, detail=f"Region '{region}' not found in cache file.")
 
     weekly_ranks = {}
-    last_updated_ts = None
     try:
         with open(WEEKLY_CACHE_FILENAME, 'r') as f:
             weekly_cache_data = json.load(f)
-            last_updated_ts = weekly_cache_data.get("last_updated")
             weekly_players = weekly_cache_data.get(lookup_key, [])
             weekly_ranks = {p['player_id']: p['position'] for p in weekly_players}
     except (FileNotFoundError, json.JSONDecodeError):
-        pass
-
-    if not last_updated_ts:
-        try:
-            mtime = os.path.getmtime(WEEKLY_CACHE_FILENAME)
-            last_updated_ts = datetime.fromtimestamp(mtime, tz=timezone.utc).isoformat()
-        except OSError:
-            try:
-                mtime = os.path.getmtime(CACHE_FILENAME)
-                last_updated_ts = datetime.fromtimestamp(mtime, tz=timezone.utc).isoformat()
-            except OSError:
-                last_updated_ts = None
+        pass  # It's okay if the weekly file doesn't exist.
 
     for player in current_region_data:
         last_pos = weekly_ranks.get(player['player_id'])
