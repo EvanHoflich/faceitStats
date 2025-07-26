@@ -77,6 +77,27 @@
     <link rel="icon" type="image/png" href="static/crosshairFavicon.png" />
     </head>
 <body>
+    <div id="api-status-container">
+        <div class="status-item" id="steam-status">
+            <span class="status-label">Steam</span>
+            <span class="status-dot"></span>
+            <div class="status-tooltip">
+                <p>Status: <span class="tooltip-status">Checking...</span></p>
+                <p class="tooltip-source">Data from <a href="https://steamcommunity.com/dev" target="_blank" rel="noopener noreferrer">Steam Web API</a></p>
+            </div>
+        </div>
+        <div class="status-item" id="faceit-status">
+            <span class="status-label">FACEIT</span>
+            <span class="status-dot"></span>
+            <div class="status-tooltip">
+                <div class="tooltip-content-wrapper">
+                    <p>Status: <span class="tooltip-status">Checking...</span></p>
+                </div>
+                <p class="tooltip-source">Data from <a href="https://developers.faceit.com/" target="_blank" rel="noopener noreferrer">FACEIT API</a></p>
+            </div>
+        </div>
+    </div>
+
     <div id="tsparticles"></div>
 
     <header id="main-header">
