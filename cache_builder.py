@@ -70,7 +70,7 @@ def _fetch_player_details(player_data):
         player_data['avatar'] = details.get('avatar', '')
     except requests.RequestException:
         player_data['avatar'] = ''
-    
+
     return player_data
 
 
@@ -84,6 +84,7 @@ def upload_to_github(json_data, repo_owner, repo_name, file_path, branch, token)
     resp = requests.get(api_url, headers=headers)
     sha = resp.json()['sha'] if resp.status_code == 200 else None
 
+    # The timestamp in the commit message is also in UTC/GMT
     payload = {
         'message': f'Update leaderboard cache ({datetime.now(timezone.utc).isoformat()})',
         'content': base64.b64encode(json_data.encode()).decode(),
@@ -96,10 +97,12 @@ def upload_to_github(json_data, repo_owner, repo_name, file_path, branch, token)
     if put_resp.status_code in (200, 201):
         print(f"\n[{datetime.now(timezone.utc)}] Successfully uploaded cache to GitHub.")
     else:
-        print(f"\n[{datetime.now(timezone.utc)}] Failed to upload cache to GitHub! {put_resp.status_code}: {put_resp.text}")
+        print(
+            f"\n[{datetime.now(timezone.utc)}] Failed to upload cache to GitHub! {put_resp.status_code}: {put_resp.text}")
 
 
 def build_cache():
+    # All timestamps throughout the script are already in UTC/GMT
     print(f"[{datetime.now(timezone.utc)}] Starting leaderboard cache build for Top {LEADERBOARD_LIMIT}...")
     final_leaderboards = {}
     regional_master_list = []
@@ -108,12 +111,14 @@ def build_cache():
         for region in REGIONS_TO_FETCH:
             pbar.set_description(f"Fetching {region} leaderboard")
             regional_players_basic = _fetch_regional_leaderboard(region)
-            
+
             regional_players_detailed = []
             with concurrent.futures.ThreadPoolExecutor(max_workers=20) as executor:
-                future_to_player = {executor.submit(_fetch_player_details, player): player for player in regional_players_basic}
-                
-                for future in tqdm(concurrent.futures.as_completed(future_to_player), total=len(regional_players_basic), desc=f"Fetching Avatars for {region}"):
+                future_to_player = {executor.submit(_fetch_player_details, player): player for player in
+                                    regional_players_basic}
+
+                for future in tqdm(concurrent.futures.as_completed(future_to_player), total=len(regional_players_basic),
+                                   desc=f"Fetching Avatars for {region}"):
                     regional_players_detailed.append(future.result())
 
             # FIX: Re-sort the list by position, as concurrent execution disrupts the original order.
@@ -122,10 +127,10 @@ def build_cache():
             for idx, player in enumerate(regional_players_detailed):
                 player['original_region_position'] = player.get('position', idx + 1)
                 player['region_code'] = region
-            
+
             final_leaderboards[region] = regional_players_detailed
             regional_master_list.extend(copy.deepcopy(regional_players_detailed))
-            
+
             pbar.set_description(f"Processed {region}")
             pbar.update(1)
 
@@ -142,6 +147,7 @@ def build_cache():
 
     tqdm.write("Finalizing and uploading data...")
     try:
+        # This line already sets the timestamp in UTC (GMT)
         final_leaderboards["last_updated"] = datetime.now(timezone.utc).isoformat()
         json_data = json.dumps(final_leaderboards, indent=2)
 
