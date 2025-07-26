@@ -2,6 +2,63 @@ document.addEventListener('DOMContentLoaded', () => {
     const originalTitle = document.title;
     let currentNickname = null;
     
+    // --- API Status Check ---
+    async function checkApiStatus() {
+        const faceitStatusElement = document.getElementById('faceit-status');
+        const steamStatusElement = document.getElementById('steam-status');
+        const faceitDot = faceitStatusElement.querySelector('.status-dot');
+        const steamDot = steamStatusElement.querySelector('.status-dot');
+        const faceitTooltipWrapper = faceitStatusElement.querySelector('.tooltip-content-wrapper');
+        const steamTooltipStatus = steamStatusElement.querySelector('.tooltip-status');
+
+        try {
+            const response = await fetch('http://127.0.0.1:8000/api/status');
+            if (!response.ok) {
+                throw new Error('API status endpoint failed');
+            }
+            const data = await response.json();
+
+            // Update FACEIT Status
+            if (data.faceit && data.faceit.components) {
+                faceitDot.className = `status-dot ${data.faceit.status}`;
+                faceitTooltipWrapper.innerHTML = ''; // Clear previous content
+
+                const components = data.faceit.components;
+                for (const componentName in components) {
+                    const status = components[componentName];
+                    const statusClass = status.toLowerCase().replace(/\s+/g, '_');
+                    const p = document.createElement('p');
+                    p.className = 'tooltip-component';
+                    p.innerHTML = `
+                        <span class="tooltip-component-name">${sanitizeHTML(componentName)}:</span>
+                        <span class="tooltip-component-status status-color-${statusClass}">${sanitizeHTML(status)}</span>
+                    `;
+                    faceitTooltipWrapper.appendChild(p);
+                }
+            } else {
+                 throw new Error('Invalid FACEIT status data');
+            }
+
+            // Update Steam Status
+            if (data.steam) {
+                steamDot.className = `status-dot ${data.steam.status}`;
+                steamTooltipStatus.textContent = data.steam.message;
+                steamTooltipStatus.className = `tooltip-status status-color-${data.steam.status}`;
+            } else {
+                throw new Error('Invalid Steam status data');
+            }
+
+        } catch (error) {
+            console.error("Could not fetch API status:", error);
+            faceitDot.className = 'status-dot error';
+            steamDot.className = 'status-dot error';
+
+            faceitTooltipWrapper.innerHTML = `<p>Status: <span class="tooltip-status status-color-error">Failed to check</span></p>`;
+            steamTooltipStatus.textContent = 'Failed to check';
+            steamTooltipStatus.className = 'tooltip-status status-color-error';
+        }
+    }
+
     // --- Theme & Particles ---
     const themeToggleBtns = document.querySelectorAll('.theme-toggle');
     const savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
@@ -1320,17 +1377,17 @@ function updatePlayerHeaderDOM(headerContainer, profile, stats) {
                 let globalRankDisplayHTML = '';
     
                 if (rank && rank <= 1000) {
-                     const regionText = region && region !== 'All' ? ` (${region.toUpperCase()})` : '';
-                     let rankClass = 'rank-standard';
-                     if (rank == 1) rankClass = 'rank-1'; else if (rank == 2) rankClass = 'rank-2'; else if (rank == 3) rankClass = 'rank-3';
-                     
-                     rankBadgeHTML = `<div class="rank-badge-container ${rankClass}">
-                         <span class="rank-badge-text">#${rank}${regionText}</span>
-                         <svg class="rank-badge-icon" viewBox="0 0 24 24">
-                             <path class="badge-icon-background" d="M12 24c6.627 0 12-5.373 12-12S18.627 0 12 0 0 5.373 0 12s5.373 12 12 12"></path>
-                             <path class="badge-icon-wreath" d="${badgeWreathPath}"></path>
-                         </svg>
-                     </div>`;
+                        const regionText = region && region !== 'All' ? ` (${region.toUpperCase()})` : '';
+                        let rankClass = 'rank-standard';
+                        if (rank == 1) rankClass = 'rank-1'; else if (rank == 2) rankClass = 'rank-2'; else if (rank == 3) rankClass = 'rank-3';
+                        
+                        rankBadgeHTML = `<div class="rank-badge-container ${rankClass}">
+                                <span class="rank-badge-text">#${rank}${regionText}</span>
+                                <svg class="rank-badge-icon" viewBox="0 0 24 24">
+                                     <path class="badge-icon-background" d="M12 24c6.627 0 12-5.373 12-12S18.627 0 12 0 0 5.373 0 12s5.373 12 12 12"></path>
+                                     <path class="badge-icon-wreath" d="${badgeWreathPath}"></path>
+                                </svg>
+                        </div>`;
                 } else if (rank) {
                     globalRankDisplayHTML = `<span class="player-global-rank" title="Global Rank #${formatNumber(rank)}"><img src="static/globe.svg" alt="World Rank"> #${formatNumber(rank)}</span>`;
                 }
@@ -1450,6 +1507,9 @@ function updatePlayerHeaderDOM(headerContainer, profile, stats) {
     }
     
     // Initial setup and event listeners
+    checkApiStatus(); // Initial check on page load
+    setInterval(checkApiStatus, 120000); // Refresh status every 2 minutes
+
     updateResponsiveElements();
     window.addEventListener('resize', () => {
         updateResponsiveElements();
