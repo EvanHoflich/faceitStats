@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     const originalTitle = document.title;
     let currentNickname = null;
-    
+
     // --- API Status Check ---
     async function checkApiStatus() {
         const faceitStatusElement = document.getElementById('faceit-status');
@@ -12,7 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const steamTooltipStatus = steamStatusElement.querySelector('.tooltip-status');
 
         try {
-            const response = await fetch('http://127.0.0.1:8000/api/status');
+            // CHANGED: Use a relative URL for the API
+            const response = await fetch('/api/status');
             if (!response.ok) {
                 throw new Error('API status endpoint failed');
             }
@@ -36,7 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     faceitTooltipWrapper.appendChild(p);
                 }
             } else {
-                 throw new Error('Invalid FACEIT status data');
+                throw new Error('Invalid FACEIT status data');
             }
 
             // Update Steam Status
@@ -212,7 +213,8 @@ document.addEventListener('DOMContentLoaded', () => {
         { name: 'Natus Vincere', players: [ { name: 'Aleksib', nickname: 'Aleksib' }, { name: 'jL', nickname: 'jL-' }, { name: 'b1t', nickname: 'b1t' }, { name: 'iM', nickname: 'iM-' }, { name: 'w0nderful', nickname: 'w0nderful' } ] },
         { name: 'MOUZ', players: [ { name: 'siuhy', nickname: 'siuhy' }, { name: 'torzsi', nickname: 'torzsi' }, { name: 'xertioN', nickname: 'xertioN' }, { name: 'Jimpphat', nickname: 'Jimpphat' }, { name: 'Brollan', nickname: 'Brollan' } ] }
     ];
-    const API_BASE_URL = 'http://127.0.0.1:8000';
+    // CHANGED: Use a relative URL for the API
+    const API_BASE_URL = '/api';
     const INITIAL_DISPLAY_LIMIT = 100;
 
     let resultsAreVisible = false;
@@ -323,6 +325,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             const { region, limit, offset } = currentLeaderboardState;
+            // CHANGED: Use relative API_BASE_URL
             const response = await fetch(`${API_BASE_URL}/rankings/games/cs2/regions/${region}?limit=${limit}&offset=${offset}`);
             if (!response.ok) { throw new Error('API Error'); }
 
@@ -1065,6 +1068,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         scoreboardContainer.innerHTML = `<div class="spinner-wrapper"><div class="details-spinner"></div></div>`;
         try {
+            // CHANGED: Use relative API_BASE_URL
             const response = await fetch(`${API_BASE_URL}/matches/${matchRow.dataset.matchId}/scoreboard`);
             if (!response.ok) throw new Error('Failed to load scoreboard.');
             const data = await response.json();
@@ -1229,13 +1233,35 @@ function updatePlayerHeaderDOM(headerContainer, profile, stats) {
     headerContainer.querySelector('#player-avatar').src = profile.avatar || 'static/user.jpg';
     headerContainer.querySelector('.level-icon').src = `static/level${profile.cs2_level || 0}.svg`;
 
-    // Update name, flag, links
-    headerContainer.querySelector('.flag-img').src = `static/flags/${profile.country ? sanitizeHTML(profile.country.toLowerCase()) : 'un'}.png`;
-    headerContainer.querySelector('.flag-img').alt = sanitizeHTML(profile.country) || 'N/A';
-    const nicknameLink = headerContainer.querySelector('.player-nickname-link');
+    // Update name, flag, links, and status indicator
+    const nameFlagGroup = headerContainer.querySelector('.name-flag-group');
+    nameFlagGroup.querySelector('.flag-img').src = `static/flags/${profile.country ? sanitizeHTML(profile.country.toLowerCase()) : 'un'}.png`;
+    nameFlagGroup.querySelector('.flag-img').alt = sanitizeHTML(profile.country) || 'N/A';
+    const nicknameLink = nameFlagGroup.querySelector('.player-nickname-link');
     nicknameLink.href = `https://steamcommunity.com/profiles/${profile.steam_id_64}`;
     nicknameLink.textContent = sanitizeHTML(profile.nickname);
-    headerContainer.querySelector('.faceit-link').href = `https://www.faceit.com/en/players/${encodeURIComponent(profile.nickname)}`;
+    nameFlagGroup.querySelector('.faceit-link').href = `https://www.faceit.com/en/players/${encodeURIComponent(profile.nickname)}`;
+
+    // Map API status to display text
+    const statusMap = {
+        ingame: 'In-game',
+        online: 'Online',
+        offline: 'Offline'
+    };
+
+    // Update or create Steam status indicator
+    let statusIndicator = nameFlagGroup.querySelector('.steam-status-indicator');
+    if (!statusIndicator) {
+        statusIndicator = document.createElement('span');
+        statusIndicator.className = 'steam-status-indicator';
+        nicknameLink.insertAdjacentElement('afterend', statusIndicator);
+    }
+    const statusClass = profile.steam_status?.status || 'offline';
+    const statusText = statusMap[statusClass] || 'Offline';
+    statusIndicator.innerHTML = `
+        <span class="status-dot ${statusClass}"></span>
+        <span class="status-tooltip">${statusText}</span>
+    `;
 
     // Update ELO and Global Rank
     const eloRankGroup = headerContainer.querySelector('.elo-rank-group');
@@ -1251,7 +1277,6 @@ function updatePlayerHeaderDOM(headerContainer, profile, stats) {
         else if (rank == 2) rankClass = 'rank-2';
         else if (rank == 3) rankClass = 'rank-3';
         
-        // This part is now fixed to correctly build the full rank badge HTML
         rankBadgeHTML = `<div class="rank-badge-container ${rankClass}">
             <span class="rank-badge-text">#${rank}${regionText}</span>
             <svg class="rank-badge-icon" viewBox="0 0 24 24">
@@ -1266,9 +1291,9 @@ function updatePlayerHeaderDOM(headerContainer, profile, stats) {
     eloRankGroup.innerHTML = `<span class="player-elo">${profile.cs2_elo ? formatNumber(profile.cs2_elo) + ' ELO' : 'N/A ELO'}</span>${globalRankDisplayHTML}`;
     
     // Re-add rank badge to name group if it exists
-    headerContainer.querySelector('.name-flag-group .rank-badge-container')?.remove();
+    nameFlagGroup.querySelector('.rank-badge-container')?.remove();
     if (rankBadgeHTML) {
-        nicknameLink.insertAdjacentHTML('afterend', rankBadgeHTML);
+        statusIndicator.insertAdjacentHTML('afterend', rankBadgeHTML);
     }
 
     // Update main stats (K/D, HS%, Win Rate)
@@ -1278,20 +1303,17 @@ function updatePlayerHeaderDOM(headerContainer, profile, stats) {
     statValues[2].textContent = `${parseFloat(stats['Win Rate %']).toFixed(0)}%`;
 }
 
-    async function fetchStats(nicknameFromClick = null) {
+    async function fetchStats(nickname) {
+        if (!nickname) return;
+
         const startTime = performance.now();
-        const nickname = nicknameFromClick || (headerInput.value.trim() || mainInput.value.trim());
         showErrorMessage('');
     
-        if (!nickname) return;
-    
         const playerHeaderContainer = playerOutput.querySelector('.player-header-container');
-        const isRefresh = !!playerHeaderContainer;
+        const isRefresh = !!playerHeaderContainer && currentNickname === nickname;
     
-        if (!nicknameFromClick) {
-            mainInput.value = '';
-            headerInput.value = '';
-        }
+        mainInput.value = '';
+        headerInput.value = '';
         
         const urlMatch = nickname.match(/^https?:\/\/(www\.)?faceit\.com\/[a-zA-Z-]+\/players\/([a-zA-Z0-9-_]+)/);
         const finalNickname = (urlMatch && urlMatch[2]) ? urlMatch[2] : nickname;
@@ -1303,10 +1325,8 @@ function updatePlayerHeaderDOM(headerContainer, profile, stats) {
                 refreshBtn.classList.add('is-loading');
                 refreshBtn.disabled = true;
             }
-            // Remove old content below header
             const oldContent = playerOutput.querySelectorAll(':scope > *:not(.player-header-container)');
             oldContent.forEach(el => el.remove());
-            // Add spinner
             const spinnerWrapper = document.createElement('div');
             spinnerWrapper.className = 'spinner-wrapper';
             spinnerWrapper.innerHTML = '<div class="details-spinner"></div>';
@@ -1322,10 +1342,12 @@ function updatePlayerHeaderDOM(headerContainer, profile, stats) {
         }
     
         try {
+            // CHANGED: Use relative API_BASE_URL
             const response = await fetch(`${API_BASE_URL}/player/details/${encodeURIComponent(finalNickname)}`);
             if (!response.ok) {
                 if (response.status === 404) {
                     try {
+                        // CHANGED: Use relative API_BASE_URL
                         const suggestionsResponse = await fetch(`${API_BASE_URL}/suggest/players/${encodeURIComponent(finalNickname)}`);
                         if (suggestionsResponse.ok) {
                             const suggestions = await suggestionsResponse.json();
@@ -1344,7 +1366,6 @@ function updatePlayerHeaderDOM(headerContainer, profile, stats) {
             const saneNickname = sanitizeHTML(profile.nickname);
             document.title = `${saneNickname} - ${originalTitle}`;
             
-            // Preload images for a smoother experience
             await awaitImages([
                 profile.avatar,
                 `static/level${profile.cs2_level || 0}.svg`,
@@ -1391,8 +1412,24 @@ function updatePlayerHeaderDOM(headerContainer, profile, stats) {
                 } else if (rank) {
                     globalRankDisplayHTML = `<span class="player-global-rank" title="Global Rank #${formatNumber(rank)}"><img src="static/globe.svg" alt="World Rank"> #${formatNumber(rank)}</span>`;
                 }
+
+                // Map API status to display text
+                const statusMap = {
+                    ingame: 'In-game',
+                    online: 'Online',
+                    offline: 'Offline'
+                };
+
+                // Steam Status Indicator
+                const statusClass = profile.steam_status?.status || 'offline';
+                const statusText = statusMap[statusClass] || 'Offline';
+                const statusIndicatorHTML = `
+                    <span class="steam-status-indicator">
+                        <span class="status-dot ${statusClass}"></span>
+                        <span class="status-tooltip">${statusText}</span>
+                    </span>`;
     
-                info.innerHTML = `<div class="name-elo-container"><div class="name-flag-group"><img src="static/flags/${profile.country ? sanitizeHTML(profile.country.toLowerCase()) : 'un'}.png" alt="${sanitizeHTML(profile.country)||'N/A'}" class="flag-img" onerror="this.src='static/flags/un.png';"><a class="player-nickname-link" href="https://steamcommunity.com/profiles/${profile.steam_id_64}" target="_blank" rel="noopener noreferrer" title="View Steam Profile">${saneNickname}</a>${rankBadgeHTML}<a href="https://www.faceit.com/en/players/${encodeURIComponent(profile.nickname)}" target="_blank" rel="noopener noreferrer" class="faceit-link" title="View on Faceit"><img src="static/faceit.svg" alt="Faceit Profile" style="width:16px;height:16px;"></a></div><div class="elo-rank-group"><span class="player-elo">${profile.cs2_elo ? formatNumber(profile.cs2_elo) + ' ELO' : 'N/A ELO'}</span>${globalRankDisplayHTML}</div></div><div class="stats-container"><div class="stat-item"><div class="stat-title"><img src="static/crosshair.png" class="stat-icon"> K/D</div><div class="stat-value">${parseFloat(stats['K/D Ratio']).toFixed(2)}</div></div><div class="stat-item"><div class="stat-title"><img src="static/headshot.png" class="stat-icon"> HS%</div><div class="stat-value">${parseFloat(stats['Headshots %']).toFixed(0)}%</div></div><div class="stat-item"><div class="stat-title"><img src="static/trophy2.png" class="stat-icon"> Win Rate</div><div class="stat-value">${parseFloat(stats['Win Rate %']).toFixed(0)}%</div></div></div>`;
+                info.innerHTML = `<div class="name-elo-container"><div class="name-flag-group"><img src="static/flags/${profile.country ? sanitizeHTML(profile.country.toLowerCase()) : 'un'}.png" alt="${sanitizeHTML(profile.country)||'N/A'}" class="flag-img" onerror="this.src='static/flags/un.png';"><a class="player-nickname-link" href="https://steamcommunity.com/profiles/${profile.steam_id_64}" target="_blank" rel="noopener noreferrer" title="View Steam Profile">${saneNickname}</a>${statusIndicatorHTML}${rankBadgeHTML}<a href="https://www.faceit.com/en/players/${encodeURIComponent(profile.nickname)}" target="_blank" rel="noopener noreferrer" class="faceit-link" title="View on Faceit"><img src="static/faceit.svg" alt="Faceit Profile" style="width:16px;height:16px;"></a></div><div class="elo-rank-group"><span class="player-elo">${profile.cs2_elo ? formatNumber(profile.cs2_elo) + ' ELO' : 'N/A ELO'}</span>${globalRankDisplayHTML}</div></div><div class="stats-container"><div class="stat-item"><div class="stat-title"><img src="static/crosshair.png" class="stat-icon"> K/D</div><div class="stat-value">${parseFloat(stats['K/D Ratio']).toFixed(2)}</div></div><div class="stat-item"><div class="stat-title"><img src="static/headshot.png" class="stat-icon"> HS%</div><div class="stat-value">${parseFloat(stats['Headshots %']).toFixed(0)}%</div></div><div class="stat-item"><div class="stat-title"><img src="static/trophy2.png" class="stat-icon"> Win Rate</div><div class="stat-value">${parseFloat(stats['Win Rate %']).toFixed(0)}%</div></div></div>`;
                 mainStatsWrapper.appendChild(info);
                 newHeaderContainer.appendChild(mainStatsWrapper);
     
@@ -1506,46 +1543,81 @@ function updatePlayerHeaderDOM(headerContainer, profile, stats) {
         });
     }
     
-    // Initial setup and event listeners
-    checkApiStatus(); // Initial check on page load
-    setInterval(checkApiStatus, 120000); // Refresh status every 2 minutes
+    // --- Event Listener Setup ---
+    function setupEventListeners() {
+        checkApiStatus();
+        setInterval(checkApiStatus, 120000);
 
-    updateResponsiveElements();
-    window.addEventListener('resize', () => {
         updateResponsiveElements();
-    });
+        window.addEventListener('resize', updateResponsiveElements);
 
-    tabsContainer.addEventListener('click', (e) => { if (e.target.matches('.tab-button')) showView(e.target.dataset.view); });
-    
-    leaderboardView.addEventListener('click', (e) => {
-        if (e.target.matches('.region-selector-btn')) {
-            const newRegion = e.target.dataset.region;
-            if (newRegion !== currentLeaderboardState.region) {
-                handleRegionClick(newRegion);
+        tabsContainer.addEventListener('click', (e) => {
+            if (e.target.matches('.tab-button')) {
+                showView(e.target.dataset.view);
             }
-        }
-    });
+        });
 
-    fetchBtn.addEventListener('click', () => fetchStats());
-    headerFetchBtn.addEventListener('click', () => fetchStats());
-    mainInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); fetchStats(); } });
-    headerInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); fetchStats(); } });
-    featuredPlayersContainer.addEventListener('click', (e) => { if (e.target.matches('a[data-nickname]')) { e.preventDefault(); fetchStats(e.target.dataset.nickname); } });
-    errorMessageEl.addEventListener('click', (e) => { const target = e.target.closest('.suggestion-link'); if (target) { e.preventDefault(); const nickname = target.dataset.nickname; fetchStats(nickname); } });
-    
-    window.addEventListener('scroll', () => {
-        mainHeader.classList.toggle('scrolled', window.scrollY > 10);
-    });
-
-    let resizeTimer;
-    window.addEventListener('resize', () => {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => {
-            if (!leaderboardOutput.classList.contains('hidden') && currentLeaderboardState.data.length > 0) {
-                renderRankings(currentLeaderboardState.data, true, currentLeaderboardState.isLastPage);
+        leaderboardView.addEventListener('click', (e) => {
+            if (e.target.matches('.region-selector-btn')) {
+                const newRegion = e.target.dataset.region;
+                if (newRegion !== currentLeaderboardState.region) {
+                    handleRegionClick(newRegion);
+                }
             }
-        }, 250);
-    });
+        });
 
+        const handleSearch = (inputElement) => {
+            const nickname = inputElement.value.trim();
+            if (nickname) {
+                fetchStats(nickname);
+            }
+        };
+
+        fetchBtn.addEventListener('click', () => handleSearch(mainInput));
+        headerFetchBtn.addEventListener('click', () => handleSearch(headerInput));
+        mainInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleSearch(mainInput);
+            }
+        });
+        headerInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleSearch(headerInput);
+            }
+        });
+
+        featuredPlayersContainer.addEventListener('click', (e) => {
+            if (e.target.matches('a[data-nickname]')) {
+                e.preventDefault();
+                fetchStats(e.target.dataset.nickname);
+            }
+        });
+
+        errorMessageEl.addEventListener('click', (e) => {
+            const target = e.target.closest('.suggestion-link');
+            if (target) {
+                e.preventDefault();
+                fetchStats(target.dataset.nickname);
+            }
+        });
+
+        window.addEventListener('scroll', () => {
+            mainHeader.classList.toggle('scrolled', window.scrollY > 10);
+        });
+
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                if (!leaderboardOutput.classList.contains('hidden') && currentLeaderboardState.data.length > 0) {
+                    renderRankings(currentLeaderboardState.data, true, currentLeaderboardState.isLastPage);
+                }
+            }, 250);
+        });
+    }
+    
     displayRandomTeam();
+    setupEventListeners();
 });
