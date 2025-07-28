@@ -34,28 +34,34 @@ app.add_middleware(
 )
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
-API_KEY = os.getenv("FACEIT_API_KEY")
-if not API_KEY:
+FACEIT_API_KEY = os.getenv("FACEIT_API_KEY")
+STEAM_API_KEY = os.getenv("STEAM_API_KEY")  # Added for Steam status
+if not FACEIT_API_KEY:
     raise ValueError("FACEIT_API_KEY not found in environment variables.")
+if not STEAM_API_KEY:
+    raise ValueError("STEAM_API_KEY not found in environment variables.")
 
 BASE_URL = "https://open.faceit.com/data/v4"
 UNOFFICIAL_API_BASE_URL = "https://api.faceit.com/stats/v1/stats/time/users"
-HEADERS = {"Authorization": f"Bearer {API_KEY}"}
+HEADERS = {"Authorization": f"Bearer {FACEIT_API_KEY}"}
 API_TIMEOUT = 10
 STATUS_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
 }
+CS2_APP_ID = "730"  # Added CS2 App ID
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CACHE_DIR = os.path.join(BASE_DIR, "data")
 CACHE_FILENAME = os.path.join(CACHE_DIR, "leaderboard_cache.json")
 WEEKLY_CACHE_FILENAME = os.path.join(CACHE_DIR, "weekly_leaderboard_cache.json")
 
+# --- Caches ---
 match_cache = TTLCache(maxsize=2048, ttl=43200)
 player_stats_cache = TTLCache(maxsize=512, ttl=300)
 player_rank_cache = TTLCache(maxsize=512, ttl=300)
 player_id_cache = TTLCache(maxsize=512, ttl=3600)
 player_basic_info_cache = TTLCache(maxsize=1024, ttl=1800)
+steam_status_cache = TTLCache(maxsize=512, ttl=60)  # Cache for Steam status (short TTL)
 
 
 # --- Helper Functions ---
@@ -94,6 +100,39 @@ def get_player_id(nickname: str) -> Dict:
         "cs2_level": profile.get("games", {}).get("cs2", {}).get("skill_level"),
         "cs2_elo": profile.get("games", {}).get("cs2", {}).get("faceit_elo"),
     }
+
+
+@cached(steam_status_cache)
+def get_steam_status(steam_id: str) -> dict:
+    """
+    Checks a user's Steam status and returns a simple status dictionary.
+    """
+    if not steam_id:
+        return {"status": "offline", "status_text": "Offline"}
+
+    try:
+        steam_url = "https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/"
+        params = {"key": STEAM_API_KEY, "steamids": steam_id}
+        response = requests.get(steam_url, params=params, timeout=API_TIMEOUT)
+        response.raise_for_status()
+        players = response.json().get("response", {}).get("players", [])
+
+        if not players:
+            return {"status": "offline", "status_text": "Offline"}
+
+        player = players[0]
+
+        if player.get("gameid") == CS2_APP_ID:
+            return {"status": "ingame", "status_text": "In CS2 Game"}
+
+        persona_state = player.get("personastate", 0)
+        if persona_state > 0:
+            return {"status": "online", "status_text": "Online"}
+        else:
+            return {"status": "offline", "status_text": "Offline"}
+
+    except requests.RequestException:
+        return {"status": "offline", "status_text": "Offline"}
 
 
 @cached(match_cache)
@@ -317,20 +356,23 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
     try:
         basic_info = get_player_id(nickname)
         player_id = basic_info["player_id"]
+        steam_id = basic_info.get("steam_id_64")
 
         if offset is not None:
             return _get_player_match_history_unofficial(player_id, offset, 5)
 
         rank_info_from_cache = find_player_in_cache(basic_info["nickname"])
 
-        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
             future_stats = executor.submit(_get_player_stats_from_api, player_id)
             future_rank_api = executor.submit(_get_global_rank, player_id)
             future_history = executor.submit(_get_player_match_history_unofficial, player_id, 0, 50)
+            future_steam_status = executor.submit(get_steam_status, steam_id)
 
             stats_data = future_stats.result()
             global_rank_from_api = future_rank_api.result()
             history_data = future_history.result()
+            steam_status = future_steam_status.result()
 
         map_elo_changes = {}
         for match in history_data:
@@ -378,6 +420,8 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
         elif global_rank_from_api:
             profile_data["global_rank"] = global_rank_from_api
             profile_data["region"] = None
+
+        profile_data["steam_status"] = steam_status  # Add steam status to profile
 
         return {
             "profile": profile_data,
