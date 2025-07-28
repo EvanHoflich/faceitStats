@@ -12,8 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const steamTooltipStatus = steamStatusElement.querySelector('.tooltip-status');
 
         try {
-            // CHANGED: Use a relative URL for the API
-            const response = await fetch('/api/status');
+            // CHANGED: Use the full URL for your live API
+            const response = await fetch('https://faceit-stats-api.onrender.com/api/status');
             if (!response.ok) {
                 throw new Error('API status endpoint failed');
             }
@@ -213,8 +213,8 @@ document.addEventListener('DOMContentLoaded', () => {
         { name: 'Natus Vincere', players: [ { name: 'Aleksib', nickname: 'Aleksib' }, { name: 'jL', nickname: 'jL-' }, { name: 'b1t', nickname: 'b1t' }, { name: 'iM', nickname: 'iM-' }, { name: 'w0nderful', nickname: 'w0nderful' } ] },
         { name: 'MOUZ', players: [ { name: 'siuhy', nickname: 'siuhy' }, { name: 'torzsi', nickname: 'torzsi' }, { name: 'xertioN', nickname: 'xertioN' }, { name: 'Jimpphat', nickname: 'Jimpphat' }, { name: 'Brollan', nickname: 'Brollan' } ] }
     ];
-    // CHANGED: Use a relative URL for the API
-    const API_BASE_URL = '/api';
+    // CHANGED: Use the full URL for your live API
+    const API_BASE_URL = 'https://faceit-stats-api.onrender.com';
     const INITIAL_DISPLAY_LIMIT = 100;
 
     let resultsAreVisible = false;
@@ -325,7 +325,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             const { region, limit, offset } = currentLeaderboardState;
-            // CHANGED: Use relative API_BASE_URL
             const response = await fetch(`${API_BASE_URL}/rankings/games/cs2/regions/${region}?limit=${limit}&offset=${offset}`);
             if (!response.ok) { throw new Error('API Error'); }
 
@@ -1068,7 +1067,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         scoreboardContainer.innerHTML = `<div class="spinner-wrapper"><div class="details-spinner"></div></div>`;
         try {
-            // CHANGED: Use relative API_BASE_URL
             const response = await fetch(`${API_BASE_URL}/matches/${matchRow.dataset.matchId}/scoreboard`);
             if (!response.ok) throw new Error('Failed to load scoreboard.');
             const data = await response.json();
@@ -1342,12 +1340,10 @@ function updatePlayerHeaderDOM(headerContainer, profile, stats) {
         }
     
         try {
-            // CHANGED: Use relative API_BASE_URL
             const response = await fetch(`${API_BASE_URL}/player/details/${encodeURIComponent(finalNickname)}`);
             if (!response.ok) {
                 if (response.status === 404) {
                     try {
-                        // CHANGED: Use relative API_BASE_URL
                         const suggestionsResponse = await fetch(`${API_BASE_URL}/suggest/players/${encodeURIComponent(finalNickname)}`);
                         if (suggestionsResponse.ok) {
                             const suggestions = await suggestionsResponse.json();
