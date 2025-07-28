@@ -671,7 +671,7 @@ html.light-mode #refresh-stats-btn img {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    gap: 0.6rem;
+    gap: 0.4rem;
     flex-grow: 1;
 }
 .faceit-link {
@@ -707,6 +707,36 @@ html.light-mode #refresh-stats-btn img {
     color: var(--text-color-muted);
     text-decoration: underline;
 }
+
+/* --- Steam Status Indicator --- */
+.steam-status-indicator {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.steam-status-indicator .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    transition: background-color 0.3s ease;
+}
+
+.steam-status-indicator .status-dot.ingame {
+    background-color: var(--win-color);
+    box-shadow: 0 0 6px var(--win-color);
+}
+
+.steam-status-indicator .status-dot.online {
+    background-color: #3b82f6; /* Blue-500 from Tailwind */
+    box-shadow: 0 0 6px #3b82f6;
+}
+
+.steam-status-indicator .status-dot.offline {
+    background-color: var(--text-color-subtle);
+}
+/* --- End Steam Status Indicator --- */
+
 
 .elo-rank-group {
     display: flex;
