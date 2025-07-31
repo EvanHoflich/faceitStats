@@ -22,7 +22,6 @@
     --spinner-top: #0f0f0f;
     --header-bg: rgba(18, 20, 29, 0.85);
     --header-border: rgba(255, 255, 255, 0.1);
-    --doughnut-chart-bg: #374151;
     --progress-bar-bg: #2a2d37;
     --particle-color: #ffffff;
     --podium-gold: #FFD700;
@@ -52,7 +51,6 @@ html.light-mode {
     --spinner-top: #1a202c;
     --header-bg: rgba(255, 255, 255, 0.85);
     --header-border: rgba(0, 0, 0, 0.1);
-    --doughnut-chart-bg: #e9ecef;
     --progress-bar-bg: #e9ecef;
     --particle-color: #495057;
 }
@@ -75,6 +73,41 @@ body {
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+/* --- Preloader to prevent flicker --- */
+#preloader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: var(--background-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 1;
+    transition: opacity 0.5s ease;
+}
+
+#preloader .button-spinner {
+    width: 48px;
+    height: 48px;
+    border-width: 4px;
+    border-top-color: var(--primary-gradient-end);
+    border-base-color: var(--border-color);
+}
+
+body:not(.loading) #preloader {
+    opacity: 0;
+    pointer-events: none;
+}
+
+body.loading > *:not(#preloader) {
+    visibility: hidden;
+    opacity: 0;
+}
+
+
 body:not(.results-shown) #header-search-box,
 body:not(.results-shown) #header-tabs-container {
     visibility: hidden;
@@ -88,9 +121,9 @@ body:not(.results-shown) #header-tabs-container {
 
 /* --- API Status Indicator Styles --- */
 #api-status-container {
-    position: fixed;
-    top: 60px; /* Positioned below the header */
-    right: 1.5rem;
+    position: fixed; /* This makes sure the container never moves on scroll */
+    bottom: 1.5rem;  /* Positions it 1.5rem from the bottom edge */
+    right: 1.5rem;   /* Positions it 1.5rem from the right edge */
     z-index: 20;
     display: flex;
     gap: 1.25rem;
@@ -135,9 +168,9 @@ body:not(.results-shown) #header-tabs-container {
     visibility: hidden;
     opacity: 0;
     position: absolute;
-    top: 100%; /* Position below the status item */
-    right: 0;  /* Align to the right edge of the parent */
-    margin-top: 8px; /* Space between item and tooltip */
+    bottom: 100%;      /* Changed from 'top' to appear above */
+    right: 0;
+    margin-bottom: 8px; /* Changed from 'margin-top' for spacing */
     padding: 0.5rem 0.75rem;
     background-color: var(--card-background-hover);
     border: 1px solid var(--border-color-strong);
@@ -200,13 +233,15 @@ body:not(.results-shown) #header-tabs-container {
 .tooltip-component-status.status-color-operational { color: var(--win-color); }
 .tooltip-component-status.status-color-degraded_performance,
 .tooltip-component-status.status-color-degraded { color: #f6ad55; }
+
 .tooltip-component-status.status-color-down,
 .tooltip-component-status.status-color-major_outage,
 .tooltip-component-status.status-color-partial_outage,
 .tooltip-component-status.status-color-error,
-.tooltip-component-status.status-color-unresponsive { color: var(--loss-color); }
-.tooltip-component-status.status-color-unknown { color: var(--text-color-subtle); }
+.tooltip-component-status.status-color-unresponsive,
+.tooltip-component-status.status-color-unauthorized { color: var(--loss-color); }
 
+.tooltip-component-status.status-color-unknown { color: var(--text-color-subtle); }
 
 #tsparticles {
     position: fixed;
@@ -328,7 +363,9 @@ html.light-mode .theme-toggle img {
     flex-grow: 1;
     padding: 2rem;
     text-align: center;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
 }
+
 
 .container > #theme-toggle-header {
     position: absolute;
@@ -823,11 +860,57 @@ html.light-mode .stat-icon {
 
 .stat-value {
     font-weight: 700;
-    margin-top: 4px;
     color: var(--text-color);
     font-size: 1.25rem;
     transition: color 0.3s ease;
 }
+
+/* --- Styles for stat comparison indicator --- */
+.stat-value-group {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem; /* Space between value and arrow */
+    margin-top: 4px;
+}
+
+.stat-comparison-indicator {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: help;
+}
+
+.stat-comparison-indicator .stat-comparison-tooltip {
+    visibility: hidden;
+    opacity: 0;
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-bottom: 5px;
+    padding: 0.5rem 0.75rem;
+    background-color: var(--card-background-hover);
+    border: 1px solid var(--border-color-strong);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    width: max-content;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+    z-index: 10;
+}
+
+.stat-comparison-indicator:hover .stat-comparison-tooltip {
+    visibility: visible;
+    opacity: 1;
+}
+
+.stat-comparison-indicator.week-change-up { color: var(--win-color); }
+.stat-comparison-indicator.week-change-down { color: var(--loss-color); }
+/* --- END: New styles --- */
 
 .progress-section {
     width: 100%;
@@ -1663,6 +1746,78 @@ footer a {
     text-decoration: underline;
     font-weight: 600;
 }
+
+.language-selector-container {
+    margin-top: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.language-selector-container label {
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* Custom Language Selector */
+.language-selector {
+    position: relative;
+    min-width: 140px;
+}
+.lang-selected {
+    background-color: var(--card-background-alt);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-content: space-between;
+}
+.lang-selected::after {
+    content: '▼';
+    font-size: 0.6rem;
+}
+.lang-options {
+    display: none;
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    right: 0;
+    background-color: var(--card-background);
+    border: 1px solid var(--border-color-strong);
+    border-radius: 6px;
+    z-index: 10;
+    max-height: 200px;
+    overflow-y: auto;
+    margin-bottom: 0.25rem;
+}
+.language-selector.open .lang-options {
+    display: block;
+}
+.lang-option {
+    padding: 0.5rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+}
+.lang-option:hover {
+    background-color: var(--card-background-hover);
+}
+.lang-flag {
+    width: 20px;
+    height: 14px;
+    border-radius: 2px;
+    flex-shrink: 0;
+}
+
+
 @keyframes fadeIn {
     to {
         opacity: 1;
@@ -1875,85 +2030,6 @@ footer a {
     white-space: nowrap;
 }
 
-.timeline-container {
-    background: var(--card-background);
-    border-radius: 12px;
-    padding: 1rem 0;
-    width: 100%;
-    max-width: 550px;
-    margin-left: auto;
-    margin-right: auto;
-}
-
-.recent-matches-timeline {
-    display: flex;
-    justify-content: center;
-    gap: 0.75rem;
-    position: relative;
-    margin: 0;
-    padding: 0 1rem;
-    width: 100%;
-}
-
-.stats-card-centered {
-    flex: 1;
-    justify-content: space-around;
-}
-
-.recent-matches-timeline::before {
-    content: '';
-    position: absolute;
-    top: 15px;
-    left: 1rem;
-    right: 1rem;
-    height: 2px;
-    background-color: var(--border-color-alt);
-    z-index: 0;
-}
-
-.match-point-link {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.4rem;
-    position: relative;
-    z-index: 1;
-    padding: 4px;
-    border-radius: 6px;
-    transition: background-color 0.2s ease;
-    text-decoration: none;
-}
-
-.match-point-link:hover {
-    background-color: rgba(128, 128, 128, 0.1);
-}
-
-.match-point-icon {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    border: 2px solid var(--border-color-alt);
-    background-color: var(--card-background);
-}
-
-.match-point-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    margin-top: 0.25rem;
-}
-
-.match-point-dot.win {
-    background-color: var(--win-color);
-}
-.match-point-dot.loss {
-    background-color: var(--loss-color);
-}
-
-.match-point-score {
-    display: none;
-}
-
 .summary-stats-container {
     display: grid;
     grid-template-columns: 1fr;
@@ -1990,10 +2066,6 @@ html.light-mode .summary-stat-icon {
 .stat-text-block .stat-sub {
     font-size: 0.75rem;
     text-transform: uppercase;
-}
-
-@media (max-width: 1023px) {
-    /* Rule removed */
 }
 
 @media (max-width: 1000px) {
@@ -2079,6 +2151,11 @@ html.light-mode .summary-stat-icon {
 }
 
 @media (max-width: 600px) {
+    /* Hide API status on mobile */
+    #api-status-container {
+        display: none;
+    }
+
     .hero-title {
         font-size: 2.8rem;
     }
@@ -2164,10 +2241,6 @@ html.light-mode .summary-stat-icon {
         min-width: 0;
     }
     
-    .stats-card-centered .stat-main {
-        font-size: 0.9rem;
-    }
-
     .match-body {
         gap: 0.5rem;
         flex-wrap: nowrap;
@@ -2238,24 +2311,11 @@ html.light-mode .summary-stat-icon {
     }
 }
 
-@media (max-width: 560px) {
-    .recent-matches-timeline .match-point-link:nth-child(-n+1) {
-        display: none;
-    }
-}
-@media (max-width: 520px) {
-    .recent-matches-timeline .match-point-link:nth-child(-n+2) {
-        display: none;
-    }
-}
 @media (max-width: 480px) {
     .leaderboard-title {
         font-size: 1.5rem;
         white-space: normal;
         line-height: 1.2;
-    }
-    .recent-matches-timeline .match-point-link:nth-child(-n+3) {
-        display: none;
     }
     #header-tabs-container .tab-button {
         padding: 0.4rem 0.6rem;
@@ -2277,18 +2337,8 @@ html.light-mode .summary-stat-icon {
         border-radius: 2px;
     }
 }
-@media (max-width: 440px) {
-    .recent-matches-timeline .match-point-link:nth-child(-n+4) {
-        display: none;
-    }
-}
 
 @media (max-width: 420px) {
-    #api-status-container {
-        top: 60px; /* Adjust position for small screens */
-        right: 0.5rem;
-        gap: 0.75rem;
-    }
     .leaderboard-table td:nth-child(1),
     .leaderboard-table th:nth-child(1),
     .leaderboard-table td:nth-child(2),
@@ -2297,12 +2347,6 @@ html.light-mode .summary-stat-icon {
         padding-right: 0.2rem;
     }
     .rank-badge-region {
-        display: none;
-    }
-}
-
-@media (max-width: 400px) {
-    .recent-matches-timeline .match-point-link:nth-child(-n+5) {
         display: none;
     }
 }
@@ -2391,23 +2435,11 @@ html.light-mode .summary-stat-icon {
     height: 20px;
 }
 
-.stats-card-centered .stats-card-title,
-.stats-card-centered .stat-group {
-    text-align: center;
-}
-
-.stats-card-centered .stat-sub {
-    font-size: 0.7rem;
-}
-
 .stats-card.map-stats-card .stats-card-title {
     text-align: center;
 }
 
 /* --- Font Size Consistency Adjustments --- */
-.stats-card-centered .stat-main {
-    font-size: 1.2rem;
-}
 .stat-main.recent-wl-string {
     font-size: 1.2rem;
     letter-spacing: 0.1rem;
@@ -2464,14 +2496,6 @@ html.light-mode .summary-stat-icon {
 #timestamp-mobile {
     margin-top: 0.75rem;
     margin-bottom: 1.25rem;
-}
-
-.elo-change-item .perf-value.win-color {
-    color: var(--win-color);
-}
-
-.elo-change-item .perf-value.loss-color {
-    color: var(--loss-color);
 }
 
 .elo-chart-section {
