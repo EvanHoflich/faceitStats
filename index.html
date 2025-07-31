@@ -14,6 +14,7 @@
     <meta
         name="description"
         content="Check your CS2 ELO, K/D ratio, win rate, and match history with FaceitStats.gg. The easiest way to look up and track your FACEIT stats and view regional leaderboards."
+        data-i18n-content="metaDescription"
     />
     <meta
         name="keywords"
@@ -40,14 +41,14 @@
     <link rel="canonical" href="https://faceitstats.gg" />
 
     <meta property="og:title" content="FaceitStats.gg | CS2 & FACEIT Stats Checker" />
-    <meta property="og:description" content="Check your CS2 ELO, K/D ratio, win rate, and match history with FaceitStats.gg." />
+    <meta property="og:description" content="Check your CS2 ELO, K/D ratio, win rate, and match history with FaceitStats.gg." data-i18n-content="metaDescription" />
     <meta property="og:url" content="https://faceitstats.gg" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://faceitstats.gg/static/preview-image.png" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="FaceitStats.gg | CS2 & FACEIT Stats Checker" />
-    <meta name="twitter:description" content="Check your CS2 ELO, K/D ratio, win rate, and match history with FaceitStats.gg." />
+    <meta name="twitter:description" content="Check your CS2 ELO, K/D ratio, win rate, and match history with FaceitStats.gg." data-i18n-content="metaDescription" />
     <meta name="twitter:image" content="https://faceitstats.gg/static/preview-image.png" />
 
     <script type="application/ld+json">
@@ -76,24 +77,28 @@
     <link rel="stylesheet" href="styles.css" />
     <link rel="icon" type="image/png" href="static/crosshairFavicon.png" />
     </head>
-<body>
+<body class="loading">
+    <div id="preloader">
+        <div class="button-spinner"></div>
+    </div>
+
     <div id="api-status-container">
         <div class="status-item" id="steam-status">
-            <span class="status-label">Steam</span>
+            <span class="status-label" data-i18n="apiStatusSteam">Steam</span>
             <span class="status-dot"></span>
             <div class="status-tooltip">
-                <p>Status: <span class="tooltip-status">Checking...</span></p>
-                <p class="tooltip-source">Data from <a href="https://steamcommunity.com/dev" target="_blank" rel="noopener noreferrer">Steam Web API</a></p>
+                <p><span data-i18n="apiStatusLabel">Status</span>: <span class="tooltip-status" data-i18n="apiStatusChecking">Checking...</span></p>
+                <p class="tooltip-source" data-i18n-html="apiStatusSourceSteam">Data from <a href="https://steamcommunity.com/dev" target="_blank" rel="noopener noreferrer">Steam Web API</a></p>
             </div>
         </div>
         <div class="status-item" id="faceit-status">
-            <span class="status-label">FACEIT</span>
+            <span class="status-label" data-i18n="apiStatusFaceit">FACEIT</span>
             <span class="status-dot"></span>
             <div class="status-tooltip">
                 <div class="tooltip-content-wrapper">
-                    <p>Status: <span class="tooltip-status">Checking...</span></p>
+                    <p><span data-i18n="apiStatusLabel">Status</span>: <span class="tooltip-status" data-i18n="apiStatusChecking">Checking...</span></p>
                 </div>
-                <p class="tooltip-source">Data from <a href="https://developers.faceit.com/" target="_blank" rel="noopener noreferrer">FACEIT API</a></p>
+                <p class="tooltip-source" data-i18n-html="apiStatusSourceFaceit">Data from <a href="https://www.faceitstatus.com/" target="_blank" rel="noopener noreferrer">FACEIT Status</a></p>
             </div>
         </div>
     </div>
@@ -111,9 +116,10 @@
                     type="text"
                     id="header-nickname"
                     placeholder="Search a player..."
+                    data-i18n-placeholder="headerSearchPlaceholder"
                     autocomplete="off"
                 />
-                <button id="header-fetch-btn">Search</button>
+                <button id="header-fetch-btn" data-i18n="searchButton">Search</button>
             </div>
             <button class="theme-toggle" id="theme-toggle-header" title="Toggle theme">
                 <img src="static/sun.svg" alt="Toggle light mode" />
@@ -125,19 +131,19 @@
         <div class="initial-view-container">
             <div class="hero-title-link">
                 <a href="index.html" class="header-title-link" style="pointer-events: none;">
-                    <h2 class="hero-title">Your <span class="purple-text">Faceit</span> stats, simplified</h2>
+                    <h2 class="hero-title" data-i18n-html="heroTitle">Your <span class="purple-text">Faceit</span> stats, simplified</h2>
                 </a>
-                <p class="hero-tagline">
+                <p class="hero-tagline" data-i18n="heroTagline">
                     Track your FACEIT performance, analyze match history, and climb the ranks.
                 </p>
             </div>
 
             <div class="search-container">
                 <div class="tabs">
-                    <button class="tab-button active" data-view="player-search-view">
+                    <button class="tab-button active" data-view="player-search-view" data-i18n="playerSearchTab">
                         Player Search
                     </button>
-                    <button class="tab-button" data-view="leaderboard-view">
+                    <button class="tab-button" data-view="leaderboard-view" data-i18n="leaderboardTab">
                         Leaderboard
                     </button>
                 </div>
@@ -148,9 +154,10 @@
                             type="text"
                             id="nickname"
                             placeholder="Your faceit nickname"
+                            data-i18n-placeholder="nicknamePlaceholder"
                             autocomplete="off"
                         />
-                        <button id="fetch-btn">Search</button>
+                        <button id="fetch-btn" data-i18n="searchButton">Search</button>
                     </div>
                 </div>
 
@@ -162,7 +169,7 @@
             <div id="error-message"></div>
 
             <div class="featured-players" id="featured-players">
-                <p>Or try one of these players:</p>
+                <p data-i18n="featuredPlayersText">Or try one of these players:</p>
                 <ul></ul>
             </div>
         </div>
@@ -176,15 +183,25 @@
     </div>
 
     <footer>
-        <p>FaceitStats.gg is not affiliated with FACEIT or Valve.</p>
-        <p>
+        <p data-i18n="footerDisclaimer">FaceitStats.gg is not affiliated with FACEIT or Valve.</p>
+        <p data-i18n-html="footerSource">
             All data is sourced from the official
             <a href="https://www.faceit.com/en" target="_blank" rel="noopener noreferrer">FACEIT API</a>.
         </p>
+        <div class="language-selector-container">
+            <label for="language-selector-toggle" data-i18n="languageSelectorLabel">Language:</label>
+            <div id="language-selector" class="language-selector">
+                <div class="lang-selected" id="lang-selected">
+                    </div>
+                <div class="lang-options" id="lang-options">
+                    </div>
+            </div>
+        </div>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.11.1/tsparticles.bundle.min.js" defer></script>
+    <script src="languages.js" defer></script>
     <script src="scripts.js" defer></script>
 </body>
 </html>
