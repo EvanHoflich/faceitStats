@@ -35,7 +35,7 @@ app.add_middleware(
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 FACEIT_API_KEY = os.getenv("FACEIT_API_KEY")
-STEAM_API_KEY = os.getenv("STEAM_API_KEY")  # Added for Steam status
+STEAM_API_KEY = os.getenv("STEAM_API_KEY")
 if not FACEIT_API_KEY:
     raise ValueError("FACEIT_API_KEY not found in environment variables.")
 if not STEAM_API_KEY:
@@ -48,7 +48,7 @@ API_TIMEOUT = 10
 STATUS_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
 }
-CS2_APP_ID = "730"  # Added CS2 App ID
+CS2_APP_ID = "730"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CACHE_DIR = os.path.join(BASE_DIR, "data")
@@ -61,7 +61,7 @@ player_stats_cache = TTLCache(maxsize=512, ttl=300)
 player_rank_cache = TTLCache(maxsize=512, ttl=300)
 player_id_cache = TTLCache(maxsize=512, ttl=3600)
 player_basic_info_cache = TTLCache(maxsize=1024, ttl=1800)
-steam_status_cache = TTLCache(maxsize=512, ttl=60)  # Cache for Steam status (short TTL)
+steam_status_cache = TTLCache(maxsize=512, ttl=60)
 
 
 # --- Helper Functions ---
@@ -104,9 +104,6 @@ def get_player_id(nickname: str) -> Dict:
 
 @cached(steam_status_cache)
 def get_steam_status(steam_id: str) -> dict:
-    """
-    Checks a user's Steam status and returns a simple status dictionary.
-    """
     if not steam_id:
         return {"status": "offline", "status_text": "Offline"}
 
@@ -202,9 +199,6 @@ def _get_global_rank(player_id: str) -> Optional[int]:
 
 
 def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit: int = 10) -> List[Dict]:
-    """
-    Fetches match history from the unofficial stats API and calculates ELO change.
-    """
     try:
         fetch_limit = limit + 1
         history_url = f"{UNOFFICIAL_API_BASE_URL}/{player_id}/games/cs2?size={fetch_limit}&page={offset // limit if limit > 0 else 0}"
@@ -272,11 +266,35 @@ def read_root():
 def get_api_status(request: Request):
     """Endpoint to get the live status of external game services."""
 
+    def check_api_connectivity():
+        """Checks if the app's own API key is valid and not rate-limited."""
+        try:
+            test_url = "https://open.faceit.com/data/v4/games?offset=0&limit=1"
+            response = requests.get(test_url, headers=HEADERS, timeout=API_TIMEOUT)
+
+            if response.status_code == 200:
+                return "Operational"
+            elif response.status_code == 401:
+                return "Unauthorized"
+            elif response.status_code == 429:
+                return "Rate Limited"
+            else:
+                return "Error"
+        except requests.RequestException:
+            return "Error"
+
     def check_faceit_status():
         """Checks https://www.faceitstatus.com/ for detailed component status."""
         url = "https://www.faceitstatus.com/api/v2/summary.json"
         try:
-            response = requests.get(url, headers=STATUS_HEADERS, timeout=API_TIMEOUT)
+            # Run the connectivity check at the same time as the status page check
+            with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
+                future_status_page = executor.submit(requests.get, url, headers=STATUS_HEADERS, timeout=API_TIMEOUT)
+                future_connectivity = executor.submit(check_api_connectivity)
+
+                response = future_status_page.result()
+                connectivity_status = future_connectivity.result()
+
             response.raise_for_status()
             data = response.json()
 
@@ -284,9 +302,10 @@ def get_api_status(request: Request):
                 "Login": "Unknown",
                 "Play": "Unknown",
                 "Anti-cheat": "Unknown",
-                "Subscriptions": "Unknown"
+                "Subscriptions": "Unknown",
+                "API Connectivity": connectivity_status
             }
-            key_statuses = []
+            key_statuses = [connectivity_status.lower().replace(" ", "_")]
 
             for component in data.get('components', []):
                 name = component.get('name', '')
@@ -311,16 +330,20 @@ def get_api_status(request: Request):
             overall_status = "operational"
             page_indicator = data.get("status", {}).get("indicator", "none")
 
-            if page_indicator in ["critical", "major"]:
+            if page_indicator in ["critical", "major"] or connectivity_status in ["Unauthorized", "Error"]:
                 overall_status = "down"
-            elif page_indicator == "minor" or any(s != 'operational' for s in key_statuses):
+            elif page_indicator == "minor" or any(s not in ['operational', 'ok'] for s in key_statuses):
                 overall_status = "degraded"
 
             return {"status": overall_status, "components": components_to_show}
 
         except Exception:
+            # Fallback in case of error, still try to show connectivity
+            connectivity_status = check_api_connectivity()
+            # THIS IS THE CORRECTED LINE
             return {"status": "error", "components": {
-                "Login": "Error", "Play": "Error", "Anti-cheat": "Error", "Subscriptions": "Error"
+                "Login": "Error", "Play": "Error", "Anti-cheat": "Error", "Subscriptions": "Error",
+                "API Connectivity": connectivity_status
             }}
 
     def check_steam_status():
@@ -421,7 +444,7 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
             profile_data["global_rank"] = global_rank_from_api
             profile_data["region"] = None
 
-        profile_data["steam_status"] = steam_status  # Add steam status to profile
+        profile_data["steam_status"] = steam_status
 
         return {
             "profile": profile_data,
@@ -523,7 +546,6 @@ def get_game_rankings(request: Request, game_id: str, region: str, limit: int = 
         raise HTTPException(status_code=503,
                             detail="Leaderboard data is currently unavailable. Please try again in a few minutes.")
 
-    # Correctly get the timestamp from the main leaderboard file.
     last_updated_ts = all_leaderboards.get("last_updated")
 
     lookup_key = "All" if region.lower() == "all" else region.upper()
@@ -539,7 +561,7 @@ def get_game_rankings(request: Request, game_id: str, region: str, limit: int = 
             weekly_players = weekly_cache_data.get(lookup_key, [])
             weekly_ranks = {p['player_id']: p['position'] for p in weekly_players}
     except (FileNotFoundError, json.JSONDecodeError):
-        pass  # It's okay if the weekly file doesn't exist.
+        pass
 
     for player in current_region_data:
         last_pos = weekly_ranks.get(player['player_id'])
