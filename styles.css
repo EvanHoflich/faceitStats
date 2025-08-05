@@ -2209,7 +2209,6 @@ html.light-mode .summary-stat-icon {
 /* THIS IS THE NEW CODE */
 @media (max-width: 820px) {
     #main-header {
-        /* Default mobile header layout */
         grid-template-columns: auto 1fr auto;
     }
     .header-title-link {
@@ -2225,7 +2224,7 @@ html.light-mode .summary-stat-icon {
         grid-column: 3;
     }
     #header-search-box {
-        /* Hide the header search box by default on mobile */
+        /* Hide by default on mobile */
         display: none;
     }
     .leaderboard-icon-links {
@@ -2234,27 +2233,19 @@ html.light-mode .summary-stat-icon {
 
     /* --- Layout changes for mobile AFTER a search is performed --- */
 
-    /* When results are shown, change the header grid to 2 columns */
-    body.results-shown #main-header {
-        grid-template-columns: auto 1fr;
-    }
-
-    /* Make the header search box visible */
-    body.results-shown #header-search-box {
-        display: flex;
-        width: 100%;
-    }
-    
-    /* Hide the tabs in the header to make space for the search box */
+    /* Hide the tabs container to make room */
     body.results-shown #header-tabs-container {
         display: none;
     }
 
-    /* Ensure the controls container (now holding the search box) fills the space */
+    /* Show the search box */
+    body.results-shown #header-search-box {
+        display: flex;
+    }
+
+    /* Make the controls container span across the empty center and right columns */
     body.results-shown .header-right-controls {
-        grid-column: 2;
-        width: 100%;
-        max-width: 450px;
+        grid-column: 2 / 4;
     }
 }
 
