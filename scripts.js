@@ -5,13 +5,14 @@ document.addEventListener('DOMContentLoaded', () => {
     let lastApiStatusData = null; // Store the last successful API status response
     let lastPlayerData = null; // Store the last successfully fetched player data
 
-    // Map for converting language codes to BCP 47 format for dates
+    // --- NEW: Map for converting language codes to BCP 47 format for dates ---
     const BCP47_LOCALE_MAP = {
         en: 'en-GB', ru: 'ru-RU', pl: 'pl-PL', de: 'de-DE', cs: 'cs-CZ', fr: 'fr-FR', tr: 'tr-TR'
     };
 
     // --- Translation Functions ---
     const getTranslation = (key, replacements = {}) => {
+        // Use dot notation for the English fallback to fix JSHint warning.
         let text = translations[currentLang]?.[key] || translations.en?.[key];
         if (!text) {
             console.warn(`Translation key not found: ${key}`);
@@ -38,6 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         
         updateResponsiveElements();
+        // Re-render status tooltip with the new language without a new API call
         if (lastApiStatusData) {
             renderApiStatus(lastApiStatusData);
         }
@@ -96,9 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
         10: { kd: 1.21, hs: 48 }
     };
 
-    const API_BASE_URL = 'https://faceit-stats-api.onrender.com';
-    const INITIAL_DISPLAY_LIMIT = 100;
-
+    // --- API Status Logic ---
     function renderApiStatus(data) {
         if (!data) return;
 
@@ -111,6 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const faceitTooltipWrapper = faceitStatusElement.querySelector('.tooltip-content-wrapper');
         const steamTooltip = steamStatusElement.querySelector('.status-tooltip');
 
+        // --- Update FACEIT Status ---
         if (data.faceit && data.faceit.components) {
             const componentKeyMap = {
                 'Login': 'faceitStatusLogin',
@@ -149,6 +150,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
         
+        // --- Update Steam Status ---
         if (data.steam) {
             steamDot.className = `status-dot ${data.steam.status}`;
             const statusKey = `steamStatus${data.steam.status.charAt(0).toUpperCase() + data.steam.status.slice(1)}`;
@@ -188,6 +190,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // --- Theme & Particles ---
     const themeToggleBtns = document.querySelectorAll('.theme-toggle');
     const savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
 
@@ -353,6 +356,8 @@ document.addEventListener('DOMContentLoaded', () => {
         { name: 'Natus Vincere', players: [ { name: 'Aleksib', nickname: 'Aleksib' }, { name: 'jL', nickname: 'jL-' }, { name: 'b1t', nickname: 'b1t' }, { name: 'iM', nickname: 'iM-' }, { name: 'w0nderful', nickname: 'w0nderful' } ] },
         { name: 'MOUZ', players: [ { name: 'siuhy', nickname: 'siuhy' }, { name: 'torzsi', nickname: 'torzsi' }, { name: 'xertioN', nickname: 'xertioN' }, { name: 'Jimpphat', nickname: 'Jimpphat' }, { name: 'Brollan', nickname: 'Brollan' } ] }
     ];
+    const API_BASE_URL = 'http://127.0.0.1:8000';
+    const INITIAL_DISPLAY_LIMIT = 100;
 
     let resultsAreVisible = false;
     let currentLeaderboardState = { region: 'EU', limit: INITIAL_DISPLAY_LIMIT, offset: 0, data: [], isLoading: false, isLastPage: false };
@@ -383,7 +388,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function showView(viewId) {
         errorMessageEl.textContent = '';
         stopTimestampUpdates();
-        lastPlayerData = null;
+        lastPlayerData = null; // Clear player data when switching views
 
         document.body.classList.remove('player-search-active', 'leaderboard-active');
         if (viewId) {
@@ -509,9 +514,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!podiumContainer) return;
 
         const [p1, p2, p3] = podiumPlayers;
-        const podiumOrder = [p2, p1, p3];
+        const podiumOrder = [p2, p1, p3]; // Render as #2, #1, #3
 
-        const podiumHTML = podiumOrder.map((player) => {
+        const podiumHTML = podiumOrder.map((player, index) => {
             if (!player) return '';
             const rank = player.position;
             const nickname = sanitizeHTML(player.nickname);
@@ -602,7 +607,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!tbody) return;
 
         if (isNew) {
-            tbody.innerHTML = '';
+            tbody.innerHTML = ''; // Clear only if it's a new render, not an append
         }
     
         if (tablePlayers.length === 0 && podiumPlayers.length === 0) {
@@ -658,7 +663,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </tr>`;
         }).join('');
     
-        tbody.innerHTML = rowsHTML;
+        tbody.innerHTML = rowsHTML; // Set the full HTML at once
     
         addShowMoreButton(isLastPage, tableContainer);
     
@@ -1073,7 +1078,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             maxRotation: 0,
                             minRotation: 0,
                             maxTicksLimit: 5,
-                            callback: function(value) {
+                            callback: function(value, index, ticks) {
                                 const date = new Date(this.getLabelForValue(value));
                                 const locale = BCP47_LOCALE_MAP[currentLang] || 'en-GB';
                                 return date.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
@@ -1289,24 +1294,24 @@ document.addEventListener('DOMContentLoaded', () => {
             }).join('');
             const teamName = sanitizeHTML(team.name.replace(/^team_/, ''));
             scoreboardHTML += `<div class="team-section ${team.result.toLowerCase()}">
-                                  <div class="team-score-info">
-                                      <div class="team-score-label">${getTranslation('team')}</div>
-                                      <div class="team-name-big">${teamName}</div>
-                                      <div class="team-final-score">${sanitizeHTML(team.score)}</div>
-                                      <div class="team-half-scores">
-                                          <span>${sanitizeHTML(team.firstHalf)}</span>
-                                          <span class="half-divider">/</span>
-                                          <span>${sanitizeHTML(team.secondHalf)}</span>
-                                      </div>
-                                  </div>
-                                  <div class="team-player-table">
-                                      <table class="scoreboard-table">
-                                          <thead>
-                                              <tr><th>${getTranslation('player')}</th><th>${getTranslation('kad')}</th><th>${getTranslation('plusMinus')}</th><th>${getTranslation('adr')}</th></tr>
-                                          </thead>
-                                          <tbody>${tableRows}</tbody>
-                                      </table>
-                                  </div>
+                                     <div class="team-score-info">
+                                         <div class="team-score-label">${getTranslation('team')}</div>
+                                         <div class="team-name-big">${teamName}</div>
+                                         <div class="team-final-score">${sanitizeHTML(team.score)}</div>
+                                         <div class="team-half-scores">
+                                             <span>${sanitizeHTML(team.firstHalf)}</span>
+                                             <span class="half-divider">/</span>
+                                             <span>${sanitizeHTML(team.secondHalf)}</span>
+                                         </div>
+                                     </div>
+                                     <div class="team-player-table">
+                                         <table class="scoreboard-table">
+                                             <thead>
+                                                 <tr><th>${getTranslation('player')}</th><th>${getTranslation('kad')}</th><th>${getTranslation('plusMinus')}</th><th>${getTranslation('adr')}</th></tr>
+                                             </thead>
+                                             <tbody>${tableRows}</tbody>
+                                         </table>
+                                     </div>
                                  </div>`;
         });
         container.innerHTML = scoreboardHTML;
@@ -1399,7 +1404,79 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
     };
 
-    function updatePlayerHeaderDOM(headerContainer, profile, stats) {
+
+    function renderOrUpdateAccountCheck(accountCheckData, container) {
+        const oldContainer = container.querySelector('.account-check-container');
+        if (oldContainer) {
+            oldContainer.remove();
+        }
+        const oldTooltip = container.querySelector('.account-check-tooltip');
+        if(oldTooltip) {
+            oldTooltip.remove();
+        }
+
+        if (!accountCheckData) {
+            return;
+        }
+
+        const checkContainer = document.createElement('div');
+        checkContainer.className = 'account-check-container';
+
+        const tooltip = document.createElement('div');
+        tooltip.className = 'account-check-tooltip';
+
+        const { score, level, reasons } = accountCheckData;
+
+        let displayScore;
+        if (level.toLowerCase() === 'normal') {
+            displayScore = 100;
+        } else if (level.toLowerCase() === 'strange') {
+            displayScore = 60;
+        } else { // Sus
+            displayScore = 25;
+        }
+
+        const levelKey = `accountCheckLevel${level.charAt(0).toUpperCase() + level.slice(1)}`;
+
+        checkContainer.innerHTML = `
+            <div class="account-check-header">
+                <h4 class="account-check-title">Account Check</h4>
+                <div class="trust-bar">
+                    <div class="trust-bar-fill level-${level.toLowerCase()}" style="--trust-score: ${displayScore}%"></div>
+                </div>
+            </div>
+        `;
+
+        const reasonsHTML = reasons.slice(0, 5).map(reason => `
+            <li class="tooltip-reason ${reason.type}">
+                ${sanitizeHTML(reason.text)}
+            </li>
+        `).join('');
+
+        tooltip.innerHTML = `
+            <div class="tooltip-header">
+                Account Score: ${score}/100
+            </div>
+            <ul class="tooltip-reasons-list">
+                ${reasonsHTML}
+            </ul>
+        `;
+
+        container.appendChild(checkContainer);
+        container.appendChild(tooltip);
+
+        const trustBar = checkContainer.querySelector('.trust-bar');
+        if (trustBar) {
+            trustBar.addEventListener('mouseenter', () => {
+                tooltip.classList.add('tooltip-visible');
+            });
+            trustBar.addEventListener('mouseleave', () => {
+                tooltip.classList.remove('tooltip-visible');
+            });
+        }
+    }
+
+    function updatePlayerHeaderDOM(headerContainer, profile, stats, accountCheckData) {
         headerContainer.querySelector('#player-avatar').src = profile.avatar || 'static/user.jpg';
         headerContainer.querySelector('.level-icon').src = `static/level${profile.cs2_level || 0}.svg`;
 
@@ -1460,7 +1537,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const levelBenchmarks = BENCHMARKS[playerLevel] || BENCHMARKS[1];
         const statItems = headerContainer.querySelectorAll('.stat-item');
 
-        if (statItems[0]) {
+        if (statItems[0]) { // K/D
             statItems[0].querySelector('.stat-title').innerHTML = `<img src="static/crosshair.png" class="stat-icon"> ${getTranslation('statKD')}`;
             const valueGroup = statItems[0].querySelector('.stat-value-group');
             valueGroup.innerHTML = `
@@ -1468,7 +1545,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ${createComparisonIndicatorHTML(parseFloat(stats['K/D Ratio']), levelBenchmarks.kd, 'K/D', playerLevel)}
             `;
         }
-        if (statItems[1]) {
+        if (statItems[1]) { // HS%
             statItems[1].querySelector('.stat-title').innerHTML = `<img src="static/headshot.png" class="stat-icon"> ${getTranslation('statHS')}`;
             const valueGroup = statItems[1].querySelector('.stat-value-group');
             valueGroup.innerHTML = `
@@ -1476,26 +1553,32 @@ document.addEventListener('DOMContentLoaded', () => {
                 ${createComparisonIndicatorHTML(parseFloat(stats['Headshots %']), levelBenchmarks.hs, 'HS%', playerLevel, true)}
             `;
         }
-        if (statItems[2]) {
+        if (statItems[2]) { // Win Rate
             statItems[2].querySelector('.stat-title').innerHTML = `<img src="static/trophy2.png" class="stat-icon"> ${getTranslation('statWinRate')}`;
             statItems[2].querySelector('.stat-value-group').innerHTML = `<div class="stat-value">${parseFloat(stats['Win Rate %']).toFixed(0)}%</div>`;
         }
+
+        // Update the Account Check section on refresh
+        renderOrUpdateAccountCheck(accountCheckData, headerContainer);
     }
 
     function renderPlayerStats(data) {
-        const { profile, stats, map_stats, match_history, map_elo_changes } = data;
-        
+        const { profile, stats, map_stats, match_history, map_elo_changes, account_check } = data;
+
         const isRefresh = !!playerOutput.querySelector('.player-header-container');
+        let headerContainer;
+
         if (isRefresh) {
-            updatePlayerHeaderDOM(playerOutput.querySelector('.player-header-container'), profile, stats);
+            headerContainer = playerOutput.querySelector('.player-header-container');
+            updatePlayerHeaderDOM(headerContainer, profile, stats, account_check);
             playerOutput.querySelectorAll(':scope > *:not(.player-header-container)').forEach(el => el.remove());
         } else {
-            playerOutput.innerHTML = '';
+            playerOutput.innerHTML = ''; // Clear initial spinner
             const saneNickname = sanitizeHTML(profile.nickname);
             headerInput.placeholder = saneNickname;
             
-            const newHeaderContainer = document.createElement('div');
-            newHeaderContainer.className = 'player-header-container';
+            headerContainer = document.createElement('div');
+            headerContainer.className = 'player-header-container';
 
             const mainStatsWrapper = document.createElement('div');
             mainStatsWrapper.className = 'main-stats-wrapper';
@@ -1537,7 +1620,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const playerLevel = profile.cs2_level || 1;
             const levelBenchmarks = BENCHMARKS[playerLevel] || BENCHMARKS[1];
-        
+            
             info.innerHTML = `
             <div class="name-elo-container">
                 <div class="name-flag-group">
@@ -1575,7 +1658,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             </div>`;
             mainStatsWrapper.appendChild(info);
-            newHeaderContainer.appendChild(mainStatsWrapper);
+            headerContainer.appendChild(mainStatsWrapper);
+
+            renderOrUpdateAccountCheck(account_check, headerContainer);
 
             const refreshBtn = document.createElement('button');
             refreshBtn.id = 'refresh-stats-btn';
@@ -1586,12 +1671,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     fetchStats(currentNickname);
                 }
             });
-            newHeaderContainer.appendChild(refreshBtn);
-            playerOutput.appendChild(newHeaderContainer);
+            headerContainer.appendChild(refreshBtn);
+            playerOutput.appendChild(headerContainer);
         }
         
         playerOutput.appendChild(createLevelProgressBar(profile.cs2_elo, profile.cs2_level));
-        
+
         const eloChartSection = document.createElement('div');
         eloChartSection.className = 'elo-chart-section';
         eloChartSection.innerHTML = `
@@ -1652,7 +1737,7 @@ document.addEventListener('DOMContentLoaded', () => {
         currentNickname = finalNickname;
     
         if (isRefresh) {
-            const refreshBtn = playerHeaderContainer.querySelector('#refresh-stats-btn');
+            const refreshBtn = document.getElementById('refresh-stats-btn');
             if (refreshBtn) {
                 refreshBtn.classList.add('is-loading');
                 refreshBtn.disabled = true;
@@ -1689,11 +1774,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     showErrorMessage(getTranslation(errorData.detail) || errorData.detail);
                 }
                 document.title = originalTitle;
-                lastPlayerData = null;
+                lastPlayerData = null; // Clear data on error
                 throw new Error(getTranslation('errorFailedToFetch'));
             }
             const data = await response.json();
-            lastPlayerData = data;
+            lastPlayerData = data; // Store the data on success
 
             const { profile, match_history, map_stats } = data;
             const saneNickname = sanitizeHTML(profile.nickname);
@@ -1816,13 +1901,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
     
+    // --- Event Listener Setup ---
     function setupEventListeners() {
         setupLanguageSelector();
         const initialLang = getInitialLanguage();
-        setLanguage(initialLang);
+        setLanguage(initialLang); // This will also trigger the first applyTranslations
 
-        checkApiStatus();
-        setInterval(checkApiStatus, 120000);
+        checkApiStatus(); // Initial fetch
+        setInterval(checkApiStatus, 120000); // Periodic refresh every 2 minutes
 
         updateResponsiveElements();
         window.addEventListener('resize', updateResponsiveElements);
@@ -1894,8 +1980,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
     
+    // --- Initialize Page ---
     displayRandomTeam();
     setupEventListeners();
 
+    // Remove preloader once everything is set up and ready to be displayed
     document.body.classList.remove('loading');
 });
