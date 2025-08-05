@@ -168,7 +168,7 @@ body:not(.results-shown) #header-tabs-container {
     visibility: hidden;
     opacity: 0;
     position: absolute;
-    bottom: 100%;      /* Changed from 'top' to appear above */
+    bottom: 100%;     /* Changed from 'top' to appear above */
     right: 0;
     margin-bottom: 8px; /* Changed from 'margin-top' for spacing */
     padding: 0.5rem 0.75rem;
@@ -612,6 +612,8 @@ body.results-shown.leaderboard-active .initial-view-container {
     width: fit-content;
     margin: 0 auto;
     margin-bottom: 0.25rem;
+    background: var(--card-background);
+    border-radius: 12px;
 }
 
 #refresh-stats-btn {
@@ -657,8 +659,6 @@ html.light-mode #refresh-stats-btn img {
     min-width: 450px;
     max-width: 800px;
     padding: 1.25rem;
-    background: var(--card-background);
-    border-radius: 12px;
 }
 .avatar-wrapper {
     position: relative;
@@ -910,7 +910,123 @@ html.light-mode .stat-icon {
 
 .stat-comparison-indicator.week-change-up { color: var(--win-color); }
 .stat-comparison-indicator.week-change-down { color: var(--loss-color); }
-/* --- END: New styles --- */
+
+.account-check-container {
+    position: relative;
+    padding: 0.25rem 1.25rem 1rem; 
+    cursor: default;
+}
+
+.account-check-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.account-check-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-color-muted);
+    text-transform: uppercase;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.trust-bar {
+    width: 100%;
+    height: 8px;
+    border-radius: 4px;
+    background-color: var(--progress-bar-bg);
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.trust-bar-fill {
+    height: 100%;
+    width: var(--trust-score, 0%);
+    border-radius: 4px;
+    transition: width 0.5s ease, background-color 0.5s ease;
+}
+
+.trust-bar-fill.level-normal { background-color: var(--win-color); }
+.trust-bar-fill.level-strange { background-color: #f6ad55; }
+.trust-bar-fill.level-sus { background-color: var(--loss-color); }
+
+.account-check-tooltip.tooltip-visible {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* THIS IS THE NEW RULE */
+.account-check-tooltip {
+    visibility: hidden;
+    opacity: 0;
+    position: absolute;
+    top: 0;
+    left: 100%;
+    margin-left: calc(44px + 0.5rem + 1rem);
+    padding: 0.5rem 1rem;
+    background-color: var(--card-background-hover);
+    border: 1px solid var(--border-color-strong);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    width: max-content;
+    max-width: 380px;
+    max-height: 188.5px; /* MODIFIED: Changed from height to max-height */
+    overflow-y: auto;
+    font-size: 0.85rem;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+    z-index: 20;
+}
+
+/* Find this rule and update the padding and margin */
+.tooltip-header {
+    font-weight: 700;
+    font-size: 1rem;
+    padding-bottom: 0.25rem; /* MODIFIED: Reduced padding */
+    margin-bottom: 0.25rem;  /* MODIFIED: Reduced margin */
+    border-bottom: 1px solid var(--border-color-strong);
+    text-align: center;
+}
+
+.tooltip-reasons-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.tooltip-reason {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+}
+
+.tooltip-reason.positive { color: var(--win-color); }
+.tooltip-reason.negative { color: var(--loss-color); }
+.tooltip-reason.warning { color: #f6ad55; }
+.tooltip-reason.neutral { color: var(--text-color-muted); }
+
+.tooltip-reason::before {
+    content: '';
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    opacity: 0.8;
+}
+
+.tooltip-reason.positive::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2348bb78'%3E%3Cpath fill-rule='evenodd' d='M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z' clip-rule='evenodd' /%3E%3C/svg%3E"); }
+.tooltip-reason.negative::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23e53e3e'%3E%3Cpath fill-rule='evenodd' d='M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z' clip-rule='evenodd' /%3E%3C/svg%3E"); }
+.tooltip-reason.neutral::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23a0aec0'%3E%3Cpath fill-rule='evenodd' d='M10 18a8 8 0 100-16 8 8 0 000 16zM7 9H5v2h2V9zm8 0h-2v2h2V9zM9 9h2v2H9V9z' clip-rule='evenodd' /%3E%3C/svg%3E"); }
+.tooltip-reason.warning::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23f6ad55'%3E%3Cpath fill-rule='evenodd' d='M8.257 3.099c.636-1.1 2.242-1.1 2.878 0l7.376 12.822c.636 1.1-.168 2.479-1.439 2.479H2.32c-1.27 0-2.075-1.38-1.439-2.48L8.257 3.099zM10 6a1 1 0 011 1v4a1 1 0 11-2 0V7a1 1 0 011-1zm1 8a1 1 0 10-2 0 1 1 0 002 0z' clip-rule='evenodd' /%3E%3C/svg%3E"); }
 
 .progress-section {
     width: 100%;
@@ -2659,4 +2775,29 @@ html.light-mode .summary-stat-icon {
 
 #refresh-stats-btn.is-loading img {
     animation: spin 1s linear infinite;
+}
+
+/* --- Banned Player View Styles --- */
+.player-output.banned-view .stats-container,
+.player-output.banned-view .elo-rank-group {
+    display: none;
+}
+
+.player-output.banned-view #refresh-stats-btn {
+    display: none;
+}
+
+.player-output.banned-view .main-stats-wrapper {
+    min-height: auto;
+    padding-bottom: 0;
+}
+
+.player-output.banned-view .name-elo-container {
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.player-output.banned-view .account-check-container {
+    padding-top: 0.5rem;
+    padding-bottom: 1rem;
 }
