@@ -294,10 +294,22 @@ document.addEventListener('DOMContentLoaded', () => {
     let lastUpdatedTimestamp = null;
     let timestampIntervalId = null;
 
+    /* THIS IS THE NEW CODE */
     function formatTimeAgo(isoString) {
         if (!isoString) return '';
+
+        // Sanitize the ISO string to improve browser compatibility by removing microseconds.
+        const sanitizedIsoString = isoString.replace(/(\.\d+)/, '');
+
         const now = new Date();
-        const past = new Date(isoString);
+        const past = new Date(sanitizedIsoString);
+
+        // Check if the date was parsed correctly. If not, return a generic fallback.
+        if (isNaN(past.getTime())) {
+            console.error("Invalid date string provided to formatTimeAgo:", isoString);
+            return getTranslation('timeJustNow'); // Fallback for invalid dates
+        }
+
         const seconds = Math.floor((now - past) / 1000);
 
         const intervals = [
