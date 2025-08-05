@@ -385,6 +385,7 @@ document.addEventListener('DOMContentLoaded', () => {
         resultsAreVisible = true;
     }
 
+
     function showView(viewId) {
         errorMessageEl.textContent = '';
         stopTimestampUpdates();
@@ -418,14 +419,9 @@ document.addEventListener('DOMContentLoaded', () => {
             featuredPlayersContainer.classList.add('hidden');
             leaderboardOutput.classList.remove('hidden');
             leaderboardView.classList.remove('hidden');
-            
-            if (!leaderboardOutput.dataset.initialized) {
-                handleRegionClick(currentLeaderboardState.region);
-            } else {
-                buildLeaderboardShell(currentLeaderboardState.region);
-                renderRankings(currentLeaderboardState.data, true, currentLeaderboardState.isLastPage);
-                startTimestampUpdates();
-            }
+
+            // Always re-fetch when the view is shown to ensure data is fresh.
+            handleRegionClick(currentLeaderboardState.region);
         }
         updateResponsiveElements();
     }
