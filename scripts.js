@@ -275,20 +275,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const headerInput = document.getElementById('header-nickname');
 
     function updateResponsiveElements() {
-        const is600 = window.innerWidth <= 600;
+        const is820 = window.innerWidth <= 820;
         const isResults = document.body.classList.contains('results-shown');
+        const newTitleHTML = (is820 && isResults) ? '<span class="purple-text">F</span>S.gg' : '<span class="purple-text">Faceit</span>Stats.gg';
 
-        const newTitleHTML = (is600 && isResults) ? '<span class="purple-text">F</span>S.gg' : '<span class="purple-text">Faceit</span>Stats.gg';
-
-        headerTitles.forEach((title) => { 
-            if (title.closest('#main-header')) { 
-                title.innerHTML = newTitleHTML;
-            } 
-        });
+        if (headerTitles) {
+            headerTitles.forEach((title) => {
+                if (title.closest('#main-header')) {
+                    title.innerHTML = newTitleHTML;
+                }
+            });
+        }
         
-        mainInput.placeholder = is600 ? getTranslation('nicknamePlaceholderShort') : getTranslation('nicknamePlaceholder');
-        const headerPlaceholder = getTranslation('headerSearchPlaceholder');
-        headerInput.placeholder = is600 ? headerPlaceholder.replace(/ .*/, '...') : headerPlaceholder;
+        const is600 = window.innerWidth <= 600;
+        if (mainInput) {
+            mainInput.placeholder = is600 ? getTranslation('nicknamePlaceholderShort') : getTranslation('nicknamePlaceholder');
+        }
+        if (headerInput) {
+            const headerPlaceholder = getTranslation('headerSearchPlaceholder');
+            headerInput.placeholder = is600 ? headerPlaceholder.replace(/ .*/, '...') : headerPlaceholder;
+        }
     }
 
     let lastUpdatedTimestamp = null;
