@@ -972,7 +972,7 @@ html.light-mode .stat-icon {
     box-shadow: 0 4px 12px rgba(0,0,0,0.2);
     width: max-content;
     max-width: 380px;
-    max-height: 188.5px; /* MODIFIED: From height to max-height */
+    max-height: 188.5px;
     overflow-y: auto;
     font-size: 0.85rem;
     transition: opacity 0.2s ease, visibility 0.2s ease;
