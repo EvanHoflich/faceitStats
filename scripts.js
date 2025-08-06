@@ -294,7 +294,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let lastUpdatedTimestamp = null;
     let timestampIntervalId = null;
 
-    /* THIS IS THE NEW CODE */
     function formatTimeAgo(isoString) {
         if (!isoString) return '';
 
@@ -368,7 +367,7 @@ document.addEventListener('DOMContentLoaded', () => {
         { name: 'Natus Vincere', players: [ { name: 'Aleksib', nickname: 'Aleksib' }, { name: 'jL', nickname: 'jL-' }, { name: 'b1t', nickname: 'b1t' }, { name: 'iM', nickname: 'iM-' }, { name: 'w0nderful', nickname: 'w0nderful' } ] },
         { name: 'MOUZ', players: [ { name: 'siuhy', nickname: 'siuhy' }, { name: 'torzsi', nickname: 'torzsi' }, { name: 'xertioN', nickname: 'xertioN' }, { name: 'Jimpphat', nickname: 'Jimpphat' }, { name: 'Brollan', nickname: 'Brollan' } ] }
     ];
-    const API_BASE_URL = 'http://127.0.0.1:8000';
+    const API_BASE_URL = 'https://faceit-stats-api.onrender.com';
     const INITIAL_DISPLAY_LIMIT = 100;
 
     let resultsAreVisible = false;
@@ -396,7 +395,6 @@ document.addEventListener('DOMContentLoaded', () => {
         headerTabsContainer.appendChild(tabsContainer);
         resultsAreVisible = true;
     }
-
 
     function showView(viewId) {
         errorMessageEl.textContent = '';
@@ -431,7 +429,7 @@ document.addEventListener('DOMContentLoaded', () => {
             featuredPlayersContainer.classList.add('hidden');
             leaderboardOutput.classList.remove('hidden');
             leaderboardView.classList.remove('hidden');
-
+            
             // Always re-fetch when the view is shown to ensure data is fresh.
             handleRegionClick(currentLeaderboardState.region);
         }
