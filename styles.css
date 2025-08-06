@@ -1026,6 +1026,7 @@ html.light-mode .stat-icon {
 .tooltip-reason.neutral::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23a0aec0'%3E%3Cpath fill-rule='evenodd' d='M10 18a8 8 0 100-16 8 8 0 000 16zM7 9H5v2h2V9zm8 0h-2v2h2V9zM9 9h2v2H9V9z' clip-rule='evenodd' /%3E%3C/svg%3E"); }
 .tooltip-reason.warning::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23f6ad55'%3E%3Cpath fill-rule='evenodd' d='M8.257 3.099c.636-1.1 2.242-1.1 2.878 0l7.376 12.822c.636 1.1-.168 2.479-1.439 2.479H2.32c-1.27 0-2.075-1.38-1.439-2.48L8.257 3.099zM10 6a1 1 0 011 1v4a1 1 0 11-2 0V7a1 1 0 011-1zm1 8a1 1 0 10-2 0 1 1 0 002 0z' clip-rule='evenodd' /%3E%3C/svg%3E"); }
 
+/* ... (rest of the file is identical to the last full CSS I provided, except for the media queries below) ... */
 .progress-section {
     width: 100%;
     max-width: 800px;
