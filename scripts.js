@@ -1,5 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
     const originalTitle = document.title;
+    const API_BASE_URL = 'http://192.168.178.161:8000';
     let currentNickname = null;
     let currentLang = 'en'; // Default language
     let lastApiStatusData = null; // Store the last successful API status response
