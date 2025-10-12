@@ -1,6 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
     const originalTitle = document.title;
-    const API_BASE_URL = 'http://192.168.178.161:8000';
     let currentNickname = null;
     let currentLang = 'en'; // Default language
     let lastApiStatusData = null; // Store the last successful API status response
@@ -374,7 +373,7 @@ document.addEventListener('DOMContentLoaded', () => {
         { name: 'Natus Vincere', players: [ { name: 'Aleksib', nickname: 'Aleksib' }, { name: 'jL', nickname: 'jL-' }, { name: 'b1t', nickname: 'b1t' }, { name: 'iM', nickname: 'iM-' }, { name: 'w0nderful', nickname: 'w0nderful' } ] },
         { name: 'MOUZ', players: [ { name: 'siuhy', nickname: 'siuhy' }, { name: 'torzsi', nickname: 'torzsi' }, { name: 'xertioN', nickname: 'xertioN' }, { name: 'Jimpphat', nickname: 'Jimpphat' }, { name: 'Brollan', nickname: 'Brollan' } ] }
     ];
-    const API_BASE_URL = 'https://faceit-stats-api.onrender.com';
+    const API_BASE_URL = 'http://192.168.178.161:8000';
     const INITIAL_DISPLAY_LIMIT = 100;
 
     let resultsAreVisible = false;
