@@ -1,6 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
     const originalTitle = document.title;
-//    const API_BASE_URL = 'https://192.168.178.161:8000';
     const API_BASE_URL = 'https://ralph.faceitstats.gg';
 //    const API_BASE_URL = 'http://ralph.faceitstats.gg/';
 //    const API_BASE_URL = 'http://0.0.0.0:8000';
