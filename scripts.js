@@ -384,7 +384,7 @@ document.addEventListener('DOMContentLoaded', () => {
         { name: 'Team Vitality', players: [ { name: 'ZywOo', nickname: 'ZywOo' }, { name: 'apEX', nickname: 'apEX' }, { name: 'flameZ', nickname: 'flameZ-' }, { name: 'Spinx', nickname: 'Spinx' }, { name: 'mezii', nickname: 'mezii--' } ] },
         { name: 'FaZe Clan', players: [ { name: 'karrigan', nickname: 'karrigan' }, { name: 'frozen', nickname: 'frozen_-' }, { name: 'rain', nickname: 'rain' }, { name: 'broky', nickname: 'broky' }, { name: 'ropz', nickname: 'ropz' } ] },
         { name: 'Team Spirit', players: [ { name: 'chopper', nickname: 'Chopperis' }, { name: 'magixx', nickname: '-MagiX' }, { name: 'donk', nickname: 'donk666' }, { name: 'zont1x', nickname: 'zont1x' }, { name: 'sh1ro', nickname: 'sh1ro' } ] },
-        { name: 'G2 Esports', players: [ { name: 'HooXi', nickname: 'HooXiGG' }, { name: 'NiKo', nickname: 'G2-NiKo' }, { name: 'huNter-', nickname: 'huNter-' }, { name: 'm0NESY', nickname: 'm0NESY-' }, { name: 'nexa', nickname: 'nexa' } ] },
+        { name: 'G2 Esports', players: [ { name: 'HooXi', nickname: 'HooXiGG' }, { name: 'NiKo', nickname: 'G2-NiKo' }, { name: 'huNter-', nickname: 'huNter-' }, { name: 'm0NESY', nickname: 'm0NESY-' }, { name: 'nexa', nickname: 'NEXA' } ] },
         { name: 'Natus Vincere', players: [ { name: 'Aleksib', nickname: 'Aleksib' }, { name: 'jL', nickname: 'jL-' }, { name: 'b1t', nickname: 'b1t' }, { name: 'iM', nickname: 'iM-' }, { name: 'w0nderful', nickname: 'w0nderful' } ] },
         { name: 'MOUZ', players: [ { name: 'siuhy', nickname: 'siuhy' }, { name: 'torzsi', nickname: 'torzsi' }, { name: 'xertioN', nickname: 'xertioN' }, { name: 'Jimpphat', nickname: 'Jimpphat' }, { name: 'Brollan', nickname: 'Brollan' } ] }
     ];
