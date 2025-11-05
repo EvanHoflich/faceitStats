@@ -2177,17 +2177,7 @@ font-size: 0.75rem;
 .rank-badge-container {
 display: none;
 }
-}
-@media (max-width: 480px) {
-.leaderboard-title {
-font-size: 1.5rem;
-white-space: normal;
-line-height: 1.2;
-}
-#header-tabs-container .tab-button {
-padding: 0.4rem 0.6rem;
-font-size: 0.85rem;
-}
+/* --- START: Fixes for mobile header overflow --- */
 .header-right-controls .theme-toggle {
 display: none;
 }
@@ -2206,6 +2196,18 @@ font-size: 0.9rem;
 padding: 0.5rem 0.75rem;
 min-width: 0;
 font-size: 0.9rem;
+}
+/* --- END: Fixes for mobile header overflow --- */
+}
+@media (max-width: 480px) {
+.leaderboard-title {
+font-size: 1.5rem;
+white-space: normal;
+line-height: 1.2;
+}
+#header-tabs-container .tab-button {
+padding: 0.4rem 0.6rem;
+font-size: 0.85rem;
 }
 }
 @media (max-width: 450px) {
