@@ -499,80 +499,108 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             // --- NEW: Special handling for "All" region ---
             if (currentLeaderboardState.region === 'All') {
+
+                // --- NEW PAGINATED LOGIC ---
                 if (isNewFetch) {
-                    // This is a new fetch (user just clicked "All")
-                    const regionsToFetch = ['EU', 'NA', 'SA', 'OCE', 'SEA'];
-                    let allPlayersMap = new Map();
-                    let lastUpdated = null;
-
-                    const fetchPromises = regionsToFetch.map(async (region) => {
-                        // Fetch the max (1000) from each region's cache
-                        const response = await fetch(`${API_BASE_URL}/rankings/games/cs2/regions/${region}?limit=1000&offset=0`);
-                        if (!response.ok) {
-                            console.warn(`Failed to fetch ${region} for 'All' leaderboard`);
-                            return null;
-                        }
-                        return await response.json();
-                    });
-
-                    const results = await Promise.all(fetchPromises);
-
-                    for (const data of results) {
-                        if (data && data.players) {
-                            if (data.last_updated && (!lastUpdated || new Date(data.last_updated) > new Date(lastUpdated))) {
-                                lastUpdated = data.last_updated;
-                            }
-                            data.players.forEach(player => {
-                                // Use a Map to de-duplicate players
-                                if (!allPlayersMap.has(player.player_id)) {
-                                    allPlayersMap.set(player.player_id, player);
-                                }
-                            });
-                        }
-                    }
-
-                    if (allPlayersMap.size === 0) {
-                        throw new Error('Failed to load any regional data for "All" leaderboard.');
-                    }
-
-                    // Sort by ELO and re-assign position
-                    const combinedPlayers = Array.from(allPlayersMap.values());
-                    combinedPlayers.sort((a, b) => (b.faceit_elo || 0) - (a.faceit_elo || 0));
-                    combinedPlayers.forEach((player, index) => {
-                        player.position = index + 1;
-                    });
-
-                    fullGlobalLeaderboard = combinedPlayers; // Store the full list
-
-                    currentLeaderboardState.data = fullGlobalLeaderboard.slice(0, INITIAL_DISPLAY_LIMIT);
-                    currentLeaderboardState.offset = currentLeaderboardState.data.length;
-                    currentLeaderboardState.isLastPage = fullGlobalLeaderboard.length <= INITIAL_DISPLAY_LIMIT;
-
-                    if (lastUpdated) {
-                        lastUpdatedTimestamp = lastUpdated;
-                        startTimestampUpdates();
-                    }
-
-                    renderRankings(currentLeaderboardState.data, true, currentLeaderboardState.isLastPage);
-
-                } else {
-                    // This is a "Show More" click for the "All" region
-                    const { offset } = currentLeaderboardState;
-                    const newPlayers = fullGlobalLeaderboard.slice(offset, offset + INITIAL_DISPLAY_LIMIT);
-                    currentLeaderboardState.data.push(...newPlayers);
-                    currentLeaderboardState.offset = currentLeaderboardState.data.length;
-                    currentLeaderboardState.isLastPage = currentLeaderboardState.offset >= fullGlobalLeaderboard.length;
-
-                    // Re-render the full list
-                    renderRankings(currentLeaderboardState.data, true, currentLeaderboardState.isLastPage);
+                    // Reset on new "All" fetch
+                    fullGlobalLeaderboard = [];
+                    currentLeaderboardState.data = [];
+                    currentLeaderboardState.offset = 0;
                 }
+
+                // We need to fetch enough players to cover the *current* offset + one more page
+                // e.g., offset 0, limit 100 -> fetch 100.
+                // e.g., offset 100, limit 100 -> fetch 200.
+                const totalToFetch = currentLeaderboardState.offset + currentLeaderboardState.limit;
+                
+                // Cap fetching at 1000 (API limit)
+                const fetchLimit = Math.min(totalToFetch, 1000); 
+                
+                const regionsToFetch = ['EU', 'NA', 'SA', 'OCE', 'SEA'];
+                let allPlayersMap = new Map();
+                let lastUpdated = null;
+
+                const fetchPromises = regionsToFetch.map(async (region) => {
+                    // Fetch the top `fetchLimit` from each region
+                    const response = await fetch(`${API_BASE_URL}/rankings/games/cs2/regions/${region}?limit=${fetchLimit}&offset=0`);
+                    if (!response.ok) {
+                        console.warn(`Failed to fetch ${region} for 'All' leaderboard`);
+                        return null;
+                    }
+                    return await response.json();
+                });
+
+                const results = await Promise.all(fetchPromises);
+
+                for (const data of results) {
+                    if (data && data.players) {
+                        if (data.last_updated && (!lastUpdated || new Date(data.last_updated) > new Date(lastUpdated))) {
+                            lastUpdated = data.last_updated;
+                        }
+                        data.players.forEach(player => {
+                            // Use a Map to de-duplicate players
+                            if (!allPlayersMap.has(player.player_id)) {
+                                allPlayersMap.set(player.player_id, player);
+                            }
+                        });
+                    }
+                }
+
+                if (allPlayersMap.size === 0 && isNewFetch) {
+                    // Only throw an error if it's a new fetch and *nothing* loaded
+                    throw new Error('Failed to load any regional data for "All" leaderboard.');
+                }
+
+                // Sort by ELO and re-assign position
+                const combinedPlayers = Array.from(allPlayersMap.values());
+                combinedPlayers.sort((a, b) => (b.faceit_elo || 0) - (a.faceit_elo || 0));
+                combinedPlayers.forEach((player, index) => {
+                    player.position = index + 1;
+                });
+
+                fullGlobalLeaderboard = combinedPlayers; // Store the full *sorted* list of *all players fetched so far*
+
+                // Get just the players for the *current* page
+                const newPlayers = fullGlobalLeaderboard.slice(currentLeaderboardState.offset, totalToFetch);
+
+                if (isNewFetch) {
+                    currentLeaderboardState.data = newPlayers;
+                } else {
+                    currentLeaderboardState.data.push(...newPlayers);
+                }
+
+                currentLeaderboardState.offset = currentLeaderboardState.data.length; // Set offset to current total
+                
+                const totalFetched = allPlayersMap.size;
+                // isLastPage is true if we got fewer players than we asked for OR if we've hit the 1000 regional cap
+                // OR if the number of new players found is less than the limit (means we've exhausted the sorted list)
+                currentLeaderboardState.isLastPage = newPlayers.length < currentLeaderboardState.limit || fetchLimit >= 1000 || currentLeaderboardState.offset >= totalFetched;
+
+
+                if (lastUpdated) {
+                    lastUpdatedTimestamp = lastUpdated;
+                    startTimestampUpdates();
+                }
+
+                // Render the *entire* list we've built up so far
+                renderRankings(currentLeaderboardState.data, true, currentLeaderboardState.isLastPage);
+                // --- END OF NEW PAGINATED LOGIC ---
 
             } else {
                 // --- This is the ORIGINAL logic for EU, NA, SA, etc. ---
                 if (isNewFetch) {
                     fullGlobalLeaderboard = []; // Clear the global list when switching to a normal region
+                    // --- MODIFIED --- Reset data and offset for regional ---
+                    currentLeaderboardState.data = [];
+                    currentLeaderboardState.offset = 0;
+                    // --- END MODIFIED ---
                 }
-                const { region, limit, offset } = currentLeaderboardState;
+                
+                // --- MODIFIED --- Use the correct offset for regional
+                const { region, limit } = currentLeaderboardState;
+                const offset = currentLeaderboardState.offset; // Use the stored offset
+                // --- END MODIFIED ---
+                
                 const response = await fetch(`${API_BASE_URL}/rankings/games/cs2/regions/${region}?limit=${limit}&offset=${offset}`);
                 if (!response.ok) { throw new Error('API Error'); }
 
@@ -688,6 +716,24 @@ document.addEventListener('DOMContentLoaded', () => {
         const podiumContainer = leaderboardOutput.querySelector('#leaderboard-podium-container');
 
         const isDesktop = window.innerWidth > 900;
+
+        // --- NEW RESPONSIVE HEADER LOGIC ---
+        const screenWidth = window.innerWidth;
+        let rankHeaderText = getTranslation('leaderboardHeaderRank');
+        let weekChangeHeaderText;
+
+        if (screenWidth < 550) { // Small phone, where they interfere
+            rankHeaderText = '#';
+            weekChangeHeaderText = getTranslation('leaderboardHeaderWeekChange'); // 'Δ Week'
+        } else if (screenWidth < 900) { // Tablet
+             rankHeaderText = getTranslation('leaderboardHeaderRank'); // 'RANK'
+             weekChangeHeaderText = getTranslation('leaderboardHeaderWeekChange'); // 'Δ Week'
+        } else { // Large screen
+            rankHeaderText = getTranslation('leaderboardHeaderRank'); // 'RANK'
+            weekChangeHeaderText = 'WEEKLY CHANGE'; // Hardcoded as requested
+        }
+        // --- END NEW LOGIC ---
+
         let allPlayers = [...playersToRender];
         let podiumPlayers = [];
         let tablePlayers = [];
@@ -704,13 +750,15 @@ document.addEventListener('DOMContentLoaded', () => {
             if (isDesktop && podiumPlayers.length > 0) {
                 renderPodium(podiumPlayers);
             }
+            // --- MODIFIED --- Use new header text variables
             tableContainer.innerHTML = `<div class="leaderboard-container"><div class="leaderboard-table-wrapper"><table class="leaderboard-table"><thead><tr>
-                <th>${getTranslation('leaderboardHeaderRank')}</th>
-                <th>${getTranslation('leaderboardHeaderWeekChange')}</th>
+                <th>${rankHeaderText}</th>
+                <th>${weekChangeHeaderText}</th>
                 <th>${getTranslation('leaderboardHeaderPlayer')}</th>
                 <th>${getTranslation('leaderboardHeaderLevel')}</th>
                 <th>${getTranslation('leaderboardHeaderElo')}</th>
             </tr></thead><tbody></tbody></table></div></div>`;
+            // --- END MODIFIED ---
         }
 
         let tbody = tableContainer.querySelector('tbody');
