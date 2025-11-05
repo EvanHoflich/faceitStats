@@ -291,7 +291,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const headerInput = document.getElementById('header-nickname');
 
     function updateResponsiveElements() {
-        const is820 = window.innerWidth <= 820;
+        const is820 = window.innerWidth <= 630;
         const isResults = document.body.classList.contains('results-shown');
         const newTitleHTML = (is820 && isResults) ? '<span class="purple-text">F</span>S.gg' : '<span class="purple-text">Faceit</span>Stats.gg';
 
@@ -717,22 +717,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const isDesktop = window.innerWidth > 900;
 
-        // --- NEW RESPONSIVE HEADER LOGIC ---
+        // --- UPDATED RESPONSIVE HEADER LOGIC ---
         const screenWidth = window.innerWidth;
-        let rankHeaderText = getTranslation('leaderboardHeaderRank');
+        let rankHeaderText;
         let weekChangeHeaderText;
 
-        if (screenWidth < 550) { // Small phone, where they interfere
-            rankHeaderText = '#';
+        if (screenWidth < 900) { // --- MODIFIED --- Was 550px
+            // On tablets and phones
+            rankHeaderText = '#'; // --- MODIFIED --- Changed from 'getTranslation('leaderboardHeaderRank')'
             weekChangeHeaderText = getTranslation('leaderboardHeaderWeekChange'); // 'Δ Week'
-        } else if (screenWidth < 900) { // Tablet
-             rankHeaderText = getTranslation('leaderboardHeaderRank'); // 'RANK'
-             weekChangeHeaderText = getTranslation('leaderboardHeaderWeekChange'); // 'Δ Week'
-        } else { // Large screen
+        } else { 
+            // On large screens
             rankHeaderText = getTranslation('leaderboardHeaderRank'); // 'RANK'
             weekChangeHeaderText = 'WEEKLY CHANGE'; // Hardcoded as requested
         }
-        // --- END NEW LOGIC ---
+        // --- END UPDATED LOGIC ---
 
         let allPlayers = [...playersToRender];
         let podiumPlayers = [];
