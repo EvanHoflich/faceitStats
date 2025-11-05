@@ -1952,10 +1952,30 @@ text-transform: uppercase;
 @media (max-width: 1000px) {
 #main-header {
 gap: 1rem;
+
 }
 #header-tabs-container .tab-button {
 padding: 0.5rem 0.75rem;
 }
+/* --- MODIFIED --- Moved from 820px to 1000px --- */
+body.results-shown #main-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+body.results-shown #header-search-box {
+display: flex;
+width: 100%;
+}
+body.results-shown #header-tabs-container {
+display: none;
+}
+body.results-shown .header-right-controls {
+  flex-grow: 1;
+  min-width: 0;
+  justify-content: flex-end; /* <-- This line pushes the items to the right */
+}
+/* --- END MOVED RULES --- */
 }
 @media (max-width: 900px) {
 .leaderboard-podium {
@@ -1992,22 +2012,7 @@ display: none;
 .leaderboard-icon-links {
 display: none;
 }
-body.results-shown #main-header {
-display: flex;
-justify-content: space-between;
-align-items: center;
-}
-body.results-shown #header-search-box {
-display: flex;
-width: 100%;
-}
-body.results-shown #header-tabs-container {
-display: none;
-}
-body.results-shown .header-right-controls {
-flex-grow: 1;
-min-width: 0;
-}
+/* Rules moved to 1000px breakpoint */
 }
 @media (max-width: 768px) {
 .stats-row {
@@ -2177,7 +2182,18 @@ font-size: 0.75rem;
 .rank-badge-container {
 display: none;
 }
-/* --- START: Fixes for mobile header overflow --- */
+}
+@media (max-width: 500px) {
+.leaderboard-title {
+font-size: 1.5rem;
+white-space: normal;
+line-height: 1.2;
+}
+#header-tabs-container .tab-button {
+padding: 0.4rem 0.6rem;
+font-size: 0.85rem;
+}
+/* --- MODIFIED --- Moved from 600px to 480px --- */
 .header-right-controls .theme-toggle {
 display: none;
 }
@@ -2197,18 +2213,7 @@ padding: 0.5rem 0.75rem;
 min-width: 0;
 font-size: 0.9rem;
 }
-/* --- END: Fixes for mobile header overflow --- */
-}
-@media (max-width: 480px) {
-.leaderboard-title {
-font-size: 1.5rem;
-white-space: normal;
-line-height: 1.2;
-}
-#header-tabs-container .tab-button {
-padding: 0.4rem 0.6rem;
-font-size: 0.85rem;
-}
+/* --- END MOVED RULES --- */
 }
 @media (max-width: 450px) {
 .team-player-table {
