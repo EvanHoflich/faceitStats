@@ -4,7 +4,8 @@ import base64
 from datetime import datetime
 from dotenv import load_dotenv
 
-load_dotenv()
+#load_dotenv()
+load_dotenv(dotenv_path="/var/.env")
 
 # --- GitHub Configuration ---
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
