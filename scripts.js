@@ -382,13 +382,67 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const LEVEL_GRADIENTS = { 0: 'linear-gradient(90deg, #718096, #5a6473)', 1: 'linear-gradient(90deg, #d3d3d3, #b0b0b0)', 2: 'linear-gradient(90deg, #71c474, #1cdc05)', 3: 'linear-gradient(90deg, #71c474, #1cdc05)', 4: 'linear-gradient(90deg, #fcec5c, #faca04)', 5: 'linear-gradient(90deg, #fcec5c, #faca04)', 6: 'linear-gradient(90deg, #fcec5c, #faca04)', 7: 'linear-gradient(90deg, #fcec5c, #faca04)', 8: 'linear-gradient(90deg, #f58544, #fa630c)', 9: 'linear-gradient(90deg, #f58a4c, #fa630c)', 10: 'linear-gradient(90deg, #de4646, #fc1c04)', };
     const TEAMS = [
-        { name: 'Team Vitality', players: [ { name: 'ZywOo', nickname: 'ZywOo' }, { name: 'apEX', nickname: 'apEX' }, { name: 'flameZ', nickname: 'flameZ-' }, { name: 'Spinx', nickname: 'Spinx' }, { name: 'mezii', nickname: 'mezii--' } ] },
-        { name: 'FaZe Clan', players: [ { name: 'karrigan', nickname: 'karrigan' }, { name: 'frozen', nickname: 'frozen_-' }, { name: 'rain', nickname: 'rain' }, { name: 'broky', nickname: 'broky' }, { name: 'ropz', nickname: 'ropz' } ] },
-        { name: 'Team Spirit', players: [ { name: 'chopper', nickname: 'Chopperis' }, { name: 'magixx', nickname: '-MagiX' }, { name: 'donk', nickname: 'donk666' }, { name: 'zont1x', nickname: 'zont1x' }, { name: 'sh1ro', nickname: 'sh1ro' } ] },
-        { name: 'G2 Esports', players: [ { name: 'HooXi', nickname: 'HooXiGG' }, { name: 'NiKo', nickname: 'G2-NiKo' }, { name: 'huNter-', nickname: 'huNter-' }, { name: 'm0NESY', nickname: 'm0NESY-' }, { name: 'nexa', nickname: 'NEXA' } ] },
-        { name: 'Natus Vincere', players: [ { name: 'Aleksib', nickname: 'Aleksib' }, { name: 'jL', nickname: 'jL-' }, { name: 'b1t', nickname: 'b1t' }, { name: 'iM', nickname: 'iM-' }, { name: 'w0nderful', nickname: 'w0nderful' } ] },
-        { name: 'MOUZ', players: [ { name: 'siuhy', nickname: 'siuhy' }, { name: 'torzsi', nickname: 'torzsi' }, { name: 'xertioN', nickname: 'xertioN' }, { name: 'Jimpphat', nickname: 'Jimpphat' }, { name: 'Brollan', nickname: 'Brollan' } ] }
-    ];
+    {
+        name: 'Team Vitality',
+        players: [
+            { name: 'ZywOo', nickname: 'ZywOo' },
+            { name: 'apEX', nickname: 'apEX' },
+            { name: 'flameZ', nickname: 'flameZ-' },
+            { name: 'mezii', nickname: 'mezii--' },
+            { name: 'ropz', nickname: 'ropz' }
+        ]
+    },
+    {
+        name: 'FaZe Clan',
+        players: [
+            { name: 'karrigan', nickname: 'karrigan' },
+            { name: 'frozen', nickname: 'frozen_-' },
+            { name: 'broky', nickname: 'broky' },
+            { name: 'Twistzz', nickname: 'Twistzz' },
+            { name: 'jcobbb', nickname: '1jcobbb' }
+        ]
+    },
+    {
+        name: 'Team Spirit',
+        players: [
+            { name: 'chopper', nickname: 'Chopperis' },
+            { name: 'donk', nickname: 'donk666' },
+            { name: 'sh1ro', nickname: 'sh1ro' },
+            { name: 'zweih', nickname: 'zweih' },
+            { name: 'tN1R', nickname: 'tN1R' }
+        ]
+    },
+    {
+        name: 'G2 Esports',
+        players: [
+            { name: 'huNter-', nickname: 'huNter-' },
+            { name: 'malbsMd', nickname: 'malbsMd' },
+            { name: 'HeavyGod', nickname: 'HeavyGod' },
+            { name: 'SunPayus', nickname: 'SunPayus' },
+            { name: 'matys', nickname: 'matys' }
+        ]
+    },
+    {
+        name: 'Natus Vincere',
+        players: [
+            { name: 'Aleksib', nickname: 'Aleksib' },
+            { name: 'b1t', nickname: 'b1t' },
+            { name: 'iM', nickname: '-iM' },
+            { name: 'w0nderful', nickname: 'w0nderful' },
+            { name: 'makazze', nickname: 'makazze' }
+        ]
+    },
+    {
+        name: 'MOUZ',
+        players: [
+            { name: 'torzsi', nickname: 'torzsi' },
+            { name: 'xertioN', nickname: 'xertioN' },
+            { name: 'Jimpphat', nickname: 'Jimpphat' },
+            { name:m: 'Brollan', nickname: 'Brollan' },
+            { name: 'Spinx', nickname: 'Spinx' }
+        ]
+    }
+];
     const INITIAL_DISPLAY_LIMIT = 100;
 
     let resultsAreVisible = false;
