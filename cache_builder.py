@@ -9,7 +9,7 @@ import copy
 from tqdm import tqdm
 import base64
 
-load_dotenv(dotenv_path="../.env")
+load_dotenv(dotenv_path="/var/.env")
 
 SCRIPT_DIR = pathlib.Path(__file__).parent.resolve()
 CACHE_DIR = SCRIPT_DIR / "data"
