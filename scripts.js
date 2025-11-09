@@ -438,7 +438,7 @@ document.addEventListener('DOMContentLoaded', () => {
             { name: 'torzsi', nickname: 'torzsi' },
             { name: 'xertioN', nickname: 'xertioN' },
             { name: 'Jimpphat', nickname: 'Jimpphat' },
-            { name:m: 'Brollan', nickname: 'Brollan' },
+            { name: 'Brollan', nickname: 'Brollan' },
             { name: 'Spinx', nickname: 'Spinx' }
         ]
     }
