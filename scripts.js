@@ -1138,6 +1138,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    // START: Make sure your plugin looks like this
     const horizontalLevelLinesPlugin = {
         id: 'horizontalLevelLines',
         afterDraw: (chart) => {
@@ -1150,7 +1151,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const currentLevel = getLevelFromElo(lastElo);
 
             const style = getComputedStyle(document.documentElement);
-            const purpleColor = style.getPropertyValue('--primary-gradient-end').trim();
+            // 1. This line defines the grey color
+            const neutralColor = style.getPropertyValue('--text-color-muted').trim();
             ctx.save();
 
             const potentialLevels = [currentLevel + 1];
@@ -1165,11 +1167,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     ctx.moveTo(left, yPos);
                     ctx.lineTo(right, yPos);
                     ctx.lineWidth = 1;
-                    ctx.strokeStyle = purpleColor;
+                    // 2. This line makes the DASHED LINE grey
+                    ctx.strokeStyle = neutralColor;
                     ctx.setLineDash([4, 4]);
                     ctx.stroke();
 
-                    ctx.fillStyle = purpleColor;
+                    // 3. This line makes the TEXT next to it grey
+                    ctx.fillStyle = neutralColor;
                     ctx.font = '600 10px Poppins';
                     ctx.textAlign = 'right';
                     ctx.fillText(getTranslation('levelLabel', { level: level }), right - 5, yPos - 5);
@@ -1179,6 +1183,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.restore();
         }
     };
+// END: Make sure your plugin looks like this
 
     const dragSelectPlugin = {
         id: 'dragSelect',
@@ -1286,8 +1291,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const ctx = canvas.getContext('2d');
         const gradient = ctx.createLinearGradient(0, 0, 0, 250);
-        gradient.addColorStop(0, `${primaryColor}40`);
-        gradient.addColorStop(1, `${primaryColor}00`);
+        gradient.addColorStop(0, `${textColorMuted}40`);
+        gradient.addColorStop(1, `${textColorMuted}00`);
 
         new Chart(ctx, {
             type: 'line',
@@ -1296,13 +1301,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 datasets: [{
                     label: 'ELO',
                     data: eloData,
-                    borderColor: primaryColor,
+                    borderColor: textColorMuted,
                     backgroundColor: gradient,
                     fill: true,
                     borderWidth: 2,
                     pointRadius: 2,
                     pointHoverRadius: 5,
-                    pointBackgroundColor: primaryColor,
+                    pointBackgroundColor: textColorMuted,
                     tension: 0.1
                 }]
             },
