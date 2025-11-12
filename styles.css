@@ -2507,3 +2507,22 @@ margin-top: 0.25rem;
 #refresh-stats-btn.is-loading img {
 animation: spin 1s linear infinite;
 }
+
+/* --- Christmas Theme Additions --- */
+
+/* 1. Style for the tree icon in the header */
+.header-tree-icon {
+    /* Adjust these values */
+    height: 2.5em; /* Make it a bit smaller relative to the text */
+    width: auto;   /* Keep width automatic to maintain aspect ratio */
+    margin-left: 0.3rem; /* Reduce the space a bit if needed */
+    vertical-align: middle;
+    flex-shrink: 0; 
+    display: none; /* Add this line to hide it by default */
+}
+
+/* This should already be there from previous step, ensure it's correct */
+.header-title-link {
+    display: inline-flex;
+    align-items: center;
+}
