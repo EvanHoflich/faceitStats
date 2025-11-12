@@ -226,20 +226,76 @@ document.addEventListener('DOMContentLoaded', () => {
     updateThemeAssets(savedTheme);
 
     const particleColor = getComputedStyle(document.body).getPropertyValue('--particle-color').trim();
-    tsParticles.load('tsparticles', {
-        fullScreen: { enable: true, zIndex: 0 },
-        particles: {
-            number: { value: 40, density: { enable: true, area: 800 } },
-            color: { value: particleColor },
-            shape: { type: 'circle' },
-            opacity: { value: 0.2, },
-            size: { value: 1.5, random: { enable: true, minimumValue: 1 } },
-            links: { enable: true, distance: 150, color: particleColor, opacity: 0.1, width: 1 },
-            move: { enable: true, speed: 0.5, direction: 'none', random: false, straight: false, outModes: { default: 'out' } }
-        },
-        detectRetina: true,
-        background: { color: 'transparent' }
-    });
+    // START: Replace BOTH of your tsParticles.load() blocks with this:
+
+    // --- Seasonal Particle Loader ---
+    const currentMonth = new Date().getMonth(); // 0 = Jan, 11 = Dec
+    
+    // Check if it's December (month index is 11)
+    if (currentMonth === 11) {
+        
+        document.getElementById('header-tree-icon').style.display = 'inline';
+        
+        // --- Load SNOW config ---
+        tsParticles.load('tsparticles', {
+            fullScreen: { enable: true, zIndex: 0 },
+            particles: {
+                number: { 
+                    value: 80, 
+                    density: { enable: true, area: 800 } 
+                }, 
+                color: { value: particleColor },
+                shape: { type: 'circle' },
+                opacity: {
+                    value: { min: 0.1, max: 0.5 },
+                    animation: {
+                        enable: true,
+                        speed: 0.5,
+                        minimumValue: 0.1,
+                        sync: false
+                    }
+                },
+                size: {
+                    value: { min: 1, max: 3 }
+                },
+                links: { enable: false },
+                move: {
+                    enable: true,
+                    speed: { min: 0.5, max: 1.5 },
+                    direction: "bottom",
+                    straight: false,
+                    random: true,
+                    outModes: { default: "out" },
+                    wobble: {
+                        enable: true,
+                        distance: 3,
+                        speed: { min: 1, max: 3 }
+                    }
+                }
+            },
+            detectRetina: true,
+            background: { color: 'transparent' }
+        });
+
+    } else {
+        // --- Load NORMAL network config ---
+        tsParticles.load('tsparticles', {
+            fullScreen: { enable: true, zIndex: 0 },
+            particles: {
+                number: { value: 40, density: { enable: true, area: 800 } },
+                color: { value: particleColor },
+                shape: { type: 'circle' },
+                opacity: { value: 0.2, },
+                size: { value: 1.5, random: { enable: true, minimumValue: 1 } },
+                links: { enable: true, distance: 150, color: particleColor, opacity: 0.1, width: 1 },
+                move: { enable: true, speed: 0.5, direction: 'none', random: false, straight: false, outModes: { default: 'out' } }
+            },
+            detectRetina: true,
+            background: { color: 'transparent' }
+        });
+    }
+
+// END: Replacement block
 
     themeToggleBtns.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1896,9 +1952,9 @@ document.addEventListener('DOMContentLoaded', () => {
         eloChartSection.innerHTML = `
             <h2 class="elo-chart-title" id="elo-chart-title"></h2>
             <div class="elo-chart-controls">
-                <button class="chart-period-btn" data-games="50">50</button>
-                <button class="chart-period-btn" data-games="25">25</button>
                 <button class="chart-period-btn" data-games="10">10</button>
+                <button class="chart-period-btn" data-games="25">25</button>
+                <button class="chart-period-btn" data-games="50">50</button>
             </div>
             <div class="elo-chart-container">
                 <canvas id="elo-chart-canvas"></canvas>
