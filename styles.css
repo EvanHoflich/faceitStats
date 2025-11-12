@@ -10,7 +10,7 @@
 --border-color-alt: #2a2d37;
 --border-color-strong: #4a5568;
 --primary-gradient-start: #ec4899;
---primary-gradient-end: #8b5cf6;
+--primary-gradient-end: #2563eb;
 --win-color: #48bb78;
 --loss-color: #e53e3e;
 --link-color: #a0aec0;
@@ -1488,7 +1488,7 @@ background-color: var(--card-background-hover);
 }
 .region-selector-btn.active {
 color: #ffffff;
-background-color: #7c3aed;
+background-color: var(--primary-gradient-end);
 }
 .leaderboard-table-header-wrapper {
 width: 100%;
@@ -1906,7 +1906,7 @@ border-radius: 4px;
 height: 8px;
 }
 .map-list-bar-fill {
-background: var(--primary-gradient-end);
+background: var(--border-color-strong);
 height: 100%;
 border-radius: 4px;
 }
@@ -2411,8 +2411,8 @@ background-color: var(--card-background-hover);
 color: var(--text-color);
 }
 .chart-period-btn.active {
-color: #ffffff;
-background-color: var(--primary-gradient-end);
+    color: var(--text-color); /* This makes the text bright */
+    background-color: var(--border-color-strong); /* This is a nice, strong grey */
 }
 .elo-difference-display {
 font-size: 1.1rem;
