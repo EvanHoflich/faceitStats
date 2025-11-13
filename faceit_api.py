@@ -52,7 +52,7 @@ STATUS_HEADERS = {
 CS2_APP_ID = "730"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-CACHE_DIR = os.path.join(BASE_DIR, "data")
+CACHE_DIR = os.path.join(BASE_DIR, "../data")
 CACHE_FILENAME = os.path.join(CACHE_DIR, "leaderboard_cache.json")
 WEEKLY_CACHE_FILENAME = os.path.join(CACHE_DIR, "weekly_leaderboard_cache.json")
 
@@ -442,6 +442,7 @@ def _get_global_rank(player_id: str) -> Optional[int]:
 
 def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit: int = 10) -> List[Dict]:
     try:
+        # --- MODIFIED: We only need ONE API call now ---
         fetch_limit = limit + 1
         history_url = f"{UNOFFICIAL_API_BASE_URL}/{player_id}/games/cs2?size={fetch_limit}&page={offset // limit if limit > 0 else 0}"
         history_resp = requests.get(history_url, timeout=API_TIMEOUT)
@@ -449,17 +450,11 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
         raw_matches = history_resp.json()
         if not raw_matches: return []
 
-        with concurrent.futures.ThreadPoolExecutor(max_workers=limit) as executor:
-            future_to_match_id = {
-                executor.submit(_get_match_stats_details, m.get("matchId"), player_id): m.get("matchId") for m in
-                raw_matches}
-            stats_map = {future_to_match_id[f]: f.result() for f in concurrent.futures.as_completed(future_to_match_id)}
+        # --- MODIFIED: The ThreadPoolExecutor and loop for _get_match_stats_details is GONE ---
 
         processed_matches = []
         for i in range(min(limit, len(raw_matches))):
             match = raw_matches[i]
-            stats_details = stats_map.get(match.get("matchId"))
-            if not stats_details: continue
 
             elo = match.get("elo")
             elo_change = None
@@ -482,13 +477,23 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
                 else:
                     result = "Draw"
 
+            # --- MODIFIED: We create a placeholder for details ---
+            # Your frontend JS (handleMatchClick) will fetch the full details on-demand.
+            # We just need the mapName for the image, which we can get from the main history API.
+            stats_details = {
+                "mapName": match.get("i1", "Unknown Map").replace("de_", ""),  # i1 is the map name key
+                "kills": "?",
+                "assists": "?",
+                "deaths": "?"
+            }
+
             processed_matches.append({
                 "matchId": match.get("matchId"),
                 "result": result,
                 "date": match.get("date"),
                 "elo": elo,
                 "eloChange": elo_change,
-                "details": stats_details
+                "details": stats_details  # Pass the placeholder details
             })
 
         return processed_matches
