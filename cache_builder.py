@@ -5,20 +5,27 @@ import concurrent.futures
 from dotenv import load_dotenv
 from datetime import datetime, timezone
 import pathlib
-import copy
 from tqdm import tqdm
+import time
+import copy  # <-- MODIFIED: Add this import
 import base64
+import sys
+import atexit
 
-load_dotenv(dotenv_path="/var/.env")
+load_dotenv()
 
+# --- Setup Directories ---
 SCRIPT_DIR = pathlib.Path(__file__).parent.resolve()
 CACHE_DIR = SCRIPT_DIR / "data"
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
+LOCK_FILE_PATH = CACHE_DIR / "cache_builder.lock"
 
+# --- Load API Key ---
 API_KEY = os.getenv("FACEIT_API_KEY")
 if not API_KEY:
     raise ValueError("FACEIT_API_KEY not found in .env file.")
 
+# --- Load GitHub Variables ---
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
 GITHUB_REPO_OWNER = os.getenv("GITHUB_REPO_OWNER")
 GITHUB_REPO_NAME = os.getenv("GITHUB_REPO_NAME")
@@ -28,35 +35,82 @@ GITHUB_FILE_PATH = os.getenv("GITHUB_FILE_PATH")
 if not all([GITHUB_TOKEN, GITHUB_REPO_OWNER, GITHUB_REPO_NAME, GITHUB_BRANCH, GITHUB_FILE_PATH]):
     raise ValueError("Missing one or more GitHub environment variables in .env file.")
 
+# --- Load Deploy Webhook ---
+DEPLOY_WEBHOOK_URL = os.getenv("DEPLOY_WEBHOOK_URL")
+if not DEPLOY_WEBHOOK_URL:
+    raise ValueError("DEPLOY_WEBHOOK_URL not found in .env file.")
+
+# --- API Constants ---
 BASE_URL = "https://open.faceit.com/data/v4"
 HEADERS = {"Authorization": f"Bearer {API_KEY}"}
+RETRY_DELAY = 5
+REGION_COOLDOWN = 10
+
+# --- Script Configuration ---
 REGIONS_TO_FETCH = ["EU", "NA", "SA", "OCE", "SEA"]
 LEADERBOARD_LIMIT = 1000
+MAX_AVATAR_WORKERS = 5
 
 
-def _fetch_regional_leaderboard(region: str):
-    """Fetches the basic player list from a region's leaderboard."""
+def _fetch_regional_leaderboard(region: str, pbar: tqdm, pages_to_fetch: int):
+    """Fetches the top {LEADERBOARD_LIMIT} players from a region's leaderboard with retries."""
     all_players = []
-    pages_to_fetch = LEADERBOARD_LIMIT // 100
-    for i in range(pages_to_fetch):
-        offset = i * 100
-        try:
-            url = f"{BASE_URL}/rankings/games/cs2/regions/{region}"
+
+    try:
+        for i in range(pages_to_fetch):
+            # --- MODIFIED: Update description on the single bar ---
+            pbar.set_description(f"Pages: {region} ({i + 1}/{pages_to_fetch})")
+
+            offset = i * 100
             params = {"limit": 100, "offset": offset}
-            resp = requests.get(url, headers=HEADERS, params=params, timeout=15)
-            resp.raise_for_status()
-            players_page = resp.json().get("items", [])
-            all_players.extend(players_page)
+            url = f"{BASE_URL}/rankings/games/cs2/regions/{region}"
+
+            for attempt in range(3):
+                resp = requests.get(url, headers=HEADERS, params=params, timeout=15)
+
+                if resp.status_code == 429:
+                    time.sleep(RETRY_DELAY)
+                    continue
+
+                resp.raise_for_status()
+
+                players_page = resp.json().get("items", [])
+                all_players.extend(players_page)
+
+                if len(players_page) < 100:
+                    remaining_pages = pages_to_fetch - (i + 1)
+                    if remaining_pages > 0:
+                        pbar.update(remaining_pages)
+                    break
+                break
+            else:
+                remaining_pages = pages_to_fetch - (i + 1)
+                if remaining_pages > 0:
+                    pbar.update(remaining_pages)
+                break
+
             if len(players_page) < 100:
                 break
-        except requests.RequestException as e:
-            tqdm.write(f"Could not fetch page {i + 1} for {region}: {e}")
-            break
+
+            pbar.update(1)  # --- MODIFIED: Update the single bar
+            time.sleep(1)
+
+        current_page = (len(all_players) + 99) // 100
+        if current_page == pages_to_fetch:
+            pbar.update(1)
+
+
+    except requests.RequestException:
+        current_page = len(all_players) // 100
+        remaining_pages = pages_to_fetch - current_page
+        if remaining_pages > 0:
+            pbar.update(remaining_pages)
+
     return all_players
 
 
 def _fetch_player_details(player_data):
-    """Fetches full player details (like avatar) for a given player ID and merges it."""
+    """Fetches full player details (like avatar) for a given player ID."""
     player_id = player_data.get("player_id")
     if not player_id:
         player_data['avatar'] = ''
@@ -64,27 +118,37 @@ def _fetch_player_details(player_data):
 
     try:
         url = f"{BASE_URL}/players/{player_id}"
-        resp = requests.get(url, headers=HEADERS, timeout=10)
-        resp.raise_for_status()
-        details = resp.json()
-        player_data['avatar'] = details.get('avatar', '')
+        for attempt in range(3):
+            resp = requests.get(url, headers=HEADERS, timeout=10)
+            if resp.status_code == 429:
+                time.sleep(RETRY_DELAY)
+                continue
+            resp.raise_for_status()
+            details = resp.json()
+            player_data['avatar'] = details.get('avatar', '')
+            break
+        else:
+            player_data['avatar'] = ''
     except requests.RequestException:
         player_data['avatar'] = ''
-
     return player_data
 
 
 def upload_to_github(json_data, repo_owner, repo_name, file_path, branch, token):
+    """Uploads the JSON data string to the specified GitHub repo."""
     api_url = f"https://api.github.com/repos/{repo_owner}/{repo_name}/contents/{file_path}"
     headers = {
         'Authorization': f'token {token}',
         'Accept': 'application/vnd.github.v3+json'
     }
+    sha = None
+    try:
+        resp = requests.get(api_url, headers=headers)
+        if resp.status_code == 200:
+            sha = resp.json().get('sha')
+    except requests.RequestException:
+        pass  # Silently fail
 
-    resp = requests.get(api_url, headers=headers)
-    sha = resp.json()['sha'] if resp.status_code == 200 else None
-
-    # The timestamp in the commit message is also in UTC/GMT
     payload = {
         'message': f'Update leaderboard cache ({datetime.now(timezone.utc).isoformat()})',
         'content': base64.b64encode(json_data.encode()).decode(),
@@ -93,75 +157,172 @@ def upload_to_github(json_data, repo_owner, repo_name, file_path, branch, token)
     if sha:
         payload['sha'] = sha
 
-    put_resp = requests.put(api_url, headers=headers, json=payload)
-    if put_resp.status_code in (200, 201):
-        print(f"\n[{datetime.now(timezone.utc)}] Successfully uploaded cache to GitHub.")
-    else:
-        print(
-            f"\n[{datetime.now(timezone.utc)}] Failed to upload cache to GitHub! {put_resp.status_code}: {put_resp.text}")
+    try:
+        put_resp = requests.put(api_url, headers=headers, json=payload)
+        put_resp.raise_for_status()
+        if put_resp.status_code in (200, 201):
+            return True
+        else:
+            return False
+    except requests.RequestException:
+        return False
+
+
+def trigger_deploy_webhook():
+    """Sends a GET request to the deploy webhook URL."""
+    url = DEPLOY_WEBHOOK_URL
+    try:
+        resp = requests.get(url, timeout=30)
+        resp.raise_for_status()
+    except requests.RequestException:
+        pass  # Silently fail
 
 
 def build_cache():
-    # All timestamps throughout the script are already in UTC/GMT
-    print(f"[{datetime.now(timezone.utc)}] Starting leaderboard cache build for Top {LEADERBOARD_LIMIT}...")
     final_leaderboards = {}
-    regional_master_list = []
+    all_regional_players_basic = {}
+    total_players_found = 0
 
-    with tqdm(total=len(REGIONS_TO_FETCH), desc="Processing Regions") as pbar:
+    # --- MODIFIED: Calculate total work for one progress bar ---
+    pages_per_region = LEADERBOARD_LIMIT // 100
+    if LEADERBOARD_LIMIT % 100 != 0:
+        pages_per_region += 1
+
+    total_pages = len(REGIONS_TO_FETCH) * pages_per_region
+    max_total_players = len(REGIONS_TO_FETCH) * LEADERBOARD_LIMIT
+    total_work = total_pages + max_total_players
+
+    # --- MODIFIED: Create one continuous progress bar ---
+    with tqdm(total=total_work, desc="Starting...", unit="task") as pbar:
+        # --- STAGE 1: Fetch all basic player lists ---
         for region in REGIONS_TO_FETCH:
-            pbar.set_description(f"Fetching {region} leaderboard")
-            regional_players_basic = _fetch_regional_leaderboard(region)
+            regional_players_basic = _fetch_regional_leaderboard(region, pbar, pages_per_region)
+
+            if not regional_players_basic:
+                continue
+
+            all_regional_players_basic[region] = regional_players_basic
+            total_players_found += len(regional_players_basic)
+
+            if region != REGIONS_TO_FETCH[-1]:
+                time.sleep(REGION_COOLDOWN)
+
+        # --- STAGE 2: Fetch all avatars ---
+        for region, regional_players_basic in all_regional_players_basic.items():
+            pbar.set_description(f"Avatars: {region}")  # Update description
 
             regional_players_detailed = []
-            with concurrent.futures.ThreadPoolExecutor(max_workers=20) as executor:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_AVATAR_WORKERS) as executor:
                 future_to_player = {executor.submit(_fetch_player_details, player): player for player in
                                     regional_players_basic}
 
-                for future in tqdm(concurrent.futures.as_completed(future_to_player), total=len(regional_players_basic),
-                                   desc=f"Fetching Avatars for {region}"):
+                for future in concurrent.futures.as_completed(future_to_player):
                     regional_players_detailed.append(future.result())
+                    pbar.update(1)  # --- MODIFIED: Update the single bar
 
-            # FIX: Re-sort the list by position, as concurrent execution disrupts the original order.
             regional_players_detailed.sort(key=lambda p: p.get('position', float('inf')))
-
             for idx, player in enumerate(regional_players_detailed):
                 player['original_region_position'] = player.get('position', idx + 1)
                 player['region_code'] = region
+                player['position'] = player['original_region_position']
 
             final_leaderboards[region] = regional_players_detailed
-            regional_master_list.extend(copy.deepcopy(regional_players_detailed))
 
-            pbar.set_description(f"Processed {region}")
-            pbar.update(1)
+        # --- NEW: STAGE 3: Build Global "All" Leaderboard ---
+        pbar.set_description("Building 'All'...")
+        all_players_map = {}
+        for region_key, players_list in final_leaderboards.items():
+            # Skip any non-list items, like a future 'last_updated' key
+            if not isinstance(players_list, list):
+                continue
 
-    tqdm.write("Building Global Leaderboard...")
-    unique_players_for_all = {p['player_id']: p for p in regional_master_list}
-    sorted_master_list = sorted(
-        list(unique_players_for_all.values()),
-        key=lambda p: p.get('faceit_elo', 0),
-        reverse=True
-    )
-    for i, player in enumerate(sorted_master_list):
-        player['position'] = i + 1
-    final_leaderboards["All"] = sorted_master_list[:LEADERBOARD_LIMIT]
+            for player in players_list:
+                player_id = player.get('player_id')
+                if not player_id:
+                    continue
 
-    tqdm.write("Finalizing and uploading data...")
-    try:
-        # This line already sets the timestamp in UTC (GMT)
-        final_leaderboards["last_updated"] = datetime.now(timezone.utc).isoformat()
-        json_data = json.dumps(final_leaderboards, indent=2)
+                existing_player = all_players_map.get(player_id)
 
-        upload_to_github(
-            json_data,
-            repo_owner=GITHUB_REPO_OWNER,
-            repo_name=GITHUB_REPO_NAME,
-            file_path=GITHUB_FILE_PATH,
-            branch=GITHUB_BRANCH,
-            token=GITHUB_TOKEN
-        )
-    except Exception as e:
-        print(f"\n[{datetime.now(timezone.utc)}] CRITICAL: Could not upload cache! Error: {e}")
+                if not existing_player:
+                    # Add a copy so we don't modify the original regional entry
+                    all_players_map[player_id] = copy.deepcopy(player)
+                else:
+                    # Player exists, check ELO and overwrite if current player is higher
+                    existing_elo = existing_player.get('faceit_elo', 0)
+                    current_elo = player.get('faceit_elo', 0)
+                    if current_elo > existing_elo:
+                        all_players_map[player_id] = copy.deepcopy(player)
+
+        # Convert map back to list, sort by ELO
+        global_leaderboard = list(all_players_map.values())
+        global_leaderboard.sort(key=lambda p: p.get('faceit_elo', 0), reverse=True)
+
+        # --- THIS IS THE NEW LINE ---
+        global_leaderboard = global_leaderboard[:1000]  # Cap the list at 1000 players
+
+        # Re-assign the global 'position'
+        for i, player in enumerate(global_leaderboard):
+            player['position'] = i + 1
+            # The 'region_code' from their original list is preserved
+
+        final_leaderboards['All'] = global_leaderboard
+        # --- END: NEW STAGE 3 ---
+
+        # --- MODIFIED: Fill the rest of the bar ---
+        players_not_found = max_total_players - total_players_found
+        if players_not_found > 0:
+            pbar.update(players_not_found)
+
+        pbar.set_description("Finalizing...")
+
+        try:
+            final_leaderboards["last_updated"] = datetime.now(timezone.utc).isoformat()
+            json_data = json.dumps(final_leaderboards, indent=2)
+
+            upload_success = upload_to_github(
+                json_data,
+                repo_owner=GITHUB_REPO_OWNER,
+                repo_name=GITHUB_REPO_NAME,
+                file_path=GITHUB_FILE_PATH,
+                branch=GITHUB_BRANCH,
+                token=GITHUB_TOKEN
+            )
+
+            if upload_success:
+                pbar.set_description("Triggering deploy...")
+                trigger_deploy_webhook()
+
+            pbar.set_description("Cache build complete")
+
+        except Exception:
+            pass  # Silently fail
+
+def cleanup_lock_file():
+    """Ensure the lock file is removed on exit."""
+    if LOCK_FILE_PATH.exists():
+        try:
+            LOCK_FILE_PATH.unlink()
+        except OSError:
+            pass
 
 
 if __name__ == "__main__":
-    build_cache()
+    if LOCK_FILE_PATH.exists():
+        sys.exit(1)
+
+    atexit.register(cleanup_lock_file)
+
+    try:
+        LOCK_FILE_PATH.touch()
+        build_cache()
+
+    except Exception:
+        sys.exit(1)
+
+    # --- ADDED: Final Timestamp ---
+    now = datetime.now()
+    hour = now.strftime("%I").lstrip('0')
+    rest = now.strftime(":%M%p %a %d %b")
+    print(f"\nCode finished {hour}{rest}")  # Added newline to ensure it's after the pbar
+
+    sys.exit(0)
