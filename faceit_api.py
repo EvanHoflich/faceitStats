@@ -19,7 +19,7 @@ from slowapi.errors import RateLimitExceeded
 
 # --- Configuration & Setup ---
 
-load_dotenv()
+load_dotenv(dotenv_path="/var/.env")
 
 limiter = Limiter(key_func=get_remote_address)
 app = FastAPI()
