@@ -607,48 +607,135 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         try {
-            // --- MODIFIED ---
-            // The entire 'if (currentLeaderboardState.region === "All")' block is GONE.
-            // This simple logic now handles "All", "EU", "NA", etc., the exact same way.
+            // --- NEW: Special handling for "All" region ---
+            if (currentLeaderboardState.region === 'All') {
 
-            if (isNewFetch) {
-                fullGlobalLeaderboard = []; // Clear any old data
-                currentLeaderboardState.data = [];
-                currentLeaderboardState.offset = 0;
-            }
-            
-            const { region, limit } = currentLeaderboardState;
-            
-            const offset = currentLeaderboardState.offset; // Use the stored offset
-            
-            // This one API call now works for every region, including "All"
-            const response = await fetch(`${API_BASE_URL}/rankings/games/cs2/regions/${region}?limit=${limit}&offset=${offset}`);
-            if (!response.ok) { throw new Error('API Error'); }
+                // --- NEW PAGINATED LOGIC ---
+                if (isNewFetch) {
+                    // Reset on new "All" fetch
+                    fullGlobalLeaderboard = [];
+                    currentLeaderboardState.data = [];
+                    currentLeaderboardState.offset = 0;
+                }
 
-            const data = await response.json();
-            const newPlayers = data.players;
+                // We need to fetch enough players to cover the *current* offset + one more page
+                // e.g., offset 0, limit 100 -> fetch 100.
+                // e.g., offset 100, limit 100 -> fetch 200.
+                const totalToFetch = currentLeaderboardState.offset + currentLeaderboardState.limit;
+                
+                // Cap fetching at 1000 (API limit)
+                const fetchLimit = Math.min(totalToFetch, 1000); 
+                
+                const regionsToFetch = ['EU', 'NA', 'SA', 'OCE', 'SEA'];
+                let allPlayersMap = new Map();
+                let lastUpdated = null;
 
-            if (data.last_updated) {
-                lastUpdatedTimestamp = data.last_updated;
-                startTimestampUpdates();
-            }
+                const fetchPromises = regionsToFetch.map(async (region) => {
+                    // Fetch the top `fetchLimit` from each region
+                    const response = await fetch(`${API_BASE_URL}/rankings/games/cs2/regions/${region}?limit=${fetchLimit}&offset=0`);
+                    if (!response.ok) {
+                        console.warn(`Failed to fetch ${region} for 'All' leaderboard`);
+                        return null;
+                    }
+                    return await response.json();
+                });
 
-            if (isNewFetch) {
-                currentLeaderboardState.data = newPlayers;
+                const results = await Promise.all(fetchPromises);
+
+                for (const data of results) {
+                    if (data && data.players) {
+                        if (data.last_updated && (!lastUpdated || new Date(data.last_updated) > new Date(lastUpdated))) {
+                            lastUpdated = data.last_updated;
+                        }
+                        data.players.forEach(player => {
+                            // Use a Map to de-duplicate players
+                            if (!allPlayersMap.has(player.player_id)) {
+                                allPlayersMap.set(player.player_id, player);
+                            }
+                        });
+                    }
+                }
+
+                if (allPlayersMap.size === 0 && isNewFetch) {
+                    // Only throw an error if it's a new fetch and *nothing* loaded
+                    throw new Error('Failed to load any regional data for "All" leaderboard.');
+                }
+
+                // Sort by ELO and re-assign position
+                const combinedPlayers = Array.from(allPlayersMap.values());
+                combinedPlayers.sort((a, b) => (b.faceit_elo || 0) - (a.faceit_elo || 0));
+                combinedPlayers.forEach((player, index) => {
+                    player.position = index + 1;
+                });
+
+                fullGlobalLeaderboard = combinedPlayers; // Store the full *sorted* list of *all players fetched so far*
+
+                // Get just the players for the *current* page
+                const newPlayers = fullGlobalLeaderboard.slice(currentLeaderboardState.offset, totalToFetch);
+
+                if (isNewFetch) {
+                    currentLeaderboardState.data = newPlayers;
+                } else {
+                    currentLeaderboardState.data.push(...newPlayers);
+                }
+
+                currentLeaderboardState.offset = currentLeaderboardState.data.length; // Set offset to current total
+                
+                const totalFetched = allPlayersMap.size;
+                // isLastPage is true if we got fewer players than we asked for OR if we've hit the 1000 regional cap
+                // OR if the number of new players found is less than the limit (means we've exhausted the sorted list)
+                currentLeaderboardState.isLastPage = newPlayers.length < currentLeaderboardState.limit || fetchLimit >= 1000 || currentLeaderboardState.offset >= totalFetched;
+
+
+                if (lastUpdated) {
+                    lastUpdatedTimestamp = lastUpdated;
+                    startTimestampUpdates();
+                }
+
+                // Render the *entire* list we've built up so far
+                renderRankings(currentLeaderboardState.data, true, currentLeaderboardState.isLastPage);
+                // --- END OF NEW PAGINATED LOGIC ---
+
             } else {
-                currentLeaderboardState.data.push(...newPlayers);
+                // --- This is the ORIGINAL logic for EU, NA, SA, etc. ---
+                if (isNewFetch) {
+                    fullGlobalLeaderboard = []; // Clear the global list when switching to a normal region
+                    // --- MODIFIED --- Reset data and offset for regional ---
+                    currentLeaderboardState.data = [];
+                    currentLeaderboardState.offset = 0;
+                    // --- END MODIFIED ---
+                }
+                
+                // --- MODIFIED --- Use the correct offset for regional
+                const { region, limit } = currentLeaderboardState;
+                const offset = currentLeaderboardState.offset; // Use the stored offset
+                // --- END MODIFIED ---
+                
+                const response = await fetch(`${API_BASE_URL}/rankings/games/cs2/regions/${region}?limit=${limit}&offset=${offset}`);
+                if (!response.ok) { throw new Error('API Error'); }
+
+                const data = await response.json();
+                const newPlayers = data.players;
+
+                if (data.last_updated) {
+                    lastUpdatedTimestamp = data.last_updated;
+                    startTimestampUpdates();
+                }
+
+                if (isNewFetch) {
+                    currentLeaderboardState.data = newPlayers;
+                } else {
+                    currentLeaderboardState.data.push(...newPlayers);
+                }
+
+                currentLeaderboardState.offset = currentLeaderboardState.data.length; // Set offset to current total
+
+                // Check if this is the last page
+                const isLastPage = newPlayers.length < limit || currentLeaderboardState.offset >= 1000; // Cap at 1000 for regional
+                currentLeaderboardState.isLastPage = isLastPage;
+
+                renderRankings(currentLeaderboardState.data, true, isLastPage);
             }
-
-            currentLeaderboardState.offset = currentLeaderboardState.data.length; // Set offset to current total
-
-            // --- MODIFIED ---
-            // Removed the 'offset >= 1000' cap. The "All" list is > 1000 players.
-            // The API will simply return an empty/short list when we reach the end.
-            const isLastPage = newPlayers.length < limit;
-            currentLeaderboardState.isLastPage = isLastPage;
-
-            renderRankings(currentLeaderboardState.data, true, isLastPage);
-            // --- END MODIFIED SECTION ---
 
             leaderboardOutput.dataset.initialized = 'true';
 
@@ -890,9 +977,15 @@ document.addEventListener('DOMContentLoaded', () => {
         levelIcon.className = 'level-icon';
         wrapper.appendChild(avatar);
         wrapper.appendChild(levelIcon);
+
+        // --- NEW ---
+        const accountCheckIcon = document.createElement('div');
+        accountCheckIcon.className = 'account-check-icon';
+        wrapper.appendChild(accountCheckIcon);
+        // --- END NEW ---
+
         return wrapper;
     }
-
     function createLevelProgressBar(playerElo, playerLevel) {
         const eloRanges = [ { level: 1, min: 1, max: 500 }, { level: 2, min: 501, max: 750 }, { level: 3, min: 751, max: 900 }, { level: 4, min: 901, max: 1050 }, { level: 5, min: 1051, max: 1200 }, { level: 6, min: 1201, max: 1350 }, { level: 7, min: 1351, max: 1530 }, { level: 8, min: 1531, max: 1750 }, { level: 9, min: 1751, max: 2000 }, { level: 10, min: 2001, max: Infinity }, ];
         const section = document.createElement('div');
@@ -1051,6 +1144,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    // START: Make sure your plugin looks like this
     const horizontalLevelLinesPlugin = {
         id: 'horizontalLevelLines',
         afterDraw: (chart) => {
@@ -1063,7 +1157,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const currentLevel = getLevelFromElo(lastElo);
 
             const style = getComputedStyle(document.documentElement);
-            const purpleColor = style.getPropertyValue('--primary-gradient-end').trim();
+            // 1. This line defines the grey color
+            const neutralColor = style.getPropertyValue('--text-color-muted').trim();
             ctx.save();
 
             const potentialLevels = [currentLevel + 1];
@@ -1078,11 +1173,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     ctx.moveTo(left, yPos);
                     ctx.lineTo(right, yPos);
                     ctx.lineWidth = 1;
-                    ctx.strokeStyle = purpleColor;
+                    // 2. This line makes the DASHED LINE grey
+                    ctx.strokeStyle = neutralColor;
                     ctx.setLineDash([4, 4]);
                     ctx.stroke();
 
-                    ctx.fillStyle = purpleColor;
+                    // 3. This line makes the TEXT next to it grey
+                    ctx.fillStyle = neutralColor;
                     ctx.font = '600 10px Poppins';
                     ctx.textAlign = 'right';
                     ctx.fillText(getTranslation('levelLabel', { level: level }), right - 5, yPos - 5);
@@ -1092,6 +1189,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.restore();
         }
     };
+// END: Make sure your plugin looks like this
 
     const dragSelectPlugin = {
         id: 'dragSelect',
@@ -1215,7 +1313,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     borderWidth: 2,
                     pointRadius: 2,
                     pointHoverRadius: 5,
-                    pointBackgroundColor: primaryColor,
+                    pointBackgroundColor: textColorMuted,
                     tension: 0.1
                 }]
             },
@@ -1320,7 +1418,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         container.innerHTML = `<div class="stats-row">
             <div class="stats-card stats-card-centered performance-card">
-                <h3 class="stats-card-title">${getTranslation('performanceTitle')}</h3>
+            <h3 class="stats-card-title">${getTranslation('performanceTitle')}</h3>
+            <div class="stats-card-centered-content">
                 <div class="stat-group">
                     <p class="stat-main recent-wl-string">${recentResultsHTML || 'N/A'}</p>
                 </div>
@@ -1332,7 +1431,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <p class="stat-main" style="font-size: 1.2rem;">W: ${wins}&nbsp;&nbsp;&nbsp;L: ${matches > 0 ? matches - wins : 0}</p>
                     <p class="stat-sub">${getTranslation('longestWinStreak', {streak: safeStat(statsData['Longest Win Streak'], 0)})}</p>
                 </div>
-            </div>
+            </div> </div>
             <div class="stats-card overall-stats-card">
                 <h3 class="stats-card-title">${getTranslation('matchStatsTitle')}</h3>
                 <div class="summary-stats-container">
@@ -1589,75 +1688,55 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     function renderOrUpdateAccountCheck(accountCheckData, container) {
-        const oldContainer = container.querySelector('.account-check-container');
-        if (oldContainer) {
-            oldContainer.remove();
-        }
-        const oldTooltip = container.querySelector('.account-check-tooltip');
-        if(oldTooltip) {
-            oldTooltip.remove();
-        }
+    // container is the .avatar-wrapper
+    const accountIcon = container.querySelector('.account-check-icon');
+    const oldTooltip = container.querySelector('.account-check-tooltip');
 
-        if (!accountCheckData) {
-            return;
-        }
-
-        const checkContainer = document.createElement('div');
-        checkContainer.className = 'account-check-container';
-
-        const tooltip = document.createElement('div');
-        tooltip.className = 'account-check-tooltip';
-
-        const { score, level, reasons } = accountCheckData;
-
-        let displayScore;
-        if (level.toLowerCase() === 'normal') {
-            displayScore = 100;
-        } else if (level.toLowerCase() === 'strange') {
-            displayScore = 60;
-        } else { // Sus
-            displayScore = 25;
-        }
-
-        const levelKey = `accountCheckLevel${level.charAt(0).toUpperCase() + level.slice(1)}`;
-
-        checkContainer.innerHTML = `
-            <div class="account-check-header">
-                <h4 class="account-check-title">Account Check</h4>
-                <div class="trust-bar">
-                    <div class="trust-bar-fill level-${level.toLowerCase()}" style="--trust-score: ${displayScore}%"></div>
-                </div>
-            </div>
-        `;
-
-        const reasonsHTML = reasons.slice(0, 5).map(reason => `
-            <li class="tooltip-reason ${reason.type}">
-                ${sanitizeHTML(reason.text)}
-            </li>
-        `).join('');
-
-        tooltip.innerHTML = `
-            <div class="tooltip-header">
-                Account Score: ${score}/100
-            </div>
-            <ul class="tooltip-reasons-list">
-                ${reasonsHTML}
-            </ul>
-        `;
-
-        container.appendChild(checkContainer);
-        container.appendChild(tooltip);
-
-        const trustBar = checkContainer.querySelector('.trust-bar');
-        if (trustBar) {
-            trustBar.addEventListener('mouseenter', () => {
-                tooltip.classList.add('tooltip-visible');
-            });
-            trustBar.addEventListener('mouseleave', () => {
-                tooltip.classList.remove('tooltip-visible');
-            });
-        }
+    if (oldTooltip) {
+        oldTooltip.remove();
     }
+
+    if (!accountCheckData || !accountIcon) {
+        if (accountIcon) accountIcon.style.display = 'none';
+        return;
+    }
+
+    const { score, level, reasons } = accountCheckData;
+
+    // 1. Update the icon's class and make it visible
+    accountIcon.className = `account-check-icon level-${level.toLowerCase()}`; // e.g., "level-normal"
+    accountIcon.style.display = 'block';
+
+    // 2. Create the new tooltip
+    const tooltip = document.createElement('div');
+    tooltip.className = 'account-check-tooltip';
+
+    const reasonsHTML = reasons.slice(0, 5).map(reason => `
+        <li class="tooltip-reason ${reason.type}">
+            ${sanitizeHTML(reason.text)}
+        </li>
+    `).join('');
+
+    tooltip.innerHTML = `
+        <div class="tooltip-header">
+            Account Score: ${score}/100
+        </div>
+        <ul class="tooltip-reasons-list">
+            ${reasonsHTML}
+        </ul>
+    `;
+
+    // 3. Append tooltip to the avatar wrapper (the container)
+    container.appendChild(tooltip);
+
+    // 4. Add hover listeners to the icon
+    accountIcon.addEventListener('mouseenter', () => {
+        tooltip.classList.add('tooltip-visible');
+    });
+    accountIcon.addEventListener('mouseleave', () => {
+        tooltip.classList.remove('tooltip-visible');
+    });
+}
 
     function updatePlayerHeaderDOM(headerContainer, profile, stats, accountCheckData) {
         headerContainer.querySelector('#player-avatar').src = profile.avatar || 'static/user.jpg';
@@ -1742,7 +1821,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // Update the Account Check section on refresh
-        renderOrUpdateAccountCheck(accountCheckData, headerContainer);
+        // Update the Account Check section on refresh
+        renderOrUpdateAccountCheck(accountCheckData, headerContainer.querySelector('.avatar-wrapper'));
     }
 
     function renderPlayerStats(data) {
@@ -1843,13 +1923,13 @@ document.addEventListener('DOMContentLoaded', () => {
             mainStatsWrapper.appendChild(info);
             headerContainer.appendChild(mainStatsWrapper);
 
-            renderOrUpdateAccountCheck(account_check, headerContainer);
+            renderOrUpdateAccountCheck(account_check, mainStatsWrapper.querySelector('.avatar-wrapper'));
 
             const refreshBtn = document.createElement('button');
             refreshBtn.id = 'refresh-stats-btn';
             refreshBtn.title = 'Refresh Stats';
             refreshBtn.innerHTML = `<img src="static/refresh.svg" alt="Refresh Stats" onerror="this.style.display='none'">`;
-            refreshBtn.addEventListener('click', () => {
+            refreshBtn.addEventListener('click', () => {renderOrUpdateAccountCheck(account_check, mainStatsWrapper.querySelector('.avatar-wrapper'));
                 if (currentNickname && !refreshBtn.disabled) {
                     fetchStats(currentNickname);
                 }
