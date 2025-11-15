@@ -1,13 +1,14 @@
 import os
 import json
 import requests
-import time  # <-- ADDED FOR TIMING
+import time  # For timing
 import concurrent.futures
 import urllib3
 import numpy as np
 from dotenv import load_dotenv
 from datetime import datetime, timezone
 from cachetools import TTLCache, cached
+from cachetools.keys import hashkey  # <-- ADDED FOR CACHE KEY
 from typing import Optional, Dict, List, Any
 
 from fastapi import FastAPI, HTTPException, Request
@@ -53,7 +54,7 @@ STATUS_HEADERS = {
 CS2_APP_ID = "730"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-# --- FIXED: Using your original correct path ---
+# --- Using your correct path ---
 CACHE_DIR = os.path.join(BASE_DIR, "data")
 CACHE_FILENAME = os.path.join(CACHE_DIR, "leaderboard_cache.json")
 WEEKLY_CACHE_FILENAME = os.path.join(CACHE_DIR, "weekly_leaderboard_cache.json")
@@ -69,6 +70,9 @@ steam_bans_cache = TTLCache(maxsize=512, ttl=3600)
 steam_cs2_hours_cache = TTLCache(maxsize=512, ttl=1800)
 steam_level_cache = TTLCache(maxsize=512, ttl=1800)
 faceit_ban_cache = TTLCache(maxsize=512, ttl=3600)
+
+# --- ADDED: Cache for the entire final player response ---
+player_details_cache = TTLCache(maxsize=100, ttl=180) # Cache 100 players for 3 minutes
 
 # --- Benchmarks for Stat Comparison ---
 BENCHMARKS = {
@@ -130,7 +134,6 @@ def get_faceit_ban_status(player_id: str) -> Dict[str, Any]:
         url = f"{BASE_URL}/players/{player_id}/bans"
         response = requests.get(url, headers=HEADERS, timeout=API_TIMEOUT)
 
-        # If the user is not found or another error occurs, assume not banned.
         if response.status_code != 200:
             return {"banned": False, "reason": None}
 
@@ -144,15 +147,12 @@ def get_faceit_ban_status(player_id: str) -> Dict[str, Any]:
 
         for ban in bans:
             ends_at_str = ban.get("ends_at")
-            # A null ends_at means a permanent ban.
             if ends_at_str is None:
                 return {"banned": True, "reason": ban.get("reason", "Permanent Ban")}
 
-            # Check if the ban is still active.
             try:
-                # The timestamp can be in milliseconds or seconds, handle both.
                 ends_at_timestamp = int(ends_at_str)
-                if len(str(ends_at_timestamp)) > 10:  # It's likely milliseconds
+                if len(str(ends_at_timestamp)) > 10:
                     ends_at_timestamp /= 1000
 
                 ends_at_dt = datetime.fromtimestamp(ends_at_timestamp, tz=timezone.utc)
@@ -160,13 +160,11 @@ def get_faceit_ban_status(player_id: str) -> Dict[str, Any]:
                 if ends_at_dt > now:
                     return {"banned": True, "reason": ban.get("reason", "Active Ban")}
             except (ValueError, TypeError):
-                continue  # Ignore invalid timestamp formats
+                continue
 
-        # If no active bans were found after checking all items
         return {"banned": False, "reason": None}
 
     except requests.RequestException:
-        # If any request fails, assume not banned to avoid false positives.
         return {"banned": False, "reason": None}
 
 
@@ -443,10 +441,9 @@ def _get_global_rank(player_id: str) -> Optional[int]:
         return None
 
 
-# --- OPTIMIZED VERSION OF THIS FUNCTION ---
+# --- THIS IS THE OPTIMIZED FUNCTION (from your 'current' file, which is good) ---
 def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit: int = 10) -> List[Dict]:
     try:
-        # We fetch limit + 1 to check for ELO change on the last item
         fetch_limit = limit + 1
         history_url = f"{UNOFFICIAL_API_BASE_URL}/{player_id}/games/cs2?size={fetch_limit}&page={offset // limit if limit > 0 else 0}"
         history_resp = requests.get(history_url, timeout=API_TIMEOUT)
@@ -454,8 +451,7 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
         raw_matches = history_resp.json()
         if not raw_matches: return []
 
-        # --- No more ThreadPoolExecutor. We process the data directly. ---
-
+        # --- This is the fast way, no extra API calls ---
         processed_matches = []
         for i in range(min(limit, len(raw_matches))):
             match = raw_matches[i]
@@ -464,7 +460,6 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
             elo_change = None
             result = "Unknown"
 
-            # Check for ELO change against the *next* match in the list
             if i + 1 < len(raw_matches):
                 current_elo = match.get("elo")
                 previous_elo = raw_matches[i + 1].get("elo")
@@ -482,11 +477,8 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
                 else:
                     result = "Draw"
 
-            # We create a placeholder for details.
-            # The frontend will fetch full scoreboard details *on-click*.
-            # 'i1' is the map name key from this API endpoint.
             stats_details = {
-                "mapName": match.get("i1", "Unknown Map").replace("de_", ""),
+                "mapName": match.get("i1", "Unknown Map").replace("de_", ""),  # i1 is the map name key
                 "kills": int(match.get("i6", 0)), # 'i6' is Kills
                 "assists": int(match.get("i7", 0)), # 'i7' is Assists
                 "deaths": int(match.get("i8", 0)), # 'i8' is Deaths
@@ -498,7 +490,7 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
                 "date": match.get("date"),
                 "elo": elo,
                 "eloChange": elo_change,
-                "details": stats_details  # Pass the placeholder details
+                "details": stats_details
             })
 
         return processed_matches
@@ -589,9 +581,10 @@ def get_api_status(request: Request):
         return {"faceit": future_faceit.result(), "steam": future_steam.result()}
 
 
-# --- THIS IS THE MODIFIED FUNCTION ---
+# --- THIS IS THE MODIFIED FUNCTION with TIMING and CACHING ---
 @app.get("/player/details/{nickname}")
 @limiter.limit("15/minute")
+@cached(player_details_cache, key=lambda nickname, request, offset=None: hashkey(nickname, offset)) # <-- ADDED CACHE
 def get_player_details(nickname: str, request: Request, offset: Optional[int] = None):
     
     # --- NEW: Start timer and create timings dictionary ---
@@ -610,6 +603,7 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
         if offset is not None:
             # This path is just for match history, so we return early
             history_data = _get_player_match_history_unofficial(player_id, offset, 5)
+            # We don't return timings here, but we could add them if needed
             return history_data
 
         rank_info_from_cache = find_player_in_cache(basic_info["nickname"])
