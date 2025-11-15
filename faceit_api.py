@@ -1,6 +1,7 @@
 import os
 import json
 import requests
+import time  # <-- ADDED FOR TIMING
 import concurrent.futures
 import urllib3
 import numpy as np
@@ -52,6 +53,7 @@ STATUS_HEADERS = {
 CS2_APP_ID = "730"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# --- FIXED: Using your original correct path ---
 CACHE_DIR = os.path.join(BASE_DIR, "data")
 CACHE_FILENAME = os.path.join(CACHE_DIR, "leaderboard_cache.json")
 WEEKLY_CACHE_FILENAME = os.path.join(CACHE_DIR, "weekly_leaderboard_cache.json")
@@ -347,7 +349,8 @@ def analyze_player_account(profile_data: Dict, stats_data: Dict, steam_summary: 
 
     # --- Check 7: Performance Inconsistency ---
     inconsistency_score, inconsistency_type, inconsistency_text = 100, "positive", "Performance is consistent"
-    recent_kills = [match['details']['kills'] for match in history_data[:20] if match.get('details')]
+    # --- MODIFIED: Added check for 'kills' key existence ---
+    recent_kills = [match['details']['kills'] for match in history_data[:20] if match.get('details') and 'kills' in match['details'] and isinstance(match['details']['kills'], int)]
     if len(recent_kills) >= 10:
         avg_kills = np.mean(recent_kills)
         std_dev_kills = np.std(recent_kills)
@@ -440,8 +443,10 @@ def _get_global_rank(player_id: str) -> Optional[int]:
         return None
 
 
+# --- OPTIMIZED VERSION OF THIS FUNCTION ---
 def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit: int = 10) -> List[Dict]:
     try:
+        # We fetch limit + 1 to check for ELO change on the last item
         fetch_limit = limit + 1
         history_url = f"{UNOFFICIAL_API_BASE_URL}/{player_id}/games/cs2?size={fetch_limit}&page={offset // limit if limit > 0 else 0}"
         history_resp = requests.get(history_url, timeout=API_TIMEOUT)
@@ -449,22 +454,17 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
         raw_matches = history_resp.json()
         if not raw_matches: return []
 
-        with concurrent.futures.ThreadPoolExecutor(max_workers=limit) as executor:
-            future_to_match_id = {
-                executor.submit(_get_match_stats_details, m.get("matchId"), player_id): m.get("matchId") for m in
-                raw_matches}
-            stats_map = {future_to_match_id[f]: f.result() for f in concurrent.futures.as_completed(future_to_match_id)}
+        # --- No more ThreadPoolExecutor. We process the data directly. ---
 
         processed_matches = []
         for i in range(min(limit, len(raw_matches))):
             match = raw_matches[i]
-            stats_details = stats_map.get(match.get("matchId"))
-            if not stats_details: continue
 
             elo = match.get("elo")
             elo_change = None
             result = "Unknown"
 
+            # Check for ELO change against the *next* match in the list
             if i + 1 < len(raw_matches):
                 current_elo = match.get("elo")
                 previous_elo = raw_matches[i + 1].get("elo")
@@ -482,13 +482,23 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
                 else:
                     result = "Draw"
 
+            # We create a placeholder for details.
+            # The frontend will fetch full scoreboard details *on-click*.
+            # 'i1' is the map name key from this API endpoint.
+            stats_details = {
+                "mapName": match.get("i1", "Unknown Map").replace("de_", ""),
+                "kills": int(match.get("i6", 0)), # 'i6' is Kills
+                "assists": int(match.get("i7", 0)), # 'i7' is Assists
+                "deaths": int(match.get("i8", 0)), # 'i8' is Deaths
+            }
+
             processed_matches.append({
                 "matchId": match.get("matchId"),
                 "result": result,
                 "date": match.get("date"),
                 "elo": elo,
                 "eloChange": elo_change,
-                "details": stats_details
+                "details": stats_details  # Pass the placeholder details
             })
 
         return processed_matches
@@ -579,16 +589,28 @@ def get_api_status(request: Request):
         return {"faceit": future_faceit.result(), "steam": future_steam.result()}
 
 
+# --- THIS IS THE MODIFIED FUNCTION ---
 @app.get("/player/details/{nickname}")
 @limiter.limit("15/minute")
 def get_player_details(nickname: str, request: Request, offset: Optional[int] = None):
+    
+    # --- NEW: Start timer and create timings dictionary ---
+    t_start = time.perf_counter()
+    timings = {}
+
     try:
         basic_info = get_player_id(nickname)
         player_id = basic_info["player_id"]
         steam_id = basic_info.get("steam_id_64")
 
+        # --- NEW: Checkpoint 1 ---
+        t_player_id = time.perf_counter()
+        timings["1_GetPlayerID"] = (t_player_id - t_start) * 1000  # in ms
+
         if offset is not None:
-            return _get_player_match_history_unofficial(player_id, offset, 5)
+            # This path is just for match history, so we return early
+            history_data = _get_player_match_history_unofficial(player_id, offset, 5)
+            return history_data
 
         rank_info_from_cache = find_player_in_cache(basic_info["nickname"])
 
@@ -610,6 +632,10 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
             cs2_hours = future_cs2_hours.result()
             steam_level = future_steam_level.result()
             faceit_ban_info = future_faceit_ban.result()
+
+        # --- NEW: Checkpoint 2 ---
+        t_apis = time.perf_counter()
+        timings["2_Parallel_APIs"] = (t_apis - t_player_id) * 1000
 
         steam_status_text = "offline"
         if steam_summary:
@@ -661,8 +687,18 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
             profile_data, full_stats, steam_summary, steam_bans, cs2_hours, steam_level, history_data, faceit_ban_info
         )
 
+        # --- NEW: Checkpoint 3 ---
+        t_account_check = time.perf_counter()
+        timings["3_AccountCheck"] = (t_account_check - t_apis) * 1000
+
+        # --- NEW: Final Checkpoint and Total ---
+        t_end = time.perf_counter()
+        timings["4_Processing"] = (t_end - t_account_check) * 1000
+        timings["TOTAL_BACKEND"] = (t_end - t_start) * 1000
+
         return {"profile": profile_data, "stats": full_stats, "map_stats": map_stats[:5], "match_history": history_data,
-                "map_elo_changes": map_elo_changes, "account_check": account_check_data}
+                "map_elo_changes": map_elo_changes, "account_check": account_check_data,
+                "timings": timings}  # <-- ADDED "timings"
 
     except requests.exceptions.Timeout:
         raise HTTPException(status_code=504,
@@ -675,6 +711,9 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
                                 detail="A problem occurred while communicating with Faceit's services. Please try again later.")
     except Exception:
         raise HTTPException(status_code=500, detail="An unexpected internal server error occurred.")
+
+
+# --- END OF MODIFIED FUNCTION ---
 
 
 @app.get("/matches/{match_id}/scoreboard")
