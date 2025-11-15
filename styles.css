@@ -815,24 +815,24 @@ visibility: visible;
 opacity: 1;
 }
 .account-check-tooltip {
-    visibility: hidden;
-    opacity: 0;
-    position: absolute;
-    top: 0; /* Aligns with the top of the 8px bar */
-    right: 100%; /* Opens to the left */
-    margin-right: 10px; /* Gap between bar and tooltip */
-    padding: 0.5rem 1rem;
-    background-color: var(--card-background-hover);
-    border: 1px solid var(--border-color-strong);
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-    width: max-content;
-    max-width: 380px;
-    max-height: 188.5px;
-    overflow-y: auto;
-    font-size: 0.85rem;
-    transition: opacity 0.2s ease, visibility 0.2s ease;
-    z-index: 20;
+visibility: hidden;
+opacity: 0;
+position: absolute;
+top: -70px; /* MOVED HIGHER */
+right: 120%; 
+margin-right: 20px; /* MOVED FURTHER LEFT */
+padding: 0.5rem 1rem;
+background-color: var(--card-background-hover);
+border: 1px solid var(--border-color-strong);
+border-radius: 8px;
+box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+width: max-content;
+max-width: 380px;
+max-height: 188.5px;
+overflow-y: auto;
+font-size: 0.85rem;
+transition: opacity 0.2s ease, visibility 0.2s ease;
+z-index: 20;
 }
 
 .tooltip-header {
@@ -974,9 +974,7 @@ opacity: 0.7;
 .avatar-wrapper {
     position: relative;
     flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center; /* This centers the bar horizontally */
+    /* REMOVE any display:flex, flex-direction, or align-items here */
 }
 
 
@@ -1308,33 +1306,46 @@ color: var(--text-color);
 }
 
 .account-check-icon {
-    display: none; /* Hidden by default */
-    position: absolute;
-    bottom: -5px;
-    right: -5px;
+    display: none; 
+    
+    /* These 3 lines position the icon */
+    position: absolute; 
+    bottom: -2px;       
+    right: -9px;      
+    
     width: 28px;
     height: 28px;
-    border-radius: 50%; /* This creates the circular background */
     cursor: pointer;
     z-index: 3;
-    background-color: var(--card-background); /* This is the circular background color */
-    padding: 4px; /* Adjust padding to make the icon size look good */
+    background-color: var(--text-color-muted); /* Default color */
 
-    /* --- YOUR NEW SVG ICON --- */
-    /* It's used as a MASK. The background-color (set below) will be 'shining through' this shape. */
-    mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M9 12L11 14L15 9.99999M20 12C20 16.4611 14.54 19.6937 12.6414 20.683C12.4361 20.79 12.3334 20.8435 12.191 20.8712C12.08 20.8928 11.92 20.8928 11.809 20.8712C11.6666 20.8435 11.5639 20.79 11.3586 20.683C9.45996 19.6937 4 16.4611 4 12V8.21759C4 7.41808 4 7.01833 4.13076 6.6747C4.24627 6.37113 4.43398 6.10027 4.67766 5.88552C4.9535 5.64243 5.3278 5.50207 6.0764 5.22134L11.4382 3.21067C11.6461 3.13271 11.75 3.09373 11.857 3.07827C11.9518 3.06457 12.0482 3.06457 12.143 3.07827C12.25 3.09373 12.3539 3.13271 12.5618 3.21067L17.9236 5.22134C18.6722 5.50207 19.0465 5.64243 19.3223 5.88552C19.566 6.10027 19.7537 6.37113 19.8692 6.6747C20 7.01833 20 7.41808 20 8.21759V12Z' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M9 12L11 14L15 9.99999M20 12C20 16.4611 14.54 19.6937 12.6414 20.683C12.4361 20.79 12.3334 20.8435 12.191 20.8712C12.08 20.8928 11.92 20.8928 11.809 20.8712C11.6666 20.8435 11.5639 20.79 11.3586 20.683C9.45996 19.6937 4 16.4611 4 12V8.21759C4 7.41808 4 7.01833 4.13076 6.6747C4.24627 6.37113 4.43398 6.10027 4.67766 5.88552C4.9535 5.64243 5.3278 5.50207 6.0764 5.22134L11.4382 3.21067C11.6461 3.13271 11.75 3.09373 11.857 3.07827C11.9518 3.06457 12.0482 3.06457 12.143 3.07827C12.25 3.09373 12.3539 3.13271 12.5618 3.21067L17.9236 5.22134C18.6722 5.50207 19.0465 5.64243 19.3223 5.88552C19.566 6.10027 19.7537 6.37113 19.8692 6.6747C20 7.01833 20 7.41808 20 8.21759V12Z' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    /* --- END OF SVG --- */
-
+    /* This is the SHIELD-ONLY part of your SVG */
+    mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='currentColor' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 12C20 16.4611 14.54 19.6937 12.6414 20.683C12.4361 20.79 12.3334 20.8435 12.191 20.8712C12.08 20.8928 11.92 20.8928 11.809 20.8712C11.6666 20.8435 11.5639 20.79 11.3586 20.683C9.45996 19.6937 4 16.4611 4 12V8.21759C4 7.41808 4 7.01833 4.13076 6.6747C4.24627 6.37113 4.43398 6.10027 4.67766 5.88552C4.9535 5.64243 5.3278 5.50207 6.0764 5.22134L11.4382 3.21067C11.6461 3.13271 11.75 3.09373 11.857 3.07827C11.9518 3.06457 12.0482 3.06457 12.143 3.07827C12.25 3.09373 12.3539 3.13271 12.5618 3.21067L17.9236 5.22134C18.6722 5.50207 19.0465 5.64243 19.3223 5.88552C19.566 6.10027 19.7537 6.37113 19.8692 6.6747C20 7.01833 20 7.41808 20 8.21759V12Z' fill='currentColor'/%3E%3C/svg%3E");
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='currentColor' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 12C20 16.4611 14.54 19.6937 12.6414 20.683C12.4361 20.79 12.3334 20.8435 12.191 20.8712C12.08 20.8928 11.92 20.8928 11.809 20.8712C11.6666 20.8435 11.5639 20.79 11.3586 20.683C9.45996 19.6937 4 16.4611 4 12V8.21759C4 7.41808 4 7.01833 4.13076 6.6747C4.24627 6.37113 4.43398 6.10027 4.67766 5.88552C4.9535 5.64243 5.3278 5.50207 6.0764 5.22134L11.4382 3.21067C11.6461 3.13271 11.75 3.09373 11.857 3.07827C11.9518 3.06457 12.0482 3.06457 12.143 3.07827C12.25 3.09373 12.3539 3.13271 12.5618 3.21067L17.9236 5.22134C18.6722 5.50207 19.0465 5.64243 19.3223 5.88552C19.566 6.10027 19.7537 6.37113 19.8692 6.6747C20 7.01833 20 7.41808 20 8.21759V12Z' fill='currentColor'/%3E%3C/svg%3E");
     mask-repeat: no-repeat;
     -webkit-mask-repeat: no-repeat;
     mask-position: center;
     -webkit-mask-position: center;
-    mask-size: 100%; /* Use 100% since the SVG has its own padding */
+    mask-size: 100%;
     -webkit-mask-size: 100%;
+}
 
-    /* This is the color that will fill the mask shape */
-    background-color: var(--text-color-muted); /* Default color before JS loads */
+.account-check-icon::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #ffffff; 
+    mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M9 12L11 14L15 9.99999' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M9 12L11 14L15 9.99999' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    mask-repeat: no-repeat;
+    -webkit-mask-repeat: no-repeat;
+    mask-position: center;
+    -webkit-mask-position: center;
+    mask-size: 70%; /* <--- THIS IS THE LINE TO CHANGE */
+    -webkit-mask-size: 70%; /* <--- AND THIS ONE */
 }
 
 .account-check-icon.level-normal {
@@ -2091,6 +2102,18 @@ padding: 0.7rem 0.5rem;
 display: none;
 }
 }
+
+@media (max-width: 650px) {
+  #refresh-stats-btn {
+    top: 4px;
+    right: 4px;
+    left: auto; /* Override the desktop 'left: 100%' */
+    margin-left: 0;
+    margin-top: 0;
+    transform: translate(50%, -50%); /* Move 50% right, 50% up */
+  }
+}
+
 @media (max-width: 600px) {
 #api-status-container {
 display: none;
@@ -2135,9 +2158,6 @@ width: 100%;
 min-width: 0;
 padding: 0.75rem;
 gap: 0.75rem;
-}
-#refresh-stats-btn {
-margin-top: 0.75rem;
 }
 #player-avatar {
 width: 60px;
@@ -2291,15 +2311,6 @@ font-size: 0.9rem;
 overflow-x: auto;
 position: relative;
 }
-    
-#refresh-stats-btn {
-        top: 0;
-        right: 0;
-        left: auto; /* Unset the 'left: 100%' from the desktop rule */
-        margin-left: 0; /* Unset the desktop margin-left */
-        margin-top: 0;  /* Unset the margin-top from the 600px breakpoint */
-        transform: translate(50%, -50%); /* This creates the half-overlap */
-    }
 .team-player-table::-webkit-scrollbar {
 height: 4px;
 }
