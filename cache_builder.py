@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 import pathlib
 from tqdm import tqdm
 import time
-import copy  # <-- MODIFIED: Add this import
+import copy
 import base64
 import sys
 import atexit
@@ -35,10 +35,7 @@ GITHUB_FILE_PATH = os.getenv("GITHUB_FILE_PATH")
 if not all([GITHUB_TOKEN, GITHUB_REPO_OWNER, GITHUB_REPO_NAME, GITHUB_BRANCH, GITHUB_FILE_PATH]):
     raise ValueError("Missing one or more GitHub environment variables in .env file.")
 
-# --- Load Deploy Webhook ---
-DEPLOY_WEBHOOK_URL = os.getenv("DEPLOY_WEBHOOK_URL")
-if not DEPLOY_WEBHOOK_URL:
-    raise ValueError("DEPLOY_WEBHOOK_URL not found in .env file.")
+# --- MODIFIED: Removed .env check for deploy webhook ---
 
 # --- API Constants ---
 BASE_URL = "https://open.faceit.com/data/v4"
@@ -170,7 +167,8 @@ def upload_to_github(json_data, repo_owner, repo_name, file_path, branch, token)
 
 def trigger_deploy_webhook():
     """Sends a GET request to the deploy webhook URL."""
-    url = DEPLOY_WEBHOOK_URL
+    # --- MODIFIED: Hardcoded the new webhook URL ---
+    url = "https://faceitstats.gg/cgi-bin/OvasINCZXaPf5k1V4NKqpSWE50tcrR2wQze0S8OKOxde7fbBvhuzmS7hU9Eki3yFhW8wYV2lBuA5yR6NStNDU4Qz76XF5wtKj6Lr0U5NUQSconVCZTYvVjbYkesUpc3n.sh"
     try:
         resp = requests.get(url, timeout=30)
         resp.raise_for_status()
