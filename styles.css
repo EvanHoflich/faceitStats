@@ -574,16 +574,12 @@ filter: invert(30%);
 .main-stats-wrapper {
 display: flex;
 flex-direction: row;
-align-items: center;
+align-items: center; /* This centers items vertically in the row */
 justify-content: flex-start;
 width: fit-content;
 min-width: 450px;
 max-width: 800px;
-padding: 1.25rem;
-}
-.avatar-wrapper {
-position: relative;
-flex-shrink: 0;
+padding: 1.25rem 1.25rem 0.75rem 1.25rem; /* CHANGED: Bottom padding is now 0.75rem */
 }
 #player-avatar {
 width: 80px;
@@ -811,66 +807,34 @@ opacity: 1;
 }
 .stat-comparison-indicator.week-change-up { color: var(--win-color); }
 .stat-comparison-indicator.week-change-down { color: var(--loss-color); }
-.account-check-container {
-position: relative;
-padding: 0.25rem 1.25rem 1rem;
-cursor: default;
-}
-.account-check-header {
-display: flex;
-justify-content: space-between;
-align-items: center;
-gap: 1rem;
-}
-.account-check-title {
-font-size: 0.8rem;
-font-weight: 600;
-color: var(--text-color-muted);
-text-transform: uppercase;
-margin: 0;
-white-space: nowrap;
-}
-.trust-bar {
-width: 100%;
-height: 8px;
-border-radius: 4px;
-background-color: var(--progress-bar-bg);
-overflow: hidden;
-cursor: pointer;
-}
-.trust-bar-fill {
-height: 100%;
-width: var(--trust-score, 0%);
-border-radius: 4px;
-transition: width 0.5s ease, background-color 0.5s ease;
-}
-.trust-bar-fill.level-normal { background-color: var(--win-color); }
-.trust-bar-fill.level-strange { background-color: #f6ad55; }
-.trust-bar-fill.level-sus { background-color: var(--loss-color); }
+
+
+
 .account-check-tooltip.tooltip-visible {
 visibility: visible;
 opacity: 1;
 }
 .account-check-tooltip {
-visibility: hidden;
-opacity: 0;
-position: absolute;
-top: 0;
-left: 100%;
-margin-left: calc(44px + 0.5rem + 1rem);
-padding: 0.5rem 1rem;
-background-color: var(--card-background-hover);
-border: 1px solid var(--border-color-strong);
-border-radius: 8px;
-box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-width: max-content;
-max-width: 380px;
-max-height: 188.5px;
-overflow-y: auto;
-font-size: 0.85rem;
-transition: opacity 0.2s ease, visibility 0.2s ease;
-z-index: 20;
+    visibility: hidden;
+    opacity: 0;
+    position: absolute;
+    top: 0; /* Aligns with the top of the 8px bar */
+    right: 100%; /* Opens to the left */
+    margin-right: 10px; /* Gap between bar and tooltip */
+    padding: 0.5rem 1rem;
+    background-color: var(--card-background-hover);
+    border: 1px solid var(--border-color-strong);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    width: max-content;
+    max-width: 380px;
+    max-height: 188.5px;
+    overflow-y: auto;
+    font-size: 0.85rem;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+    z-index: 20;
 }
+
 .tooltip-header {
 font-weight: 700;
 font-size: 1rem;
@@ -1006,6 +970,16 @@ margin-bottom: 0.1rem;
 transition: all 0.3s ease;
 opacity: 0.7;
 }
+
+.avatar-wrapper {
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* This centers the bar horizontally */
+}
+
+
 .level-marker.active .level-icon-img {
 transform: scale(1.1);
 opacity: 1;
@@ -1325,6 +1299,56 @@ line-height: 1;
 font-weight: 700;
 color: var(--text-color);
 }
+
+.account-check-container {
+    position: relative; /* Keep this for the tooltip */
+    width: 60px;      /* CHANGED: Was 70px */
+    margin-top: 6px;  /* CHANGED: Was 4px */
+    cursor: pointer;  /* CHANGED: Was default */
+}
+
+.account-check-icon {
+    display: none; /* Hidden by default */
+    position: absolute;
+    bottom: -5px;
+    right: -5px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%; /* This creates the circular background */
+    cursor: pointer;
+    z-index: 3;
+    background-color: var(--card-background); /* This is the circular background color */
+    padding: 4px; /* Adjust padding to make the icon size look good */
+
+    /* --- YOUR NEW SVG ICON --- */
+    /* It's used as a MASK. The background-color (set below) will be 'shining through' this shape. */
+    mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M9 12L11 14L15 9.99999M20 12C20 16.4611 14.54 19.6937 12.6414 20.683C12.4361 20.79 12.3334 20.8435 12.191 20.8712C12.08 20.8928 11.92 20.8928 11.809 20.8712C11.6666 20.8435 11.5639 20.79 11.3586 20.683C9.45996 19.6937 4 16.4611 4 12V8.21759C4 7.41808 4 7.01833 4.13076 6.6747C4.24627 6.37113 4.43398 6.10027 4.67766 5.88552C4.9535 5.64243 5.3278 5.50207 6.0764 5.22134L11.4382 3.21067C11.6461 3.13271 11.75 3.09373 11.857 3.07827C11.9518 3.06457 12.0482 3.06457 12.143 3.07827C12.25 3.09373 12.3539 3.13271 12.5618 3.21067L17.9236 5.22134C18.6722 5.50207 19.0465 5.64243 19.3223 5.88552C19.566 6.10027 19.7537 6.37113 19.8692 6.6747C20 7.01833 20 7.41808 20 8.21759V12Z' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M9 12L11 14L15 9.99999M20 12C20 16.4611 14.54 19.6937 12.6414 20.683C12.4361 20.79 12.3334 20.8435 12.191 20.8712C12.08 20.8928 11.92 20.8928 11.809 20.8712C11.6666 20.8435 11.5639 20.79 11.3586 20.683C9.45996 19.6937 4 16.4611 4 12V8.21759C4 7.41808 4 7.01833 4.13076 6.6747C4.24627 6.37113 4.43398 6.10027 4.67766 5.88552C4.9535 5.64243 5.3278 5.50207 6.0764 5.22134L11.4382 3.21067C11.6461 3.13271 11.75 3.09373 11.857 3.07827C11.9518 3.06457 12.0482 3.06457 12.143 3.07827C12.25 3.09373 12.3539 3.13271 12.5618 3.21067L17.9236 5.22134C18.6722 5.50207 19.0465 5.64243 19.3223 5.88552C19.566 6.10027 19.7537 6.37113 19.8692 6.6747C20 7.01833 20 7.41808 20 8.21759V12Z' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    /* --- END OF SVG --- */
+
+    mask-repeat: no-repeat;
+    -webkit-mask-repeat: no-repeat;
+    mask-position: center;
+    -webkit-mask-position: center;
+    mask-size: 100%; /* Use 100% since the SVG has its own padding */
+    -webkit-mask-size: 100%;
+
+    /* This is the color that will fill the mask shape */
+    background-color: var(--text-color-muted); /* Default color before JS loads */
+}
+
+.account-check-icon.level-normal {
+    background-color: var(--win-color); /* This will make the shield stroke green */
+}
+
+.account-check-icon.level-strange {
+    background-color: #f6ad55; /* This will make the shield stroke orange */
+}
+
+.account-check-icon.level-sus {
+    background-color: var(--loss-color); /* This will make the shield stroke red */
+}
+
 .scoreboard-table tbody tr.is-main-player {
 background-color: var(--card-background-hover);
 }
@@ -1861,6 +1885,28 @@ color: var(--text-color-muted);
 font-weight: 500;
 margin-top: 0.25rem;
 }
+
+
+.stats-card-centered .stat-group {
+    /* This rule is still correct for horizontal centering */
+    text-align: center;
+}
+
+.stats-card-centered-content {
+    /* This new wrapper will fill the remaining space */
+    flex-grow: 1;
+    
+    /* It's a flex column, just like its parent */
+    display: flex;
+    flex-direction: column;
+    
+    /* This centers the stat groups vertically within THIS wrapper */
+    justify-content: center;
+    
+    /* This re-applies the gap from the parent .stats-card */
+    gap: 0.6rem;
+}
+
 .win-color {
 color: var(--win-color);
 }
@@ -2049,8 +2095,33 @@ display: none;
 #api-status-container {
 display: none;
 }
+
+.account-check-icon {
+    width: 24px;
+    height: 24px;
+    bottom: -4px;
+    right: -4px;
+}    
+
 .account-check-tooltip {
-display: none !important;
+visibility: hidden;
+opacity: 0;
+position: absolute;
+bottom: 100%; /* Sit above the icon */
+right: 0; /* Align to the right edge of the avatar wrapper */
+margin-bottom: 8px; /* Add a gap */
+padding: 0.5rem 1rem;
+background-color: var(--card-background-hover);
+border: 1px solid var(--border-color-strong);
+border-radius: 8px;
+box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+width: max-content;
+max-width: 380px;
+max-height: 188.5px;
+overflow-y: auto;
+font-size: 0.85rem;
+transition: opacity 0.2s ease, visibility 0.2s ease;
+z-index: 20;
 }
 .hero-title {
 font-size: 2.8rem;
@@ -2220,6 +2291,15 @@ font-size: 0.9rem;
 overflow-x: auto;
 position: relative;
 }
+    
+#refresh-stats-btn {
+        top: 0;
+        right: 0;
+        left: auto; /* Unset the 'left: 100%' from the desktop rule */
+        margin-left: 0; /* Unset the desktop margin-left */
+        margin-top: 0;  /* Unset the margin-top from the 600px breakpoint */
+        transform: translate(50%, -50%); /* This creates the half-overlap */
+    }
 .team-player-table::-webkit-scrollbar {
 height: 4px;
 }
