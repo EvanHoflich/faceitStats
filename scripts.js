@@ -1983,10 +1983,15 @@ document.addEventListener('DOMContentLoaded', () => {
         initializeMatchHistory(profile.player_id, match_history);
     }
 
-    async function fetchStats(nickname) {
+async function fetchStats(nickname) {
         if (!nickname) return;
 
+        // --- NEW: Record the absolute start time ---
         const startTime = performance.now();
+        let t1_responded, t2_parsed, t3_images, t4_rendered; // --- NEW: Timer checkpoints ---
+        
+        console.log(`%cfetchStats: Starting for "${nickname}"...`, 'color: #88aaff; font-weight: bold;');
+
         showErrorMessage('');
 
         const playerHeaderContainer = playerOutput.querySelector('.player-header-container');
@@ -2022,7 +2027,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         try {
+            // --- Checkpoint 1: Right before the API call ---
             const response = await fetch(`${API_BASE_URL}/player/details/${encodeURIComponent(finalNickname)}`);
+            
+            // --- Checkpoint 2: Got the response from the server ---
+            t1_responded = performance.now();
+            const serverResponseTime = (t1_responded - startTime);
+
             if (!response.ok) {
                 if (response.status === 404) {
                     try {
@@ -2040,7 +2051,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 lastPlayerData = null; // Clear data on error
                 throw new Error(getTranslation('errorFailedToFetch'));
             }
+
             const data = await response.json();
+            
+            // --- Checkpoint 3: Parsed the JSON data ---
+            t2_parsed = performance.now();
+            const jsonParseTime = (t2_parsed - t1_responded);
+
             lastPlayerData = data; // Store the data on success
 
             const { profile, match_history, map_stats } = data;
@@ -2054,8 +2071,44 @@ document.addEventListener('DOMContentLoaded', () => {
                 ...match_history.flatMap(match => match.details?.mapName ? [`static/maps/${match.details.mapName.replace('de_', '').toLowerCase()}.png`, `static/maps/icons/${match.details.mapName.replace('de_', '').toLowerCase()}_icon.webp`] : []),
                 ...map_stats.slice(0, 5).map(map => `static/maps/icons/${map.name.toLowerCase()}_icon.webp`)
             ]);
+            
+            // --- Checkpoint 4: Preloaded all critical images ---
+            t3_images = performance.now();
+            const imagePreloadTime = (t3_images - t2_parsed);
 
             renderPlayerStats(data);
+            
+            // --- Checkpoint 5: Rendered all stats on page ---
+            t4_rendered = performance.now();
+            const renderTime = (t4_rendered - t3_images);
+            const totalDuration = (t4_rendered - startTime);
+
+            // --- NEW: DETAILED PERFORMANCE LOG ---
+            console.groupCollapsed(`%cLoad Report for "${finalNickname}" (Total: ${totalDuration.toFixed(0)} ms)`, 'font-weight: bold; color: #48bb78;');
+            
+            console.group("Frontend Timings (Browser)");
+            console.log(`JSON Parse:       ${jsonParseTime.toFixed(0)} ms`);
+            console.log(`Image Preload:    ${imagePreloadTime.toFixed(0)} ms`);
+            console.log(`Render Stats:     ${renderTime.toFixed(0)} ms`);
+            console.groupEnd();
+            
+            console.log(`Total API time:   ${serverResponseTime.toFixed(0)} ms (This is your Pi's total response time)`);
+            
+            if (data.timings) {
+                console.groupCollapsed("Backend Timings (Raspberry Pi Breakdown)");
+                console.log(`Get Player ID:    ${data.timings["1_GetPlayerID"].toFixed(0)} ms`);
+                console.log(`All Steam/FACEIT: ${data.timings["2_Parallel_APIs"].toFixed(0)} ms`);
+                console.log(`Account Check:    ${data.timings["3_AccountCheck"].toFixed(0)} ms`);
+                console.log(`Final Processing: ${data.timings["4_Processing"].toFixed(0)} ms`);
+                console.log(`---------------------------------`);
+                console.log(`%cTotal (Backend):  ${data.timings["TOTAL_BACKEND"].toFixed(0)} ms`, 'font-weight: bold;');
+                console.groupEnd();
+            } else {
+                console.warn("No 'timings' object received from backend. Update your backend to see a detailed breakdown.");
+            }
+            
+            console.groupEnd(); // End main group
+            // --- END NEW LOG ---
 
         } catch (error) {
             console.log(error);
@@ -2076,9 +2129,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 finalRefreshBtn.classList.remove('is-loading');
                 finalRefreshBtn.disabled = false;
             }
-            const endTime = performance.now();
-            const duration = (endTime - startTime) / 1000;
-            console.log(`Load time: ${duration.toFixed(1)} seconds`);
+            // All logging is now done in the 'try' block, so we remove it from here.
         }
     }
 
