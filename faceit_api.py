@@ -1,7 +1,7 @@
 import os
 import json
 import requests
-import time  # For timing
+import time  # <-- ADDED FOR TIMING
 import concurrent.futures
 import urllib3
 import numpy as np
@@ -441,47 +441,61 @@ def _get_global_rank(player_id: str) -> Optional[int]:
         return None
 
 
-# --- THIS IS THE OPTIMIZED FUNCTION (from your 'current' file, which is good) ---
+# --- THIS IS THE CORRECTED, OPTIMIZED FUNCTION ---
 def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit: int = 10) -> List[Dict]:
     try:
-        fetch_limit = limit + 1
+        # We fetch 'limit' now, not 'limit + 1', since we read keys directly
+        fetch_limit = limit 
         history_url = f"{UNOFFICIAL_API_BASE_URL}/{player_id}/games/cs2?size={fetch_limit}&page={offset // limit if limit > 0 else 0}"
         history_resp = requests.get(history_url, timeout=API_TIMEOUT)
         history_resp.raise_for_status()
         raw_matches = history_resp.json()
         if not raw_matches: return []
 
-        # --- This is the fast way, no extra API calls ---
         processed_matches = []
-        for i in range(min(limit, len(raw_matches))):
-            match = raw_matches[i]
+        for match in raw_matches: # We no longer need the index 'i'
 
             elo = match.get("elo")
             elo_change = None
             result = "Unknown"
 
-            if i + 1 < len(raw_matches):
-                current_elo = match.get("elo")
-                previous_elo = raw_matches[i + 1].get("elo")
-                if current_elo is not None and previous_elo is not None:
-                    try:
-                        elo_change = int(current_elo) - int(previous_elo)
-                    except (ValueError, TypeError):
-                        pass
+            # --- NEW RELIABLE LOGIC ---
+            # 1. Try to get ELO change directly from the 'c2' key
+            try:
+                # 'c2' key stores the elo change as a string, e.g., "+25" or "-10"
+                elo_change_str = match.get("c2")
+                if elo_change_str:
+                    elo_change = int(elo_change_str)
+            except (ValueError, TypeError):
+                pass # elo_change remains None
 
-            if isinstance(elo_change, int):
+            # 2. Try to get the result directly from the 'i10' key
+            # 'i10' stores the result: "1" for Win, "0" for Loss
+            result_str = match.get("i10")
+            if result_str == "1":
+                result = "Win"
+            elif result_str == "0":
+                result = "Loss"
+            
+            # 3. Fallback: If result is still Unknown but ELO change was found, infer it
+            if result == "Unknown" and isinstance(elo_change, int):
                 if elo_change > 0:
                     result = "Win"
                 elif elo_change < 0:
                     result = "Loss"
                 else:
-                    result = "Draw"
+                    result = "Draw" # ELO change was 0
+            
+            # 4. Fallback: If ELO change is null but result was found, set eloChange to 0 for draws
+            if elo_change is None and result == "Draw":
+                elo_change = 0
+            # --- END NEW LOGIC ---
 
             stats_details = {
-                "mapName": match.get("i1", "Unknown Map").replace("de_", ""),  # i1 is the map name key
-                "kills": int(match.get("i6", 0)), # 'i6' is Kills
-                "assists": int(match.get("i7", 0)), # 'i7' is Assists
-                "deaths": int(match.get("i8", 0)), # 'i8' is Deaths
+                "mapName": match.get("i1", "Unknown Map").replace("de_", ""),  # i1 is map
+                "kills": int(match.get("i6", 0)), # i6 is Kills
+                "assists": int(match.get("i7", 0)), # i7 is Assists
+                "deaths": int(match.get("i8", 0)), # i8 is Deaths
             }
 
             processed_matches.append({
@@ -496,6 +510,7 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
         return processed_matches
     except (requests.RequestException, Exception):
         return []
+# --- END OF CORRECTED FUNCTION ---
 
 
 # --- API Endpoints ---
