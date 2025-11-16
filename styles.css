@@ -10,7 +10,7 @@
 --border-color-alt: #2a2d37;
 --border-color-strong: #4a5568;
 --primary-gradient-start: #ec4899;
---primary-gradient-end: #18d54b;
+--primary-gradient-end: #2664ed;
 --win-color: #48bb78;
 --loss-color: #e53e3e;
 --link-color: #a0aec0;
@@ -333,7 +333,7 @@ flex-direction: column;
 align-items: center;
 justify-content: center;
 width: 100%;
-min-height: 75vh;
+min-height: 62vh;
 }
 body.results-shown .container {
 justify-content: flex-start;
