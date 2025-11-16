@@ -1,14 +1,14 @@
 import os
 import json
 import requests
-import time  # <-- ADDED FOR TIMING
+import time  # For timing
 import concurrent.futures
 import urllib3
 import numpy as np
 from dotenv import load_dotenv
 from datetime import datetime, timezone
 from cachetools import TTLCache, cached
-from cachetools.keys import hashkey  # <-- ADDED FOR CACHE KEY
+from cachetools.keys import hashkey  # For the new cache
 from typing import Optional, Dict, List, Any
 
 from fastapi import FastAPI, HTTPException, Request
@@ -71,7 +71,7 @@ steam_cs2_hours_cache = TTLCache(maxsize=512, ttl=1800)
 steam_level_cache = TTLCache(maxsize=512, ttl=1800)
 faceit_ban_cache = TTLCache(maxsize=512, ttl=3600)
 
-# --- ADDED: Cache for the entire final player response ---
+# --- Cache for the entire final player response ---
 player_details_cache = TTLCache(maxsize=100, ttl=180) # Cache 100 players for 3 minutes
 
 # --- Benchmarks for Stat Comparison ---
@@ -347,7 +347,7 @@ def analyze_player_account(profile_data: Dict, stats_data: Dict, steam_summary: 
 
     # --- Check 7: Performance Inconsistency ---
     inconsistency_score, inconsistency_type, inconsistency_text = 100, "positive", "Performance is consistent"
-    # --- MODIFIED: Added check for 'kills' key existence ---
+    # --- Using the pre-fetched kills from match history ---
     recent_kills = [match['details']['kills'] for match in history_data[:20] if match.get('details') and 'kills' in match['details'] and isinstance(match['details']['kills'], int)]
     if len(recent_kills) >= 10:
         avg_kills = np.mean(recent_kills)
@@ -444,7 +444,7 @@ def _get_global_rank(player_id: str) -> Optional[int]:
 # --- THIS IS THE CORRECTED, OPTIMIZED FUNCTION ---
 def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit: int = 10) -> List[Dict]:
     try:
-        # We fetch 'limit' now, not 'limit + 1', since we read keys directly
+        # We just fetch the 'limit' we need.
         fetch_limit = limit 
         history_url = f"{UNOFFICIAL_API_BASE_URL}/{player_id}/games/cs2?size={fetch_limit}&page={offset // limit if limit > 0 else 0}"
         history_resp = requests.get(history_url, timeout=API_TIMEOUT)
@@ -453,8 +453,8 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
         if not raw_matches: return []
 
         processed_matches = []
-        for match in raw_matches: # We no longer need the index 'i'
-
+        for match in raw_matches: # We don't need 'i' anymore
+    
             elo = match.get("elo")
             elo_change = None
             result = "Unknown"
@@ -487,6 +487,7 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
                     result = "Draw" # ELO change was 0
             
             # 4. Fallback: If ELO change is null but result was found, set eloChange to 0 for draws
+            # This handles hub matches that are a "Draw" but have no ELO.
             if elo_change is None and result == "Draw":
                 elo_change = 0
             # --- END NEW LOGIC ---
@@ -596,13 +597,13 @@ def get_api_status(request: Request):
         return {"faceit": future_faceit.result(), "steam": future_steam.result()}
 
 
-# --- THIS IS THE MODIFIED FUNCTION with TIMING and CACHING ---
+# --- THIS IS THE MODIFIED FUNCTION with TIMING, CACHING, and AVATAR FALLBACK ---
 @app.get("/player/details/{nickname}")
 @limiter.limit("15/minute")
 @cached(player_details_cache, key=lambda nickname, request, offset=None: hashkey(nickname, offset)) # <-- ADDED CACHE
 def get_player_details(nickname: str, request: Request, offset: Optional[int] = None):
     
-    # --- NEW: Start timer and create timings dictionary ---
+    # --- Start timer and create timings dictionary ---
     t_start = time.perf_counter()
     timings = {}
 
@@ -611,7 +612,7 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
         player_id = basic_info["player_id"]
         steam_id = basic_info.get("steam_id_64")
 
-        # --- NEW: Checkpoint 1 ---
+        # --- Checkpoint 1 ---
         t_player_id = time.perf_counter()
         timings["1_GetPlayerID"] = (t_player_id - t_start) * 1000  # in ms
 
@@ -642,9 +643,21 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
             steam_level = future_steam_level.result()
             faceit_ban_info = future_faceit_ban.result()
 
-        # --- NEW: Checkpoint 2 ---
+        # --- Checkpoint 2 ---
         t_apis = time.perf_counter()
         timings["2_Parallel_APIs"] = (t_apis - t_player_id) * 1000
+
+        # --- AVATAR FALLBACK LOGIC ---
+        faceit_avatar = basic_info.get("avatar")
+        steam_avatar = None
+        if steam_summary:
+            # Use the high-resolution Steam avatar
+            steam_avatar = steam_summary.get("avatarfull") 
+        
+        # If the FACEIT avatar is a blank string "" or None, use the Steam avatar
+        if (not faceit_avatar) and steam_avatar:
+            basic_info["avatar"] = steam_avatar # Overwrite the blank FACEIT avatar
+        # --- END AVATAR FALLBACK LOGIC ---
 
         steam_status_text = "offline"
         if steam_summary:
@@ -685,7 +698,7 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
             s.get("mode") == "5v5" and s.get("type") == "Map" and int(s.get("stats", {}).get("Matches", 0)) > 0]
         map_stats.sort(key=lambda x: x["matches"], reverse=True)
 
-        profile_data = {**basic_info}
+        profile_data = {**basic_info} # This now includes the corrected avatar
         if rank_info_from_cache:
             profile_data.update(rank_info_from_cache)
         elif global_rank_from_api:
@@ -696,18 +709,18 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
             profile_data, full_stats, steam_summary, steam_bans, cs2_hours, steam_level, history_data, faceit_ban_info
         )
 
-        # --- NEW: Checkpoint 3 ---
+        # --- Checkpoint 3 ---
         t_account_check = time.perf_counter()
         timings["3_AccountCheck"] = (t_account_check - t_apis) * 1000
 
-        # --- NEW: Final Checkpoint and Total ---
+        # --- Final Checkpoint and Total ---
         t_end = time.perf_counter()
         timings["4_Processing"] = (t_end - t_account_check) * 1000
         timings["TOTAL_BACKEND"] = (t_end - t_start) * 1000
 
         return {"profile": profile_data, "stats": full_stats, "map_stats": map_stats[:5], "match_history": history_data,
                 "map_elo_changes": map_elo_changes, "account_check": account_check_data,
-                "timings": timings}  # <-- ADDED "timings"
+                "timings": timings}
 
     except requests.exceptions.Timeout:
         raise HTTPException(status_code=504,
