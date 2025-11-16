@@ -2046,6 +2046,7 @@ display: none;
 display: none;
 }
 }
+
 @media (max-width: 820px) {
 #main-header {
 display: grid;
@@ -2115,9 +2116,10 @@ display: none;
 }
 
 @media (max-width: 600px) {
-#api-status-container {
-display: none;
-}
+    
+.scoreboard-badge {
+        display: none !important;
+    }
 
 .account-check-icon {
     width: 24px;
@@ -2616,4 +2618,41 @@ animation: spin 1s linear infinite;
 .header-title-link {
     display: inline-flex;
     align-items: center;
+}
+
+@media (max-width: 1100px) {
+    /* 1. Hide the original floating container */
+    body > #api-status-container {
+        display: none;
+    }
+
+    /* 2. Make the footer a flexible container */
+    footer {
+        display: flex;
+        flex-wrap: wrap; 
+        justify-content: center; 
+        align-items: center; 
+        gap: 0.75rem 1.5rem; /* 0.75rem vertical, 1.5rem horizontal */
+    }
+
+    /* 3. Reset margins on ALL direct children (p, div, etc) */
+    footer > * {
+        margin: 0;
+    }
+
+    /* 4. Force paragraphs to new lines */
+    footer > p {
+        flex-basis: 100%; /* Force to new line */
+        text-align: center;
+    }
+
+    /* 5. Style the API container (it's a direct child) */
+    footer > #api-status-container {
+        position: relative; 
+        bottom: auto;
+        right: auto;
+        z-index: auto;
+        display: flex;
+        gap: 1.25rem; 
+    }
 }
