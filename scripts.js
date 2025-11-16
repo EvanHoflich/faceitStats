@@ -471,7 +471,7 @@ document.addEventListener('DOMContentLoaded', () => {
     {
         name: 'G2 Esports',
         players: [
-            { name: 'huNter-', nickname: 'huNter-' },
+            { name: 'huNter-', nickname: 'hNt-' },
             { name: 'malbsMd', nickname: 'malbsMd' },
             { name: 'HeavyGod', nickname: 'HeavyGod' },
             { name: 'SunPayus', nickname: 'SunPayus' },
@@ -1005,7 +1005,7 @@ document.addEventListener('DOMContentLoaded', () => {
             eloToNextText = eloDiff > 0 ? getTranslation('eloToNext', {eloDiff, nextLevel}) : getTranslation('youAreLevel', {playerLevel});
         }
         section.innerHTML = `<div class="progress-info"><span>${getTranslation('levelLabel', {level: 1})}</span><span class="elo-to-next">${eloToNextText}</span><span>${getTranslation('levelLabel', {level: 10})}</span></div><div class="progress-bar-track"><div class="progress-bar-fill"></div><div class="player-elo-marker" title="${playerElo !== null && !isNaN(playerElo) ? playerElo + ' ELO' : 'No ELO'}"></div></div><div class="level-markers"></div>`;
-        section.querySelector('.progress-bar-fill').style.background = LEVEL_GRADIENTS[safePlayerLevel] || LEVEL_GRADIENTS[0];
+        section.querySelector('.progress-bar-fill').style.background = 'var(--text-color-muted)';
         section.style.setProperty('--progress-width', `${playerProgressPercentage}%`);
         const progressBarTrack = section.querySelector('.progress-bar-track');
         eloRanges.slice(1).forEach((range) => {
@@ -1469,30 +1469,87 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderMatches(matchesWithDetails, listContainer) {
-        matchesWithDetails.forEach((match) => {
-            const details = match.details;
-            if (!details || !details.mapName) {
-                console.error("Skipping match with incomplete details:", match);
-                return;
-            }
-            const matchRow = document.createElement('div');
-            const resultText = getTranslation(`matchResult${match.result}`);
-            matchRow.className = `match-row ${match.result.toLowerCase()}`;
-            matchRow.dataset.matchId = match.matchId;
-            const mapDisplayName = sanitizeHTML(details.mapName.replace('de_', ''));
-            const mapImageName = mapDisplayName.toLowerCase();
+        const newRows = []; // <-- This is correct
+        matchesWithDetails.forEach((match) => {
+            const details = match.details;
+            if (!details || !details.mapName) {
+                console.error("Skipping match with incomplete details:", match);
+                return;
+            }
+            const matchRow = document.createElement('div');
+            const resultText = getTranslation(`matchResult${match.result}`);
+            matchRow.className = `match-row ${match.result.toLowerCase()}`;
+            matchRow.dataset.matchId = match.matchId;
+            const mapDisplayName = sanitizeHTML(details.mapName.replace('de_', ''));
+            const mapImageName = mapDisplayName.toLowerCase();
 
-            let eloChangeHTML = '';
-            if (match.eloChange !== null && match.eloChange !== undefined) {
-                const sign = match.eloChange > 0 ? '+' : '';
-                const colorClass = match.eloChange > 0 ? 'win-color' : 'loss-color';
-                eloChangeHTML = `<div class="perf-item elo-change-item"><span class="perf-title">ELO</span><span class="perf-value ${colorClass}">${sign}${match.eloChange}</span></div>`;
+            let eloChangeHTML = '';
+            if (match.eloChange !== null && match.eloChange !== undefined) {
+                const sign = match.eloChange > 0 ? '+' : '';
+                const colorClass = match.eloChange > 0 ? 'win-color' : 'loss-color';
+                eloChangeHTML = `<div class="perf-item elo-change-item"><span class="perf-title">ELO</span><span class="perf-value ${colorClass}">${sign}${match.eloChange}</span></div>`;
+            }
+
+            matchRow.innerHTML = `<div class="match-content"><div class="match-header"><div class="match-result-group"><span class="match-result">${resultText}</span></div><div class="match-meta"><a href="https://www.faceit.com/en/cs2/room/${match.matchId}" class="matchroom-link" target="_blank" rel="noopener noreferrer" title="View on FACEIT" onclick="event.stopPropagation()"><img src="static/faceit.svg" class="matchroom-icon" alt="Faceit Icon"> ${getTranslation('matchroom')}</a><span class="match-date">${formatRelativeDate(match.date)}</span></div></div><div class="match-body"><div class="map-info"><img src="static/maps/${mapImageName}.png" alt="${mapDisplayName}" class="map-image" onerror="this.onerror=null;this.src='static/maps/unknown.png';"><span class="map-name-detail">${mapDisplayName}</span></div><div class="player-perf"><div class="perf-item"><span class="perf-title">${getTranslation('kad')}</span><span class="perf-value">${details.kills}-${details.assists}-${details.deaths}</span></div>${eloChangeHTML}</div></div></div><div class="scoreboard-container"></div>`;
+            listContainer.appendChild(matchRow);
+            matchRow.addEventListener('click', handleMatchClick);
+            
+            newRows.push(matchRow); // <-- This is correct
+        });
+        
+        return newRows; // <-- THIS WAS THE MISSING LINE
+    }
+    
+    async function preloadMatchDetails(matchRows) {
+        if (!matchRows || matchRows.length === 0) return;
+
+        // Create an array of fetch promises
+        const fetchPromises = matchRows.map(row => {
+            // 1. Check if data already exists or it's already fetching.
+            if (row.scoreboardData || row.isPreloading) {
+                return Promise.resolve(null); // Already loaded or in progress
             }
 
-            matchRow.innerHTML = `<div class="match-content"><div class="match-header"><div class="match-result-group"><span class="match-result">${resultText}</span></div><div class="match-meta"><a href="https://www.faceit.com/en/cs2/room/${match.matchId}" class="matchroom-link" target="_blank" rel="noopener noreferrer" title="View on FACEIT" onclick="event.stopPropagation()"><img src="static/faceit.svg" class="matchroom-icon" alt="Faceit Icon"> ${getTranslation('matchroom')}</a><span class="match-date">${formatRelativeDate(match.date)}</span></div></div><div class="match-body"><div class="map-info"><img src="static/maps/${mapImageName}.png" alt="${mapDisplayName}" class="map-image" onerror="this.onerror=null;this.src='static/maps/unknown.png';"><span class="map-name-detail">${mapDisplayName}</span></div><div class="player-perf"><div class="perf-item"><span class="perf-title">${getTranslation('kad')}</span><span class="perf-value">${details.kills}-${details.assists}-${details.deaths}</span></div>${eloChangeHTML}</div></div></div><div class="scoreboard-container"></div>`;
-            listContainer.appendChild(matchRow);
-            matchRow.addEventListener('click', handleMatchClick);
+            const matchId = row.dataset.matchId;
+            if (!matchId) {
+                return Promise.resolve(null); // No ID, skip
+            }
+
+            // 2. Mark as 'preloading' to avoid re-fetching
+            row.isPreloading = true; 
+
+            // 3. Return the fetch promise
+            return fetch(`${API_BASE_URL}/matches/${matchId}/scoreboard`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`Failed to pre-load ${matchId}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // 4. Store the data on the element for later!
+                    row.scoreboardData = data; 
+                    delete row.isPreloading; // Done
+                    return matchId; // Return ID for logging
+                })
+                .catch(error => {
+                    // 5. If it fails, unset the flag. The user's click will try again.
+                    delete row.isPreloading; 
+                    console.warn(error.message);
+                    return null;
+                });
         });
+
+        // 6. Run all fetches in parallel and wait for them all to settle
+        const results = await Promise.allSettled(fetchPromises);
+        
+        const successfulPreloads = results
+            .filter(r => r.status === 'fulfilled' && r.value)
+            .map(r => r.value);
+            
+        if (successfulPreloads.length > 0) {
+             console.log(`%cPre-loaded details for ${successfulPreloads.length} matches in the background.`, 'color: #88aaff;');
+        }
     }
 
     async function handleMatchClick(event) {
@@ -1500,18 +1557,28 @@ document.addEventListener('DOMContentLoaded', () => {
         const scoreboardContainer = matchRow.querySelector('.scoreboard-container');
         const historySection = matchRow.closest('.match-history-section');
         const mainPlayerId = historySection ? historySection.dataset.playerId : null;
+        
         matchRow.classList.toggle('expanded');
+
         if (scoreboardContainer.innerHTML !== '' || !matchRow.classList.contains('expanded')) return;
+        
+        // If the data was successfully pre-loaded, this will be true and it will render instantly.
         if (matchRow.scoreboardData) {
             renderScoreboard(matchRow.scoreboardData, scoreboardContainer, mainPlayerId);
             return;
         }
+
+        // If the data is not there, it will now run this fetch block.
         scoreboardContainer.innerHTML = `<div class="spinner-wrapper"><div class="details-spinner"></div></div>`;
         try {
             const response = await fetch(`${API_BASE_URL}/matches/${matchRow.dataset.matchId}/scoreboard`);
             if (!response.ok) throw new Error(getTranslation('scoreboardFailed'));
             const data = await response.json();
-            matchRow.scoreboardData = data;
+            matchRow.scoreboardData = data; // Set the data
+            
+            // --- THIS IS THE CORRECTED LINE ---
+            delete matchRow.isPreloading; // Stop the pre-load from trying to set it again
+            
             renderScoreboard(data, scoreboardContainer, mainPlayerId);
         } catch (error) {
             scoreboardContainer.innerHTML = `<p style="text-align:center; padding: 1rem; color: var(--loss-color);">${error.message}</p>`;
@@ -1625,7 +1692,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const listContainer = historySection.querySelector('.match-list');
         const initialSlice = initialMatches.slice(0, 5);
-        renderMatches(initialSlice, listContainer);
+        
+        // --- 1. CAPTURE THE NEW ROWS ---
+        const initialRows = renderMatches(initialSlice, listContainer); 
+
+        // --- 2. CALL THE PRE-LOADER (don't "await" it) ---
+        preloadMatchDetails(initialRows);
 
         let matchesShown = initialSlice.length;
         const matchesPerClick = 10;
@@ -1645,8 +1717,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const nextBatch = initialMatches.slice(matchesShown, matchesShown + matchesPerClick);
                 if (nextBatch.length > 0) {
-                    renderMatches(nextBatch, listContainer);
+                    
+                    // --- 3. CAPTURE AND PRE-LOAD *ONLY* THE NEW ROWS ---
+                    const newRows = renderMatches(nextBatch, listContainer);
                     matchesShown += nextBatch.length;
+                    preloadMatchDetails(newRows); // Call pre-loader for the new ones
                 }
 
                 if (matchesShown >= maxMatches || matchesShown >= initialMatches.length) {
@@ -2214,6 +2289,25 @@ async function fetchStats(nickname) {
             selector.classList.remove('open');
         });
     }
+    
+        // --- NEW FUNCTION TO MOVE API STATUS ---
+    function handleApiStatusPosition() {
+        const apiStatusContainer = document.getElementById('api-status-container');
+        const footerElement = document.querySelector('footer');
+        if (!apiStatusContainer || !footerElement) return;
+
+        if (window.innerWidth <= 1100) {
+            // If screen is small, move to footer (if it's not already there)
+            if (apiStatusContainer.parentElement !== footerElement) {
+                footerElement.appendChild(apiStatusContainer);
+            }
+        } else {
+            // If screen is large, move back to body (if it's not already there)
+            if (apiStatusContainer.parentElement !== document.body) {
+                document.body.appendChild(apiStatusContainer);
+            }
+        }
+    }
 
     // --- Event Listener Setup ---
     function setupEventListeners() {
@@ -2226,6 +2320,8 @@ async function fetchStats(nickname) {
 
         updateResponsiveElements();
         window.addEventListener('resize', updateResponsiveElements);
+        
+        handleApiStatusPosition();
 
         tabsContainer.addEventListener('click', (e) => {
             if (e.target.matches('.tab-button')) {
@@ -2290,6 +2386,9 @@ async function fetchStats(nickname) {
                 if (!leaderboardOutput.classList.contains('hidden') && currentLeaderboardState.data.length > 0) {
                     renderRankings(currentLeaderboardState.data, true, currentLeaderboardState.isLastPage);
                 }
+                
+                handleApiStatusPosition();
+                
             }, 250);
         });
     }
