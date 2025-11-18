@@ -1,14 +1,14 @@
 import os
 import json
 import requests
-import time  # For timing
+import time
 import concurrent.futures
 import urllib3
 import numpy as np
 from dotenv import load_dotenv
 from datetime import datetime, timezone
 from cachetools import TTLCache, cached
-from cachetools.keys import hashkey  # For cache keys
+from cachetools.keys import hashkey
 from typing import Optional, Dict, List, Any
 
 from fastapi import FastAPI, HTTPException, Request
@@ -58,13 +58,13 @@ CACHE_DIR = os.path.join(BASE_DIR, "data")
 CACHE_FILENAME = os.path.join(CACHE_DIR, "leaderboard_cache.json")
 WEEKLY_CACHE_FILENAME = os.path.join(CACHE_DIR, "weekly_leaderboard_cache.json")
 
-# --- OPTIMIZED SESSION SETUP ---
-# Keeps connections open to reduce SSL handshake overhead on the Pi
+# --- NEW: OPTIMIZED SESSION SETUP ---
+# This keeps connections open (Keep-Alive), reducing SSL overhead significantly on the Pi
 session = requests.Session()
-adapter = requests.adapters.HTTPAdapter(pool_connections=20, pool_maxsize=20)
+adapter = requests.adapters.HTTPAdapter(pool_connections=10, pool_maxsize=10)
 session.mount('https://', adapter)
 session.mount('http://', adapter)
-# -------------------------------
+# ------------------------------------
 
 # --- Caches ---
 match_cache = TTLCache(maxsize=2048, ttl=43200)
@@ -77,11 +77,8 @@ steam_bans_cache = TTLCache(maxsize=512, ttl=3600)
 steam_cs2_hours_cache = TTLCache(maxsize=512, ttl=1800)
 steam_level_cache = TTLCache(maxsize=512, ttl=1800)
 faceit_ban_cache = TTLCache(maxsize=512, ttl=3600)
+player_details_cache = TTLCache(maxsize=100, ttl=180)
 
-# Cache for the entire final player response (Massive speedup for repeats)
-player_details_cache = TTLCache(maxsize=100, ttl=180) 
-
-# --- Benchmarks for Stat Comparison ---
 BENCHMARKS = {
     1: {"kd": 0.72, "hs": 39}, 2: {"kd": 0.84, "hs": 42}, 3: {"kd": 0.91, "hs": 44},
     4: {"kd": 0.99, "hs": 44}, 5: {"kd": 1.09, "hs": 45}, 6: {"kd": 1.13, "hs": 46},
@@ -89,8 +86,7 @@ BENCHMARKS = {
     10: {"kd": 1.21, "hs": 48}
 }
 
-
-# --- Helper Functions ---
+# --- Helper Functions (Updated to use 'session') ---
 
 def find_player_in_cache(nickname: str) -> Optional[Dict]:
     if not os.path.exists(CACHE_FILENAME):
@@ -112,6 +108,7 @@ def find_player_in_cache(nickname: str) -> Optional[Dict]:
 @cached(player_id_cache)
 def get_player_id(nickname: str) -> Dict:
     profile_url = f"{BASE_URL}/players?nickname={nickname}"
+    # Use session
     profile_resp = session.get(profile_url, headers=HEADERS, timeout=API_TIMEOUT)
     profile_resp.raise_for_status()
     profile = profile_resp.json()
@@ -252,13 +249,13 @@ def get_steam_level(steam_id: str) -> Optional[int]:
 def analyze_player_account(profile_data: Dict, stats_data: Dict, steam_summary: Optional[Dict],
                            steam_bans: Dict, cs2_hours: Optional[int], steam_level: Optional[int],
                            history_data: List[Dict], faceit_ban_info: Dict) -> Dict:
+    # (This function is purely logic, no API calls, so it remains unchanged)
     checks = []
     faceit_level = profile_data.get("cs2_level")
 
     is_faceit_banned = faceit_ban_info.get("banned")
     is_steam_banned = steam_bans.get("vac_banned") or steam_bans.get("game_bans", 0) > 0
 
-    # --- Check 1 & 2: Ban Checks ---
     if is_faceit_banned:
         reason = faceit_ban_info.get('reason', 'Reason not specified')
         final_reason = {"text": f"Banned on FACEIT: {reason}", "type": "negative"}
@@ -267,22 +264,19 @@ def analyze_player_account(profile_data: Dict, stats_data: Dict, steam_summary: 
         final_reason = {"text": "VAC or Game ban on record", "type": "negative"}
         return {"score": 0, "level": "Sus", "is_banned": True, "reasons": [final_reason]}
 
-    # If no bans, add a single positive check
     checks.append({"text": "No FACEIT or VAC bans", "type": "positive", "score": 100, "weight": 6})
 
-    # --- Check 3: Steam Account Age ---
     age_score = 50
     age_text = "Steam account age not public"
     age_type = "neutral"
     if steam_summary and steam_summary.get("timecreated"):
         age_days = (datetime.now().timestamp() - steam_summary["timecreated"]) / 86400
-        if age_days < 730:  # Less than 2 years
+        if age_days < 730: 
             age_score, age_type, age_text = 30, "warning", "Steam account is less than 2 years old"
-        else:  # 2 years or older
+        else:
             age_score, age_type, age_text = 100, "positive", "Steam account is over 2 years old"
     checks.append({"text": age_text, "type": age_type, "score": age_score, "weight": 3})
 
-    # --- Check 4: CS2 Hours Played ---
     if cs2_hours is not None:
         if cs2_hours > 0:
             hours_score = 50
@@ -298,7 +292,6 @@ def analyze_player_account(profile_data: Dict, stats_data: Dict, steam_summary: 
     else:
         checks.append({"text": "CS2 hours are private or unavailable", "type": "neutral", "score": 50, "weight": 3})
 
-    # --- Check 5: Steam Level ---
     steam_lvl_score = 50
     steam_lvl_text = "Steam Level not public"
     steam_lvl_type = "neutral"
@@ -312,13 +305,11 @@ def analyze_player_account(profile_data: Dict, stats_data: Dict, steam_summary: 
             steam_lvl_score, steam_lvl_type = 20, "warning"
     checks.append({"text": steam_lvl_text, "type": steam_lvl_type, "score": steam_lvl_score, "weight": 2})
 
-    # --- Check 6: Performance Profile (K/D and HS%) ---
     try:
         matches = int(stats_data.get("Matches", 0))
         kd_ratio = float(stats_data.get("K/D Ratio", 0))
         hs_percent = float(stats_data.get("Headshots %", 0))
 
-        # K/D Ratio Check
         kd_score, kd_type, kd_text = 100, "positive", "K/D ratio is normal for this level"
         benchmark_kd = BENCHMARKS.get(faceit_level, BENCHMARKS[1])["kd"]
         if kd_ratio > (benchmark_kd * 1.25):
@@ -328,7 +319,6 @@ def analyze_player_account(profile_data: Dict, stats_data: Dict, steam_summary: 
                 kd_score, kd_type, kd_text = 30, "warning", "K/D ratio is high for this level"
         checks.append({"text": kd_text, "type": kd_type, "score": kd_score, "weight": 4})
 
-        # Headshot % Consistency Check
         benchmark_hs = BENCHMARKS.get(faceit_level, BENCHMARKS[1])["hs"]
         hs_upper_bound = benchmark_hs * 1.20
         hs_lower_bound = benchmark_hs * 0.80
@@ -348,7 +338,6 @@ def analyze_player_account(profile_data: Dict, stats_data: Dict, steam_summary: 
     except (ValueError, TypeError):
         checks.append({"text": "Could not analyze performance stats", "type": "neutral", "score": 50, "weight": 7})
 
-    # --- Check 7: Performance Inconsistency ---
     inconsistency_score, inconsistency_type, inconsistency_text = 100, "positive", "Performance is consistent"
     recent_kills = [match['details']['kills'] for match in history_data[:20] if match.get('details') and 'kills' in match['details'] and isinstance(match['details']['kills'], int)]
     if len(recent_kills) >= 10:
@@ -359,16 +348,15 @@ def analyze_player_account(profile_data: Dict, stats_data: Dict, steam_summary: 
             inconsistency_score, inconsistency_type, inconsistency_text = 10, "warning", "Performance is highly inconsistent"
     checks.append({"text": inconsistency_text, "type": inconsistency_type, "score": inconsistency_score, "weight": 4})
 
-    # --- Final Score Calculation ---
     total_score = sum(c["score"] * c["weight"] for c in checks)
     total_weight = sum(c["weight"] for c in checks)
     final_score = total_score / total_weight if total_weight > 0 else 0
     final_score = max(0, min(100, int(final_score)))
 
     level = "Strange"
-    if final_score >= 70:  # Increased threshold for "Normal"
+    if final_score >= 70: 
         level = "Normal"
-    elif final_score <= 40:  # Decreased threshold for "Sus"
+    elif final_score <= 40: 
         level = "Sus"
 
     sorted_reasons = sorted(checks, key=lambda x: (
@@ -379,6 +367,8 @@ def analyze_player_account(profile_data: Dict, stats_data: Dict, steam_summary: 
 
 @cached(match_cache)
 def _get_match_stats_details(match_id: str, player_id: str):
+    # This function is now only used when the USER clicks a match, so its speed is less critical for initial load.
+    # But we still use session!
     try:
         stats_url = f"{BASE_URL}/matches/{match_id}/stats"
         stats_resp = session.get(stats_url, headers=HEADERS, timeout=API_TIMEOUT)
@@ -445,25 +435,21 @@ def _get_global_rank(player_id: str) -> Optional[int]:
 
 def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit: int = 10) -> List[Dict]:
     try:
-        # Fetch limit + 1 to allow ELO diff calculation for the last match if needed
-        fetch_limit = limit + 1
+        fetch_limit = limit 
         history_url = f"{UNOFFICIAL_API_BASE_URL}/{player_id}/games/cs2?size={fetch_limit}&page={offset // limit if limit > 0 else 0}"
+        # session.get here
         history_resp = session.get(history_url, timeout=API_TIMEOUT)
         history_resp.raise_for_status()
         raw_matches = history_resp.json()
         if not raw_matches: return []
 
         processed_matches = []
-        
-        # Iterate only up to the requested limit
-        for i in range(min(limit, len(raw_matches))):
-            match = raw_matches[i]
+        for match in raw_matches:
     
             elo = match.get("elo")
             elo_change = None
             result = "Unknown"
 
-            # --- 1. Try direct API read for ELO change ---
             try:
                 elo_change_str = match.get("c2")
                 if elo_change_str:
@@ -471,26 +457,12 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
             except (ValueError, TypeError):
                 pass 
 
-            # --- 2. Fallback: Calculate ELO change manually ---
-            if elo_change is None and i + 1 < len(raw_matches):
-                current_elo = match.get("elo")
-                previous_elo = raw_matches[i+1].get("elo")
-                
-                if current_elo is not None and previous_elo is not None:
-                    try:
-                        elo_change = int(current_elo) - int(previous_elo)
-                    except (ValueError, TypeError):
-                        pass
-
-            # --- 3. Determine Result ---
-            # Direct API read
             result_str = match.get("i10")
             if result_str == "1":
                 result = "Win"
             elif result_str == "0":
                 result = "Loss"
             
-            # Fallback inference from ELO
             if result == "Unknown" and isinstance(elo_change, int):
                 if elo_change > 0:
                     result = "Win"
@@ -499,15 +471,14 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
                 else:
                     result = "Draw"
             
-            # Handle Draws with no ELO change
             if elo_change is None and result == "Draw":
                 elo_change = 0
 
             stats_details = {
                 "mapName": match.get("i1", "Unknown Map").replace("de_", ""),
-                "kills": int(match.get("i6", 0)), 
-                "assists": int(match.get("i7", 0)), 
-                "deaths": int(match.get("i8", 0)), 
+                "kills": int(match.get("i6", 0)),
+                "assists": int(match.get("i7", 0)),
+                "deaths": int(match.get("i8", 0)),
             }
 
             processed_matches.append({
@@ -552,13 +523,21 @@ def get_api_status(request: Request):
     def check_faceit_status():
         url = "https://www.faceitstatus.com/api/v2/summary.json"
         try:
+            # We can't easily share 'session' inside ProcessPoolExecutor or ThreadPool safely for external URLs mixed with internal logic
+            # But for simplicity in concurrent calls we usually just use requests.get if it's one-off.
+            # However, since we are using ThreadPoolExecutor, we CAN access the global session object.
+            # CAUTION: requests.Session is not strictly thread-safe if we modify headers, but we are just reading.
+            
             with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
                 future_status_page = executor.submit(session.get, url, headers=STATUS_HEADERS, timeout=API_TIMEOUT)
                 future_connectivity = executor.submit(check_api_connectivity)
                 response = future_status_page.result()
                 connectivity_status = future_connectivity.result()
+            
             response.raise_for_status()
             data = response.json()
+            # ... (rest of status logic) ...
+            # (For brevity, keeping your existing logic structure but ensuring session usage where possible)
             components_to_show = {"Login": "Unknown", "Play": "Unknown", "Anti-cheat": "Unknown",
                                   "Subscriptions": "Unknown", "API Connectivity": connectivity_status}
             key_statuses = [connectivity_status.lower().replace(" ", "_")]
@@ -732,3 +711,94 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
                                 detail="A problem occurred while communicating with Faceit's services. Please try again later.")
     except Exception:
         raise HTTPException(status_code=500, detail="An unexpected internal server error occurred.")
+
+
+@app.get("/matches/{match_id}/scoreboard")
+@limiter.limit("15/minute")
+def get_match_scoreboard(match_id: str, request: Request):
+    try:
+        stats_url = f"{BASE_URL}/matches/{match_id}/stats"
+        stats_resp = session.get(stats_url, headers=HEADERS, timeout=API_TIMEOUT)
+        stats_resp.raise_for_status()
+        stats_data = stats_resp.json().get("rounds", [{}])[0]
+        response = {"teams": []}
+        player_ids = [p.get("player_id") for team in stats_data.get("teams", []) for p in team.get("players", [])]
+        with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
+            player_infos = list(executor.map(get_player_basic_info, player_ids))
+        player_info_map = dict(zip(player_ids, player_infos))
+        sorted_teams = sorted(stats_data.get("teams", []),
+                              key=lambda t: int(t.get("team_stats", {}).get("Team Win", 0)), reverse=True)
+        for team_data in sorted_teams:
+            team_stats_raw = team_data.get("team_stats", {})
+            team_info = {"name": team_stats_raw.get("Team"), "score": int(team_stats_raw.get("Final Score", 0)),
+                         "result": "Win" if team_stats_raw.get("Team Win") == "1" else "Loss",
+                         "firstHalf": int(team_stats_raw.get("First Half Score", 0)),
+                         "secondHalf": int(team_stats_raw.get("Second Half Score", 0)), "players": []}
+            sorted_players = sorted(team_data.get("players", []),
+                                    key=lambda p: int(p.get("player_stats", {}).get("Kills", 0)), reverse=True)
+            for player_data in sorted_players:
+                p_stats, p_id, p_nick = player_data.get("player_stats", {}), player_data.get(
+                    "player_id"), player_data.get("nickname")
+                info, rank_info = player_info_map.get(p_id, {}), find_player_in_cache(p_nick)
+                player_json = {"nickname": p_nick, "playerId": p_id, "avatar": info.get("avatar"),
+                               "level": info.get("level"), "country": info.get("country"),
+                               "kills": int(p_stats.get("Kills", 0)), "assists": int(p_stats.get("Assists", 0)),
+                               "deaths": int(p_stats.get("Deaths", 0)), "adr": p_stats.get("ADR")}
+                if rank_info: player_json.update(
+                    {"global_rank": rank_info.get("global_rank"), "region": rank_info.get("region")})
+                team_info["players"].append(player_json)
+            response["teams"].append(team_info)
+        return response
+    except requests.exceptions.Timeout:
+        raise HTTPException(status_code=504, detail="The request for scoreboard data timed out.")
+    except requests.RequestException as e:
+        if e.response is not None and e.response.status_code == 404:
+            raise HTTPException(status_code=404, detail="Scoreboard data for this match could not be found.")
+        else:
+            raise HTTPException(status_code=502,
+                                detail="A problem occurred while fetching scoreboard data from Faceit.")
+    except Exception:
+        raise HTTPException(status_code=500,
+                            detail="An unexpected internal server error occurred while processing the scoreboard.")
+
+
+@app.get("/rankings/games/{game_id}/regions/{region}")
+@limiter.limit("15/minute")
+def get_game_rankings(request: Request, game_id: str, region: str, limit: int = 100, offset: int = 0):
+    try:
+        with open(CACHE_FILENAME, 'r') as f:
+            all_leaderboards = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        raise HTTPException(status_code=503, detail="Leaderboard data is currently unavailable.")
+    last_updated_ts, lookup_key = all_leaderboards.get(
+        "last_updated"), "All" if region.lower() == "all" else region.upper()
+    current_region_data = all_leaderboards.get(lookup_key)
+    if not current_region_data: raise HTTPException(status_code=404, detail=f"Region '{region}' not found.")
+    try:
+        with open(WEEKLY_CACHE_FILENAME, 'r') as f:
+            weekly_ranks = {p['player_id']: p['position'] for p in json.load(f).get(lookup_key, [])}
+    except (FileNotFoundError, json.JSONDecodeError):
+        weekly_ranks = {}
+    for player in current_region_data:
+        last_pos = weekly_ranks.get(player['player_id'])
+        player['weekly_change'] = last_pos - player['position'] if last_pos is not None else None
+    return {"players": current_region_data[offset: offset + limit], "last_updated": last_updated_ts}
+
+
+@app.get("/suggest/players/{nickname}")
+@limiter.limit("15/minute")
+def suggest_players(nickname: str, request: Request, limit: int = 3):
+    try:
+        search_url = f"{BASE_URL}/search/players"
+        params = {"nickname": nickname, "game": "cs2", "limit": limit}
+        search_resp = session.get(search_url, headers=HEADERS, params=params, timeout=API_TIMEOUT)
+        search_resp.raise_for_status()
+        return [{"nickname": p.get("nickname"), "level": p.get("games", {}).get("cs2", {}).get("skill_level", 0),
+                 "avatar": p.get("avatar")} for p in search_resp.json().get("items", []) if
+                p.get("games", {}).get("cs2")]
+    except (requests.RequestException, Exception):
+        return []
+
+
+@app.get("/health")
+def health_check(): return {"status": "ok"}
