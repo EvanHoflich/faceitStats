@@ -475,7 +475,7 @@ document.addEventListener('DOMContentLoaded', () => {
             { name: 'malbsMd', nickname: 'malbsMd' },
             { name: 'HeavyGod', nickname: 'HeavyGod' },
             { name: 'SunPayus', nickname: 'SunPayus' },
-            { name: 'matys', nickname: 'matys' }
+            { name: 'matys', nickname: 'matys_-' }
         ]
     },
     {
