@@ -475,7 +475,7 @@ document.addEventListener('DOMContentLoaded', () => {
             { name: 'malbsMd', nickname: 'malbsMd' },
             { name: 'HeavyGod', nickname: 'HeavyGod' },
             { name: 'SunPayus', nickname: 'SunPayus' },
-            { name: 'matys', nickname: 'matys_-' }
+            { name: 'matys', nickname: 'matys' }
         ]
     },
     {
@@ -2110,33 +2110,20 @@ async function fetchStats(nickname) {
             const serverResponseTime = (t1_responded - startTime);
 
             if (!response.ok) {
-                // --- NEW LOGIC START ---
                 if (response.status === 404) {
-                    // 1. Set the default error message IMMEDIATELY
-                    showErrorMessage(getTranslation('errorPlayerNotFound'));
-
-                    // 2. Try to find suggestions (if this fails, the error above still stands)
                     try {
                         const suggestionsResponse = await fetch(`${API_BASE_URL}/suggest/players/${encodeURIComponent(finalNickname)}`);
                         if (suggestionsResponse.ok) {
                             const suggestions = await suggestionsResponse.json();
-                            if (suggestions.length > 0) { 
-                                displaySuggestions(suggestions); 
-                            }
-                            // If suggestions are empty, the 'errorPlayerNotFound' we set above remains.
+                            if (suggestions.length > 0) { displaySuggestions(suggestions); } else { showErrorMessage(getTranslation('errorPlayerNotFound')); }
                         }
-                    } catch (e) { 
-                        console.warn("Suggestions failed", e);
-                        // Ignore errors here, the default "Player Not Found" is already set.
-                    }
+                    } catch (e) { showErrorMessage(getTranslation('errorPlayerNotFound')); }
                 } else {
                     const errorData = await response.json().catch(() => ({ detail: getTranslation('errorAPIComm') }));
                     showErrorMessage(getTranslation(errorData.detail) || errorData.detail);
                 }
-                // --- NEW LOGIC END ---
-
                 document.title = originalTitle;
-                lastPlayerData = null; 
+                lastPlayerData = null; // Clear data on error
                 throw new Error(getTranslation('errorFailedToFetch'));
             }
 
