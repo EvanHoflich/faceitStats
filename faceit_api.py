@@ -1,14 +1,14 @@
 import os
 import json
 import requests
-import time  # For timing
+import time
 import concurrent.futures
 import urllib3
 import numpy as np
 from dotenv import load_dotenv
 from datetime import datetime, timezone
 from cachetools import TTLCache, cached
-from cachetools.keys import hashkey  # For the new cache
+from cachetools.keys import hashkey
 from typing import Optional, Dict, List, Any
 
 from fastapi import FastAPI, HTTPException, Request
@@ -54,10 +54,17 @@ STATUS_HEADERS = {
 CS2_APP_ID = "730"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-# --- Using your correct path ---
 CACHE_DIR = os.path.join(BASE_DIR, "data")
 CACHE_FILENAME = os.path.join(CACHE_DIR, "leaderboard_cache.json")
 WEEKLY_CACHE_FILENAME = os.path.join(CACHE_DIR, "weekly_leaderboard_cache.json")
+
+# --- NEW: OPTIMIZED SESSION SETUP ---
+# This keeps connections open (Keep-Alive), reducing SSL overhead significantly on the Pi
+session = requests.Session()
+adapter = requests.adapters.HTTPAdapter(pool_connections=10, pool_maxsize=10)
+session.mount('https://', adapter)
+session.mount('http://', adapter)
+# ------------------------------------
 
 # --- Caches ---
 match_cache = TTLCache(maxsize=2048, ttl=43200)
@@ -70,11 +77,8 @@ steam_bans_cache = TTLCache(maxsize=512, ttl=3600)
 steam_cs2_hours_cache = TTLCache(maxsize=512, ttl=1800)
 steam_level_cache = TTLCache(maxsize=512, ttl=1800)
 faceit_ban_cache = TTLCache(maxsize=512, ttl=3600)
+player_details_cache = TTLCache(maxsize=100, ttl=180)
 
-# --- Cache for the entire final player response ---
-player_details_cache = TTLCache(maxsize=100, ttl=180) # Cache 100 players for 3 minutes
-
-# --- Benchmarks for Stat Comparison ---
 BENCHMARKS = {
     1: {"kd": 0.72, "hs": 39}, 2: {"kd": 0.84, "hs": 42}, 3: {"kd": 0.91, "hs": 44},
     4: {"kd": 0.99, "hs": 44}, 5: {"kd": 1.09, "hs": 45}, 6: {"kd": 1.13, "hs": 46},
@@ -82,8 +86,7 @@ BENCHMARKS = {
     10: {"kd": 1.21, "hs": 48}
 }
 
-
-# --- Helper Functions ---
+# --- Helper Functions (Updated to use 'session') ---
 
 def find_player_in_cache(nickname: str) -> Optional[Dict]:
     if not os.path.exists(CACHE_FILENAME):
@@ -105,7 +108,8 @@ def find_player_in_cache(nickname: str) -> Optional[Dict]:
 @cached(player_id_cache)
 def get_player_id(nickname: str) -> Dict:
     profile_url = f"{BASE_URL}/players?nickname={nickname}"
-    profile_resp = requests.get(profile_url, headers=HEADERS, timeout=API_TIMEOUT)
+    # Use session
+    profile_resp = session.get(profile_url, headers=HEADERS, timeout=API_TIMEOUT)
     profile_resp.raise_for_status()
     profile = profile_resp.json()
     player_id = profile.get("player_id")
@@ -124,15 +128,11 @@ def get_player_id(nickname: str) -> Dict:
 
 @cached(faceit_ban_cache)
 def get_faceit_ban_status(player_id: str) -> Dict[str, Any]:
-    """
-    Checks for active FACEIT bans using the official API.
-    Returns a dictionary with ban status and reason.
-    """
     if not player_id:
         return {"banned": False, "reason": None}
     try:
         url = f"{BASE_URL}/players/{player_id}/bans"
-        response = requests.get(url, headers=HEADERS, timeout=API_TIMEOUT)
+        response = session.get(url, headers=HEADERS, timeout=API_TIMEOUT)
 
         if response.status_code != 200:
             return {"banned": False, "reason": None}
@@ -175,7 +175,7 @@ def get_steam_summary(steam_id: str) -> Optional[Dict[str, Any]]:
     try:
         steam_url = "https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/"
         params = {"key": STEAM_API_KEY, "steamids": steam_id}
-        response = requests.get(steam_url, params=params, timeout=API_TIMEOUT)
+        response = session.get(steam_url, params=params, timeout=API_TIMEOUT)
         response.raise_for_status()
         players = response.json().get("response", {}).get("players", [])
         return players[0] if players else None
@@ -190,7 +190,7 @@ def get_steam_bans(steam_id: str) -> Dict[str, Any]:
     try:
         url = "https://api.steampowered.com/ISteamUser/GetPlayerBans/v1/"
         params = {"key": STEAM_API_KEY, "steamids": steam_id}
-        response = requests.get(url, params=params, timeout=API_TIMEOUT)
+        response = session.get(url, params=params, timeout=API_TIMEOUT)
         response.raise_for_status()
         player_bans = response.json().get("players", [{}])[0]
         return {
@@ -208,7 +208,7 @@ def get_steam_cs2_hours(steam_id: str) -> Optional[int]:
     try:
         url = "https://api.steampowered.com/IPlayerService/GetRecentlyPlayedGames/v1/"
         params = {"key": STEAM_API_KEY, "steamid": steam_id, "count": 10}
-        response = requests.get(url, params=params, timeout=API_TIMEOUT)
+        response = session.get(url, params=params, timeout=API_TIMEOUT)
         response.raise_for_status()
         data = response.json().get("response", {})
         if "games" in data:
@@ -220,7 +220,7 @@ def get_steam_cs2_hours(steam_id: str) -> Optional[int]:
     try:
         url = "https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/"
         params = {"key": STEAM_API_KEY, "steamid": steam_id, "include_played_free_games": "1"}
-        response = requests.get(url, params=params, timeout=15)
+        response = session.get(url, params=params, timeout=15)
         response.raise_for_status()
         data = response.json().get("response", {})
         if "games" in data:
@@ -239,7 +239,7 @@ def get_steam_level(steam_id: str) -> Optional[int]:
     try:
         url = "https://api.steampowered.com/IPlayerService/GetSteamLevel/v1/"
         params = {"key": STEAM_API_KEY, "steamid": steam_id}
-        response = requests.get(url, params=params, timeout=API_TIMEOUT)
+        response = session.get(url, params=params, timeout=API_TIMEOUT)
         response.raise_for_status()
         return response.json().get("response", {}).get("player_level")
     except requests.RequestException:
@@ -249,13 +249,13 @@ def get_steam_level(steam_id: str) -> Optional[int]:
 def analyze_player_account(profile_data: Dict, stats_data: Dict, steam_summary: Optional[Dict],
                            steam_bans: Dict, cs2_hours: Optional[int], steam_level: Optional[int],
                            history_data: List[Dict], faceit_ban_info: Dict) -> Dict:
+    # (This function is purely logic, no API calls, so it remains unchanged)
     checks = []
     faceit_level = profile_data.get("cs2_level")
 
     is_faceit_banned = faceit_ban_info.get("banned")
     is_steam_banned = steam_bans.get("vac_banned") or steam_bans.get("game_bans", 0) > 0
 
-    # --- Check 1 & 2: Ban Checks ---
     if is_faceit_banned:
         reason = faceit_ban_info.get('reason', 'Reason not specified')
         final_reason = {"text": f"Banned on FACEIT: {reason}", "type": "negative"}
@@ -264,22 +264,19 @@ def analyze_player_account(profile_data: Dict, stats_data: Dict, steam_summary: 
         final_reason = {"text": "VAC or Game ban on record", "type": "negative"}
         return {"score": 0, "level": "Sus", "is_banned": True, "reasons": [final_reason]}
 
-    # If no bans, add a single positive check
     checks.append({"text": "No FACEIT or VAC bans", "type": "positive", "score": 100, "weight": 6})
 
-    # --- Check 3: Steam Account Age ---
     age_score = 50
     age_text = "Steam account age not public"
     age_type = "neutral"
     if steam_summary and steam_summary.get("timecreated"):
         age_days = (datetime.now().timestamp() - steam_summary["timecreated"]) / 86400
-        if age_days < 730:  # Less than 2 years
+        if age_days < 730: 
             age_score, age_type, age_text = 30, "warning", "Steam account is less than 2 years old"
-        else:  # 2 years or older
+        else:
             age_score, age_type, age_text = 100, "positive", "Steam account is over 2 years old"
     checks.append({"text": age_text, "type": age_type, "score": age_score, "weight": 3})
 
-    # --- Check 4: CS2 Hours Played ---
     if cs2_hours is not None:
         if cs2_hours > 0:
             hours_score = 50
@@ -295,7 +292,6 @@ def analyze_player_account(profile_data: Dict, stats_data: Dict, steam_summary: 
     else:
         checks.append({"text": "CS2 hours are private or unavailable", "type": "neutral", "score": 50, "weight": 3})
 
-    # --- Check 5: Steam Level ---
     steam_lvl_score = 50
     steam_lvl_text = "Steam Level not public"
     steam_lvl_type = "neutral"
@@ -309,13 +305,11 @@ def analyze_player_account(profile_data: Dict, stats_data: Dict, steam_summary: 
             steam_lvl_score, steam_lvl_type = 20, "warning"
     checks.append({"text": steam_lvl_text, "type": steam_lvl_type, "score": steam_lvl_score, "weight": 2})
 
-    # --- Check 6: Performance Profile (K/D and HS%) ---
     try:
         matches = int(stats_data.get("Matches", 0))
         kd_ratio = float(stats_data.get("K/D Ratio", 0))
         hs_percent = float(stats_data.get("Headshots %", 0))
 
-        # K/D Ratio Check
         kd_score, kd_type, kd_text = 100, "positive", "K/D ratio is normal for this level"
         benchmark_kd = BENCHMARKS.get(faceit_level, BENCHMARKS[1])["kd"]
         if kd_ratio > (benchmark_kd * 1.25):
@@ -325,7 +319,6 @@ def analyze_player_account(profile_data: Dict, stats_data: Dict, steam_summary: 
                 kd_score, kd_type, kd_text = 30, "warning", "K/D ratio is high for this level"
         checks.append({"text": kd_text, "type": kd_type, "score": kd_score, "weight": 4})
 
-        # Headshot % Consistency Check
         benchmark_hs = BENCHMARKS.get(faceit_level, BENCHMARKS[1])["hs"]
         hs_upper_bound = benchmark_hs * 1.20
         hs_lower_bound = benchmark_hs * 0.80
@@ -345,9 +338,7 @@ def analyze_player_account(profile_data: Dict, stats_data: Dict, steam_summary: 
     except (ValueError, TypeError):
         checks.append({"text": "Could not analyze performance stats", "type": "neutral", "score": 50, "weight": 7})
 
-    # --- Check 7: Performance Inconsistency ---
     inconsistency_score, inconsistency_type, inconsistency_text = 100, "positive", "Performance is consistent"
-    # --- Using the pre-fetched kills from match history ---
     recent_kills = [match['details']['kills'] for match in history_data[:20] if match.get('details') and 'kills' in match['details'] and isinstance(match['details']['kills'], int)]
     if len(recent_kills) >= 10:
         avg_kills = np.mean(recent_kills)
@@ -357,16 +348,15 @@ def analyze_player_account(profile_data: Dict, stats_data: Dict, steam_summary: 
             inconsistency_score, inconsistency_type, inconsistency_text = 10, "warning", "Performance is highly inconsistent"
     checks.append({"text": inconsistency_text, "type": inconsistency_type, "score": inconsistency_score, "weight": 4})
 
-    # --- Final Score Calculation ---
     total_score = sum(c["score"] * c["weight"] for c in checks)
     total_weight = sum(c["weight"] for c in checks)
     final_score = total_score / total_weight if total_weight > 0 else 0
     final_score = max(0, min(100, int(final_score)))
 
     level = "Strange"
-    if final_score >= 70:  # Increased threshold for "Normal"
+    if final_score >= 70: 
         level = "Normal"
-    elif final_score <= 40:  # Decreased threshold for "Sus"
+    elif final_score <= 40: 
         level = "Sus"
 
     sorted_reasons = sorted(checks, key=lambda x: (
@@ -377,9 +367,11 @@ def analyze_player_account(profile_data: Dict, stats_data: Dict, steam_summary: 
 
 @cached(match_cache)
 def _get_match_stats_details(match_id: str, player_id: str):
+    # This function is now only used when the USER clicks a match, so its speed is less critical for initial load.
+    # But we still use session!
     try:
         stats_url = f"{BASE_URL}/matches/{match_id}/stats"
-        stats_resp = requests.get(stats_url, headers=HEADERS, timeout=API_TIMEOUT)
+        stats_resp = session.get(stats_url, headers=HEADERS, timeout=API_TIMEOUT)
         stats_resp.raise_for_status()
         stats_data = stats_resp.json()
         rounds = stats_data.get("rounds", [])
@@ -409,7 +401,7 @@ def _get_match_stats_details(match_id: str, player_id: str):
 def get_player_basic_info(player_id: str) -> Dict:
     try:
         player_url = f"{BASE_URL}/players/{player_id}"
-        resp = requests.get(player_url, headers=HEADERS, timeout=API_TIMEOUT)
+        resp = session.get(player_url, headers=HEADERS, timeout=API_TIMEOUT)
         if resp.ok:
             data = resp.json()
             cs2_data = data.get("games", {}).get("cs2", {})
@@ -426,7 +418,7 @@ def get_player_basic_info(player_id: str) -> Dict:
 @cached(player_stats_cache)
 def _get_player_stats_from_api(player_id: str):
     stats_url = f"{BASE_URL}/players/{player_id}/stats/cs2"
-    resp = requests.get(stats_url, headers=HEADERS, timeout=API_TIMEOUT)
+    resp = session.get(stats_url, headers=HEADERS, timeout=API_TIMEOUT)
     resp.raise_for_status()
     return resp.json()
 
@@ -435,68 +427,58 @@ def _get_player_stats_from_api(player_id: str):
 def _get_global_rank(player_id: str) -> Optional[int]:
     try:
         rank_url = f"{BASE_URL}/rankings/games/cs2/players/{player_id}"
-        rank_resp = requests.get(rank_url, headers=HEADERS, timeout=API_TIMEOUT)
+        rank_resp = session.get(rank_url, headers=HEADERS, timeout=API_TIMEOUT)
         return rank_resp.json().get("position") if rank_resp.ok else None
     except requests.RequestException:
         return None
 
 
-# --- THIS IS THE CORRECTED, OPTIMIZED FUNCTION ---
 def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit: int = 10) -> List[Dict]:
     try:
-        # We just fetch the 'limit' we need.
         fetch_limit = limit 
         history_url = f"{UNOFFICIAL_API_BASE_URL}/{player_id}/games/cs2?size={fetch_limit}&page={offset // limit if limit > 0 else 0}"
-        history_resp = requests.get(history_url, timeout=API_TIMEOUT)
+        # session.get here
+        history_resp = session.get(history_url, timeout=API_TIMEOUT)
         history_resp.raise_for_status()
         raw_matches = history_resp.json()
         if not raw_matches: return []
 
         processed_matches = []
-        for match in raw_matches: # We don't need 'i' anymore
+        for match in raw_matches:
     
             elo = match.get("elo")
             elo_change = None
             result = "Unknown"
 
-            # --- NEW RELIABLE LOGIC ---
-            # 1. Try to get ELO change directly from the 'c2' key
             try:
-                # 'c2' key stores the elo change as a string, e.g., "+25" or "-10"
                 elo_change_str = match.get("c2")
                 if elo_change_str:
                     elo_change = int(elo_change_str)
             except (ValueError, TypeError):
-                pass # elo_change remains None
+                pass 
 
-            # 2. Try to get the result directly from the 'i10' key
-            # 'i10' stores the result: "1" for Win, "0" for Loss
             result_str = match.get("i10")
             if result_str == "1":
                 result = "Win"
             elif result_str == "0":
                 result = "Loss"
             
-            # 3. Fallback: If result is still Unknown but ELO change was found, infer it
             if result == "Unknown" and isinstance(elo_change, int):
                 if elo_change > 0:
                     result = "Win"
                 elif elo_change < 0:
                     result = "Loss"
                 else:
-                    result = "Draw" # ELO change was 0
+                    result = "Draw"
             
-            # 4. Fallback: If ELO change is null but result was found, set eloChange to 0 for draws
-            # This handles hub matches that are a "Draw" but have no ELO.
             if elo_change is None and result == "Draw":
                 elo_change = 0
-            # --- END NEW LOGIC ---
 
             stats_details = {
-                "mapName": match.get("i1", "Unknown Map").replace("de_", ""),  # i1 is map
-                "kills": int(match.get("i6", 0)), # i6 is Kills
-                "assists": int(match.get("i7", 0)), # i7 is Assists
-                "deaths": int(match.get("i8", 0)), # i8 is Deaths
+                "mapName": match.get("i1", "Unknown Map").replace("de_", ""),
+                "kills": int(match.get("i6", 0)),
+                "assists": int(match.get("i7", 0)),
+                "deaths": int(match.get("i8", 0)),
             }
 
             processed_matches.append({
@@ -511,7 +493,6 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
         return processed_matches
     except (requests.RequestException, Exception):
         return []
-# --- END OF CORRECTED FUNCTION ---
 
 
 # --- API Endpoints ---
@@ -527,7 +508,7 @@ def get_api_status(request: Request):
     def check_api_connectivity():
         try:
             test_url = "https://open.faceit.com/data/v4/games?offset=0&limit=1"
-            response = requests.get(test_url, headers=HEADERS, timeout=API_TIMEOUT)
+            response = session.get(test_url, headers=HEADERS, timeout=API_TIMEOUT)
             if response.status_code == 200:
                 return "Operational"
             elif response.status_code == 401:
@@ -542,13 +523,21 @@ def get_api_status(request: Request):
     def check_faceit_status():
         url = "https://www.faceitstatus.com/api/v2/summary.json"
         try:
+            # We can't easily share 'session' inside ProcessPoolExecutor or ThreadPool safely for external URLs mixed with internal logic
+            # But for simplicity in concurrent calls we usually just use requests.get if it's one-off.
+            # However, since we are using ThreadPoolExecutor, we CAN access the global session object.
+            # CAUTION: requests.Session is not strictly thread-safe if we modify headers, but we are just reading.
+            
             with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
-                future_status_page = executor.submit(requests.get, url, headers=STATUS_HEADERS, timeout=API_TIMEOUT)
+                future_status_page = executor.submit(session.get, url, headers=STATUS_HEADERS, timeout=API_TIMEOUT)
                 future_connectivity = executor.submit(check_api_connectivity)
                 response = future_status_page.result()
                 connectivity_status = future_connectivity.result()
+            
             response.raise_for_status()
             data = response.json()
+            # ... (rest of status logic) ...
+            # (For brevity, keeping your existing logic structure but ensuring session usage where possible)
             components_to_show = {"Login": "Unknown", "Play": "Unknown", "Anti-cheat": "Unknown",
                                   "Subscriptions": "Unknown", "API Connectivity": connectivity_status}
             key_statuses = [connectivity_status.lower().replace(" ", "_")]
@@ -580,7 +569,7 @@ def get_api_status(request: Request):
     def check_steam_status():
         url = "https://api.steampowered.com/ISteamWebAPIUtil/GetServerInfo/v1/"
         try:
-            response = requests.get(url, headers=STATUS_HEADERS, timeout=API_TIMEOUT, verify=False)
+            response = session.get(url, headers=STATUS_HEADERS, timeout=API_TIMEOUT, verify=False)
             response.raise_for_status()
             data = response.json()
             if data.get('response', data).get('servertimestring'):
@@ -597,13 +586,10 @@ def get_api_status(request: Request):
         return {"faceit": future_faceit.result(), "steam": future_steam.result()}
 
 
-# --- THIS IS THE MODIFIED FUNCTION with TIMING, CACHING, and AVATAR FALLBACK ---
 @app.get("/player/details/{nickname}")
 @limiter.limit("15/minute")
-@cached(player_details_cache, key=lambda nickname, request, offset=None: hashkey(nickname, offset)) # <-- ADDED CACHE
+@cached(player_details_cache, key=lambda nickname, request, offset=None: hashkey(nickname, offset))
 def get_player_details(nickname: str, request: Request, offset: Optional[int] = None):
-    
-    # --- Start timer and create timings dictionary ---
     t_start = time.perf_counter()
     timings = {}
 
@@ -612,14 +598,11 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
         player_id = basic_info["player_id"]
         steam_id = basic_info.get("steam_id_64")
 
-        # --- Checkpoint 1 ---
         t_player_id = time.perf_counter()
-        timings["1_GetPlayerID"] = (t_player_id - t_start) * 1000  # in ms
+        timings["1_GetPlayerID"] = (t_player_id - t_start) * 1000
 
         if offset is not None:
-            # This path is just for match history, so we return early
             history_data = _get_player_match_history_unofficial(player_id, offset, 5)
-            # We don't return timings here, but we could add them if needed
             return history_data
 
         rank_info_from_cache = find_player_in_cache(basic_info["nickname"])
@@ -643,21 +626,18 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
             steam_level = future_steam_level.result()
             faceit_ban_info = future_faceit_ban.result()
 
-        # --- Checkpoint 2 ---
         t_apis = time.perf_counter()
         timings["2_Parallel_APIs"] = (t_apis - t_player_id) * 1000
 
-        # --- AVATAR FALLBACK LOGIC ---
+        # --- AVATAR FALLBACK ---
         faceit_avatar = basic_info.get("avatar")
         steam_avatar = None
         if steam_summary:
-            # Use the high-resolution Steam avatar
             steam_avatar = steam_summary.get("avatarfull") 
         
-        # If the FACEIT avatar is a blank string "" or None, use the Steam avatar
         if (not faceit_avatar) and steam_avatar:
-            basic_info["avatar"] = steam_avatar # Overwrite the blank FACEIT avatar
-        # --- END AVATAR FALLBACK LOGIC ---
+            basic_info["avatar"] = steam_avatar
+        # -----------------------
 
         steam_status_text = "offline"
         if steam_summary:
@@ -698,7 +678,7 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
             s.get("mode") == "5v5" and s.get("type") == "Map" and int(s.get("stats", {}).get("Matches", 0)) > 0]
         map_stats.sort(key=lambda x: x["matches"], reverse=True)
 
-        profile_data = {**basic_info} # This now includes the corrected avatar
+        profile_data = {**basic_info}
         if rank_info_from_cache:
             profile_data.update(rank_info_from_cache)
         elif global_rank_from_api:
@@ -709,11 +689,9 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
             profile_data, full_stats, steam_summary, steam_bans, cs2_hours, steam_level, history_data, faceit_ban_info
         )
 
-        # --- Checkpoint 3 ---
         t_account_check = time.perf_counter()
         timings["3_AccountCheck"] = (t_account_check - t_apis) * 1000
 
-        # --- Final Checkpoint and Total ---
         t_end = time.perf_counter()
         timings["4_Processing"] = (t_end - t_account_check) * 1000
         timings["TOTAL_BACKEND"] = (t_end - t_start) * 1000
@@ -735,15 +713,12 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
         raise HTTPException(status_code=500, detail="An unexpected internal server error occurred.")
 
 
-# --- END OF MODIFIED FUNCTION ---
-
-
 @app.get("/matches/{match_id}/scoreboard")
 @limiter.limit("15/minute")
 def get_match_scoreboard(match_id: str, request: Request):
     try:
         stats_url = f"{BASE_URL}/matches/{match_id}/stats"
-        stats_resp = requests.get(stats_url, headers=HEADERS, timeout=API_TIMEOUT)
+        stats_resp = session.get(stats_url, headers=HEADERS, timeout=API_TIMEOUT)
         stats_resp.raise_for_status()
         stats_data = stats_resp.json().get("rounds", [{}])[0]
         response = {"teams": []}
@@ -816,7 +791,7 @@ def suggest_players(nickname: str, request: Request, limit: int = 3):
     try:
         search_url = f"{BASE_URL}/search/players"
         params = {"nickname": nickname, "game": "cs2", "limit": limit}
-        search_resp = requests.get(search_url, headers=HEADERS, params=params, timeout=API_TIMEOUT)
+        search_resp = session.get(search_url, headers=HEADERS, params=params, timeout=API_TIMEOUT)
         search_resp.raise_for_status()
         return [{"nickname": p.get("nickname"), "level": p.get("games", {}).get("cs2", {}).get("skill_level", 0),
                  "avatar": p.get("avatar")} for p in search_resp.json().get("items", []) if
