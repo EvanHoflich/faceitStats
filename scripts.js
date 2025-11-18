@@ -2110,20 +2110,33 @@ async function fetchStats(nickname) {
             const serverResponseTime = (t1_responded - startTime);
 
             if (!response.ok) {
+                // --- NEW LOGIC START ---
                 if (response.status === 404) {
+                    // 1. Set the default error message IMMEDIATELY
+                    showErrorMessage(getTranslation('errorPlayerNotFound'));
+
+                    // 2. Try to find suggestions (if this fails, the error above still stands)
                     try {
                         const suggestionsResponse = await fetch(`${API_BASE_URL}/suggest/players/${encodeURIComponent(finalNickname)}`);
                         if (suggestionsResponse.ok) {
                             const suggestions = await suggestionsResponse.json();
-                            if (suggestions.length > 0) { displaySuggestions(suggestions); } else { showErrorMessage(getTranslation('errorPlayerNotFound')); }
+                            if (suggestions.length > 0) { 
+                                displaySuggestions(suggestions); 
+                            }
+                            // If suggestions are empty, the 'errorPlayerNotFound' we set above remains.
                         }
-                    } catch (e) { showErrorMessage(getTranslation('errorPlayerNotFound')); }
+                    } catch (e) { 
+                        console.warn("Suggestions failed", e);
+                        // Ignore errors here, the default "Player Not Found" is already set.
+                    }
                 } else {
                     const errorData = await response.json().catch(() => ({ detail: getTranslation('errorAPIComm') }));
                     showErrorMessage(getTranslation(errorData.detail) || errorData.detail);
                 }
+                // --- NEW LOGIC END ---
+
                 document.title = originalTitle;
-                lastPlayerData = null; // Clear data on error
+                lastPlayerData = null; 
                 throw new Error(getTranslation('errorFailedToFetch'));
             }
 
