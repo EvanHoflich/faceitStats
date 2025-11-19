@@ -90,21 +90,21 @@ BENCHMARKS = {
 # --- Helper Functions (Updated to use 'session') ---
 
 def find_player_in_cache(nickname: str) -> Optional[Dict]:
-    if not os.path.exists(CACHE_FILENAME):
+    # Use the cached data instead of opening the file
+    cache_data = get_leaderboard_data_from_disk()
+
+    if not cache_data:
         return None
-    try:
-        with open(CACHE_FILENAME, 'r', encoding='utf-8') as f:
-            cache_data = json.load(f)
-        search_nickname = nickname.lower()
-        for region_data in cache_data.values():
-            if isinstance(region_data, list):
-                for player in region_data:
-                    if player.get('nickname', '').lower() == search_nickname:
-                        return {"global_rank": player.get("position"), "region": player.get("region_code")}
-    except Exception:
-        return None
+
+    search_nickname = nickname.lower()
+    for region_data in cache_data.values():
+        if isinstance(region_data, list):
+            for player in region_data:
+                if player.get('nickname', '').lower() == search_nickname:
+                    return {"global_rank": player.get("position"), "region": player.get("region_code")}
     return None
 
+leaderboard_file_cache = TTLCache(maxsize=1, ttl=300) # Keep file in memory for 5 mins
 
 @cached(player_id_cache)
 def get_player_id(nickname: str) -> Dict:
@@ -436,77 +436,105 @@ def _get_global_rank(player_id: str) -> Optional[int]:
 
 
 def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit: int = 10) -> List[Dict]:
-    try:
-        fetch_limit = limit
-        history_url = f"{UNOFFICIAL_API_BASE_URL}/{player_id}/games/cs2?size={fetch_limit}&page={offset // limit if limit > 0 else 0}"
-        history_resp = session.get(history_url, timeout=API_TIMEOUT)
-        history_resp.raise_for_status()
-        raw_matches = history_resp.json()
-        if not raw_matches: return []
+    # Attempt to fetch 3 times before giving up
+    max_retries = 3
 
-        processed_matches = []
-        # CHANGE: Use enumerate so we can access the index 'i'
-        for i, match in enumerate(raw_matches):
+    for attempt in range(max_retries):
+        try:
+            fetch_limit = limit
+            # Calculate page based on limit (Faceit uses 0-based paging)
+            page = offset // limit if limit > 0 else 0
 
-            elo = match.get("elo")
-            elo_change = None
-            result = "Unknown"
+            history_url = f"{UNOFFICIAL_API_BASE_URL}/{player_id}/games/cs2?size={fetch_limit}&page={page}"
 
-            # 1. Try getting official 'c2' value provided by Faceit
-            try:
-                elo_change_str = match.get("c2")
-                if elo_change_str:
-                    elo_change = int(elo_change_str)
-            except (ValueError, TypeError):
-                pass
+            # Use the session for Keep-Alive
+            history_resp = session.get(history_url, timeout=5)  # Lower timeout for faster retries
 
-                # 2. NEW: Fallback calculation if 'c2' is missing
-            # Logic: If we have an Elo, and there is a "next" item in the list (which is the previous game),
-            # we can calculate the difference manually: Current Elo - Old Elo
-            if elo_change is None and elo is not None and i < len(raw_matches) - 1:
+            # If 404, the user truly has no CS2 matches. Don't retry.
+            if history_resp.status_code == 404:
+                return []
+
+            history_resp.raise_for_status()
+            raw_matches = history_resp.json()
+
+            if not raw_matches:
+                return []
+
+            processed_matches = []
+
+            # Use enumerate to calculate missing Elo changes manually
+            for i, match in enumerate(raw_matches):
+
+                elo = match.get("elo")
+                elo_change = None
+                result = "Unknown"
+
+                # 1. Try getting official 'c2' value
                 try:
-                    prev_match_elo = raw_matches[i + 1].get("elo")
-                    if prev_match_elo is not None:
-                        elo_change = int(elo) - int(prev_match_elo)
+                    elo_change_str = match.get("c2")
+                    if elo_change_str:
+                        elo_change = int(elo_change_str)
                 except (ValueError, TypeError):
                     pass
 
-            result_str = match.get("i10")
-            if result_str == "1":
-                result = "Win"
-            elif result_str == "0":
-                result = "Loss"
+                    # 2. Fallback calculation
+                if elo_change is None and elo is not None and i < len(raw_matches) - 1:
+                    try:
+                        prev_match_elo = raw_matches[i + 1].get("elo")
+                        if prev_match_elo is not None:
+                            elo_change = int(elo) - int(prev_match_elo)
+                    except (ValueError, TypeError):
+                        pass
 
-            if result == "Unknown" and isinstance(elo_change, int):
-                if elo_change > 0:
+                result_str = match.get("i10")
+                if result_str == "1":
                     result = "Win"
-                elif elo_change < 0:
+                elif result_str == "0":
                     result = "Loss"
-                else:
-                    result = "Draw"
 
-            if elo_change is None and result == "Draw":
-                elo_change = 0
+                # Infer result from Elo if missing
+                if result == "Unknown" and isinstance(elo_change, int):
+                    if elo_change > 0:
+                        result = "Win"
+                    elif elo_change < 0:
+                        result = "Loss"
+                    else:
+                        result = "Draw"
 
-            stats_details = {
-                "mapName": match.get("i1", "Unknown Map").replace("de_", ""),
-                "kills": int(match.get("i6", 0)),
-                "assists": int(match.get("i7", 0)),
-                "deaths": int(match.get("i8", 0)),
-            }
+                if elo_change is None and result == "Draw":
+                    elo_change = 0
 
-            processed_matches.append({
-                "matchId": match.get("matchId"),
-                "result": result,
-                "date": match.get("date"),
-                "elo": elo,
-                "eloChange": elo_change,
-                "details": stats_details
-            })
+                stats_details = {
+                    "mapName": match.get("i1", "Unknown Map").replace("de_", ""),
+                    "kills": int(match.get("i6", 0)),
+                    "assists": int(match.get("i7", 0)),
+                    "deaths": int(match.get("i8", 0)),
+                }
 
-        return processed_matches
-    except (requests.RequestException, Exception):
-        return []
+                processed_matches.append({
+                    "matchId": match.get("matchId"),
+                    "result": result,
+                    "date": match.get("date"),
+                    "elo": elo,
+                    "eloChange": elo_change,
+                    "details": stats_details
+                })
+
+            return processed_matches
+
+        except requests.exceptions.RequestException:
+            # If this was the last attempt, return empty list
+            if attempt == max_retries - 1:
+                print(f"Failed to fetch history for {player_id} after {max_retries} attempts.")
+                return []
+            # Otherwise, wait briefly and try again
+            time.sleep(0.3)
+        except Exception as e:
+            # Non-network errors (parsing, etc) shouldn't be retried
+            print(f"Error parsing history for {player_id}: {e}")
+            return []
+
+    return []
 
 
 # --- API Endpoints ---
@@ -624,7 +652,7 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
         with concurrent.futures.ThreadPoolExecutor(max_workers=7) as executor:
             future_stats = executor.submit(_get_player_stats_from_api, player_id)
             future_rank_api = executor.submit(_get_global_rank, player_id)
-            future_history = executor.submit(_get_player_match_history_unofficial, player_id, 0, 100)
+            future_history = executor.submit(_get_player_match_history_unofficial, player_id, 0, 50)
             future_steam_summary = executor.submit(get_steam_summary, steam_id)
             future_steam_bans = executor.submit(get_steam_bans, steam_id)
             future_cs2_hours = executor.submit(get_steam_cs2_hours, steam_id)
@@ -737,7 +765,7 @@ def get_match_scoreboard(match_id: str, request: Request):
         stats_data = stats_resp.json().get("rounds", [{}])[0]
         response = {"teams": []}
         player_ids = [p.get("player_id") for team in stats_data.get("teams", []) for p in team.get("players", [])]
-        with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
             player_infos = list(executor.map(get_player_basic_info, player_ids))
         player_info_map = dict(zip(player_ids, player_infos))
         sorted_teams = sorted(stats_data.get("teams", []),
