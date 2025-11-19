@@ -86,6 +86,17 @@ BENCHMARKS = {
     10: {"kd": 1.21, "hs": 48}
 }
 
+leaderboard_file_cache = TTLCache(maxsize=1, ttl=300) # Keep file in memory for 5 mins
+
+@cached(leaderboard_file_cache)
+def get_leaderboard_data_from_disk():
+    if not os.path.exists(CACHE_FILENAME):
+        return {}
+    try:
+        with open(CACHE_FILENAME, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    except Exception:
+        return {}
 
 # --- Helper Functions (Updated to use 'session') ---
 
@@ -103,8 +114,6 @@ def find_player_in_cache(nickname: str) -> Optional[Dict]:
                 if player.get('nickname', '').lower() == search_nickname:
                     return {"global_rank": player.get("position"), "region": player.get("region_code")}
     return None
-
-leaderboard_file_cache = TTLCache(maxsize=1, ttl=300) # Keep file in memory for 5 mins
 
 @cached(player_id_cache)
 def get_player_id(nickname: str) -> Dict:
