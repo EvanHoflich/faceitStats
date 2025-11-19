@@ -69,7 +69,7 @@ display: flex;
 flex-direction: column;
 overscroll-behavior: none;
 transition: background-color 0.3s ease, color 0.3s ease;
-overflow-x: hidden;
+overflow-x: clip; /* Was 'hidden' */
 }
 /* --- Preloader to prevent flicker --- */
 #preloader {
@@ -225,8 +225,7 @@ z-index: 0;
 pointer-events: none;
 }
 #main-header {
-position: sticky;
-top: 0;
+position: relative; /* Changed from sticky */
 z-index: 10;
 padding: 0.5rem 1.5rem;
 display: grid;
@@ -538,7 +537,7 @@ margin-top: -6rem;
 position: relative;
 width: fit-content;
 margin: 0 auto;
-margin-bottom: 0.25rem;
+margin-bottom: 2rem;
 background: var(--card-background);
 border-radius: 12px;
 }
@@ -2007,6 +2006,14 @@ white-space: nowrap;
 font-size: 0.75rem;
 text-transform: uppercase;
 }
+
+@media (min-width: 1000px) {
+    #main-header {
+        position: sticky;
+        top: 0;
+    }
+}
+
 @media (max-width: 1000px) {
 #main-header {
 gap: 1rem;
@@ -2656,4 +2663,28 @@ animation: spin 1s linear infinite;
         display: flex;
         gap: 1.25rem; 
     }
+}
+
+/* Creates an invisible bridge between the status dot and the tooltip */
+.status-tooltip::after {
+    content: '';
+    position: absolute;
+    bottom: 100%; /* Sits on top of the tooltip, connecting to the dot */
+    left: 0;
+    width: 100%;
+    height: 15px; /* Covers the gap */
+}
+
+/* Ensure the tooltip allows pointer events */
+.status-tooltip {
+    pointer-events: auto; 
+}
+
+.transition-spinner {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9999; /* Ensure it sits on top of everything */
+    pointer-events: none;
 }
