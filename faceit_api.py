@@ -437,25 +437,37 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
     try:
         fetch_limit = limit 
         history_url = f"{UNOFFICIAL_API_BASE_URL}/{player_id}/games/cs2?size={fetch_limit}&page={offset // limit if limit > 0 else 0}"
-        # session.get here
         history_resp = session.get(history_url, timeout=API_TIMEOUT)
         history_resp.raise_for_status()
         raw_matches = history_resp.json()
         if not raw_matches: return []
 
         processed_matches = []
-        for match in raw_matches:
+        # CHANGE: Use enumerate so we can access the index 'i'
+        for i, match in enumerate(raw_matches):
     
             elo = match.get("elo")
             elo_change = None
             result = "Unknown"
 
+            # 1. Try getting official 'c2' value provided by Faceit
             try:
                 elo_change_str = match.get("c2")
                 if elo_change_str:
                     elo_change = int(elo_change_str)
             except (ValueError, TypeError):
                 pass 
+
+            # 2. NEW: Fallback calculation if 'c2' is missing
+            # Logic: If we have an Elo, and there is a "next" item in the list (which is the previous game),
+            # we can calculate the difference manually: Current Elo - Old Elo
+            if elo_change is None and elo is not None and i < len(raw_matches) - 1:
+                try:
+                    prev_match_elo = raw_matches[i+1].get("elo")
+                    if prev_match_elo is not None:
+                        elo_change = int(elo) - int(prev_match_elo)
+                except (ValueError, TypeError):
+                    pass
 
             result_str = match.get("i10")
             if result_str == "1":
