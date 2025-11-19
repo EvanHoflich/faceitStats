@@ -86,6 +86,7 @@ BENCHMARKS = {
     10: {"kd": 1.21, "hs": 48}
 }
 
+
 # --- Helper Functions (Updated to use 'session') ---
 
 def find_player_in_cache(nickname: str) -> Optional[Dict]:
@@ -271,7 +272,7 @@ def analyze_player_account(profile_data: Dict, stats_data: Dict, steam_summary: 
     age_type = "neutral"
     if steam_summary and steam_summary.get("timecreated"):
         age_days = (datetime.now().timestamp() - steam_summary["timecreated"]) / 86400
-        if age_days < 730: 
+        if age_days < 730:
             age_score, age_type, age_text = 30, "warning", "Steam account is less than 2 years old"
         else:
             age_score, age_type, age_text = 100, "positive", "Steam account is over 2 years old"
@@ -339,7 +340,8 @@ def analyze_player_account(profile_data: Dict, stats_data: Dict, steam_summary: 
         checks.append({"text": "Could not analyze performance stats", "type": "neutral", "score": 50, "weight": 7})
 
     inconsistency_score, inconsistency_type, inconsistency_text = 100, "positive", "Performance is consistent"
-    recent_kills = [match['details']['kills'] for match in history_data[:20] if match.get('details') and 'kills' in match['details'] and isinstance(match['details']['kills'], int)]
+    recent_kills = [match['details']['kills'] for match in history_data[:20] if
+                    match.get('details') and 'kills' in match['details'] and isinstance(match['details']['kills'], int)]
     if len(recent_kills) >= 10:
         avg_kills = np.mean(recent_kills)
         std_dev_kills = np.std(recent_kills)
@@ -354,9 +356,9 @@ def analyze_player_account(profile_data: Dict, stats_data: Dict, steam_summary: 
     final_score = max(0, min(100, int(final_score)))
 
     level = "Strange"
-    if final_score >= 70: 
+    if final_score >= 70:
         level = "Normal"
-    elif final_score <= 40: 
+    elif final_score <= 40:
         level = "Sus"
 
     sorted_reasons = sorted(checks, key=lambda x: (
@@ -435,7 +437,7 @@ def _get_global_rank(player_id: str) -> Optional[int]:
 
 def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit: int = 10) -> List[Dict]:
     try:
-        fetch_limit = limit 
+        fetch_limit = limit
         history_url = f"{UNOFFICIAL_API_BASE_URL}/{player_id}/games/cs2?size={fetch_limit}&page={offset // limit if limit > 0 else 0}"
         history_resp = session.get(history_url, timeout=API_TIMEOUT)
         history_resp.raise_for_status()
@@ -445,7 +447,7 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
         processed_matches = []
         # CHANGE: Use enumerate so we can access the index 'i'
         for i, match in enumerate(raw_matches):
-    
+
             elo = match.get("elo")
             elo_change = None
             result = "Unknown"
@@ -456,14 +458,14 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
                 if elo_change_str:
                     elo_change = int(elo_change_str)
             except (ValueError, TypeError):
-                pass 
+                pass
 
-            # 2. NEW: Fallback calculation if 'c2' is missing
+                # 2. NEW: Fallback calculation if 'c2' is missing
             # Logic: If we have an Elo, and there is a "next" item in the list (which is the previous game),
             # we can calculate the difference manually: Current Elo - Old Elo
             if elo_change is None and elo is not None and i < len(raw_matches) - 1:
                 try:
-                    prev_match_elo = raw_matches[i+1].get("elo")
+                    prev_match_elo = raw_matches[i + 1].get("elo")
                     if prev_match_elo is not None:
                         elo_change = int(elo) - int(prev_match_elo)
                 except (ValueError, TypeError):
@@ -474,7 +476,7 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
                 result = "Win"
             elif result_str == "0":
                 result = "Loss"
-            
+
             if result == "Unknown" and isinstance(elo_change, int):
                 if elo_change > 0:
                     result = "Win"
@@ -482,7 +484,7 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
                     result = "Loss"
                 else:
                     result = "Draw"
-            
+
             if elo_change is None and result == "Draw":
                 elo_change = 0
 
@@ -539,13 +541,13 @@ def get_api_status(request: Request):
             # But for simplicity in concurrent calls we usually just use requests.get if it's one-off.
             # However, since we are using ThreadPoolExecutor, we CAN access the global session object.
             # CAUTION: requests.Session is not strictly thread-safe if we modify headers, but we are just reading.
-            
+
             with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
                 future_status_page = executor.submit(session.get, url, headers=STATUS_HEADERS, timeout=API_TIMEOUT)
                 future_connectivity = executor.submit(check_api_connectivity)
                 response = future_status_page.result()
                 connectivity_status = future_connectivity.result()
-            
+
             response.raise_for_status()
             data = response.json()
             # ... (rest of status logic) ...
@@ -622,7 +624,7 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
         with concurrent.futures.ThreadPoolExecutor(max_workers=7) as executor:
             future_stats = executor.submit(_get_player_stats_from_api, player_id)
             future_rank_api = executor.submit(_get_global_rank, player_id)
-            future_history = executor.submit(_get_player_match_history_unofficial, player_id, 0, 50)
+            future_history = executor.submit(_get_player_match_history_unofficial, player_id, 0, 100)
             future_steam_summary = executor.submit(get_steam_summary, steam_id)
             future_steam_bans = executor.submit(get_steam_bans, steam_id)
             future_cs2_hours = executor.submit(get_steam_cs2_hours, steam_id)
@@ -645,8 +647,8 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
         faceit_avatar = basic_info.get("avatar")
         steam_avatar = None
         if steam_summary:
-            steam_avatar = steam_summary.get("avatarfull") 
-        
+            steam_avatar = steam_summary.get("avatarfull")
+
         if (not faceit_avatar) and steam_avatar:
             basic_info["avatar"] = steam_avatar
         # -----------------------
