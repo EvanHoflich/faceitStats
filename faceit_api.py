@@ -751,8 +751,11 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
         else:
             raise HTTPException(status_code=502,
                                 detail="A problem occurred while communicating with Faceit's services. Please try again later.")
-    except Exception:
-        raise HTTPException(status_code=500, detail="An unexpected internal server error occurred.")
+    except Exception as e:
+        import traceback
+        traceback.print_exc()  # <--- This prints the full error to your Raspberry Pi terminal
+        print(f"CRITICAL ERROR: {e}")
+        raise HTTPException(status_code=500, detail=f"Internal Server Error: {str(e)}")
 
 
 @app.get("/matches/{match_id}/scoreboard")
