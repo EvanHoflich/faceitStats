@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 import pathlib
 from tqdm import tqdm
 import time
-import copy  # <-- MODIFIED: Add this import
+import copy
 import base64
 import sys
 import atexit
@@ -58,7 +58,6 @@ def _fetch_regional_leaderboard(region: str, pbar: tqdm, pages_to_fetch: int):
 
     try:
         for i in range(pages_to_fetch):
-            # --- MODIFIED: Update description on the single bar ---
             pbar.set_description(f"Pages: {region} ({i + 1}/{pages_to_fetch})")
 
             offset = i * 100
@@ -92,7 +91,7 @@ def _fetch_regional_leaderboard(region: str, pbar: tqdm, pages_to_fetch: int):
             if len(players_page) < 100:
                 break
 
-            pbar.update(1)  # --- MODIFIED: Update the single bar
+            pbar.update(1)
             time.sleep(1)
 
         current_page = (len(all_players) + 99) // 100
@@ -169,13 +168,31 @@ def upload_to_github(json_data, repo_owner, repo_name, file_path, branch, token)
 
 
 def trigger_deploy_webhook():
-    """Sends a GET request to the deploy webhook URL."""
+    """Sends a GET request to the deploy webhook URL with logging and headers."""
     url = DEPLOY_WEBHOOK_URL
+    
+    # 1. Add a timestamp to force the server to treat this as a new request (Cache busting)
+    final_url = f"{url}?t={int(time.time())}"
+
+    # 2. Add a User-Agent so the web server doesn't block python-requests
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+    }
+
     try:
-        resp = requests.get(url, timeout=30)
-        resp.raise_for_status()
-    except requests.RequestException:
-        pass  # Silently fail
+        # Use tqdm.write so it prints cleanly above the progress bar
+        tqdm.write(f"Triggering webhook: {url}...")
+        
+        resp = requests.get(final_url, headers=headers, timeout=30)
+        
+        if resp.status_code == 200:
+            tqdm.write("Webhook success: Server triggered update.")
+        else:
+            tqdm.write(f"Webhook Warning: Server returned status {resp.status_code}")
+            
+    except requests.RequestException as e:
+        # 3. Print the actual error if it fails
+        tqdm.write(f"Webhook Error: {e}")
 
 
 def build_cache():
@@ -183,7 +200,6 @@ def build_cache():
     all_regional_players_basic = {}
     total_players_found = 0
 
-    # --- MODIFIED: Calculate total work for one progress bar ---
     pages_per_region = LEADERBOARD_LIMIT // 100
     if LEADERBOARD_LIMIT % 100 != 0:
         pages_per_region += 1
@@ -192,7 +208,6 @@ def build_cache():
     max_total_players = len(REGIONS_TO_FETCH) * LEADERBOARD_LIMIT
     total_work = total_pages + max_total_players
 
-    # --- MODIFIED: Create one continuous progress bar ---
     with tqdm(total=total_work, desc="Starting...", unit="task") as pbar:
         # --- STAGE 1: Fetch all basic player lists ---
         for region in REGIONS_TO_FETCH:
@@ -218,7 +233,7 @@ def build_cache():
 
                 for future in concurrent.futures.as_completed(future_to_player):
                     regional_players_detailed.append(future.result())
-                    pbar.update(1)  # --- MODIFIED: Update the single bar
+                    pbar.update(1)
 
             regional_players_detailed.sort(key=lambda p: p.get('position', float('inf')))
             for idx, player in enumerate(regional_players_detailed):
@@ -228,7 +243,7 @@ def build_cache():
 
             final_leaderboards[region] = regional_players_detailed
 
-        # --- NEW: STAGE 3: Build Global "All" Leaderboard ---
+        # --- STAGE 3: Build Global "All" Leaderboard ---
         pbar.set_description("Building 'All'...")
         all_players_map = {}
         for region_key, players_list in final_leaderboards.items():
@@ -257,7 +272,6 @@ def build_cache():
         global_leaderboard = list(all_players_map.values())
         global_leaderboard.sort(key=lambda p: p.get('faceit_elo', 0), reverse=True)
 
-        # --- THIS IS THE NEW LINE ---
         global_leaderboard = global_leaderboard[:1000]  # Cap the list at 1000 players
 
         # Re-assign the global 'position'
@@ -266,9 +280,7 @@ def build_cache():
             # The 'region_code' from their original list is preserved
 
         final_leaderboards['All'] = global_leaderboard
-        # --- END: NEW STAGE 3 ---
 
-        # --- MODIFIED: Fill the rest of the bar ---
         players_not_found = max_total_players - total_players_found
         if players_not_found > 0:
             pbar.update(players_not_found)
@@ -289,6 +301,10 @@ def build_cache():
             )
 
             if upload_success:
+                pbar.set_description("Waiting for GitHub...")
+                # WAIT 5 SECONDS for GitHub to propagate the file before telling server to pull
+                time.sleep(5) 
+                
                 pbar.set_description("Triggering deploy...")
                 trigger_deploy_webhook()
 
@@ -319,10 +335,10 @@ if __name__ == "__main__":
     except Exception:
         sys.exit(1)
 
-    # --- ADDED: Final Timestamp ---
+    # --- Final Timestamp ---
     now = datetime.now()
     hour = now.strftime("%I").lstrip('0')
     rest = now.strftime(":%M%p %a %d %b")
-    print(f"\nCode finished {hour}{rest}")  # Added newline to ensure it's after the pbar
+    print(f"\nCode finished {hour}{rest}")
 
     sys.exit(0)
