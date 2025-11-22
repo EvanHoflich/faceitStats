@@ -11,10 +11,15 @@ import copy
 import base64
 import sys
 import atexit
-import traceback # Added for error printing
+import traceback
 from urllib3.util.retry import Retry
 
-load_dotenv(dotenv_path="/var/.env")
+# --- Configuration & Setup ---
+
+# 1. Try loading from the global server path (Raspberry Pi)
+# If this returns False (file not found), it falls back to the local directory (Laptop)
+if not load_dotenv(dotenv_path="/var/.env"):
+    load_dotenv()
 
 # --- Setup Directories ---
 SCRIPT_DIR = pathlib.Path(__file__).parent.resolve()
@@ -50,7 +55,7 @@ REGION_COOLDOWN = 1
 # --- Script Configuration ---
 REGIONS_TO_FETCH = ["EU", "NA", "SA", "OCE", "SEA"]
 LEADERBOARD_LIMIT = 1000
-MAX_AVATAR_WORKERS = 10 # Reduced to 10 for stability
+MAX_AVATAR_WORKERS = 10 # Safe limit for laptops/Pi to avoid 429 errors
 
 # --- OPTIMIZED SESSION SETUP ---
 session = requests.Session()
@@ -147,7 +152,10 @@ def upload_to_github(json_data, repo_owner, repo_name, file_path, branch, token)
 def trigger_deploy_webhook():
     """Sends a GET request to the deploy webhook URL with logging and headers."""
     url = DEPLOY_WEBHOOK_URL
+    # Add timestamp to bust cache
     final_url = f"{url}?t={int(time.time())}"
+    
+    # Add User-Agent to avoid being blocked as a bot
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
     }
@@ -264,6 +272,7 @@ def build_cache():
 
             if upload_success:
                 pbar.set_description("Waiting for GitHub...")
+                # Wait for GitHub to process the file before pulling
                 time.sleep(5) 
                 
                 pbar.set_description("Triggering deploy...")
