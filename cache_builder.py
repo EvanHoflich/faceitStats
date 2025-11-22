@@ -14,7 +14,7 @@ import atexit
 import traceback # Added for error printing
 from urllib3.util.retry import Retry
 
-load_dotenv()
+load_dotenv(dotenv_path="/var/.env")
 
 # --- Setup Directories ---
 SCRIPT_DIR = pathlib.Path(__file__).parent.resolve()
