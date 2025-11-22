@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from cachetools import TTLCache, cached
 from cachetools.keys import hashkey
 from typing import Optional, Dict, List, Any
+from urllib3.util.retry import Retry
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -59,9 +60,24 @@ CACHE_FILENAME = os.path.join(CACHE_DIR, "leaderboard_cache.json")
 WEEKLY_CACHE_FILENAME = os.path.join(CACHE_DIR, "weekly_leaderboard_cache.json")
 
 # --- NEW: OPTIMIZED SESSION SETUP ---
-# This keeps connections open (Keep-Alive), reducing SSL overhead significantly on the Pi
+# This keeps connections open (Keep-Alive) and AUTOMATICALLY retries failed requests
 session = requests.Session()
-adapter = requests.adapters.HTTPAdapter(pool_connections=10, pool_maxsize=10)
+
+# Define a retry strategy (Try 3 times, wait a tiny bit between tries)
+retry_strategy = Retry(
+    total=3,
+    backoff_factor=0.1, # wait 0.1s, then 0.2s, etc.
+    status_forcelist=[429, 500, 502, 503, 504], # Retry on these server errors
+    allowed_methods=["HEAD", "GET", "OPTIONS"]
+)
+
+# Increase pool size to 20 to ensure threads never wait for a socket
+adapter = requests.adapters.HTTPAdapter(
+    pool_connections=20, 
+    pool_maxsize=20, 
+    max_retries=retry_strategy
+)
+
 session.mount('https://', adapter)
 session.mount('http://', adapter)
 # ------------------------------------
