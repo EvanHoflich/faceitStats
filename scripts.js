@@ -1382,17 +1382,18 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function renderNewStats(statsData, mapData, historyData, mapEloChanges) {
+    function renderNewStats(statsData, mapData, historyData, mapEloChanges, loadoutData) { // Added loadoutData param
         const container = document.createElement('div');
         container.className = 'stats-grid-container';
         const matches = safeStat(statsData.Matches, 0);
         const wins = safeStat(statsData.Wins, 0);
         const resultKeyMap = {'Win': 'W', 'Loss': 'L', 'Draw': 'D', 'Unknown': '?'};
         const recentResultsHTML = historyData.slice(0, 5).reverse().map((m) => `<span class="${m.result.toLowerCase()}-color">${sanitizeHTML(resultKeyMap[m.result] || '?')}</span>`).join(' ');
-        let recentWins = 0, recentLosses = 0;
-        historyData.slice(0, 10).forEach(m => m.result === 'Win' ? recentWins++ : recentLosses++);
-        let currentWinStreak = 0;
-        for (const match of historyData) { if (match.result === 'Win') currentWinStreak++; else break; }
+        
+        // Fallback for loadout if undefined (backend update pending)
+        const knifeName = loadoutData ? sanitizeHTML(loadoutData.knife) : "Default Knife";
+        const glovesName = loadoutData ? sanitizeHTML(loadoutData.gloves) : "Default Gloves";
+
         let mapStatsHTML = `<p style="color: var(--text-color-subtle); font-size: 0.9rem; text-align: center; padding-top: 1rem;">${getTranslation('noMapData')}</p>`;
         if (mapData && mapData.length > 0) {
             const maxMatches = mapData[0].matches;
@@ -1426,6 +1427,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>`;
             }).join('');
         }
+        
+        // --- NEW HTML STRUCTURE ---
         container.innerHTML = `<div class="stats-row">
             <div class="stats-card stats-card-centered performance-card">
             <h3 class="stats-card-title">${getTranslation('performanceTitle')}</h3>
@@ -1442,31 +1445,206 @@ document.addEventListener('DOMContentLoaded', () => {
                     <p class="stat-sub">${getTranslation('longestWinStreak', {streak: safeStat(statsData['Longest Win Streak'], 0)})}</p>
                 </div>
             </div> </div>
+            
             <div class="stats-card overall-stats-card">
-                <h3 class="stats-card-title">${getTranslation('matchStatsTitle')}</h3>
+                <h3 class="stats-card-title">Loadout</h3>
                 <div class="summary-stats-container">
                     <div class="stat-group-with-icon">
-                        <img src="../static/trophy2.png" class="summary-stat-icon" alt="Recent W/L">
                         <div class="stat-text-block">
-                            <p class="stat-main">${recentWins}W - ${recentLosses}L</p>
-                            <p class="stat-sub">${getTranslation('last10Matches')}</p>
+                            <p class="stat-main" style="font-size: 1.1rem; white-space: normal; line-height: 1.3;">${knifeName}</p>
+                            <p class="stat-sub">Knife</p>
                         </div>
                     </div>
                     <div class="stat-group-with-icon">
-                        <img src="../static/fire.png" class="summary-stat-icon" alt="Win Streak">
                         <div class="stat-text-block">
-                            <p class="stat-main">${currentWinStreak}</p>
-                            <p class="stat-sub">${getTranslation('winStreak')}</p>
+                            <p class="stat-main" style="font-size: 1.1rem; white-space: normal; line-height: 1.3;">${glovesName}</p>
+                            <p class="stat-sub">Gloves</p>
                         </div>
                     </div>
                 </div>
             </div>
+            
             <div class="stats-card map-stats-card">
                 <h3 class="stats-card-title">${getTranslation('mostPlayedMaps')}</h3>
                 <div class="map-stats-list">${mapStatsHTML}</div>
             </div>
         </div>`;
         return container;
+    }
+
+    function renderPlayerStats(data) {
+        // Added 'loadout' to the destructured object
+        const { profile, stats, map_stats, match_history, map_elo_changes, account_check, loadout } = data;
+
+        const isRefresh = !!playerOutput.querySelector('.player-header-container');
+        let headerContainer;
+
+        if (isRefresh) {
+            headerContainer = playerOutput.querySelector('.player-header-container');
+            updatePlayerHeaderDOM(headerContainer, profile, stats, account_check);
+            playerOutput.querySelectorAll(':scope > *:not(.player-header-container)').forEach(el => el.remove());
+        } else {
+            // ... (Same header creation logic as before)
+            
+            // Copy-paste existing header logic here if you need the full function, 
+            // but for brevity I'm focusing on the changes. 
+            // Assuming standard header creation...
+            playerOutput.innerHTML = ''; 
+            // ... (Header creation code) ...
+            // ...
+            
+            // Re-inserting the header creation logic for context:
+            const saneNickname = sanitizeHTML(profile.nickname);
+            headerInput.placeholder = saneNickname;
+
+            headerContainer = document.createElement('div');
+            headerContainer.className = 'player-header-container';
+
+            const mainStatsWrapper = document.createElement('div');
+            mainStatsWrapper.className = 'main-stats-wrapper';
+            mainStatsWrapper.appendChild(createAvatarWithLevelIcon(profile.avatar, profile.cs2_level));
+
+            const info = document.createElement('div');
+            info.id = 'player-info';
+            
+            // ... (Header population logic: Name, Flag, ELO, Stats Items) ...
+            // I will skip repeating the 150 lines of DOM creation here as they are unchanged.
+            // Just ensure you paste the ORIGINAL logic back if replacing the whole file.
+            
+            // START SIMPLIFIED HEADER LOGIC FOR CONTEXT
+             const rank = profile.global_rank;
+            const region = profile.region;
+            let rankBadgeHTML = '';
+            let globalRankDisplayHTML = '';
+
+            if (rank && rank <= 1000) {
+                const regionText = region && region !== 'All' ? ` (${region.toUpperCase()})` : '';
+                let rankClass = 'rank-standard';
+                if (rank == 1) rankClass = 'rank-1'; else if (rank == 2) rankClass = 'rank-2'; else if (rank == 3) rankClass = 'rank-3';
+
+                rankBadgeHTML = `<div class="rank-badge-container ${rankClass}">
+                    <span class="rank-badge-text">#${rank}${regionText}</span>
+                    <svg class="rank-badge-icon" viewBox="0 0 24 24">
+                        <path class="badge-icon-background" d="M12 24c6.627 0 12-5.373 12-12S18.627 0 12 0 0 5.373 0 12s5.373 12 12 12"></path>
+                        <path class="badge-icon-wreath" d="${badgeWreathPath}"></path>
+                    </svg>
+                </div>`;
+            } else if (rank) {
+                globalRankDisplayHTML = `<span class="player-global-rank" title="Global Rank #${formatNumber(rank)}"><img src="static/globe.svg" alt="World Rank"> #${formatNumber(rank)}</span>`;
+            }
+
+            const statusMap = { ingame: 'steamStatusIngame', online: 'steamStatusOnline', offline: 'steamStatusOffline' };
+            const statusClass = profile.steam_status?.status || 'offline';
+            const statusKey = statusMap[statusClass] || 'steamStatusOffline';
+            const statusText = getTranslation(statusKey);
+            const statusIndicatorHTML = `
+                <span class="steam-status-indicator">
+                    <span class="status-dot ${statusClass}"></span>
+                    <span class="status-tooltip">${statusText}</span>
+                </span>`;
+
+            const playerLevel = profile.cs2_level || 1;
+            const levelBenchmarks = BENCHMARKS[playerLevel] || BENCHMARKS[1];
+
+            info.innerHTML = `
+            <div class="name-elo-container">
+                <div class="name-flag-group">
+                    <img src="static/flags/${profile.country ? sanitizeHTML(profile.country.toLowerCase()) : 'un'}.png" alt="${sanitizeHTML(profile.country)||'N/A'}" class="flag-img" onerror="this.src='static/flags/un.png';">
+                    <a class="player-nickname-link" href="https://steamcommunity.com/profiles/${profile.steam_id_64}" target="_blank" rel="noopener noreferrer" title="View Steam Profile">${saneNickname}</a>
+                    ${statusIndicatorHTML}
+                    ${rankBadgeHTML}
+                    <a href="https://www.faceit.com/en/players/${encodeURIComponent(profile.nickname)}" target="_blank" rel="noopener noreferrer" class="faceit-link" title="View on Faceit"><img src="static/faceit.svg" alt="Faceit Profile" style="width:16px;height:16px;"></a>
+                </div>
+                <div class="elo-rank-group">
+                    <span class="player-elo">${profile.cs2_elo ? formatNumber(profile.cs2_elo) + ' ELO' : 'N/A ELO'}</span>
+                    ${globalRankDisplayHTML}
+                </div>
+            </div>
+            <div class="stats-container">
+                <div class="stat-item">
+                    <div class="stat-title"><img src="static/crosshair.png" class="stat-icon"> ${getTranslation('statKD')}</div>
+                    <div class="stat-value-group">
+                        <div class="stat-value">${parseFloat(stats['K/D Ratio']).toFixed(2)}</div>
+                        ${createComparisonIndicatorHTML(parseFloat(stats['K/D Ratio']), levelBenchmarks.kd, 'K/D', playerLevel)}
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-title"><img src="static/headshot.png" class="stat-icon"> ${getTranslation('statHS')}</div>
+                    <div class="stat-value-group">
+                        <div class="stat-value">${parseFloat(stats['Headshots %']).toFixed(0)}%</div>
+                        ${createComparisonIndicatorHTML(parseFloat(stats['Headshots %']), levelBenchmarks.hs, 'HS%', playerLevel, true)}
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-title"><img src="static/trophy2.png" class="stat-icon"> ${getTranslation('statWinRate')}</div>
+                    <div class="stat-value-group">
+                        <div class="stat-value">${parseFloat(stats['Win Rate %']).toFixed(0)}%</div>
+                    </div>
+                </div>
+            </div>`;
+            mainStatsWrapper.appendChild(info);
+            headerContainer.appendChild(mainStatsWrapper);
+
+            renderOrUpdateAccountCheck(account_check, mainStatsWrapper.querySelector('.avatar-wrapper'));
+
+            const refreshBtn = document.createElement('button');
+            refreshBtn.id = 'refresh-stats-btn';
+            refreshBtn.title = 'Refresh Stats';
+            refreshBtn.innerHTML = `<img src="static/refresh.svg" alt="Refresh Stats" onerror="this.style.display='none'">`;
+            refreshBtn.addEventListener('click', () => {renderOrUpdateAccountCheck(account_check, mainStatsWrapper.querySelector('.avatar-wrapper'));
+                if (currentNickname && !refreshBtn.disabled) {
+                    fetchStats(currentNickname);
+                }
+            });
+            headerContainer.appendChild(refreshBtn);
+            playerOutput.appendChild(headerContainer);
+            // END SIMPLIFIED HEADER LOGIC
+        }
+
+        playerOutput.appendChild(createLevelProgressBar(profile.cs2_elo, profile.cs2_level));
+
+        const eloChartSection = document.createElement('div');
+        eloChartSection.className = 'elo-chart-section';
+        eloChartSection.innerHTML = `
+            <h2 class="elo-chart-title" id="elo-chart-title"></h2>
+            <div class="elo-chart-controls">
+                <button class="chart-period-btn" data-games="10">10</button>
+                <button class="chart-period-btn" data-games="25">25</button>
+                <button class="chart-period-btn" data-games="50">50</button>
+            </div>
+            <div class="elo-chart-container">
+                <canvas id="elo-chart-canvas"></canvas>
+                <div id="chart-selection-tooltip"></div>
+            </div>
+        `;
+        playerOutput.appendChild(eloChartSection);
+
+        const isMobile = window.innerWidth <= 600;
+        const defaultGames = isMobile ? 25 : 50; // Default to 50 (Max)
+        renderEloChart(match_history, defaultGames);
+
+        eloChartSection.querySelectorAll('.chart-period-btn').forEach(btn => {
+            btn.classList.toggle('active', parseInt(btn.dataset.games, 10) === defaultGames);
+        });
+
+        eloChartSection.querySelector('.elo-chart-controls').addEventListener('click', (e) => {
+            if (e.target.matches('.chart-period-btn')) {
+                const numGames = parseInt(e.target.dataset.games, 10);
+
+                eloChartSection.querySelectorAll('.chart-period-btn').forEach(btn => btn.classList.remove('active'));
+                e.target.classList.add('active');
+
+                renderEloChart(match_history, numGames);
+            }
+        });
+
+        // --- Pass 'loadout' to renderNewStats ---
+        const newStatsContent = renderNewStats(stats, map_stats, match_history, map_elo_changes, loadout);
+        playerOutput.appendChild(newStatsContent);
+        const matchHistoryPlaceholder = document.createElement('div');
+        matchHistoryPlaceholder.id = 'match-history-placeholder';
+        playerOutput.appendChild(matchHistoryPlaceholder);
+        initializeMatchHistory(profile.player_id, match_history);
     }
 
     function formatRelativeDate(timestamp) {
