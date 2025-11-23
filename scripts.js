@@ -1305,6 +1305,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- NEW: Helper to convert skin name to filename ---
     // --- NEW: Helper to convert skin name to filename ---
     // --- NEW: Helper to convert skin name to filename ---
+    // --- NEW: Helper to convert skin name to filename ---
     function getLoadoutImage(name, type) {
         const isKnife = type === 'knife';
         const folder = isKnife ? 'knives' : 'gloves';
@@ -1318,29 +1319,34 @@ document.addEventListener('DOMContentLoaded', () => {
             // 1. Remove Star (★)
             let clean = name.replace(/★/g, '').trim();
             
-            // 2. Remove Wear (e.g. (Field-Tested))
+            // 2. Remove Wear (e.g. (Field-Tested)) - split by '(' and take first part
             clean = clean.split('(')[0].trim();
             
             // 3. Handle Subfolders for BOTH Knives and Gloves
-            // If it has a pipe '|', the part before it is the type/folder
             let subFolder = '';
             if (clean.includes('|')) {
                 const parts = clean.split('|');
                 let itemType = parts[0].trim().toLowerCase();
-                // Convert "Hand Wraps" -> "hand_wraps"
-                itemType = itemType.replace(/\s+/g, '_'); 
+                // Replace spaces with underscores
+                itemType = itemType.replace(/\s+/g, '_');
+                
+                // FIX: Handle "Sport Gloves" (API) -> "sports_gloves" (Folder)
+                if (itemType === 'sport_gloves') {
+                    itemType = 'sports_gloves';
+                }
+                
                 subFolder = `${itemType}/`;
             }
             
             // 4. Clean the full name for the filename
-            // Remove pipe character
             clean = clean.replace(/\|/g, '');
-            
-            // Convert to lowercase
             clean = clean.toLowerCase();
-            
-            // TRIM whitespace and replace ALL sequences of spaces with a SINGLE underscore
             clean = clean.trim().replace(/\s+/g, '_');
+            
+            // FIX: Ensure filename matches folder naming for Sport Gloves
+            if (clean.startsWith('sport_gloves')) {
+                clean = clean.replace('sport_gloves', 'sports_gloves');
+            }
             
             return `${folder}/${subFolder}${clean}.png`;
         } catch (e) {
@@ -1422,23 +1428,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
             <div class="stats-card overall-stats-card">
                 <h3 class="stats-card-title">Loadout</h3>
-
+                
                 <!-- UPDATED LOADOUT SECTION -->
                 <div class="summary-stats-container" style="display: flex; align-items: center; justify-content: center; gap: 1rem; height: 100%; padding-bottom: 1rem;">
-
+                    
                     <!-- Knife Image with Tooltip -->
                     <img src="${knifeImgSrc}" alt="${knifeName}" title="${knifeName}" 
-                         style="height: 60px; width: auto; object-fit: contain; max-width: 100%; cursor: help;" 
+                         style="height: 60px; width: auto; object-fit: contain; max-width: 100%; cursor: default;" 
                          onerror="this.src='static/knives/knife_default.png'">
-
+                    
                     <!-- Plus Sign -->
                     <span style="font-size: 1.5rem; color: var(--text-color-muted); font-weight: bold;">+</span>
-
+                    
                     <!-- Gloves Image with Tooltip -->
                     <img src="${glovesImgSrc}" alt="${glovesName}" title="${glovesName}" 
-                         style="height: 60px; width: auto; object-fit: contain; max-width: 100%; cursor: help;" 
+                         style="height: 60px; width: auto; object-fit: contain; max-width: 100%; cursor: default;" 
                          onerror="this.src='static/gloves/gloves_default.png'">
-
+                         
                 </div>
             </div>
 
