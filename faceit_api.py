@@ -91,8 +91,8 @@ steam_cs2_hours_cache = TTLCache(maxsize=512, ttl=1800)
 steam_level_cache = TTLCache(maxsize=512, ttl=1800)
 faceit_ban_cache = TTLCache(maxsize=512, ttl=3600)
 player_details_cache = TTLCache(maxsize=100, ttl=180)
-# New cache for inventory items (30 min TTL)
-inventory_cache = TTLCache(maxsize=512, ttl=1800)
+# Reduced inventory cache to 5 mins as requested
+inventory_cache = TTLCache(maxsize=512, ttl=300) 
 
 BENCHMARKS = {
     1: {"kd": 0.72, "hs": 39}, 2: {"kd": 0.84, "hs": 42}, 3: {"kd": 0.91, "hs": 44},
@@ -101,8 +101,7 @@ BENCHMARKS = {
     10: {"kd": 1.21, "hs": 48}
 }
 
-leaderboard_file_cache = TTLCache(maxsize=1, ttl=300)
-
+leaderboard_file_cache = TTLCache(maxsize=1, ttl=300) 
 
 @cached(leaderboard_file_cache)
 def get_leaderboard_data_from_disk():
@@ -113,7 +112,6 @@ def get_leaderboard_data_from_disk():
             return json.load(f)
     except Exception:
         return {}
-
 
 # --- Helper Functions ---
 
@@ -128,7 +126,6 @@ def find_player_in_cache(nickname: str) -> Optional[Dict]:
                 if player.get('nickname', '').lower() == search_nickname:
                     return {"global_rank": player.get("position"), "region": player.get("region_code")}
     return None
-
 
 @cached(player_id_cache)
 def get_player_id(nickname: str) -> Dict:
@@ -148,7 +145,6 @@ def get_player_id(nickname: str) -> Dict:
         "cs2_level": profile.get("games", {}).get("cs2", {}).get("skill_level"),
         "cs2_elo": profile.get("games", {}).get("cs2", {}).get("faceit_elo"),
     }
-
 
 @cached(faceit_ban_cache)
 def get_faceit_ban_status(player_id: str) -> Dict[str, Any]:
@@ -181,7 +177,6 @@ def get_faceit_ban_status(player_id: str) -> Dict[str, Any]:
     except requests.RequestException:
         return {"banned": False, "reason": None}
 
-
 @cached(steam_status_cache)
 def get_steam_summary(steam_id: str) -> Optional[Dict[str, Any]]:
     if not steam_id:
@@ -195,7 +190,6 @@ def get_steam_summary(steam_id: str) -> Optional[Dict[str, Any]]:
         return players[0] if players else None
     except requests.RequestException:
         return None
-
 
 @cached(steam_bans_cache)
 def get_steam_bans(steam_id: str) -> Dict[str, Any]:
@@ -213,7 +207,6 @@ def get_steam_bans(steam_id: str) -> Dict[str, Any]:
         }
     except requests.RequestException:
         return {"vac_banned": False, "game_bans": 0}
-
 
 @cached(steam_cs2_hours_cache)
 def get_steam_cs2_hours(steam_id: str) -> Optional[int]:
@@ -245,7 +238,6 @@ def get_steam_cs2_hours(steam_id: str) -> Optional[int]:
     except requests.RequestException:
         return None
 
-
 @cached(steam_level_cache)
 def get_steam_level(steam_id: str) -> Optional[int]:
     if not steam_id:
@@ -259,97 +251,97 @@ def get_steam_level(steam_id: str) -> Optional[int]:
     except requests.RequestException:
         return None
 
-
-# --- NEW: Inventory Fetching Logic ---
+# --- NEW: Inventory Fetching Logic (MATCHING YOUR WORKING SCRIPT EXACTLY) ---
 @cached(inventory_cache)
 def get_player_loadout(steam_id: str) -> Dict[str, str]:
     """
     Fetches a user's CS2 Knife and Gloves.
-    Robust against rate limits (429) and bad requests (400).
+    Exactly matches the logic of your standalone script.
     """
     if not steam_id:
         return {"knife": "Default Knife", "gloves": "Default Gloves"}
 
-    knife = "Default Knife"
-    gloves = "Default Gloves"
-
-    # Headers to mimic a browser
+    steam_id = str(steam_id).strip()
+    
+    # 1. EXACT HEADERS from your working script
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
         "Accept-Language": "en-US,en;q=0.5",
+        "Accept-Encoding": "gzip, deflate, br",
         "Referer": f"https://steamcommunity.com/profiles/{steam_id}/inventory/",
         "Connection": "keep-alive",
         "Upgrade-Insecure-Requests": "1"
     }
 
-    # Primary endpoint: Inventory API
     url_primary = f"https://steamcommunity.com/inventory/{steam_id}/730/2?l=english&count=1000"
-
-    # Backup endpoint: Old JSON API (sometimes works when primary fails)
     url_backup = f"https://steamcommunity.com/profiles/{steam_id}/inventory/json/730/2"
 
+    print(f"DEBUG: Checking Loadout for: {steam_id}") # Added for logging
+
     try:
-        # Attempt 1
-        response = session.get(url_primary, headers=headers, timeout=8)
-
+        # Attempt 1: Standard API
+        response = session.get(url_primary, headers=headers, timeout=10)
         if response.status_code == 200:
             data = response.json()
-            return _parse_inventory(data)
+            return _parse_inventory_exact(data)
+        else:
+            print(f"DEBUG: Attempt 1 Failed (Status {response.status_code})... Trying backup method.")
+            time.sleep(1) # Exact logic from your script
 
-        # If we get here, Attempt 1 failed non-critically (e.g. 429 or 400)
-        # Attempt 2 (Backup)
+        # Attempt 2: Backup JSON Endpoint
         headers["Referer"] = f"https://steamcommunity.com/profiles/{steam_id}"
-        response = session.get(url_backup, headers=headers, timeout=8)
-
+        response = session.get(url_backup, headers=headers, timeout=10)
+        
         if response.status_code == 200:
             data = response.json()
-            # Normalize backup format to standard format
+            # Normalize backup format exactly as your script does
             if 'rgDescriptions' in data:
                 data['descriptions'] = list(data['rgDescriptions'].values())
-            return _parse_inventory(data)
+            
+            return _parse_inventory_exact(data)
+        else:
+            print(f"DEBUG: Attempt 2 Failed (Status {response.status_code}). Steam blocked request.")
 
     except Exception as e:
-        print(f"Inventory fetch error for {steam_id}: {e}")
+        print(f"DEBUG: Inventory fetch error for {steam_id}: {e}")
+    
+    return {"knife": "Default Knife", "gloves": "Default Gloves"}
 
-    return {"knife": knife, "gloves": gloves}
-
-
-def _parse_inventory(data: Dict) -> Dict[str, str]:
+def _parse_inventory_exact(data: Dict) -> Dict[str, str]:
+    # Exact parsing logic from your script
     knife = "Default Knife"
     gloves = "Default Gloves"
     found_k = False
     found_g = False
-
+    
     descriptions = data.get('descriptions', [])
-
+    
     for item in descriptions:
         if found_k and found_g: break
-
+        
         market_name = item.get('market_hash_name', 'Unknown')
         tags = item.get('tags', [])
-
+        
         for tag in tags:
             internal_name = tag.get('internal_name', '')
-            category_name = tag.get('category_name', '')
+            category_name = tag.get('category_name', '') # Backup check
             category = tag.get('category', '')
 
             if category == 'Type' or category_name == 'Type':
-                # Knife Check
+                # KNIFE CHECK
                 if not found_k and (internal_name == 'CSGO_Type_Knife' or tag.get('name') == 'Knife'):
                     # Clean up name (remove the star if present)
                     knife = market_name.replace('★ ', '')
                     found_k = True
-
-                # Gloves Check
+                
+                # GLOVES CHECK
                 if not found_g and (internal_name == 'Type_Hands' or tag.get('name') == 'Gloves'):
                     gloves = market_name.replace('★ ', '')
                     found_g = True
-
+    
     return {"knife": knife, "gloves": gloves}
-
-
-# -------------------------------------
+# ------------------------------------------------------------
 
 def analyze_player_account(profile_data: Dict, stats_data: Dict, steam_summary: Optional[Dict],
                            steam_bans: Dict, cs2_hours: Optional[int], steam_level: Optional[int],
@@ -713,7 +705,6 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
 
         rank_info_from_cache = find_player_in_cache(basic_info["nickname"])
 
-        # Add one more worker for the inventory call
         with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
             future_stats = executor.submit(_get_player_stats_from_api, player_id)
             future_rank_api = executor.submit(_get_global_rank, player_id)
@@ -723,7 +714,6 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
             future_cs2_hours = executor.submit(get_steam_cs2_hours, steam_id)
             future_steam_level = executor.submit(get_steam_level, steam_id)
             future_faceit_ban = executor.submit(get_faceit_ban_status, player_id)
-            # NEW: Async Inventory Fetch
             future_loadout = executor.submit(get_player_loadout, steam_id)
 
             stats_data = future_stats.result()
@@ -739,7 +729,6 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
         t_apis = time.perf_counter()
         timings["2_Parallel_APIs"] = (t_apis - t_player_id) * 1000
 
-        # --- AVATAR FALLBACK ---
         faceit_avatar = basic_info.get("avatar")
         steam_avatar = None
         if steam_summary:
@@ -747,7 +736,6 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
 
         if (not faceit_avatar) and steam_avatar:
             basic_info["avatar"] = steam_avatar
-        # -----------------------
 
         steam_status_text = "offline"
         if steam_summary:
@@ -806,7 +794,6 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
         timings["4_Processing"] = (t_end - t_account_check) * 1000
         timings["TOTAL_BACKEND"] = (t_end - t_start) * 1000
 
-        # Added 'loadout' to response
         return {"profile": profile_data, "stats": full_stats, "map_stats": map_stats[:5], "match_history": history_data,
                 "map_elo_changes": map_elo_changes, "account_check": account_check_data, "loadout": loadout,
                 "timings": timings}
