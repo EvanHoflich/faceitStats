@@ -59,25 +59,17 @@ CACHE_DIR = os.path.join(BASE_DIR, "data")
 CACHE_FILENAME = os.path.join(CACHE_DIR, "leaderboard_cache.json")
 WEEKLY_CACHE_FILENAME = os.path.join(CACHE_DIR, "weekly_leaderboard_cache.json")
 
-# --- NEW: OPTIMIZED SESSION SETUP ---
+# --- GLOBAL SESSION (For Faceit/Steam API calls only) ---
 session = requests.Session()
-
 retry_strategy = Retry(
     total=3,
     backoff_factor=0.1,
     status_forcelist=[429, 500, 502, 503, 504],
     allowed_methods=["HEAD", "GET", "OPTIONS"]
 )
-
-adapter = requests.adapters.HTTPAdapter(
-    pool_connections=20,
-    pool_maxsize=20,
-    max_retries=retry_strategy
-)
-
+adapter = requests.adapters.HTTPAdapter(pool_connections=20, pool_maxsize=20, max_retries=retry_strategy)
 session.mount('https://', adapter)
 session.mount('http://', adapter)
-# ------------------------------------
 
 # --- Caches ---
 match_cache = TTLCache(maxsize=2048, ttl=43200)
@@ -91,7 +83,6 @@ steam_cs2_hours_cache = TTLCache(maxsize=512, ttl=1800)
 steam_level_cache = TTLCache(maxsize=512, ttl=1800)
 faceit_ban_cache = TTLCache(maxsize=512, ttl=3600)
 player_details_cache = TTLCache(maxsize=100, ttl=180)
-# Reduced inventory cache to 5 mins as requested
 inventory_cache = TTLCache(maxsize=512, ttl=300) 
 
 BENCHMARKS = {
@@ -251,19 +242,21 @@ def get_steam_level(steam_id: str) -> Optional[int]:
     except requests.RequestException:
         return None
 
-# --- NEW: Inventory Fetching Logic (MATCHING YOUR WORKING SCRIPT EXACTLY) ---
+# --- FIXED: Inventory Fetching Logic (Matches Working Script Exactly) ---
 @cached(inventory_cache)
 def get_player_loadout(steam_id: str) -> Dict[str, str]:
     """
     Fetches a user's CS2 Knife and Gloves.
-    Exactly matches the logic of your standalone script.
+    USES LOCAL SESSION TO AVOID 429/403 ERRORS.
     """
     if not steam_id:
         return {"knife": "Default Knife", "gloves": "Default Gloves"}
 
     steam_id = str(steam_id).strip()
     
-    # 1. EXACT HEADERS from your working script
+    # *** KEY FIX: Use a local session, NOT the global one ***
+    local_session = requests.Session()
+    
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
@@ -277,28 +270,27 @@ def get_player_loadout(steam_id: str) -> Dict[str, str]:
     url_primary = f"https://steamcommunity.com/inventory/{steam_id}/730/2?l=english&count=1000"
     url_backup = f"https://steamcommunity.com/profiles/{steam_id}/inventory/json/730/2"
 
-    print(f"DEBUG: Checking Loadout for: {steam_id}") # Added for logging
+    print(f"DEBUG: Checking Loadout for: {steam_id}")
 
     try:
         # Attempt 1: Standard API
-        response = session.get(url_primary, headers=headers, timeout=10)
+        response = local_session.get(url_primary, headers=headers, timeout=10)
+        
         if response.status_code == 200:
             data = response.json()
             return _parse_inventory_exact(data)
         else:
             print(f"DEBUG: Attempt 1 Failed (Status {response.status_code})... Trying backup method.")
-            time.sleep(1) # Exact logic from your script
+            time.sleep(1) 
 
         # Attempt 2: Backup JSON Endpoint
         headers["Referer"] = f"https://steamcommunity.com/profiles/{steam_id}"
-        response = session.get(url_backup, headers=headers, timeout=10)
+        response = local_session.get(url_backup, headers=headers, timeout=10)
         
         if response.status_code == 200:
             data = response.json()
-            # Normalize backup format exactly as your script does
             if 'rgDescriptions' in data:
                 data['descriptions'] = list(data['rgDescriptions'].values())
-            
             return _parse_inventory_exact(data)
         else:
             print(f"DEBUG: Attempt 2 Failed (Status {response.status_code}). Steam blocked request.")
@@ -309,7 +301,6 @@ def get_player_loadout(steam_id: str) -> Dict[str, str]:
     return {"knife": "Default Knife", "gloves": "Default Gloves"}
 
 def _parse_inventory_exact(data: Dict) -> Dict[str, str]:
-    # Exact parsing logic from your script
     knife = "Default Knife"
     gloves = "Default Gloves"
     found_k = False
@@ -325,17 +316,14 @@ def _parse_inventory_exact(data: Dict) -> Dict[str, str]:
         
         for tag in tags:
             internal_name = tag.get('internal_name', '')
-            category_name = tag.get('category_name', '') # Backup check
+            category_name = tag.get('category_name', '') 
             category = tag.get('category', '')
 
             if category == 'Type' or category_name == 'Type':
-                # KNIFE CHECK
                 if not found_k and (internal_name == 'CSGO_Type_Knife' or tag.get('name') == 'Knife'):
-                    # Clean up name (remove the star if present)
                     knife = market_name.replace('★ ', '')
                     found_k = True
                 
-                # GLOVES CHECK
                 if not found_g and (internal_name == 'Type_Hands' or tag.get('name') == 'Gloves'):
                     gloves = market_name.replace('★ ', '')
                     found_g = True
