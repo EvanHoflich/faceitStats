@@ -1,37 +1,21 @@
 document.addEventListener('DOMContentLoaded', () => {
     const originalTitle = document.title;
     const API_BASE_URL = 'https://ralph.faceitstats.gg';
-//    const API_BASE_URL = 'http://ralph.faceitstats.gg/';
-//    const API_BASE_URL = 'http://0.0.0.0:8000';
-//    const API_BASE_URL = 'https://0.0.0.0:8000/';
-//    const API_BASE_URL = 'http://ralph.faceitstats.gg:8000/';
-//    const API_BASE_URL = 'https://ralph.faceitstats.gg:8000/';
-//    const API_BASE_URL = 'http://ralph.faceitstats.gg/';
-//    const API_BASE_URL = 'https://ralph.faceitstats.gg/';
-//    const API_BASE_URL = 'http://uvicorn.faceitstats.gg:8000/';
-//    const API_BASE_URL = 'https://uvicorn.faceitstats.gg:8000/';
-//    const API_BASE_URL = 'http://uvicorn.faceitstats.gg/';
-//    const API_BASE_URL = 'https://uvicorn.faceitstats.gg/';
-//    const API_BASE_URL = 'http://localhost:8000/';
-//    const API_BASE_URL = 'https://localhost:8000/';
     let currentNickname = null;
-    let fullGlobalLeaderboard = []; // Store the combined list for "All"
-    let currentLang = 'en'; // Default language
-    let lastApiStatusData = null; // Store the last successful API status response
-    let lastPlayerData = null; // Store the last successfully fetched player data
+    let fullGlobalLeaderboard = []; 
+    let currentLang = 'en'; 
+    let lastApiStatusData = null; 
+    let lastPlayerData = null; 
 
-    // --- NEW: Map for converting language codes to BCP 47 format for dates ---
     const BCP47_LOCALE_MAP = {
         en: 'en-GB', ru: 'ru-RU', pl: 'pl-PL', de: 'de-DE', cs: 'cs-CZ', fr: 'fr-FR', tr: 'tr-TR'
     };
 
-    // --- Translation Functions ---
     const getTranslation = (key, replacements = {}) => {
-        // Use dot notation for the English fallback to fix JSHint warning.
         let text = translations[currentLang]?.[key] || translations.en?.[key];
         if (!text) {
             console.warn(`Translation key not found: ${key}`);
-            return key; // Return the key itself as a fallback
+            return key; 
         }
         for (const placeholder in replacements) {
             text = text.replace(`\${${placeholder}}`, replacements[placeholder]);
@@ -54,12 +38,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         updateResponsiveElements();
-        // Re-render status tooltip with the new language without a new API call
         if (lastApiStatusData) {
             renderApiStatus(lastApiStatusData);
         }
 
-        // Re-render dynamic content after language change
         if (document.body.classList.contains('player-search-active') && lastPlayerData) {
             renderPlayerStats(lastPlayerData);
         } else if (document.body.classList.contains('leaderboard-active') && currentLeaderboardState.data.length > 0) {
@@ -97,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return browserLang;
         }
 
-        return 'en'; // Default language
+        return 'en'; 
     };
 
     const BENCHMARKS = {
@@ -125,7 +107,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const faceitTooltipWrapper = faceitStatusElement.querySelector('.tooltip-content-wrapper');
         const steamTooltip = steamStatusElement.querySelector('.status-tooltip');
 
-        // 1. Helper to standardize status into 3 buckets
         const getSimpleStatus = (rawStatus) => {
             const s = String(rawStatus).toLowerCase();
             if (['operational', 'online'].includes(s)) return { class: 'operational', text: 'Operational' };
@@ -133,15 +114,11 @@ document.addEventListener('DOMContentLoaded', () => {
             return { class: 'down', text: 'Outage' }; 
         };
 
-        // 2. Render FACEIT (Consolidated)
         if (data.faceit) {
-            // The backend already calculates the "worst" status across all components
-            // So we can just use data.faceit.status directly.
             const simpleFaceit = getSimpleStatus(data.faceit.status);
             
             faceitDot.className = `status-dot ${simpleFaceit.class}`;
             
-            // Single line, no loop
             faceitTooltipWrapper.innerHTML = `
                 <p class="tooltip-component">
                     <span class="tooltip-component-name">Faceit API:</span>
@@ -150,7 +127,6 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
         }
 
-        // 3. Render Steam
         if (data.steam) {
             const simpleSteam = getSimpleStatus(data.steam.status);
             steamDot.className = `status-dot ${simpleSteam.class}`;
@@ -169,8 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function checkApiStatus() {
         try {
-//            const response = await fetch(`${API_BASE_URL}/api/status`);
-            const response = await fetch(`https://ralph.faceitstats.gg/api/status`);
+            const response = await fetch(`${API_BASE_URL}/api/status`);
             if (!response.ok) {
                 if (response.status === 429) {
                     console.warn('API status check rate-limited. Retrying later.');
@@ -190,7 +165,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // --- Theme & Particles ---
     const themeToggleBtns = document.querySelectorAll('.theme-toggle');
     const savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
 
@@ -210,17 +184,12 @@ document.addEventListener('DOMContentLoaded', () => {
     updateThemeAssets(savedTheme);
 
     const particleColor = getComputedStyle(document.body).getPropertyValue('--particle-color').trim();
-    // START: Replace BOTH of your tsParticles.load() blocks with this:
-
-    // --- Seasonal Particle Loader ---
-    const currentMonth = new Date().getMonth(); // 0 = Jan, 11 = Dec
     
-    // Check if it's December (month index is 11)
+    const currentMonth = new Date().getMonth(); 
+    
     if (currentMonth === 11) {
-        
         document.getElementById('header-tree-icon').style.display = 'inline';
         
-        // --- Load SNOW config ---
         tsParticles.load('tsparticles', {
             fullScreen: { enable: true, zIndex: 0 },
             particles: {
@@ -262,7 +231,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
     } else {
-        // --- Load NORMAL network config ---
         tsParticles.load('tsparticles', {
             fullScreen: { enable: true, zIndex: 0 },
             particles: {
@@ -278,8 +246,6 @@ document.addEventListener('DOMContentLoaded', () => {
             background: { color: 'transparent' }
         });
     }
-
-// END: Replacement block
 
     themeToggleBtns.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -359,16 +325,14 @@ document.addEventListener('DOMContentLoaded', () => {
     function formatTimeAgo(isoString) {
         if (!isoString) return '';
 
-        // Sanitize the ISO string to improve browser compatibility by removing microseconds.
         const sanitizedIsoString = isoString.replace(/(\.\d+)/, '');
 
         const now = new Date();
         const past = new Date(sanitizedIsoString);
 
-        // Check if the date was parsed correctly. If not, return a generic fallback.
         if (isNaN(past.getTime())) {
             console.error("Invalid date string provided to formatTimeAgo:", isoString);
-            return getTranslation('timeJustNow'); // Fallback for invalid dates
+            return getTranslation('timeJustNow'); 
         }
 
         const seconds = Math.floor((now - past) / 1000);
@@ -514,7 +478,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function showView(viewId) {
         errorMessageEl.textContent = '';
         stopTimestampUpdates();
-        lastPlayerData = null; // Clear player data when switching views
+        lastPlayerData = null; 
 
         document.body.classList.remove('player-search-active', 'leaderboard-active');
         if (viewId) {
@@ -545,7 +509,6 @@ document.addEventListener('DOMContentLoaded', () => {
             leaderboardOutput.classList.remove('hidden');
             leaderboardView.classList.remove('hidden');
 
-            // Always re-fetch when the view is shown to ensure data is fresh.
             handleRegionClick(currentLeaderboardState.region);
         }
         updateResponsiveElements();
@@ -591,23 +554,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         try {
-            // --- NEW: Special handling for "All" region ---
             if (currentLeaderboardState.region === 'All') {
 
-                // --- NEW PAGINATED LOGIC ---
                 if (isNewFetch) {
-                    // Reset on new "All" fetch
                     fullGlobalLeaderboard = [];
                     currentLeaderboardState.data = [];
                     currentLeaderboardState.offset = 0;
                 }
 
-                // We need to fetch enough players to cover the *current* offset + one more page
-                // e.g., offset 0, limit 100 -> fetch 100.
-                // e.g., offset 100, limit 100 -> fetch 200.
                 const totalToFetch = currentLeaderboardState.offset + currentLeaderboardState.limit;
                 
-                // Cap fetching at 1000 (API limit)
                 const fetchLimit = Math.min(totalToFetch, 1000); 
                 
                 const regionsToFetch = ['EU', 'NA', 'SA', 'OCE', 'SEA'];
@@ -615,7 +571,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 let lastUpdated = null;
 
                 const fetchPromises = regionsToFetch.map(async (region) => {
-                    // Fetch the top `fetchLimit` from each region
                     const response = await fetch(`${API_BASE_URL}/rankings/games/cs2/regions/${region}?limit=${fetchLimit}&offset=0`);
                     if (!response.ok) {
                         console.warn(`Failed to fetch ${region} for 'All' leaderboard`);
@@ -632,7 +587,6 @@ document.addEventListener('DOMContentLoaded', () => {
                             lastUpdated = data.last_updated;
                         }
                         data.players.forEach(player => {
-                            // Use a Map to de-duplicate players
                             if (!allPlayersMap.has(player.player_id)) {
                                 allPlayersMap.set(player.player_id, player);
                             }
@@ -641,20 +595,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 if (allPlayersMap.size === 0 && isNewFetch) {
-                    // Only throw an error if it's a new fetch and *nothing* loaded
                     throw new Error('Failed to load any regional data for "All" leaderboard.');
                 }
 
-                // Sort by ELO and re-assign position
                 const combinedPlayers = Array.from(allPlayersMap.values());
                 combinedPlayers.sort((a, b) => (b.faceit_elo || 0) - (a.faceit_elo || 0));
                 combinedPlayers.forEach((player, index) => {
                     player.position = index + 1;
                 });
 
-                fullGlobalLeaderboard = combinedPlayers; // Store the full *sorted* list of *all players fetched so far*
+                fullGlobalLeaderboard = combinedPlayers; 
 
-                // Get just the players for the *current* page
                 const newPlayers = fullGlobalLeaderboard.slice(currentLeaderboardState.offset, totalToFetch);
 
                 if (isNewFetch) {
@@ -663,11 +614,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     currentLeaderboardState.data.push(...newPlayers);
                 }
 
-                currentLeaderboardState.offset = currentLeaderboardState.data.length; // Set offset to current total
+                currentLeaderboardState.offset = currentLeaderboardState.data.length; 
                 
                 const totalFetched = allPlayersMap.size;
-                // isLastPage is true if we got fewer players than we asked for OR if we've hit the 1000 regional cap
-                // OR if the number of new players found is less than the limit (means we've exhausted the sorted list)
                 currentLeaderboardState.isLastPage = newPlayers.length < currentLeaderboardState.limit || fetchLimit >= 1000 || currentLeaderboardState.offset >= totalFetched;
 
 
@@ -676,24 +625,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     startTimestampUpdates();
                 }
 
-                // Render the *entire* list we've built up so far
                 renderRankings(currentLeaderboardState.data, true, currentLeaderboardState.isLastPage);
-                // --- END OF NEW PAGINATED LOGIC ---
 
             } else {
-                // --- This is the ORIGINAL logic for EU, NA, SA, etc. ---
                 if (isNewFetch) {
-                    fullGlobalLeaderboard = []; // Clear the global list when switching to a normal region
-                    // --- MODIFIED --- Reset data and offset for regional ---
+                    fullGlobalLeaderboard = []; 
                     currentLeaderboardState.data = [];
                     currentLeaderboardState.offset = 0;
-                    // --- END MODIFIED ---
                 }
                 
-                // --- MODIFIED --- Use the correct offset for regional
                 const { region, limit } = currentLeaderboardState;
-                const offset = currentLeaderboardState.offset; // Use the stored offset
-                // --- END MODIFIED ---
+                const offset = currentLeaderboardState.offset; 
                 
                 const response = await fetch(`${API_BASE_URL}/rankings/games/cs2/regions/${region}?limit=${limit}&offset=${offset}`);
                 if (!response.ok) { throw new Error('API Error'); }
@@ -712,10 +654,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     currentLeaderboardState.data.push(...newPlayers);
                 }
 
-                currentLeaderboardState.offset = currentLeaderboardState.data.length; // Set offset to current total
+                currentLeaderboardState.offset = currentLeaderboardState.data.length; 
 
-                // Check if this is the last page
-                const isLastPage = newPlayers.length < limit || currentLeaderboardState.offset >= 1000; // Cap at 1000 for regional
+                const isLastPage = newPlayers.length < limit || currentLeaderboardState.offset >= 1000; 
                 currentLeaderboardState.isLastPage = isLastPage;
 
                 renderRankings(currentLeaderboardState.data, true, isLastPage);
@@ -746,7 +687,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!podiumContainer) return;
 
         const [p1, p2, p3] = podiumPlayers;
-        const podiumOrder = [p2, p1, p3]; // Render as #2, #1, #3
+        const podiumOrder = [p2, p1, p3]; 
 
         const podiumHTML = podiumOrder.map((player, index) => {
             if (!player) return '';
@@ -811,21 +752,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const isDesktop = window.innerWidth > 900;
 
-        // --- UPDATED RESPONSIVE HEADER LOGIC ---
         const screenWidth = window.innerWidth;
         let rankHeaderText;
         let weekChangeHeaderText;
 
-        if (screenWidth < 900) { // --- MODIFIED --- Was 550px
-            // On tablets and phones
-            rankHeaderText = '#'; // --- MODIFIED --- Changed from 'getTranslation('leaderboardHeaderRank')'
-            weekChangeHeaderText = getTranslation('leaderboardHeaderWeekChange'); // 'Δ Week'
+        if (screenWidth < 900) { 
+            rankHeaderText = '#'; 
+            weekChangeHeaderText = getTranslation('leaderboardHeaderWeekChange'); 
         } else { 
-            // On large screens
-            rankHeaderText = getTranslation('leaderboardHeaderRank'); // 'RANK'
-            weekChangeHeaderText = 'WEEKLY CHANGE'; // Hardcoded as requested
+            rankHeaderText = getTranslation('leaderboardHeaderRank'); 
+            weekChangeHeaderText = 'WEEKLY CHANGE'; 
         }
-        // --- END UPDATED LOGIC ---
 
         let allPlayers = [...playersToRender];
         let podiumPlayers = [];
@@ -843,7 +780,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (isDesktop && podiumPlayers.length > 0) {
                 renderPodium(podiumPlayers);
             }
-            // --- MODIFIED --- Use new header text variables
             tableContainer.innerHTML = `<div class="leaderboard-container"><div class="leaderboard-table-wrapper"><table class="leaderboard-table"><thead><tr>
                 <th>${rankHeaderText}</th>
                 <th>${weekChangeHeaderText}</th>
@@ -851,14 +787,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 <th>${getTranslation('leaderboardHeaderLevel')}</th>
                 <th>${getTranslation('leaderboardHeaderElo')}</th>
             </tr></thead><tbody></tbody></table></div></div>`;
-            // --- END MODIFIED ---
         }
 
         let tbody = tableContainer.querySelector('tbody');
         if (!tbody) return;
 
         if (isNew) {
-            tbody.innerHTML = ''; // Clear only if it's a new render, not an append
+            tbody.innerHTML = ''; 
         }
 
         if (tablePlayers.length === 0 && podiumPlayers.length === 0) {
@@ -914,7 +849,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </tr>`;
         }).join('');
 
-        tbody.innerHTML = rowsHTML; // Set the full HTML at once
+        tbody.innerHTML = rowsHTML; 
 
         addShowMoreButton(isLastPage, tableContainer);
 
@@ -936,8 +871,6 @@ document.addEventListener('DOMContentLoaded', () => {
         let showMoreBtn = container.querySelector('.show-more-btn');
         if (showMoreBtn) showMoreBtn.remove();
 
-        // If this is not the last page, show the button.
-        // This works for 'All' (max ~5000) and specific regions (max 1000)
         if (!isLastPage) {
             showMoreBtn = document.createElement('button');
             showMoreBtn.className = 'show-more-btn';
@@ -962,11 +895,9 @@ document.addEventListener('DOMContentLoaded', () => {
         wrapper.appendChild(avatar);
         wrapper.appendChild(levelIcon);
 
-        // --- NEW ---
         const accountCheckIcon = document.createElement('div');
         accountCheckIcon.className = 'account-check-icon';
         wrapper.appendChild(accountCheckIcon);
-        // --- END NEW ---
 
         return wrapper;
     }
@@ -1128,7 +1059,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    // START: Make sure your plugin looks like this
     const horizontalLevelLinesPlugin = {
         id: 'horizontalLevelLines',
         afterDraw: (chart) => {
@@ -1141,7 +1071,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const currentLevel = getLevelFromElo(lastElo);
 
             const style = getComputedStyle(document.documentElement);
-            // 1. This line defines the grey color
             const neutralColor = style.getPropertyValue('--text-color-muted').trim();
             ctx.save();
 
@@ -1157,12 +1086,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     ctx.moveTo(left, yPos);
                     ctx.lineTo(right, yPos);
                     ctx.lineWidth = 1;
-                    // 2. This line makes the DASHED LINE grey
                     ctx.strokeStyle = neutralColor;
                     ctx.setLineDash([4, 4]);
                     ctx.stroke();
 
-                    // 3. This line makes the TEXT next to it grey
                     ctx.fillStyle = neutralColor;
                     ctx.font = '600 10px Poppins';
                     ctx.textAlign = 'right';
@@ -1173,7 +1100,6 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.restore();
         }
     };
-// END: Make sure your plugin looks like this
 
     const dragSelectPlugin = {
         id: 'dragSelect',
@@ -1249,10 +1175,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     function renderEloChart(fullHistory, numGames) {
-        // Safety check: ensure history exists
         if (!fullHistory || fullHistory.length < 2) return;
 
-        // Slice the history to the requested number of games
         const historySlice = fullHistory.slice(0, numGames);
         
         const canvas = document.getElementById('elo-chart-canvas');
@@ -1263,7 +1187,6 @@ document.addEventListener('DOMContentLoaded', () => {
             existingChart.destroy();
         }
 
-        // Reverse history so it goes Left (Old) -> Right (New)
         const reversedHistory = [...historySlice].reverse();
         const validHistory = reversedHistory.filter(match => match.elo != null);
 
@@ -1276,7 +1199,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const textColorMuted = style.getPropertyValue('--text-color-muted').trim();
         const borderColor = style.getPropertyValue('--border-color').trim();
 
-        // Update the Title and Difference
         const titleEl = document.getElementById('elo-chart-title');
         if (titleEl) {
             const eloDifference = validHistory[validHistory.length - 1].elo - validHistory[0].elo;
@@ -1360,8 +1282,6 @@ document.addEventListener('DOMContentLoaded', () => {
                                 const labelVal = this.getLabelForValue(value);
                                 let date = new Date(labelVal);
                                 
-                                // Safety: Handle timestamps that might be in seconds (Unix) vs ms
-                                // If year is 1970, it's likely seconds, so multiply by 1000
                                 if (date.getFullYear() === 1970) {
                                     date = new Date(labelVal * 1000);
                                 }
@@ -1382,17 +1302,72 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function renderNewStats(statsData, mapData, historyData, mapEloChanges, loadoutData) { // Added loadoutData param
+    // --- NEW: Helper to convert skin name to filename ---
+    // --- NEW: Helper to convert skin name to filename ---
+    // --- NEW: Helper to convert skin name to filename ---
+    function getLoadoutImage(name, type) {
+        const isKnife = type === 'knife';
+        const folder = isKnife ? 'knives' : 'gloves';
+        const defaultImg = isKnife ? 'knife_default.png' : 'gloves_default.png';
+
+        if (!name || name === "Default Knife" || name === "Default Gloves") {
+            return `${folder}/${defaultImg}`;
+        }
+
+        try {
+            // 1. Remove Star (★)
+            let clean = name.replace(/★/g, '').trim();
+            
+            // 2. Remove Wear (e.g. (Field-Tested))
+            clean = clean.split('(')[0].trim();
+            
+            // 3. Handle Subfolders for BOTH Knives and Gloves
+            // If it has a pipe '|', the part before it is the type/folder
+            let subFolder = '';
+            if (clean.includes('|')) {
+                const parts = clean.split('|');
+                let itemType = parts[0].trim().toLowerCase();
+                // Convert "Hand Wraps" -> "hand_wraps"
+                itemType = itemType.replace(/\s+/g, '_'); 
+                subFolder = `${itemType}/`;
+            }
+            
+            // 4. Clean the full name for the filename
+            // Remove pipe character
+            clean = clean.replace(/\|/g, '');
+            
+            // Convert to lowercase
+            clean = clean.toLowerCase();
+            
+            // TRIM whitespace and replace ALL sequences of spaces with a SINGLE underscore
+            clean = clean.trim().replace(/\s+/g, '_');
+            
+            return `${folder}/${subFolder}${clean}.png`;
+        } catch (e) {
+            console.error("Error parsing skin name:", name, e);
+            return `${folder}/${defaultImg}`;
+        }
+    }
+
+    function renderNewStats(statsData, mapData, historyData, mapEloChanges, loadoutData) {
         const container = document.createElement('div');
         container.className = 'stats-grid-container';
         const matches = safeStat(statsData.Matches, 0);
         const wins = safeStat(statsData.Wins, 0);
         const resultKeyMap = {'Win': 'W', 'Loss': 'L', 'Draw': 'D', 'Unknown': '?'};
         const recentResultsHTML = historyData.slice(0, 5).reverse().map((m) => `<span class="${m.result.toLowerCase()}-color">${sanitizeHTML(resultKeyMap[m.result] || '?')}</span>`).join(' ');
-        
-        // Fallback for loadout if undefined (backend update pending)
-        const knifeName = loadoutData ? sanitizeHTML(loadoutData.knife) : "Default Knife";
-        const glovesName = loadoutData ? sanitizeHTML(loadoutData.gloves) : "Default Gloves";
+
+        // 1. Get raw names from API (defaults if null)
+        let rawKnife = loadoutData ? sanitizeHTML(loadoutData.knife) : "Default Knife";
+        let rawGloves = loadoutData ? sanitizeHTML(loadoutData.gloves) : "Default Gloves";
+
+        // 2. Strip the wear for the tooltip (split by '(' and take the first part)
+        const knifeName = rawKnife.split('(')[0].trim();
+        const glovesName = rawGloves.split('(')[0].trim();
+
+        // Generate Image URLs using the helper
+        const knifeImgSrc = `static/${getLoadoutImage(loadoutData ? loadoutData.knife : null, 'knife')}`;
+        const glovesImgSrc = `static/${getLoadoutImage(loadoutData ? loadoutData.gloves : null, 'glove')}`;
 
         let mapStatsHTML = `<p style="color: var(--text-color-subtle); font-size: 0.9rem; text-align: center; padding-top: 1rem;">${getTranslation('noMapData')}</p>`;
         if (mapData && mapData.length > 0) {
@@ -1427,8 +1402,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>`;
             }).join('');
         }
-        
-        // --- NEW HTML STRUCTURE ---
+
         container.innerHTML = `<div class="stats-row">
             <div class="stats-card stats-card-centered performance-card">
             <h3 class="stats-card-title">${getTranslation('performanceTitle')}</h3>
@@ -1445,206 +1419,35 @@ document.addEventListener('DOMContentLoaded', () => {
                     <p class="stat-sub">${getTranslation('longestWinStreak', {streak: safeStat(statsData['Longest Win Streak'], 0)})}</p>
                 </div>
             </div> </div>
-            
+
             <div class="stats-card overall-stats-card">
                 <h3 class="stats-card-title">Loadout</h3>
-                <div class="summary-stats-container">
-                    <div class="stat-group-with-icon">
-                        <div class="stat-text-block">
-                            <p class="stat-main" style="font-size: 1.1rem; white-space: normal; line-height: 1.3;">${knifeName}</p>
-                            <p class="stat-sub">Knife</p>
-                        </div>
-                    </div>
-                    <div class="stat-group-with-icon">
-                        <div class="stat-text-block">
-                            <p class="stat-main" style="font-size: 1.1rem; white-space: normal; line-height: 1.3;">${glovesName}</p>
-                            <p class="stat-sub">Gloves</p>
-                        </div>
-                    </div>
+
+                <!-- UPDATED LOADOUT SECTION -->
+                <div class="summary-stats-container" style="display: flex; align-items: center; justify-content: center; gap: 1rem; height: 100%; padding-bottom: 1rem;">
+
+                    <!-- Knife Image with Tooltip -->
+                    <img src="${knifeImgSrc}" alt="${knifeName}" title="${knifeName}" 
+                         style="height: 60px; width: auto; object-fit: contain; max-width: 100%; cursor: help;" 
+                         onerror="this.src='static/knives/knife_default.png'">
+
+                    <!-- Plus Sign -->
+                    <span style="font-size: 1.5rem; color: var(--text-color-muted); font-weight: bold;">+</span>
+
+                    <!-- Gloves Image with Tooltip -->
+                    <img src="${glovesImgSrc}" alt="${glovesName}" title="${glovesName}" 
+                         style="height: 60px; width: auto; object-fit: contain; max-width: 100%; cursor: help;" 
+                         onerror="this.src='static/gloves/gloves_default.png'">
+
                 </div>
             </div>
-            
+
             <div class="stats-card map-stats-card">
                 <h3 class="stats-card-title">${getTranslation('mostPlayedMaps')}</h3>
                 <div class="map-stats-list">${mapStatsHTML}</div>
             </div>
         </div>`;
         return container;
-    }
-
-    function renderPlayerStats(data) {
-        // Added 'loadout' to the destructured object
-        const { profile, stats, map_stats, match_history, map_elo_changes, account_check, loadout } = data;
-
-        const isRefresh = !!playerOutput.querySelector('.player-header-container');
-        let headerContainer;
-
-        if (isRefresh) {
-            headerContainer = playerOutput.querySelector('.player-header-container');
-            updatePlayerHeaderDOM(headerContainer, profile, stats, account_check);
-            playerOutput.querySelectorAll(':scope > *:not(.player-header-container)').forEach(el => el.remove());
-        } else {
-            // ... (Same header creation logic as before)
-            
-            // Copy-paste existing header logic here if you need the full function, 
-            // but for brevity I'm focusing on the changes. 
-            // Assuming standard header creation...
-            playerOutput.innerHTML = ''; 
-            // ... (Header creation code) ...
-            // ...
-            
-            // Re-inserting the header creation logic for context:
-            const saneNickname = sanitizeHTML(profile.nickname);
-            headerInput.placeholder = saneNickname;
-
-            headerContainer = document.createElement('div');
-            headerContainer.className = 'player-header-container';
-
-            const mainStatsWrapper = document.createElement('div');
-            mainStatsWrapper.className = 'main-stats-wrapper';
-            mainStatsWrapper.appendChild(createAvatarWithLevelIcon(profile.avatar, profile.cs2_level));
-
-            const info = document.createElement('div');
-            info.id = 'player-info';
-            
-            // ... (Header population logic: Name, Flag, ELO, Stats Items) ...
-            // I will skip repeating the 150 lines of DOM creation here as they are unchanged.
-            // Just ensure you paste the ORIGINAL logic back if replacing the whole file.
-            
-            // START SIMPLIFIED HEADER LOGIC FOR CONTEXT
-             const rank = profile.global_rank;
-            const region = profile.region;
-            let rankBadgeHTML = '';
-            let globalRankDisplayHTML = '';
-
-            if (rank && rank <= 1000) {
-                const regionText = region && region !== 'All' ? ` (${region.toUpperCase()})` : '';
-                let rankClass = 'rank-standard';
-                if (rank == 1) rankClass = 'rank-1'; else if (rank == 2) rankClass = 'rank-2'; else if (rank == 3) rankClass = 'rank-3';
-
-                rankBadgeHTML = `<div class="rank-badge-container ${rankClass}">
-                    <span class="rank-badge-text">#${rank}${regionText}</span>
-                    <svg class="rank-badge-icon" viewBox="0 0 24 24">
-                        <path class="badge-icon-background" d="M12 24c6.627 0 12-5.373 12-12S18.627 0 12 0 0 5.373 0 12s5.373 12 12 12"></path>
-                        <path class="badge-icon-wreath" d="${badgeWreathPath}"></path>
-                    </svg>
-                </div>`;
-            } else if (rank) {
-                globalRankDisplayHTML = `<span class="player-global-rank" title="Global Rank #${formatNumber(rank)}"><img src="static/globe.svg" alt="World Rank"> #${formatNumber(rank)}</span>`;
-            }
-
-            const statusMap = { ingame: 'steamStatusIngame', online: 'steamStatusOnline', offline: 'steamStatusOffline' };
-            const statusClass = profile.steam_status?.status || 'offline';
-            const statusKey = statusMap[statusClass] || 'steamStatusOffline';
-            const statusText = getTranslation(statusKey);
-            const statusIndicatorHTML = `
-                <span class="steam-status-indicator">
-                    <span class="status-dot ${statusClass}"></span>
-                    <span class="status-tooltip">${statusText}</span>
-                </span>`;
-
-            const playerLevel = profile.cs2_level || 1;
-            const levelBenchmarks = BENCHMARKS[playerLevel] || BENCHMARKS[1];
-
-            info.innerHTML = `
-            <div class="name-elo-container">
-                <div class="name-flag-group">
-                    <img src="static/flags/${profile.country ? sanitizeHTML(profile.country.toLowerCase()) : 'un'}.png" alt="${sanitizeHTML(profile.country)||'N/A'}" class="flag-img" onerror="this.src='static/flags/un.png';">
-                    <a class="player-nickname-link" href="https://steamcommunity.com/profiles/${profile.steam_id_64}" target="_blank" rel="noopener noreferrer" title="View Steam Profile">${saneNickname}</a>
-                    ${statusIndicatorHTML}
-                    ${rankBadgeHTML}
-                    <a href="https://www.faceit.com/en/players/${encodeURIComponent(profile.nickname)}" target="_blank" rel="noopener noreferrer" class="faceit-link" title="View on Faceit"><img src="static/faceit.svg" alt="Faceit Profile" style="width:16px;height:16px;"></a>
-                </div>
-                <div class="elo-rank-group">
-                    <span class="player-elo">${profile.cs2_elo ? formatNumber(profile.cs2_elo) + ' ELO' : 'N/A ELO'}</span>
-                    ${globalRankDisplayHTML}
-                </div>
-            </div>
-            <div class="stats-container">
-                <div class="stat-item">
-                    <div class="stat-title"><img src="static/crosshair.png" class="stat-icon"> ${getTranslation('statKD')}</div>
-                    <div class="stat-value-group">
-                        <div class="stat-value">${parseFloat(stats['K/D Ratio']).toFixed(2)}</div>
-                        ${createComparisonIndicatorHTML(parseFloat(stats['K/D Ratio']), levelBenchmarks.kd, 'K/D', playerLevel)}
-                    </div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-title"><img src="static/headshot.png" class="stat-icon"> ${getTranslation('statHS')}</div>
-                    <div class="stat-value-group">
-                        <div class="stat-value">${parseFloat(stats['Headshots %']).toFixed(0)}%</div>
-                        ${createComparisonIndicatorHTML(parseFloat(stats['Headshots %']), levelBenchmarks.hs, 'HS%', playerLevel, true)}
-                    </div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-title"><img src="static/trophy2.png" class="stat-icon"> ${getTranslation('statWinRate')}</div>
-                    <div class="stat-value-group">
-                        <div class="stat-value">${parseFloat(stats['Win Rate %']).toFixed(0)}%</div>
-                    </div>
-                </div>
-            </div>`;
-            mainStatsWrapper.appendChild(info);
-            headerContainer.appendChild(mainStatsWrapper);
-
-            renderOrUpdateAccountCheck(account_check, mainStatsWrapper.querySelector('.avatar-wrapper'));
-
-            const refreshBtn = document.createElement('button');
-            refreshBtn.id = 'refresh-stats-btn';
-            refreshBtn.title = 'Refresh Stats';
-            refreshBtn.innerHTML = `<img src="static/refresh.svg" alt="Refresh Stats" onerror="this.style.display='none'">`;
-            refreshBtn.addEventListener('click', () => {renderOrUpdateAccountCheck(account_check, mainStatsWrapper.querySelector('.avatar-wrapper'));
-                if (currentNickname && !refreshBtn.disabled) {
-                    fetchStats(currentNickname);
-                }
-            });
-            headerContainer.appendChild(refreshBtn);
-            playerOutput.appendChild(headerContainer);
-            // END SIMPLIFIED HEADER LOGIC
-        }
-
-        playerOutput.appendChild(createLevelProgressBar(profile.cs2_elo, profile.cs2_level));
-
-        const eloChartSection = document.createElement('div');
-        eloChartSection.className = 'elo-chart-section';
-        eloChartSection.innerHTML = `
-            <h2 class="elo-chart-title" id="elo-chart-title"></h2>
-            <div class="elo-chart-controls">
-                <button class="chart-period-btn" data-games="10">10</button>
-                <button class="chart-period-btn" data-games="25">25</button>
-                <button class="chart-period-btn" data-games="50">50</button>
-            </div>
-            <div class="elo-chart-container">
-                <canvas id="elo-chart-canvas"></canvas>
-                <div id="chart-selection-tooltip"></div>
-            </div>
-        `;
-        playerOutput.appendChild(eloChartSection);
-
-        const isMobile = window.innerWidth <= 600;
-        const defaultGames = isMobile ? 25 : 50; // Default to 50 (Max)
-        renderEloChart(match_history, defaultGames);
-
-        eloChartSection.querySelectorAll('.chart-period-btn').forEach(btn => {
-            btn.classList.toggle('active', parseInt(btn.dataset.games, 10) === defaultGames);
-        });
-
-        eloChartSection.querySelector('.elo-chart-controls').addEventListener('click', (e) => {
-            if (e.target.matches('.chart-period-btn')) {
-                const numGames = parseInt(e.target.dataset.games, 10);
-
-                eloChartSection.querySelectorAll('.chart-period-btn').forEach(btn => btn.classList.remove('active'));
-                e.target.classList.add('active');
-
-                renderEloChart(match_history, numGames);
-            }
-        });
-
-        // --- Pass 'loadout' to renderNewStats ---
-        const newStatsContent = renderNewStats(stats, map_stats, match_history, map_elo_changes, loadout);
-        playerOutput.appendChild(newStatsContent);
-        const matchHistoryPlaceholder = document.createElement('div');
-        matchHistoryPlaceholder.id = 'match-history-placeholder';
-        playerOutput.appendChild(matchHistoryPlaceholder);
-        initializeMatchHistory(profile.player_id, match_history);
     }
 
     function formatRelativeDate(timestamp) {
@@ -1657,52 +1460,48 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderMatches(matchesWithDetails, listContainer) {
-        const newRows = []; // <-- This is correct
-        matchesWithDetails.forEach((match) => {
-            const details = match.details;
-            if (!details || !details.mapName) {
-                console.error("Skipping match with incomplete details:", match);
-                return;
-            }
-            const matchRow = document.createElement('div');
-            const resultText = getTranslation(`matchResult${match.result}`);
-            matchRow.className = `match-row ${match.result.toLowerCase()}`;
-            matchRow.dataset.matchId = match.matchId;
-            const mapDisplayName = sanitizeHTML(details.mapName.replace('de_', ''));
-            const mapImageName = mapDisplayName.toLowerCase();
+        const newRows = []; 
+        matchesWithDetails.forEach((match) => {
+            const details = match.details;
+            if (!details || !details.mapName) {
+                console.error("Skipping match with incomplete details:", match);
+                return;
+            }
+            const matchRow = document.createElement('div');
+            const resultText = getTranslation(`matchResult${match.result}`);
+            matchRow.className = `match-row ${match.result.toLowerCase()}`;
+            matchRow.dataset.matchId = match.matchId;
+            const mapDisplayName = sanitizeHTML(details.mapName.replace('de_', ''));
+            const mapImageName = mapDisplayName.toLowerCase();
 
-            let eloChangeHTML = '';
-            if (match.eloChange !== null && match.eloChange !== undefined) {
-                const sign = match.eloChange > 0 ? '+' : '';
-                const colorClass = match.eloChange > 0 ? 'win-color' : 'loss-color';
-                eloChangeHTML = `<div class="perf-item elo-change-item"><span class="perf-title">ELO</span><span class="perf-value ${colorClass}">${sign}${match.eloChange}</span></div>`;
-            }
+            let eloChangeHTML = '';
+            if (match.eloChange !== null && match.eloChange !== undefined) {
+                const sign = match.eloChange > 0 ? '+' : '';
+                const colorClass = match.eloChange > 0 ? 'win-color' : 'loss-color';
+                eloChangeHTML = `<div class="perf-item elo-change-item"><span class="perf-title">ELO</span><span class="perf-value ${colorClass}">${sign}${match.eloChange}</span></div>`;
+            }
 
-            matchRow.innerHTML = `<div class="match-content"><div class="match-header"><div class="match-result-group"><span class="match-result">${resultText}</span></div><div class="match-meta"><a href="https://www.faceit.com/en/cs2/room/${match.matchId}" class="matchroom-link" target="_blank" rel="noopener noreferrer" title="View on FACEIT" onclick="event.stopPropagation()"><img src="static/faceit.svg" class="matchroom-icon" alt="Faceit Icon"> ${getTranslation('matchroom')}</a><span class="match-date">${formatRelativeDate(match.date)}</span></div></div><div class="match-body"><div class="map-info"><img src="static/maps/${mapImageName}.png" alt="${mapDisplayName}" class="map-image" onerror="this.onerror=null;this.src='static/maps/unknown.png';"><span class="map-name-detail">${mapDisplayName}</span></div><div class="player-perf"><div class="perf-item"><span class="perf-title">${getTranslation('kad')}</span><span class="perf-value">${details.kills}-${details.assists}-${details.deaths}</span></div>${eloChangeHTML}</div></div></div><div class="scoreboard-container"></div>`;
-            listContainer.appendChild(matchRow);
-            matchRow.addEventListener('click', handleMatchClick);
-            
-            newRows.push(matchRow); // <-- This is correct
-        });
+            matchRow.innerHTML = `<div class="match-content"><div class="match-header"><div class="match-result-group"><span class="match-result">${resultText}</span></div><div class="match-meta"><a href="https://www.faceit.com/en/cs2/room/${match.matchId}" class="matchroom-link" target="_blank" rel="noopener noreferrer" title="View on FACEIT" onclick="event.stopPropagation()"><img src="static/faceit.svg" class="matchroom-icon" alt="Faceit Icon"> ${getTranslation('matchroom')}</a><span class="match-date">${formatRelativeDate(match.date)}</span></div></div><div class="match-body"><div class="map-info"><img src="static/maps/${mapImageName}.png" alt="${mapDisplayName}" class="map-image" onerror="this.onerror=null;this.src='static/maps/unknown.png';"><span class="map-name-detail">${mapDisplayName}</span></div><div class="player-perf"><div class="perf-item"><span class="perf-title">${getTranslation('kad')}</span><span class="perf-value">${details.kills}-${details.assists}-${details.deaths}</span></div>${eloChangeHTML}</div></div></div><div class="scoreboard-container"></div>`;
+            listContainer.appendChild(matchRow);
+            matchRow.addEventListener('click', handleMatchClick);
+            
+            newRows.push(matchRow); 
+        });
         
-        return newRows; // <-- THIS WAS THE MISSING LINE
-    }
+        return newRows; 
+    }
     
     async function preloadMatchDetails(matchRows) {
         if (!matchRows || matchRows.length === 0) return;
 
-        // Wait a brief moment to let the main page render finish first (UI responsiveness)
         await new Promise(resolve => setTimeout(resolve, 500));
 
         console.log(`%cStarting sequential preload for ${matchRows.length} matches...`, 'color: #88aaff;');
 
-        // Loop through them ONE BY ONE (Sequential)
         for (const row of matchRows) {
             
-            // 1. Safety Check: If user navigated away or cleared list, stop.
             if (!document.body.contains(row)) return;
 
-            // 2. Skip if already loaded or loading
             if (row.scoreboardData || row.isPreloading) continue;
 
             const matchId = row.dataset.matchId;
@@ -1711,34 +1510,25 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 row.isPreloading = true;
 
-                // 3. Fetch the data
                 const response = await fetch(`${API_BASE_URL}/matches/${matchId}/scoreboard`);
                 
                 if (!response.ok) {
-                    // If backend is busy (429/502), silently fail and let user click to retry later
                     delete row.isPreloading;
                     continue; 
                 }
 
                 const data = await response.json();
 
-                // 4. Store data if the row still exists
                 if (document.body.contains(row)) {
                     row.scoreboardData = data;
-                    
-                    // Optional: Add a visual indicator that data is ready (e.g. subtle border change)
-                    // row.style.borderLeftColor = 'var(--primary-gradient-end)'; 
                 }
                 
                 delete row.isPreloading;
 
             } catch (error) {
                 delete row.isPreloading;
-                // console.warn(`Background load skipped for ${matchId}`);
             }
 
-            // 5. THE SECRET SAUCE: Small delay between requests to let the Pi breathe.
-            // 200ms delay = 5 matches per second. Fast enough for user, slow enough for Pi.
             await new Promise(r => setTimeout(r, 200));
         }
         
@@ -1755,22 +1545,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (scoreboardContainer.innerHTML !== '' || !matchRow.classList.contains('expanded')) return;
         
-        // If the data was successfully pre-loaded, this will be true and it will render instantly.
         if (matchRow.scoreboardData) {
             renderScoreboard(matchRow.scoreboardData, scoreboardContainer, mainPlayerId);
             return;
         }
 
-        // If the data is not there, it will now run this fetch block.
         scoreboardContainer.innerHTML = `<div class="spinner-wrapper"><div class="details-spinner"></div></div>`;
         try {
             const response = await fetch(`${API_BASE_URL}/matches/${matchRow.dataset.matchId}/scoreboard`);
             if (!response.ok) throw new Error(getTranslation('scoreboardFailed'));
             const data = await response.json();
-            matchRow.scoreboardData = data; // Set the data
+            matchRow.scoreboardData = data; 
             
-            // --- THIS IS THE CORRECTED LINE ---
-            delete matchRow.isPreloading; // Stop the pre-load from trying to set it again
+            delete matchRow.isPreloading; 
             
             renderScoreboard(data, scoreboardContainer, mainPlayerId);
         } catch (error) {
@@ -1796,7 +1583,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const rank = player.global_rank;
                 const region = player.region;
 
-                if (rank && rank <= 100) {
+                if (rank && rank <= 1000) {
                     const regionText = region && region !== 'All' ? ` (${region.toUpperCase()})` : '';
                     let rankClass = 'rank-standard';
                     if (rank == 1) rankClass = 'rank-1';
@@ -1886,10 +1673,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const listContainer = historySection.querySelector('.match-list');
         const initialSlice = initialMatches.slice(0, 5);
         
-        // --- 1. CAPTURE THE NEW ROWS ---
         const initialRows = renderMatches(initialSlice, listContainer); 
 
-        // --- 2. CALL THE PRE-LOADER (don't "await" it) ---
         preloadMatchDetails(initialRows);
 
         let matchesShown = initialSlice.length;
@@ -1911,10 +1696,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const nextBatch = initialMatches.slice(matchesShown, matchesShown + matchesPerClick);
                 if (nextBatch.length > 0) {
                     
-                    // --- 3. CAPTURE AND PRE-LOAD *ONLY* THE NEW ROWS ---
                     const newRows = renderMatches(nextBatch, listContainer);
                     matchesShown += nextBatch.length;
-                    preloadMatchDetails(newRows); // Call pre-loader for the new ones
+                    preloadMatchDetails(newRows); 
                 }
 
                 if (matchesShown >= maxMatches || matchesShown >= initialMatches.length) {
@@ -1956,7 +1740,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     function renderOrUpdateAccountCheck(accountCheckData, container) {
-    // container is the .avatar-wrapper
     const accountIcon = container.querySelector('.account-check-icon');
     const oldTooltip = container.querySelector('.account-check-tooltip');
 
@@ -1971,11 +1754,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const { score, level, reasons } = accountCheckData;
 
-    // 1. Update the icon's class and make it visible
-    accountIcon.className = `account-check-icon level-${level.toLowerCase()}`; // e.g., "level-normal"
+    accountIcon.className = `account-check-icon level-${level.toLowerCase()}`; 
     accountIcon.style.display = 'block';
 
-    // 2. Create the new tooltip
     const tooltip = document.createElement('div');
     tooltip.className = 'account-check-tooltip';
 
@@ -1994,10 +1775,8 @@ document.addEventListener('DOMContentLoaded', () => {
         </ul>
     `;
 
-    // 3. Append tooltip to the avatar wrapper (the container)
     container.appendChild(tooltip);
 
-    // 4. Add hover listeners to the icon
     accountIcon.addEventListener('mouseenter', () => {
         tooltip.classList.add('tooltip-visible');
     });
@@ -2067,7 +1846,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const levelBenchmarks = BENCHMARKS[playerLevel] || BENCHMARKS[1];
         const statItems = headerContainer.querySelectorAll('.stat-item');
 
-        if (statItems[0]) { // K/D
+        if (statItems[0]) { 
             statItems[0].querySelector('.stat-title').innerHTML = `<img src="static/crosshair.png" class="stat-icon"> ${getTranslation('statKD')}`;
             const valueGroup = statItems[0].querySelector('.stat-value-group');
             valueGroup.innerHTML = `
@@ -2075,7 +1854,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ${createComparisonIndicatorHTML(parseFloat(stats['K/D Ratio']), levelBenchmarks.kd, 'K/D', playerLevel)}
             `;
         }
-        if (statItems[1]) { // HS%
+        if (statItems[1]) { 
             statItems[1].querySelector('.stat-title').innerHTML = `<img src="static/headshot.png" class="stat-icon"> ${getTranslation('statHS')}`;
             const valueGroup = statItems[1].querySelector('.stat-value-group');
             valueGroup.innerHTML = `
@@ -2083,18 +1862,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 ${createComparisonIndicatorHTML(parseFloat(stats['Headshots %']), levelBenchmarks.hs, 'HS%', playerLevel, true)}
             `;
         }
-        if (statItems[2]) { // Win Rate
+        if (statItems[2]) { 
             statItems[2].querySelector('.stat-title').innerHTML = `<img src="static/trophy2.png" class="stat-icon"> ${getTranslation('statWinRate')}`;
             statItems[2].querySelector('.stat-value-group').innerHTML = `<div class="stat-value">${parseFloat(stats['Win Rate %']).toFixed(0)}%</div>`;
         }
 
-        // Update the Account Check section on refresh
-        // Update the Account Check section on refresh
         renderOrUpdateAccountCheck(accountCheckData, headerContainer.querySelector('.avatar-wrapper'));
     }
 
     function renderPlayerStats(data) {
-        const { profile, stats, map_stats, match_history, map_elo_changes, account_check } = data;
+        const { profile, stats, map_stats, match_history, map_elo_changes, account_check, loadout } = data;
 
         const isRefresh = !!playerOutput.querySelector('.player-header-container');
         let headerContainer;
@@ -2104,7 +1881,7 @@ document.addEventListener('DOMContentLoaded', () => {
             updatePlayerHeaderDOM(headerContainer, profile, stats, account_check);
             playerOutput.querySelectorAll(':scope > *:not(.player-header-container)').forEach(el => el.remove());
         } else {
-            playerOutput.innerHTML = ''; // Clear initial spinner
+            playerOutput.innerHTML = ''; 
             const saneNickname = sanitizeHTML(profile.nickname);
             headerInput.placeholder = saneNickname;
 
@@ -2225,7 +2002,7 @@ document.addEventListener('DOMContentLoaded', () => {
         playerOutput.appendChild(eloChartSection);
 
         const isMobile = window.innerWidth <= 600;
-        const defaultGames = isMobile ? 25 : 50; // Default to 50 (Max)
+        const defaultGames = isMobile ? 25 : 50; 
         renderEloChart(match_history, defaultGames);
 
         eloChartSection.querySelectorAll('.chart-period-btn').forEach(btn => {
@@ -2243,7 +2020,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        const newStatsContent = renderNewStats(stats, map_stats, match_history, map_elo_changes);
+        const newStatsContent = renderNewStats(stats, map_stats, match_history, map_elo_changes, loadout);
         playerOutput.appendChild(newStatsContent);
         const matchHistoryPlaceholder = document.createElement('div');
         matchHistoryPlaceholder.id = 'match-history-placeholder';
@@ -2251,12 +2028,11 @@ document.addEventListener('DOMContentLoaded', () => {
         initializeMatchHistory(profile.player_id, match_history);
     }
 
-async function fetchStats(nickname) {
+    async function fetchStats(nickname) {
         if (!nickname) return;
 
-        // --- NEW: Record the absolute start time ---
         const startTime = performance.now();
-        let t1_responded, t2_parsed, t3_images, t4_rendered; // --- NEW: Timer checkpoints ---
+        let t1_responded, t2_parsed, t3_images, t4_rendered; 
         
         console.log(`%cfetchStats: Starting for "${nickname}"...`, 'color: #88aaff; font-weight: bold;');
 
@@ -2289,13 +2065,10 @@ async function fetchStats(nickname) {
             showView('player-search-view');
             showButtonSpinner();
 
-            // CHECK: If we already have a player shown, just fade them out.
-            // CHECK: If we already have a player shown, fade out and add overlay spinner
             if (playerOutput.querySelector('.player-header-container')) {
-                playerOutput.style.opacity = '0.4'; // Fade content
-                playerOutput.style.pointerEvents = 'none'; // Block clicks
+                playerOutput.style.opacity = '0.4'; 
+                playerOutput.style.pointerEvents = 'none'; 
 
-                // Create and append the floating spinner 
                 const spinner = document.createElement('div');
                 spinner.id = 'transition-spinner';
                 spinner.className = 'transition-spinner';
@@ -2303,7 +2076,6 @@ async function fetchStats(nickname) {
                 document.body.appendChild(spinner);
 
             } else {
-                // Only show the standard spinner if the page is empty (first search)
                 playerOutput.innerHTML = `<div class="spinner-wrapper"><div class="details-spinner"></div></div>`;
             }
 
@@ -2313,10 +2085,8 @@ async function fetchStats(nickname) {
         }
 
         try {
-            // --- Checkpoint 1: Right before the API call ---
             const response = await fetch(`${API_BASE_URL}/player/details/${encodeURIComponent(finalNickname)}`);
             
-            // --- Checkpoint 2: Got the response from the server ---
             t1_responded = performance.now();
             const serverResponseTime = (t1_responded - startTime);
 
@@ -2334,17 +2104,16 @@ async function fetchStats(nickname) {
                     showErrorMessage(getTranslation(errorData.detail) || errorData.detail);
                 }
                 document.title = originalTitle;
-                lastPlayerData = null; // Clear data on error
+                lastPlayerData = null; 
                 throw new Error(getTranslation('errorFailedToFetch'));
             }
 
             const data = await response.json();
             
-            // --- Checkpoint 3: Parsed the JSON data ---
             t2_parsed = performance.now();
             const jsonParseTime = (t2_parsed - t1_responded);
 
-            lastPlayerData = data; // Store the data on success
+            lastPlayerData = data; 
 
             const { profile, match_history, map_stats } = data;
             const saneNickname = sanitizeHTML(profile.nickname);
@@ -2358,33 +2127,21 @@ async function fetchStats(nickname) {
                 ...map_stats.slice(0, 5).map(map => `static/maps/icons/${map.name.toLowerCase()}_icon.webp`)
             ]);
             
-            // --- Checkpoint 4: Preloaded all critical images ---
             t3_images = performance.now();
             const imagePreloadTime = (t3_images - t2_parsed);
 
-            // --- ADD THIS BLOCK ---
-            // ...
-    
-            // 1. Remove the floating spinner if it exists
             const overlaySpinner = document.getElementById('transition-spinner');
             if (overlaySpinner) overlaySpinner.remove();
 
-            // 2. Restore opacity
             playerOutput.style.opacity = '1';
             playerOutput.style.pointerEvents = 'auto';
 
             renderPlayerStats(data);
-            // ...
-            // ----------------------
-
-            renderPlayerStats(data);
             
-            // --- Checkpoint 5: Rendered all stats on page ---
             t4_rendered = performance.now();
             const renderTime = (t4_rendered - t3_images);
             const totalDuration = (t4_rendered - startTime);
 
-            // --- NEW: DETAILED PERFORMANCE LOG ---
             console.groupCollapsed(`%cLoad Report for "${finalNickname}" (Total: ${totalDuration.toFixed(0)} ms)`, 'font-weight: bold; color: #48bb78;');
             
             console.group("Frontend Timings (Browser)");
@@ -2408,8 +2165,7 @@ async function fetchStats(nickname) {
                 console.warn("No 'timings' object received from backend. Update your backend to see a detailed breakdown.");
             }
             
-            console.groupEnd(); // End main group
-            // --- END NEW LOG ---
+            console.groupEnd(); 
 
         } catch (error) {
             const overlaySpinner = document.getElementById('transition-spinner');
@@ -2432,7 +2188,6 @@ async function fetchStats(nickname) {
                 finalRefreshBtn.classList.remove('is-loading');
                 finalRefreshBtn.disabled = false;
             }
-            // All logging is now done in the 'try' block, so we remove it from here.
         }
     }
 
@@ -2518,33 +2273,29 @@ async function fetchStats(nickname) {
         });
     }
     
-        // --- NEW FUNCTION TO MOVE API STATUS ---
     function handleApiStatusPosition() {
         const apiStatusContainer = document.getElementById('api-status-container');
         const footerElement = document.querySelector('footer');
         if (!apiStatusContainer || !footerElement) return;
 
         if (window.innerWidth <= 1100) {
-            // If screen is small, move to footer (if it's not already there)
             if (apiStatusContainer.parentElement !== footerElement) {
                 footerElement.appendChild(apiStatusContainer);
             }
         } else {
-            // If screen is large, move back to body (if it's not already there)
             if (apiStatusContainer.parentElement !== document.body) {
                 document.body.appendChild(apiStatusContainer);
             }
         }
     }
 
-    // --- Event Listener Setup ---
     function setupEventListeners() {
         setupLanguageSelector();
         const initialLang = getInitialLanguage();
-        setLanguage(initialLang); // This will also trigger the first applyTranslations
+        setLanguage(initialLang); 
 
-        checkApiStatus(); // Initial fetch
-        setInterval(checkApiStatus, 120000); // Periodic refresh every 2 minutes
+        checkApiStatus(); 
+        setInterval(checkApiStatus, 120000); 
 
         updateResponsiveElements();
         window.addEventListener('resize', updateResponsiveElements);
@@ -2621,10 +2372,8 @@ async function fetchStats(nickname) {
         });
     }
 
-    // --- Initialize Page ---
     displayRandomTeam();
     setupEventListeners();
 
-    // Remove preloader once everything is set up and ready to be displayed
     document.body.classList.remove('loading');
 });
