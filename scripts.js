@@ -2,10 +2,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const originalTitle = document.title;
     const API_BASE_URL = 'https://ralph.faceitstats.gg';
     let currentNickname = null;
-    let fullGlobalLeaderboard = []; 
-    let currentLang = 'en'; 
-    let lastApiStatusData = null; 
-    let lastPlayerData = null; 
+    let fullGlobalLeaderboard = [];
+    let currentLang = 'en';
+    let lastApiStatusData = null;
+    let lastPlayerData = null;
 
     const BCP47_LOCALE_MAP = {
         en: 'en-GB', ru: 'ru-RU', pl: 'pl-PL', de: 'de-DE', cs: 'cs-CZ', fr: 'fr-FR', tr: 'tr-TR'
@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let text = translations[currentLang]?.[key] || translations.en?.[key];
         if (!text) {
             console.warn(`Translation key not found: ${key}`);
-            return key; 
+            return key;
         }
         for (const placeholder in replacements) {
             text = text.replace(`\${${placeholder}}`, replacements[placeholder]);
@@ -79,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return browserLang;
         }
 
-        return 'en'; 
+        return 'en';
     };
 
     const BENCHMARKS = {
@@ -111,14 +111,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const s = String(rawStatus).toLowerCase();
             if (['operational', 'online'].includes(s)) return { class: 'operational', text: 'Operational' };
             if (['degraded_performance', 'partial_outage', 'degraded', 'rate_limited'].includes(s)) return { class: 'degraded', text: 'Delays' };
-            return { class: 'down', text: 'Outage' }; 
+            return { class: 'down', text: 'Outage' };
         };
 
         if (data.faceit) {
             const simpleFaceit = getSimpleStatus(data.faceit.status);
-            
+
             faceitDot.className = `status-dot ${simpleFaceit.class}`;
-            
+
             faceitTooltipWrapper.innerHTML = `
                 <p class="tooltip-component">
                     <span class="tooltip-component-name">Faceit API:</span>
@@ -130,7 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (data.steam) {
             const simpleSteam = getSimpleStatus(data.steam.status);
             steamDot.className = `status-dot ${simpleSteam.class}`;
-            
+
             steamTooltip.innerHTML = `
                 <div class="tooltip-content-wrapper">
                     <p class="tooltip-component">
@@ -184,19 +184,19 @@ document.addEventListener('DOMContentLoaded', () => {
     updateThemeAssets(savedTheme);
 
     const particleColor = getComputedStyle(document.body).getPropertyValue('--particle-color').trim();
-    
-    const currentMonth = new Date().getMonth(); 
-    
+
+    const currentMonth = new Date().getMonth();
+
     if (currentMonth === 11) {
         document.getElementById('header-tree-icon').style.display = 'inline';
-        
+
         tsParticles.load('tsparticles', {
             fullScreen: { enable: true, zIndex: 0 },
             particles: {
-                number: { 
-                    value: 80, 
-                    density: { enable: true, area: 800 } 
-                }, 
+                number: {
+                    value: 80,
+                    density: { enable: true, area: 800 }
+                },
                 color: { value: particleColor },
                 shape: { type: 'circle' },
                 opacity: {
@@ -285,7 +285,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function preloadImages() {
-        const imageUrls = [ 'static/user.jpg', 'static/maps/unknown.png', 'static/maps/icons/unknown_icon.webp', 'static/flags/un.png', 'static/steam.svg', 'static/faceit.svg', 'static/globe.svg', 'static/crosshair.png', 'static/headshot.png', 'static/trophy2.png', 'static/fire.png', 'static/sun.svg', 'static/dark.png', 'static/refresh.svg' ];
+        const imageUrls = ['static/user.jpg', 'static/maps/unknown.png', 'static/maps/icons/unknown_icon.webp', 'static/flags/un.png', 'static/steam.svg', 'static/faceit.svg', 'static/globe.svg', 'static/crosshair.png', 'static/headshot.png', 'static/trophy2.png', 'static/fire.png', 'static/sun.svg', 'static/dark.png', 'static/refresh.svg'];
         for (let i = 0; i <= 10; i++) { imageUrls.push(`static/level${i}.svg`); }
         imageUrls.forEach(src => { const img = new Image(); img.src = src; });
     }
@@ -332,7 +332,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (isNaN(past.getTime())) {
             console.error("Invalid date string provided to formatTimeAgo:", isoString);
-            return getTranslation('timeJustNow'); 
+            return getTranslation('timeJustNow');
         }
 
         const seconds = Math.floor((now - past) / 1000);
@@ -386,67 +386,67 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const LEVEL_GRADIENTS = { 0: 'linear-gradient(90deg, #718096, #5a6473)', 1: 'linear-gradient(90deg, #d3d3d3, #b0b0b0)', 2: 'linear-gradient(90deg, #71c474, #1cdc05)', 3: 'linear-gradient(90deg, #71c474, #1cdc05)', 4: 'linear-gradient(90deg, #fcec5c, #faca04)', 5: 'linear-gradient(90deg, #fcec5c, #faca04)', 6: 'linear-gradient(90deg, #fcec5c, #faca04)', 7: 'linear-gradient(90deg, #fcec5c, #faca04)', 8: 'linear-gradient(90deg, #f58544, #fa630c)', 9: 'linear-gradient(90deg, #f58a4c, #fa630c)', 10: 'linear-gradient(90deg, #de4646, #fc1c04)', };
     const TEAMS = [
-    {
-        name: 'Team Vitality',
-        players: [
-            { name: 'ZywOo', nickname: 'ZywOo' },
-            { name: 'apEX', nickname: 'apEX' },
-            { name: 'flameZ', nickname: 'flameZ-' },
-            { name: 'mezii', nickname: 'mezii--' },
-            { name: 'ropz', nickname: 'ropz' }
-        ]
-    },
-    {
-        name: 'FaZe Clan',
-        players: [
-            { name: 'karrigan', nickname: 'karrigan' },
-            { name: 'frozen', nickname: 'frozen_-' },
-            { name: 'broky', nickname: 'broky' },
-            { name: 'Twistzz', nickname: 'Twistzz' },
-            { name: 'jcobbb', nickname: '1jcobbb' }
-        ]
-    },
-    {
-        name: 'Team Spirit',
-        players: [
-            { name: 'chopper', nickname: 'Chopperis' },
-            { name: 'donk', nickname: 'donk666' },
-            { name: 'sh1ro', nickname: 'sh1ro' },
-            { name: 'zweih', nickname: 'zweih666' },
-            { name: 'tN1R', nickname: 'tN1R' }
-        ]
-    },
-    {
-        name: 'G2 Esports',
-        players: [
-            { name: 'huNter-', nickname: 'hNt-' },
-            { name: 'malbsMd', nickname: 'malbsMd' },
-            { name: 'HeavyGod', nickname: 'HeavyGod' },
-            { name: 'SunPayus', nickname: 'SunPayus' },
-            { name: 'matys', nickname: 'matys_-' }
-        ]
-    },
-    {
-        name: 'Natus Vincere',
-        players: [
-            { name: 'Aleksib', nickname: 'Aleksib' },
-            { name: 'b1t', nickname: 'b1t' },
-            { name: 'iM', nickname: '-iM' },
-            { name: 'w0nderful', nickname: 'w0nderful' },
-            { name: 'makazze', nickname: 'makazze' }
-        ]
-    },
-    {
-        name: 'MOUZ',
-        players: [
-            { name: 'torzsi', nickname: 'torzsi' },
-            { name: 'xertioN', nickname: 'xertioN' },
-            { name: 'Jimpphat', nickname: 'Jimpphat' },
-            { name: 'Brollan', nickname: 'Brollan' },
-            { name: 'Spinx', nickname: 'Spinx' }
-        ]
-    }
-];
+        {
+            name: 'Team Vitality',
+            players: [
+                { name: 'ZywOo', nickname: 'ZywOo' },
+                { name: 'apEX', nickname: 'apEX' },
+                { name: 'flameZ', nickname: 'flameZ-' },
+                { name: 'mezii', nickname: 'mezii--' },
+                { name: 'ropz', nickname: 'ropz' }
+            ]
+        },
+        {
+            name: 'FaZe Clan',
+            players: [
+                { name: 'karrigan', nickname: 'karrigan' },
+                { name: 'frozen', nickname: 'frozen_-' },
+                { name: 'broky', nickname: 'broky' },
+                { name: 'Twistzz', nickname: 'Twistzz' },
+                { name: 'jcobbb', nickname: '1jcobbb' }
+            ]
+        },
+        {
+            name: 'Team Spirit',
+            players: [
+                { name: 'chopper', nickname: 'Chopperis' },
+                { name: 'donk', nickname: 'donk666' },
+                { name: 'sh1ro', nickname: 'sh1ro' },
+                { name: 'zweih', nickname: 'zweih666' },
+                { name: 'tN1R', nickname: 'tN1R' }
+            ]
+        },
+        {
+            name: 'G2 Esports',
+            players: [
+                { name: 'huNter-', nickname: 'hNt-' },
+                { name: 'malbsMd', nickname: 'malbsMd' },
+                { name: 'HeavyGod', nickname: 'HeavyGod' },
+                { name: 'SunPayus', nickname: 'SunPayus' },
+                { name: 'matys', nickname: 'matys_-' }
+            ]
+        },
+        {
+            name: 'Natus Vincere',
+            players: [
+                { name: 'Aleksib', nickname: 'Aleksib' },
+                { name: 'b1t', nickname: 'b1t' },
+                { name: 'iM', nickname: '-iM' },
+                { name: 'w0nderful', nickname: 'w0nderful' },
+                { name: 'makazze', nickname: 'makazze' }
+            ]
+        },
+        {
+            name: 'MOUZ',
+            players: [
+                { name: 'torzsi', nickname: 'torzsi' },
+                { name: 'xertioN', nickname: 'xertioN' },
+                { name: 'Jimpphat', nickname: 'Jimpphat' },
+                { name: 'Brollan', nickname: 'Brollan' },
+                { name: 'Spinx', nickname: 'Spinx' }
+            ]
+        }
+    ];
     const INITIAL_DISPLAY_LIMIT = 100;
 
     let resultsAreVisible = false;
@@ -478,7 +478,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function showView(viewId) {
         errorMessageEl.textContent = '';
         stopTimestampUpdates();
-        lastPlayerData = null; 
+        lastPlayerData = null;
 
         document.body.classList.remove('player-search-active', 'leaderboard-active');
         if (viewId) {
@@ -524,15 +524,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 <h2 class="leaderboard-title">${leaderboardTitleText}</h2>
             </div>
             <div class="region-selector-container" id="region-selector">
-                ${Object.keys(regionKeyMap).map((r) =>`<button class="region-selector-btn ${r === region ? 'active' : ''}" data-region="${r}">${r}</button>`).join('')}
+                ${Object.keys(regionKeyMap).map((r) => `<button class="region-selector-btn ${r === region ? 'active' : ''}" data-region="${r}">${r}</button>`).join('')}
             </div>
             <div id="timestamp-mobile" class="leaderboard-timestamp hidden"></div>`;
 
         const podiumContainer = leaderboardOutput.querySelector('#leaderboard-podium-container');
         const tableContainer = leaderboardOutput.querySelector('#leaderboard-table-container');
 
-        if(podiumContainer) podiumContainer.innerHTML = '';
-        if(tableContainer) tableContainer.innerHTML = `<div class="spinner-wrapper"><div class="details-spinner"></div></div>`;
+        if (podiumContainer) podiumContainer.innerHTML = '';
+        if (tableContainer) tableContainer.innerHTML = `<div class="spinner-wrapper"><div class="details-spinner"></div></div>`;
     }
 
     function handleRegionClick(region) {
@@ -563,9 +563,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 const totalToFetch = currentLeaderboardState.offset + currentLeaderboardState.limit;
-                
-                const fetchLimit = Math.min(totalToFetch, 1000); 
-                
+
+                const fetchLimit = Math.min(totalToFetch, 1000);
+
                 const regionsToFetch = ['EU', 'NA', 'SA', 'OCE', 'SEA'];
                 let allPlayersMap = new Map();
                 let lastUpdated = null;
@@ -604,7 +604,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     player.position = index + 1;
                 });
 
-                fullGlobalLeaderboard = combinedPlayers; 
+                fullGlobalLeaderboard = combinedPlayers;
 
                 const newPlayers = fullGlobalLeaderboard.slice(currentLeaderboardState.offset, totalToFetch);
 
@@ -614,8 +614,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     currentLeaderboardState.data.push(...newPlayers);
                 }
 
-                currentLeaderboardState.offset = currentLeaderboardState.data.length; 
-                
+                currentLeaderboardState.offset = currentLeaderboardState.data.length;
+
                 const totalFetched = allPlayersMap.size;
                 currentLeaderboardState.isLastPage = newPlayers.length < currentLeaderboardState.limit || fetchLimit >= 1000 || currentLeaderboardState.offset >= totalFetched;
 
@@ -629,14 +629,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
             } else {
                 if (isNewFetch) {
-                    fullGlobalLeaderboard = []; 
+                    fullGlobalLeaderboard = [];
                     currentLeaderboardState.data = [];
                     currentLeaderboardState.offset = 0;
                 }
-                
+
                 const { region, limit } = currentLeaderboardState;
-                const offset = currentLeaderboardState.offset; 
-                
+                const offset = currentLeaderboardState.offset;
+
                 const response = await fetch(`${API_BASE_URL}/rankings/games/cs2/regions/${region}?limit=${limit}&offset=${offset}`);
                 if (!response.ok) { throw new Error('API Error'); }
 
@@ -654,9 +654,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     currentLeaderboardState.data.push(...newPlayers);
                 }
 
-                currentLeaderboardState.offset = currentLeaderboardState.data.length; 
+                currentLeaderboardState.offset = currentLeaderboardState.data.length;
 
-                const isLastPage = newPlayers.length < limit || currentLeaderboardState.offset >= 1000; 
+                const isLastPage = newPlayers.length < limit || currentLeaderboardState.offset >= 1000;
                 currentLeaderboardState.isLastPage = isLastPage;
 
                 renderRankings(currentLeaderboardState.data, true, isLastPage);
@@ -687,14 +687,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!podiumContainer) return;
 
         const [p1, p2, p3] = podiumPlayers;
-        const podiumOrder = [p2, p1, p3]; 
+        const podiumOrder = [p2, p1, p3];
 
         const podiumHTML = podiumOrder.map((player, index) => {
             if (!player) return '';
             const rank = player.position;
             const nickname = sanitizeHTML(player.nickname);
             const avatar = sanitizeHTML(player.avatar) || 'static/user.jpg';
-            const eloText = getTranslation('podiumElo', {elo: formatNumber(player.faceit_elo)});
+            const eloText = getTranslation('podiumElo', { elo: formatNumber(player.faceit_elo) });
             const level = safeStat(player.game_skill_level, 0);
             const country = sanitizeHTML(player.country) || 'un';
 
@@ -756,12 +756,12 @@ document.addEventListener('DOMContentLoaded', () => {
         let rankHeaderText;
         let weekChangeHeaderText;
 
-        if (screenWidth < 900) { 
-            rankHeaderText = '#'; 
-            weekChangeHeaderText = getTranslation('leaderboardHeaderWeekChange'); 
-        } else { 
-            rankHeaderText = getTranslation('leaderboardHeaderRank'); 
-            weekChangeHeaderText = 'WEEKLY CHANGE'; 
+        if (screenWidth < 900) {
+            rankHeaderText = '#';
+            weekChangeHeaderText = getTranslation('leaderboardHeaderWeekChange');
+        } else {
+            rankHeaderText = getTranslation('leaderboardHeaderRank');
+            weekChangeHeaderText = 'WEEKLY CHANGE';
         }
 
         let allPlayers = [...playersToRender];
@@ -793,7 +793,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!tbody) return;
 
         if (isNew) {
-            tbody.innerHTML = ''; 
+            tbody.innerHTML = '';
         }
 
         if (tablePlayers.length === 0 && podiumPlayers.length === 0) {
@@ -849,7 +849,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </tr>`;
         }).join('');
 
-        tbody.innerHTML = rowsHTML; 
+        tbody.innerHTML = rowsHTML;
 
         addShowMoreButton(isLastPage, tableContainer);
 
@@ -858,7 +858,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 e.preventDefault();
                 e.stopPropagation();
                 const nickname = row.dataset.nickname;
-                if(nickname) {
+                if (nickname) {
                     showView('player-search-view');
                     fetchStats(nickname);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -902,7 +902,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return wrapper;
     }
     function createLevelProgressBar(playerElo, playerLevel) {
-        const eloRanges = [ { level: 1, min: 1, max: 500 }, { level: 2, min: 501, max: 750 }, { level: 3, min: 751, max: 900 }, { level: 4, min: 901, max: 1050 }, { level: 5, min: 1051, max: 1200 }, { level: 6, min: 1201, max: 1350 }, { level: 7, min: 1351, max: 1530 }, { level: 8, min: 1531, max: 1750 }, { level: 9, min: 1751, max: 2000 }, { level: 10, min: 2001, max: Infinity }, ];
+        const eloRanges = [{ level: 1, min: 1, max: 500 }, { level: 2, min: 501, max: 750 }, { level: 3, min: 751, max: 900 }, { level: 4, min: 901, max: 1050 }, { level: 5, min: 1051, max: 1200 }, { level: 6, min: 1201, max: 1350 }, { level: 7, min: 1351, max: 1530 }, { level: 8, min: 1531, max: 1750 }, { level: 9, min: 1751, max: 2000 }, { level: 10, min: 2001, max: Infinity },];
         const section = document.createElement('div');
         section.className = 'progress-section';
         const safePlayerLevel = typeof playerLevel === 'number' && playerLevel >= 1 && playerLevel <= 10 ? playerLevel : 0;
@@ -917,9 +917,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const nextLevel = safePlayerLevel + 1;
             const eloNeeded = eloRanges.find((r) => r.level === nextLevel).min;
             const eloDiff = eloNeeded - playerElo;
-            eloToNextText = eloDiff > 0 ? getTranslation('eloToNext', {eloDiff, nextLevel}) : getTranslation('youAreLevel', {playerLevel});
+            eloToNextText = eloDiff > 0 ? getTranslation('eloToNext', { eloDiff, nextLevel }) : getTranslation('youAreLevel', { playerLevel });
         }
-        section.innerHTML = `<div class="progress-info"><span>${getTranslation('levelLabel', {level: 1})}</span><span class="elo-to-next">${eloToNextText}</span><span>${getTranslation('levelLabel', {level: 10})}</span></div><div class="progress-bar-track"><div class="progress-bar-fill"></div><div class="player-elo-marker" title="${playerElo !== null && !isNaN(playerElo) ? playerElo + ' ELO' : 'No ELO'}"></div></div><div class="level-markers"></div>`;
+        section.innerHTML = `<div class="progress-info"><span>${getTranslation('levelLabel', { level: 1 })}</span><span class="elo-to-next">${eloToNextText}</span><span>${getTranslation('levelLabel', { level: 10 })}</span></div><div class="progress-bar-track"><div class="progress-bar-fill"></div><div class="player-elo-marker" title="${playerElo !== null && !isNaN(playerElo) ? playerElo + ' ELO' : 'No ELO'}"></div></div><div class="level-markers"></div>`;
         section.querySelector('.progress-bar-fill').style.background = 'var(--text-color-muted)';
         section.style.setProperty('--progress-width', `${playerProgressPercentage}%`);
         const progressBarTrack = section.querySelector('.progress-bar-track');
@@ -1178,7 +1178,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!fullHistory || fullHistory.length < 2) return;
 
         const historySlice = fullHistory.slice(0, numGames);
-        
+
         const canvas = document.getElementById('elo-chart-canvas');
         if (!canvas) return;
 
@@ -1204,7 +1204,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const eloDifference = validHistory[validHistory.length - 1].elo - validHistory[0].elo;
             const sign = eloDifference >= 0 ? '+' : '';
             const colorClass = eloDifference > 0 ? 'win-color' : (eloDifference < 0 ? 'loss-color' : '');
-            titleEl.innerHTML = `${getTranslation('eloHistoryTitle', {numGames})} <span class="elo-difference-display ${colorClass}">(${sign}${eloDifference})</span>`;
+            titleEl.innerHTML = `${getTranslation('eloHistoryTitle', { numGames })} <span class="elo-difference-display ${colorClass}">(${sign}${eloDifference})</span>`;
         }
 
         const ctx = canvas.getContext('2d');
@@ -1248,11 +1248,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 },
                 scales: {
                     y: {
-                        title: { 
-                            display: true, 
-                            text: 'Elo', 
-                            color: textColorMuted, 
-                            font: { size: 12, weight: '600', family: 'Poppins' } 
+                        title: {
+                            display: true,
+                            text: 'Elo',
+                            color: textColorMuted,
+                            font: { size: 12, weight: '600', family: 'Poppins' }
                         },
                         grid: { color: borderColor, drawBorder: false },
                         ticks: { color: textColorMuted, font: { weight: '600' } },
@@ -1262,12 +1262,12 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                     },
                     x: {
-                        title: { 
-                            display: true, 
-                            text: 'Date', 
-                            color: textColorMuted, 
+                        title: {
+                            display: true,
+                            text: 'Date',
+                            color: textColorMuted,
                             font: { size: 12, weight: '600', family: 'Poppins' },
-                            padding: { top: 10 } 
+                            padding: { top: 10 }
                         },
                         grid: { display: false },
                         ticks: {
@@ -1278,20 +1278,20 @@ document.addEventListener('DOMContentLoaded', () => {
                             maxRotation: 0,
                             minRotation: 0,
                             maxTicksLimit: 6,
-                            callback: function(value, index, ticks) {
+                            callback: function (value, index, ticks) {
                                 const labelVal = this.getLabelForValue(value);
                                 let date = new Date(labelVal);
-                                
+
                                 if (date.getFullYear() === 1970) {
                                     date = new Date(labelVal * 1000);
                                 }
-                                
+
                                 if (isNaN(date.getTime())) return "";
 
                                 const day = date.getDate();
                                 const month = date.toLocaleString('en-GB', { month: 'short' });
                                 const year = date.getFullYear().toString().slice(-2);
-                                
+
                                 return `${day}-${month}-${year}`;
                             }
                         }
@@ -1318,10 +1318,10 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             // 1. Remove Star (★)
             let clean = name.replace(/★/g, '').trim();
-            
+
             // 2. Remove Wear (e.g. (Field-Tested)) - split by '(' and take first part
             clean = clean.split('(')[0].trim();
-            
+
             // 3. Handle Subfolders for BOTH Knives and Gloves
             let subFolder = '';
             if (clean.includes('|')) {
@@ -1329,25 +1329,25 @@ document.addEventListener('DOMContentLoaded', () => {
                 let itemType = parts[0].trim().toLowerCase();
                 // Replace spaces with underscores
                 itemType = itemType.replace(/\s+/g, '_');
-                
+
                 // FIX: Handle "Sport Gloves" (API) -> "sports_gloves" (Folder)
                 if (itemType === 'sport_gloves') {
                     itemType = 'sports_gloves';
                 }
-                
+
                 subFolder = `${itemType}/`;
             }
-            
+
             // 4. Clean the full name for the filename
             clean = clean.replace(/\|/g, '');
             clean = clean.toLowerCase();
             clean = clean.trim().replace(/\s+/g, '_');
-            
+
             // FIX: Ensure filename matches folder naming for Sport Gloves
             if (clean.startsWith('sport_gloves')) {
                 clean = clean.replace('sport_gloves', 'sports_gloves');
             }
-            
+
             return `${folder}/${subFolder}${clean}.png`;
         } catch (e) {
             console.error("Error parsing skin name:", name, e);
@@ -1360,7 +1360,7 @@ document.addEventListener('DOMContentLoaded', () => {
         container.className = 'stats-grid-container';
         const matches = safeStat(statsData.Matches, 0);
         const wins = safeStat(statsData.Wins, 0);
-        const resultKeyMap = {'Win': 'W', 'Loss': 'L', 'Draw': 'D', 'Unknown': '?'};
+        const resultKeyMap = { 'Win': 'W', 'Loss': 'L', 'Draw': 'D', 'Unknown': '?' };
         const recentResultsHTML = historyData.slice(0, 5).reverse().map((m) => `<span class="${m.result.toLowerCase()}-color">${sanitizeHTML(resultKeyMap[m.result] || '?')}</span>`).join(' ');
 
         // 1. Get raw names from API (defaults if null)
@@ -1410,8 +1410,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         container.innerHTML = `<div class="stats-row">
-            <div class="stats-card stats-card-centered performance-card">
+            <div class="stats-card stats-card-centered performance-card" style="position: relative;">
             <h3 class="stats-card-title">${getTranslation('performanceTitle')}</h3>
+            <button id="refresh-stats-btn" class="refresh-btn-card" title="Refresh Stats">
+                <img src="static/refresh.svg" alt="Refresh">
+            </button>
             <div class="stats-card-centered-content">
                 <div class="stat-group">
                     <p class="stat-main recent-wl-string">${recentResultsHTML || 'N/A'}</p>
@@ -1422,7 +1425,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
                 <div class="stat-group">
                     <p class="stat-main" style="font-size: 1.2rem;">W: ${wins}&nbsp;&nbsp;&nbsp;L: ${matches > 0 ? matches - wins : 0}</p>
-                    <p class="stat-sub">${getTranslation('longestWinStreak', {streak: safeStat(statsData['Longest Win Streak'], 0)})}</p>
+                    <p class="stat-sub">${getTranslation('longestWinStreak', { streak: safeStat(statsData['Longest Win Streak'], 0) })}</p>
                 </div>
             </div> </div>
 
@@ -1430,20 +1433,32 @@ document.addEventListener('DOMContentLoaded', () => {
                 <h3 class="stats-card-title">Loadout</h3>
                 
                 <!-- UPDATED LOADOUT SECTION -->
-                <div class="summary-stats-container" style="display: flex; align-items: center; justify-content: center; gap: 1rem; height: 100%; padding-bottom: 1rem;">
+                <div class="summary-stats-container" style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; height: 100%; padding-bottom: 0.5rem;">
                     
-                    <!-- Knife Image with Tooltip -->
-                    <img src="${knifeImgSrc}" alt="${knifeName}" title="${knifeName}" 
-                         style="height: 60px; width: auto; object-fit: contain; max-width: 100%; cursor: default;" 
-                         onerror="this.src='static/knives/knife_default.png'">
+                    <!-- Knife Image with Custom Tooltip -->
+                    <div class="loadout-item-wrapper">
+                        <img src="${knifeImgSrc}" alt="${knifeName}" 
+                             class="loadout-item-img"
+                             style="height: 60px; width: auto; object-fit: contain; max-width: 100%;"
+                             onerror="this.src='static/knives/knife_default.png'">
+                        <div class="loadout-custom-tooltip">
+                            <div class="loadout-tooltip-name">${rawKnife}</div>
+                        </div>
+                    </div>
                     
                     <!-- Plus Sign -->
-                    <span style="font-size: 1.5rem; color: var(--text-color-muted); font-weight: bold;">+</span>
+                    <span style="font-size: 1.2rem; color: var(--text-color-muted); font-weight: bold;">+</span>
                     
-                    <!-- Gloves Image with Tooltip -->
-                    <img src="${glovesImgSrc}" alt="${glovesName}" title="${glovesName}" 
-                         style="height: 60px; width: auto; object-fit: contain; max-width: 100%; cursor: default;" 
-                         onerror="this.src='static/gloves/gloves_default.png'">
+                    <!-- Gloves Image with Custom Tooltip -->
+                    <div class="loadout-item-wrapper">
+                        <img src="${glovesImgSrc}" alt="${glovesName}" 
+                             class="loadout-item-img"
+                             style="height: 60px; width: auto; object-fit: contain; max-width: 100%;"
+                             onerror="this.src='static/gloves/gloves_default.png'">
+                        <div class="loadout-custom-tooltip">
+                            <div class="loadout-tooltip-name">${rawGloves}</div>
+                        </div>
+                    </div>
                          
                 </div>
             </div>
@@ -1462,11 +1477,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const diffDays = Math.floor((now - matchDate) / (1000 * 60 * 60 * 24));
         if (diffDays === 0) return getTranslation('today');
         if (diffDays === 1) return getTranslation('yesterday');
-        return getTranslation('daysAgo', {diffDays});
+        return getTranslation('daysAgo', { diffDays });
     }
 
     function renderMatches(matchesWithDetails, listContainer) {
-        const newRows = []; 
+        const newRows = [];
         matchesWithDetails.forEach((match) => {
             const details = match.details;
             if (!details || !details.mapName) {
@@ -1490,13 +1505,13 @@ document.addEventListener('DOMContentLoaded', () => {
             matchRow.innerHTML = `<div class="match-content"><div class="match-header"><div class="match-result-group"><span class="match-result">${resultText}</span></div><div class="match-meta"><a href="https://www.faceit.com/en/cs2/room/${match.matchId}" class="matchroom-link" target="_blank" rel="noopener noreferrer" title="View on FACEIT" onclick="event.stopPropagation()"><img src="static/faceit.svg" class="matchroom-icon" alt="Faceit Icon"> ${getTranslation('matchroom')}</a><span class="match-date">${formatRelativeDate(match.date)}</span></div></div><div class="match-body"><div class="map-info"><img src="static/maps/${mapImageName}.png" alt="${mapDisplayName}" class="map-image" onerror="this.onerror=null;this.src='static/maps/unknown.png';"><span class="map-name-detail">${mapDisplayName}</span></div><div class="player-perf"><div class="perf-item"><span class="perf-title">${getTranslation('kad')}</span><span class="perf-value">${details.kills}-${details.assists}-${details.deaths}</span></div>${eloChangeHTML}</div></div></div><div class="scoreboard-container"></div>`;
             listContainer.appendChild(matchRow);
             matchRow.addEventListener('click', handleMatchClick);
-            
-            newRows.push(matchRow); 
+
+            newRows.push(matchRow);
         });
-        
-        return newRows; 
+
+        return newRows;
     }
-    
+
     async function preloadMatchDetails(matchRows) {
         if (!matchRows || matchRows.length === 0) return;
 
@@ -1505,7 +1520,7 @@ document.addEventListener('DOMContentLoaded', () => {
         console.log(`%cStarting sequential preload for ${matchRows.length} matches...`, 'color: #88aaff;');
 
         for (const row of matchRows) {
-            
+
             if (!document.body.contains(row)) return;
 
             if (row.scoreboardData || row.isPreloading) continue;
@@ -1517,10 +1532,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 row.isPreloading = true;
 
                 const response = await fetch(`${API_BASE_URL}/matches/${matchId}/scoreboard`);
-                
+
                 if (!response.ok) {
                     delete row.isPreloading;
-                    continue; 
+                    continue;
                 }
 
                 const data = await response.json();
@@ -1528,7 +1543,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (document.body.contains(row)) {
                     row.scoreboardData = data;
                 }
-                
+
                 delete row.isPreloading;
 
             } catch (error) {
@@ -1537,7 +1552,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             await new Promise(r => setTimeout(r, 200));
         }
-        
+
         console.log('%cSequential preload complete.', 'color: #48bb78;');
     }
 
@@ -1546,11 +1561,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const scoreboardContainer = matchRow.querySelector('.scoreboard-container');
         const historySection = matchRow.closest('.match-history-section');
         const mainPlayerId = historySection ? historySection.dataset.playerId : null;
-        
+
         matchRow.classList.toggle('expanded');
 
         if (scoreboardContainer.innerHTML !== '' || !matchRow.classList.contains('expanded')) return;
-        
+
         if (matchRow.scoreboardData) {
             renderScoreboard(matchRow.scoreboardData, scoreboardContainer, mainPlayerId);
             return;
@@ -1561,10 +1576,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const response = await fetch(`${API_BASE_URL}/matches/${matchRow.dataset.matchId}/scoreboard`);
             if (!response.ok) throw new Error(getTranslation('scoreboardFailed'));
             const data = await response.json();
-            matchRow.scoreboardData = data; 
-            
-            delete matchRow.isPreloading; 
-            
+            matchRow.scoreboardData = data;
+
+            delete matchRow.isPreloading;
+
             renderScoreboard(data, scoreboardContainer, mainPlayerId);
         } catch (error) {
             scoreboardContainer.innerHTML = `<p style="text-align:center; padding: 1rem; color: var(--loss-color);">${error.message}</p>`;
@@ -1678,8 +1693,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const listContainer = historySection.querySelector('.match-list');
         const initialSlice = initialMatches.slice(0, 5);
-        
-        const initialRows = renderMatches(initialSlice, listContainer); 
+
+        const initialRows = renderMatches(initialSlice, listContainer);
 
         preloadMatchDetails(initialRows);
 
@@ -1701,10 +1716,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const nextBatch = initialMatches.slice(matchesShown, matchesShown + matchesPerClick);
                 if (nextBatch.length > 0) {
-                    
+
                     const newRows = renderMatches(nextBatch, listContainer);
                     matchesShown += nextBatch.length;
-                    preloadMatchDetails(newRows); 
+                    preloadMatchDetails(newRows);
                 }
 
                 if (matchesShown >= maxMatches || matchesShown >= initialMatches.length) {
@@ -1720,7 +1735,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function displaySuggestions(suggestions) {
-        let suggestionsHTML = suggestions.map(p => `<a href="#" class="suggestion-link" data-nickname="${sanitizeHTML(p.nickname)}"><img src="static/level${p.level||0}.svg" class="suggestion-level-icon" alt="Lvl ${p.level||0}"> ${sanitizeHTML(p.nickname)}</a>`).join(', ');
+        let suggestionsHTML = suggestions.map(p => `<a href="#" class="suggestion-link" data-nickname="${sanitizeHTML(p.nickname)}"><img src="static/level${p.level || 0}.svg" class="suggestion-level-icon" alt="Lvl ${p.level || 0}"> ${sanitizeHTML(p.nickname)}</a>`).join(', ');
         errorMessageEl.innerHTML = getTranslation('didYouMean') + suggestionsHTML;
         errorMessageEl.style.color = 'var(--text-color-muted)';
     }
@@ -1746,33 +1761,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     function renderOrUpdateAccountCheck(accountCheckData, container) {
-    const accountIcon = container.querySelector('.account-check-icon');
-    const oldTooltip = container.querySelector('.account-check-tooltip');
+        const accountIcon = container.querySelector('.account-check-icon');
+        const oldTooltip = container.querySelector('.account-check-tooltip');
 
-    if (oldTooltip) {
-        oldTooltip.remove();
-    }
+        if (oldTooltip) {
+            oldTooltip.remove();
+        }
 
-    if (!accountCheckData || !accountIcon) {
-        if (accountIcon) accountIcon.style.display = 'none';
-        return;
-    }
+        if (!accountCheckData || !accountIcon) {
+            if (accountIcon) accountIcon.style.display = 'none';
+            return;
+        }
 
-    const { score, level, reasons } = accountCheckData;
+        const { score, level, reasons } = accountCheckData;
 
-    accountIcon.className = `account-check-icon level-${level.toLowerCase()}`; 
-    accountIcon.style.display = 'block';
+        accountIcon.className = `account-check-icon level-${level.toLowerCase()}`;
+        accountIcon.style.display = 'block';
 
-    const tooltip = document.createElement('div');
-    tooltip.className = 'account-check-tooltip';
+        const tooltip = document.createElement('div');
+        tooltip.className = 'account-check-tooltip';
 
-    const reasonsHTML = reasons.slice(0, 5).map(reason => `
+        const reasonsHTML = reasons.slice(0, 5).map(reason => `
         <li class="tooltip-reason ${reason.type}">
             ${sanitizeHTML(reason.text)}
         </li>
     `).join('');
 
-    tooltip.innerHTML = `
+        tooltip.innerHTML = `
         <div class="tooltip-header">
             Account Score: ${score}/100
         </div>
@@ -1781,15 +1796,15 @@ document.addEventListener('DOMContentLoaded', () => {
         </ul>
     `;
 
-    container.appendChild(tooltip);
+        container.appendChild(tooltip);
 
-    accountIcon.addEventListener('mouseenter', () => {
-        tooltip.classList.add('tooltip-visible');
-    });
-    accountIcon.addEventListener('mouseleave', () => {
-        tooltip.classList.remove('tooltip-visible');
-    });
-}
+        accountIcon.addEventListener('mouseenter', () => {
+            tooltip.classList.add('tooltip-visible');
+        });
+        accountIcon.addEventListener('mouseleave', () => {
+            tooltip.classList.remove('tooltip-visible');
+        });
+    }
 
     function updatePlayerHeaderDOM(headerContainer, profile, stats, accountCheckData) {
         headerContainer.querySelector('#player-avatar').src = profile.avatar || 'static/user.jpg';
@@ -1852,7 +1867,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const levelBenchmarks = BENCHMARKS[playerLevel] || BENCHMARKS[1];
         const statItems = headerContainer.querySelectorAll('.stat-item');
 
-        if (statItems[0]) { 
+        if (statItems[0]) {
             statItems[0].querySelector('.stat-title').innerHTML = `<img src="static/crosshair.png" class="stat-icon"> ${getTranslation('statKD')}`;
             const valueGroup = statItems[0].querySelector('.stat-value-group');
             valueGroup.innerHTML = `
@@ -1860,7 +1875,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ${createComparisonIndicatorHTML(parseFloat(stats['K/D Ratio']), levelBenchmarks.kd, 'K/D', playerLevel)}
             `;
         }
-        if (statItems[1]) { 
+        if (statItems[1]) {
             statItems[1].querySelector('.stat-title').innerHTML = `<img src="static/headshot.png" class="stat-icon"> ${getTranslation('statHS')}`;
             const valueGroup = statItems[1].querySelector('.stat-value-group');
             valueGroup.innerHTML = `
@@ -1868,7 +1883,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ${createComparisonIndicatorHTML(parseFloat(stats['Headshots %']), levelBenchmarks.hs, 'HS%', playerLevel, true)}
             `;
         }
-        if (statItems[2]) { 
+        if (statItems[2]) {
             statItems[2].querySelector('.stat-title').innerHTML = `<img src="static/trophy2.png" class="stat-icon"> ${getTranslation('statWinRate')}`;
             statItems[2].querySelector('.stat-value-group').innerHTML = `<div class="stat-value">${parseFloat(stats['Win Rate %']).toFixed(0)}%</div>`;
         }
@@ -1887,7 +1902,7 @@ document.addEventListener('DOMContentLoaded', () => {
             updatePlayerHeaderDOM(headerContainer, profile, stats, account_check);
             playerOutput.querySelectorAll(':scope > *:not(.player-header-container)').forEach(el => el.remove());
         } else {
-            playerOutput.innerHTML = ''; 
+            playerOutput.innerHTML = '';
             const saneNickname = sanitizeHTML(profile.nickname);
             headerInput.placeholder = saneNickname;
 
@@ -1897,6 +1912,42 @@ document.addEventListener('DOMContentLoaded', () => {
             const mainStatsWrapper = document.createElement('div');
             mainStatsWrapper.className = 'main-stats-wrapper';
             mainStatsWrapper.appendChild(createAvatarWithLevelIcon(profile.avatar, profile.cs2_level));
+
+            // --- PIN PLAYER FEATURE ---
+            const pinIcon = document.createElement('div');
+            pinIcon.className = 'pin-player-icon';
+            pinIcon.title = 'Pin Player';
+
+            // Check if current player is pinned
+            const pinnedPlayer = localStorage.getItem('pinnedPlayer');
+            if (pinnedPlayer && pinnedPlayer.toLowerCase() === profile.nickname.toLowerCase()) {
+                pinIcon.classList.add('active');
+            }
+
+            // Use a simple SVG for the pin
+            pinIcon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 12V4H17V2H7V4H8V12L6 14V16H11.2V22H12.8V16H18V14L16 12Z" fill="currentColor"/></svg>`;
+
+            pinIcon.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const currentPinned = localStorage.getItem('pinnedPlayer');
+
+                if (currentPinned && currentPinned.toLowerCase() === profile.nickname.toLowerCase()) {
+                    // Unpin
+                    localStorage.removeItem('pinnedPlayer');
+                    pinIcon.classList.remove('active');
+                } else {
+                    // Pin
+                    localStorage.setItem('pinnedPlayer', profile.nickname);
+                    pinIcon.classList.add('active');
+
+                    // Animation effect
+                    pinIcon.classList.add('pin-animate');
+                    setTimeout(() => pinIcon.classList.remove('pin-animate'), 500);
+                }
+            });
+
+            mainStatsWrapper.appendChild(pinIcon);
+            // --------------------------
 
             const info = document.createElement('div');
             info.id = 'player-info';
@@ -1938,7 +1989,7 @@ document.addEventListener('DOMContentLoaded', () => {
             info.innerHTML = `
             <div class="name-elo-container">
                 <div class="name-flag-group">
-                    <img src="static/flags/${profile.country ? sanitizeHTML(profile.country.toLowerCase()) : 'un'}.png" alt="${sanitizeHTML(profile.country)||'N/A'}" class="flag-img" onerror="this.src='static/flags/un.png';">
+                    <img src="static/flags/${profile.country ? sanitizeHTML(profile.country.toLowerCase()) : 'un'}.png" alt="${sanitizeHTML(profile.country) || 'N/A'}" class="flag-img" onerror="this.src='static/flags/un.png';">
                     <a class="player-nickname-link" href="https://steamcommunity.com/profiles/${profile.steam_id_64}" target="_blank" rel="noopener noreferrer" title="View Steam Profile">${saneNickname}</a>
                     ${statusIndicatorHTML}
                     ${rankBadgeHTML}
@@ -1976,20 +2027,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
             renderOrUpdateAccountCheck(account_check, mainStatsWrapper.querySelector('.avatar-wrapper'));
 
-            const refreshBtn = document.createElement('button');
-            refreshBtn.id = 'refresh-stats-btn';
-            refreshBtn.title = 'Refresh Stats';
-            refreshBtn.innerHTML = `<img src="static/refresh.svg" alt="Refresh Stats" onerror="this.style.display='none'">`;
-            refreshBtn.addEventListener('click', () => {renderOrUpdateAccountCheck(account_check, mainStatsWrapper.querySelector('.avatar-wrapper'));
-                if (currentNickname && !refreshBtn.disabled) {
-                    fetchStats(currentNickname);
-                }
-            });
-            headerContainer.appendChild(refreshBtn);
+            // Refresh button moved to renderNewStats
+
             playerOutput.appendChild(headerContainer);
         }
 
-        playerOutput.appendChild(createLevelProgressBar(profile.cs2_elo, profile.cs2_level));
+        const progressBarSection = createLevelProgressBar(profile.cs2_elo, profile.cs2_level);
+
+        // Create and append refresh button to progress section
+        const refreshBtn = document.createElement('button');
+        refreshBtn.id = 'refresh-stats-btn';
+        refreshBtn.className = 'refresh-btn-progress';
+        refreshBtn.title = 'Refresh Stats';
+        refreshBtn.innerHTML = `<img src="static/refresh.svg" alt="Refresh">`;
+
+        refreshBtn.addEventListener('click', () => {
+            const avatarWrapper = playerOutput.querySelector('.avatar-wrapper');
+            if (avatarWrapper) renderOrUpdateAccountCheck(account_check, avatarWrapper);
+
+            if (currentNickname && !refreshBtn.disabled) {
+                fetchStats(currentNickname);
+            }
+        });
+
+        progressBarSection.appendChild(refreshBtn);
+        playerOutput.appendChild(progressBarSection);
 
         const eloChartSection = document.createElement('div');
         eloChartSection.className = 'elo-chart-section';
@@ -2008,7 +2070,7 @@ document.addEventListener('DOMContentLoaded', () => {
         playerOutput.appendChild(eloChartSection);
 
         const isMobile = window.innerWidth <= 600;
-        const defaultGames = isMobile ? 25 : 50; 
+        const defaultGames = isMobile ? 25 : 50;
         renderEloChart(match_history, defaultGames);
 
         eloChartSection.querySelectorAll('.chart-period-btn').forEach(btn => {
@@ -2028,6 +2090,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const newStatsContent = renderNewStats(stats, map_stats, match_history, map_elo_changes, loadout);
         playerOutput.appendChild(newStatsContent);
+
+        // Attach event listener to the new refresh button location
+        const newRefreshBtn = playerOutput.querySelector('#refresh-stats-btn');
+        if (newRefreshBtn) {
+            newRefreshBtn.addEventListener('click', () => {
+                const avatarWrapper = playerOutput.querySelector('.avatar-wrapper');
+                if (avatarWrapper) renderOrUpdateAccountCheck(account_check, avatarWrapper);
+
+                if (currentNickname && !newRefreshBtn.disabled) {
+                    fetchStats(currentNickname);
+                }
+            });
+        }
         const matchHistoryPlaceholder = document.createElement('div');
         matchHistoryPlaceholder.id = 'match-history-placeholder';
         playerOutput.appendChild(matchHistoryPlaceholder);
@@ -2038,8 +2113,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!nickname) return;
 
         const startTime = performance.now();
-        let t1_responded, t2_parsed, t3_images, t4_rendered; 
-        
+        let t1_responded, t2_parsed, t3_images, t4_rendered;
+
         console.log(`%cfetchStats: Starting for "${nickname}"...`, 'color: #88aaff; font-weight: bold;');
 
         showErrorMessage('');
@@ -2072,8 +2147,8 @@ document.addEventListener('DOMContentLoaded', () => {
             showButtonSpinner();
 
             if (playerOutput.querySelector('.player-header-container')) {
-                playerOutput.style.opacity = '0.4'; 
-                playerOutput.style.pointerEvents = 'none'; 
+                playerOutput.style.opacity = '0.4';
+                playerOutput.style.pointerEvents = 'none';
 
                 const spinner = document.createElement('div');
                 spinner.id = 'transition-spinner';
@@ -2092,7 +2167,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             const response = await fetch(`${API_BASE_URL}/player/details/${encodeURIComponent(finalNickname)}`);
-            
+
             t1_responded = performance.now();
             const serverResponseTime = (t1_responded - startTime);
 
@@ -2110,16 +2185,16 @@ document.addEventListener('DOMContentLoaded', () => {
                     showErrorMessage(getTranslation(errorData.detail) || errorData.detail);
                 }
                 document.title = originalTitle;
-                lastPlayerData = null; 
+                lastPlayerData = null;
                 throw new Error(getTranslation('errorFailedToFetch'));
             }
 
             const data = await response.json();
-            
+
             t2_parsed = performance.now();
             const jsonParseTime = (t2_parsed - t1_responded);
 
-            lastPlayerData = data; 
+            lastPlayerData = data;
 
             const { profile, match_history, map_stats } = data;
             const saneNickname = sanitizeHTML(profile.nickname);
@@ -2132,7 +2207,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ...match_history.flatMap(match => match.details?.mapName ? [`static/maps/${match.details.mapName.replace('de_', '').toLowerCase()}.png`, `static/maps/icons/${match.details.mapName.replace('de_', '').toLowerCase()}_icon.webp`] : []),
                 ...map_stats.slice(0, 5).map(map => `static/maps/icons/${map.name.toLowerCase()}_icon.webp`)
             ]);
-            
+
             t3_images = performance.now();
             const imagePreloadTime = (t3_images - t2_parsed);
 
@@ -2143,21 +2218,21 @@ document.addEventListener('DOMContentLoaded', () => {
             playerOutput.style.pointerEvents = 'auto';
 
             renderPlayerStats(data);
-            
+
             t4_rendered = performance.now();
             const renderTime = (t4_rendered - t3_images);
             const totalDuration = (t4_rendered - startTime);
 
             console.groupCollapsed(`%cLoad Report for "${finalNickname}" (Total: ${totalDuration.toFixed(0)} ms)`, 'font-weight: bold; color: #48bb78;');
-            
+
             console.group("Frontend Timings (Browser)");
             console.log(`JSON Parse:       ${jsonParseTime.toFixed(0)} ms`);
             console.log(`Image Preload:    ${imagePreloadTime.toFixed(0)} ms`);
             console.log(`Render Stats:     ${renderTime.toFixed(0)} ms`);
             console.groupEnd();
-            
+
             console.log(`Total API time:   ${serverResponseTime.toFixed(0)} ms (This is your Pi's total response time)`);
-            
+
             if (data.timings) {
                 console.groupCollapsed("Backend Timings (Raspberry Pi Breakdown)");
                 console.log(`Get Player ID:    ${data.timings["1_GetPlayerID"].toFixed(0)} ms`);
@@ -2170,8 +2245,8 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 console.warn("No 'timings' object received from backend. Update your backend to see a detailed breakdown.");
             }
-            
-            console.groupEnd(); 
+
+            console.groupEnd();
 
         } catch (error) {
             const overlaySpinner = document.getElementById('transition-spinner');
@@ -2184,8 +2259,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 playerSearchView.classList.remove('hidden');
                 featuredPlayersContainer.classList.remove('hidden');
             } else {
-                 playerOutput.querySelector('.spinner-wrapper')?.remove();
-                 playerOutput.insertAdjacentHTML('beforeend', `<p style="text-align: center; color: var(--loss-color); padding: 2rem;">${getTranslation('errorRefreshFailed')}</p>`);
+                playerOutput.querySelector('.spinner-wrapper')?.remove();
+                playerOutput.insertAdjacentHTML('beforeend', `<p style="text-align: center; color: var(--loss-color); padding: 2rem;">${getTranslation('errorRefreshFailed')}</p>`);
             }
         } finally {
             hideButtonSpinner();
@@ -2212,7 +2287,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const textElement = featuredPlayersContainer.querySelector('p');
         const listElement = featuredPlayersContainer.querySelector('ul');
         if (!textElement || !listElement) return;
-        textElement.textContent = getTranslation('featuredPlayersFromTeam', {teamName: sanitizeHTML(randomTeam.name)});
+        textElement.textContent = getTranslation('featuredPlayersFromTeam', { teamName: sanitizeHTML(randomTeam.name) });
         listElement.innerHTML = '';
         randomTeam.players.forEach(player => {
             const listItem = document.createElement('li');
@@ -2278,7 +2353,7 @@ document.addEventListener('DOMContentLoaded', () => {
             selector.classList.remove('open');
         });
     }
-    
+
     function handleApiStatusPosition() {
         const apiStatusContainer = document.getElementById('api-status-container');
         const footerElement = document.querySelector('footer');
@@ -2298,14 +2373,14 @@ document.addEventListener('DOMContentLoaded', () => {
     function setupEventListeners() {
         setupLanguageSelector();
         const initialLang = getInitialLanguage();
-        setLanguage(initialLang); 
+        setLanguage(initialLang);
 
-        checkApiStatus(); 
-        setInterval(checkApiStatus, 120000); 
+        checkApiStatus();
+        setInterval(checkApiStatus, 120000);
 
         updateResponsiveElements();
         window.addEventListener('resize', updateResponsiveElements);
-        
+
         handleApiStatusPosition();
 
         tabsContainer.addEventListener('click', (e) => {
@@ -2371,15 +2446,25 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!leaderboardOutput.classList.contains('hidden') && currentLeaderboardState.data.length > 0) {
                     renderRankings(currentLeaderboardState.data, true, currentLeaderboardState.isLastPage);
                 }
-                
+
                 handleApiStatusPosition();
-                
+
             }, 250);
         });
     }
 
     displayRandomTeam();
     setupEventListeners();
+
+    // --- Auto-load Pinned Player ---
+    const urlParams = new URLSearchParams(window.location.search);
+    const pinnedPlayer = localStorage.getItem('pinnedPlayer');
+
+    if (!urlParams.has('q') && pinnedPlayer) {
+        console.log(`Auto-loading pinned player: ${pinnedPlayer}`);
+        fetchStats(pinnedPlayer);
+    }
+    // -------------------------------
 
     document.body.classList.remove('loading');
 });
