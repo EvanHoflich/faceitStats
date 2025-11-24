@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentLang = 'en';
     let lastApiStatusData = null;
     let lastPlayerData = null;
+    let isLoading = false;
 
     const BCP47_LOCALE_MAP = {
         en: 'en-GB', ru: 'ru-RU', pl: 'pl-PL', de: 'de-DE', cs: 'cs-CZ', fr: 'fr-FR', tr: 'tr-TR'
@@ -1703,7 +1704,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }));
     }
 
-    async function initializeMatchHistory(playerId, initialMatches) {
+    async function initializeMatchHistory(nickname, initialMatches, totalMatches) {
         const placeholder = document.getElementById('match-history-placeholder');
         if (!placeholder) return;
 
@@ -1714,21 +1715,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const historySection = document.createElement('div');
         historySection.className = 'match-history-section';
-        historySection.dataset.playerId = playerId;
+        // We don't strictly need playerId here anymore for fetching, but keeping it for structure if needed
+        // historySection.dataset.playerId = playerId; 
         historySection.innerHTML = `<h2 class="match-history-title">${getTranslation('matchHistory')}</h2><div class="match-list"></div>`;
 
         const listContainer = historySection.querySelector('.match-list');
-        const initialSlice = initialMatches.slice(0, 5);
 
-        const initialRows = renderMatches(initialSlice, listContainer);
-
+        // Render initial batch (which is now small, e.g. 5)
+        const initialRows = renderMatches(initialMatches, listContainer);
         preloadMatchDetails(initialRows);
 
-        let matchesShown = initialSlice.length;
-        const matchesPerClick = 10;
-        const maxMatches = 45;
-
-        if (initialMatches.length > matchesShown) {
+        let matchesShown = initialMatches.length;
+        // If we have more matches than currently shown, show the button
+        if (totalMatches > matchesShown) {
             const showMoreBtn = document.createElement('button');
             showMoreBtn.className = 'show-more-btn';
             showMoreBtn.textContent = getTranslation('showMore');
@@ -1738,27 +1737,46 @@ document.addEventListener('DOMContentLoaded', () => {
                 showMoreBtn.disabled = true;
                 showMoreBtn.innerHTML = `<span class="button-spinner"></span> ${getTranslation('loading')}`;
 
-                await new Promise(resolve => setTimeout(resolve, 250));
+                try {
+                    // Fetch next batch from API
+                    const response = await fetch(`${API_BASE_URL}/player/details/${encodeURIComponent(nickname)}?offset=${matchesShown}`);
+                    if (!response.ok) throw new Error('Failed to load more matches');
 
-                const nextBatch = initialMatches.slice(matchesShown, matchesShown + matchesPerClick);
-                if (nextBatch.length > 0) {
+                    const nextBatch = await response.json();
 
-                    const newRows = renderMatches(nextBatch, listContainer);
-                    matchesShown += nextBatch.length;
-                    preloadMatchDetails(newRows);
-                }
+                    if (nextBatch && nextBatch.length > 0) {
+                        const newRows = renderMatches(nextBatch, listContainer);
+                        matchesShown += nextBatch.length;
+                        preloadMatchDetails(newRows);
+                    } else {
+                        // No more matches returned
+                        showMoreBtn.remove();
+                        return;
+                    }
 
-                if (matchesShown >= maxMatches || matchesShown >= initialMatches.length) {
-                    showMoreBtn.remove();
-                } else {
-                    showMoreBtn.disabled = false;
-                    showMoreBtn.textContent = getTranslation('showMore');
+                    // Check if we reached the end
+                    if (matchesShown >= totalMatches || nextBatch.length === 0) {
+                        showMoreBtn.remove();
+                    } else {
+                        showMoreBtn.disabled = false;
+                        showMoreBtn.textContent = getTranslation('showMore');
+                    }
+                } catch (error) {
+                    console.error("Error loading more matches:", error);
+                    showMoreBtn.textContent = "Error loading matches";
+                    setTimeout(() => {
+                        showMoreBtn.disabled = false;
+                        showMoreBtn.textContent = getTranslation('showMore');
+                    }, 2000);
                 }
             });
         }
 
-        placeholder.replaceWith(historySection);
+        placeholder.innerHTML = '';
+        placeholder.appendChild(historySection);
     }
+
+
 
     function displaySuggestions(suggestions) {
         let suggestionsHTML = suggestions.map(p => `<a href="#" class="suggestion-link" data-nickname="${sanitizeHTML(p.nickname)}"><img src="static/level${p.level || 0}.svg" class="suggestion-level-icon" alt="Lvl ${p.level || 0}"> ${sanitizeHTML(p.nickname)}</a>`).join(', ');
@@ -2193,12 +2211,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const matchHistoryPlaceholder = document.createElement('div');
         matchHistoryPlaceholder.id = 'match-history-placeholder';
         playerOutput.appendChild(matchHistoryPlaceholder);
-        initializeMatchHistory(profile.player_id, match_history);
+        initializeMatchHistory(profile.nickname, match_history, stats.Matches);
     }
 
     async function fetchStats(nickname) {
         stopMatchPolling(); // Stop any existing polling
         if (isLoading) return;
+        isLoading = true;
 
         const startTime = performance.now();
         let t1_responded, t2_parsed, t3_images, t4_rendered;
@@ -2351,6 +2370,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 playerOutput.insertAdjacentHTML('beforeend', `<p style="text-align: center; color: var(--loss-color); padding: 2rem;">${getTranslation('errorRefreshFailed')}</p>`);
             }
         } finally {
+            isLoading = false;
             hideButtonSpinner();
             const finalRefreshBtn = document.getElementById('refresh-stats-btn');
             if (finalRefreshBtn) {
@@ -2636,5 +2656,4 @@ document.addEventListener('DOMContentLoaded', () => {
             container.classList.remove('show');
         }, 8000);
     }
-
 });
