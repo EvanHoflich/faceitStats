@@ -1194,13 +1194,11 @@ html.light-mode .stat-icon {
 .match-history-section {
     width: 100%;
     max-width: 800px;
-    padding: 0.75rem 1.25rem 1.25rem;
-    background: var(--card-background);
-    border-radius: 12px;
+    /* Removed padding/background so rows are full width */
     text-align: left;
     opacity: 0;
     animation: fadeIn 0.8s ease-out 0.2s forwards;
-    margin-top: 0.25rem;
+    margin-top: 1.25rem;
 }
 
 .match-history-title {
