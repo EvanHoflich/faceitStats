@@ -311,36 +311,119 @@ def get_player_loadout(steam_id: str) -> Dict[str, str]:
     return {"knife": "Default Knife", "gloves": "Default Gloves"}
 
 
+
+def _score_item(market_name: str, item_type: str) -> int:
+    """
+    Scores a knife or glove based on type, skin, and wear to determine value.
+    Higher score = more expensive/desirable.
+    """
+    try:
+        score = 0
+        name_lower = market_name.lower()
+        
+        # Define type rankings (higher = more valuable)
+        if item_type == 'knife':
+            knife_types = {
+                'karambit': 1000, 'm9 bayonet': 900, 'butterfly': 850,
+                'bayonet': 800, 'talon': 750, 'ursus': 700,
+                'navaja': 650, 'stiletto': 700, 'huntsman': 600,
+                'bowie': 550, 'falchion': 500, 'shadow daggers': 450,
+                'gut knife': 400, 'classic': 500, 'paracord': 550,
+                'survival': 500, 'nomad': 550, 'skeleton': 750
+            }
+            for knife_type, value in knife_types.items():
+                if knife_type in name_lower:
+                    score += value
+                    break
+        else:  # gloves
+            glove_types = {
+                'sport gloves': 800, 'specialist gloves': 750,
+                'driver gloves': 700, 'hand wraps': 650,
+                'moto gloves': 600, 'hydra gloves': 550,
+                'bloodhound gloves': 500, 'broken fang gloves': 450
+            }
+            for glove_type, value in glove_types.items():
+                if glove_type in name_lower:
+                    score += value
+                    break
+        
+        # Skin rarity/popularity bonuses
+        rare_skins = {
+            'sapphire': 500, 'ruby': 500, 'black pearl': 450,
+            'emerald': 450, 'fade': 300, 'marble fade': 350,
+            'tiger tooth': 250, 'crimson web': 300, 'lore': 350,
+            'gamma doppler': 280, 'autotronic': 250, 'case hardened': 200,
+            'doppler': 200, 'slaughter': 180, 'damascus steel': 150
+        }
+        for skin, bonus in rare_skins.items():
+            if skin in name_lower:
+                score += bonus
+                break
+        
+        # Wear condition bonuses
+        wear_values = {
+            'factory new': 200, 'minimal wear': 150,
+            'field-tested': 100, 'well-worn': 50, 'battle-scarred': 10
+        }
+        for wear, bonus in wear_values.items():
+            if wear in name_lower:
+                score += bonus
+                break
+        
+        return score
+    except Exception as e:
+        print(f"DEBUG: Error scoring item {market_name}: {e}")
+        return 0
+
+
 def _parse_inventory_exact(data: Dict) -> Dict[str, str]:
-    knife = "Default Knife"
-    gloves = "Default Gloves"
-    found_k = False
-    found_g = False
-
-    descriptions = data.get('descriptions', [])
-
-    for item in descriptions:
-        if found_k and found_g: break
-
-        market_name = item.get('market_hash_name', 'Unknown')
-        tags = item.get('tags', [])
-
-        for tag in tags:
-            internal_name = tag.get('internal_name', '')
-            category_name = tag.get('category_name', '')
-            category = tag.get('category', '')
-
-            if category == 'Type' or category_name == 'Type':
-                if not found_k and (internal_name == 'CSGO_Type_Knife' or tag.get('name') == 'Knife'):
-                    # Clean up name (remove the star if present)
-                    knife = market_name.replace('★ ', '')
-                    found_k = True
-
-                if not found_g and (internal_name == 'Type_Hands' or tag.get('name') == 'Gloves'):
-                    gloves = market_name.replace('★ ', '')
-                    found_g = True
-
-    return {"knife": knife, "gloves": gloves}
+    try:
+        knife = "Default Knife"
+        gloves = "Default Gloves"
+        
+        # Collect all knives and gloves with their scores
+        knives = []
+        gloves_list = []
+        
+        descriptions = data.get('descriptions', [])
+        
+        for item in descriptions:
+            try:
+                market_name = item.get('market_hash_name', 'Unknown')
+                tags = item.get('tags', [])
+                
+                for tag in tags:
+                    internal_name = tag.get('internal_name', '')
+                    category_name = tag.get('category_name', '')
+                    category = tag.get('category', '')
+                    
+                    if category == 'Type' or category_name == 'Type':
+                        # Clean up name (remove star and StatTrak™ - handle different encodings)
+                        clean_name = market_name.replace('★ ', '').replace('★', '')
+                        clean_name = clean_name.replace('StatTrak™ ', '').replace('StatTrak™', '')
+                        clean_name = clean_name.replace('StatTrak ', '').strip()
+                        
+                        if internal_name == 'CSGO_Type_Knife' or tag.get('name') == 'Knife':
+                            score = _score_item(clean_name, 'knife')
+                            knives.append((clean_name, score))
+                        
+                        if internal_name == 'Type_Hands' or tag.get('name') == 'Gloves':
+                            score = _score_item(clean_name, 'gloves')
+                            gloves_list.append((clean_name, score))
+            except Exception as e:
+                print(f"DEBUG: Error processing item: {e}")
+                continue
+        
+        # Select the highest-scoring items
+        if knives:
+            knife = max(knives, key=lambda x: x[1])[0]
+        if gloves_list:
+            gloves = max(gloves_list, key=lambda x: x[1])[0]
+        
+        return {"knife": knife, "gloves": gloves}
+    except Exception as e:
+        print(f"DEBUG: Error parsing inventory: {e}")
+        return {"knife": "Default Knife", "gloves": "Default Gloves"}
 
 
 # ------------------------------------------------------------
