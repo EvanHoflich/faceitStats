@@ -83,7 +83,7 @@ steam_cs2_hours_cache = TTLCache(maxsize=512, ttl=1800)
 steam_level_cache = TTLCache(maxsize=512, ttl=1800)
 faceit_ban_cache = TTLCache(maxsize=512, ttl=3600)
 player_details_cache = TTLCache(maxsize=100, ttl=180)
-inventory_cache = TTLCache(maxsize=512, ttl=300) 
+inventory_cache = TTLCache(maxsize=512, ttl=300)  # 5 Minutes TTL
 
 BENCHMARKS = {
     1: {"kd": 0.72, "hs": 39}, 2: {"kd": 0.84, "hs": 42}, 3: {"kd": 0.91, "hs": 44},
@@ -92,7 +92,8 @@ BENCHMARKS = {
     10: {"kd": 1.21, "hs": 48}
 }
 
-leaderboard_file_cache = TTLCache(maxsize=1, ttl=300) 
+leaderboard_file_cache = TTLCache(maxsize=1, ttl=300)
+
 
 @cached(leaderboard_file_cache)
 def get_leaderboard_data_from_disk():
@@ -103,6 +104,7 @@ def get_leaderboard_data_from_disk():
             return json.load(f)
     except Exception:
         return {}
+
 
 # --- Helper Functions ---
 
@@ -117,6 +119,7 @@ def find_player_in_cache(nickname: str) -> Optional[Dict]:
                 if player.get('nickname', '').lower() == search_nickname:
                     return {"global_rank": player.get("position"), "region": player.get("region_code")}
     return None
+
 
 @cached(player_id_cache)
 def get_player_id(nickname: str) -> Dict:
@@ -136,6 +139,7 @@ def get_player_id(nickname: str) -> Dict:
         "cs2_level": profile.get("games", {}).get("cs2", {}).get("skill_level"),
         "cs2_elo": profile.get("games", {}).get("cs2", {}).get("faceit_elo"),
     }
+
 
 @cached(faceit_ban_cache)
 def get_faceit_ban_status(player_id: str) -> Dict[str, Any]:
@@ -168,6 +172,7 @@ def get_faceit_ban_status(player_id: str) -> Dict[str, Any]:
     except requests.RequestException:
         return {"banned": False, "reason": None}
 
+
 @cached(steam_status_cache)
 def get_steam_summary(steam_id: str) -> Optional[Dict[str, Any]]:
     if not steam_id:
@@ -181,6 +186,7 @@ def get_steam_summary(steam_id: str) -> Optional[Dict[str, Any]]:
         return players[0] if players else None
     except requests.RequestException:
         return None
+
 
 @cached(steam_bans_cache)
 def get_steam_bans(steam_id: str) -> Dict[str, Any]:
@@ -198,6 +204,7 @@ def get_steam_bans(steam_id: str) -> Dict[str, Any]:
         }
     except requests.RequestException:
         return {"vac_banned": False, "game_bans": 0}
+
 
 @cached(steam_cs2_hours_cache)
 def get_steam_cs2_hours(steam_id: str) -> Optional[int]:
@@ -229,6 +236,7 @@ def get_steam_cs2_hours(steam_id: str) -> Optional[int]:
     except requests.RequestException:
         return None
 
+
 @cached(steam_level_cache)
 def get_steam_level(steam_id: str) -> Optional[int]:
     if not steam_id:
@@ -242,21 +250,22 @@ def get_steam_level(steam_id: str) -> Optional[int]:
     except requests.RequestException:
         return None
 
-# --- FIXED: Inventory Fetching Logic (Matches Working Script Exactly) ---
+
+# --- NEW: Inventory Fetching Logic (Using LOCAL SESSION) ---
 @cached(inventory_cache)
 def get_player_loadout(steam_id: str) -> Dict[str, str]:
     """
     Fetches a user's CS2 Knife and Gloves.
-    USES LOCAL SESSION TO AVOID 429/403 ERRORS.
+    USES A FRESH LOCAL SESSION PER REQUEST TO AVOID RATE LIMITS.
     """
     if not steam_id:
         return {"knife": "Default Knife", "gloves": "Default Gloves"}
 
     steam_id = str(steam_id).strip()
-    
-    # *** KEY FIX: Use a local session, NOT the global one ***
+
+    # KEY FIX: Create a new session instance just for this request
     local_session = requests.Session()
-    
+
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
@@ -275,60 +284,65 @@ def get_player_loadout(steam_id: str) -> Dict[str, str]:
     try:
         # Attempt 1: Standard API
         response = local_session.get(url_primary, headers=headers, timeout=10)
-        
+
         if response.status_code == 200:
             data = response.json()
             return _parse_inventory_exact(data)
         else:
             print(f"DEBUG: Attempt 1 Failed (Status {response.status_code})... Trying backup method.")
-            time.sleep(1) 
+            time.sleep(1)
 
-        # Attempt 2: Backup JSON Endpoint
+            # Attempt 2: Backup JSON Endpoint
         headers["Referer"] = f"https://steamcommunity.com/profiles/{steam_id}"
         response = local_session.get(url_backup, headers=headers, timeout=10)
-        
+
         if response.status_code == 200:
             data = response.json()
             if 'rgDescriptions' in data:
                 data['descriptions'] = list(data['rgDescriptions'].values())
+
             return _parse_inventory_exact(data)
         else:
             print(f"DEBUG: Attempt 2 Failed (Status {response.status_code}). Steam blocked request.")
 
     except Exception as e:
         print(f"DEBUG: Inventory fetch error for {steam_id}: {e}")
-    
+
     return {"knife": "Default Knife", "gloves": "Default Gloves"}
+
 
 def _parse_inventory_exact(data: Dict) -> Dict[str, str]:
     knife = "Default Knife"
     gloves = "Default Gloves"
     found_k = False
     found_g = False
-    
+
     descriptions = data.get('descriptions', [])
-    
+
     for item in descriptions:
         if found_k and found_g: break
-        
+
         market_name = item.get('market_hash_name', 'Unknown')
         tags = item.get('tags', [])
-        
+
         for tag in tags:
             internal_name = tag.get('internal_name', '')
-            category_name = tag.get('category_name', '') 
+            category_name = tag.get('category_name', '')
             category = tag.get('category', '')
 
             if category == 'Type' or category_name == 'Type':
                 if not found_k and (internal_name == 'CSGO_Type_Knife' or tag.get('name') == 'Knife'):
+                    # Clean up name (remove the star if present)
                     knife = market_name.replace('★ ', '')
                     found_k = True
-                
+
                 if not found_g and (internal_name == 'Type_Hands' or tag.get('name') == 'Gloves'):
                     gloves = market_name.replace('★ ', '')
                     found_g = True
-    
+
     return {"knife": knife, "gloves": gloves}
+
+
 # ------------------------------------------------------------
 
 def analyze_player_account(profile_data: Dict, stats_data: Dict, steam_summary: Optional[Dict],
