@@ -315,7 +315,7 @@ def get_player_loadout(steam_id: str) -> Dict[str, str]:
 def _score_item(market_name: str, item_type: str) -> int:
     """
     Scores a knife or glove based on type, skin, and wear to determine value.
-    Higher score = more expensive/desirable.
+    Higher score = more expensive/desirable. 
     """
     try:
         score = 0
@@ -785,7 +785,7 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
         timings["1_GetPlayerID"] = (t_player_id - t_start) * 1000
 
         if offset is not None:
-            history_data = _get_player_match_history_unofficial(player_id, offset, 5)
+            history_data = _get_player_match_history_unofficial(player_id, offset, 10)
             return history_data
 
         rank_info_from_cache = find_player_in_cache(basic_info["nickname"])
@@ -793,7 +793,7 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
         with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
             future_stats = executor.submit(_get_player_stats_from_api, player_id)
             future_rank_api = executor.submit(_get_global_rank, player_id)
-            future_history = executor.submit(_get_player_match_history_unofficial, player_id, 0, 50)
+            future_history = executor.submit(_get_player_match_history_unofficial, player_id, 0, 5)
             future_steam_summary = executor.submit(get_steam_summary, steam_id)
             future_steam_bans = executor.submit(get_steam_bans, steam_id)
             future_cs2_hours = executor.submit(get_steam_cs2_hours, steam_id)
