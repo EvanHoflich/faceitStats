@@ -1191,6 +1191,10 @@ html.light-mode .stat-icon {
     color: var(--text-color);
 }
 
+#match-history-placeholder {
+    width: 100%;
+}
+
 .match-history-section {
     width: 100%;
     max-width: 800px;
