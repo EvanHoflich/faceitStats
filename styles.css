@@ -1213,9 +1213,11 @@ html.light-mode .stat-icon {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
+    width: 100%;
 }
 
 .match-row {
+    width: 100%;
     background-color: var(--card-background-alt);
     border-radius: 6px;
     border-left: 4px solid var(--border-color-strong);
