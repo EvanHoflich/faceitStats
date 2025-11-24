@@ -476,7 +476,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function showView(viewId) {
-        errorMessageEl.textContent = '';
+        // Stop polling if leaving player view (or just stop and restart if needed, but safe to stop here)
+        if (viewId !== 'player-search-view') {
+            stopMatchPolling();
+        }
+
+        const views = ['player-search-view', 'leaderboard-view'];
         stopTimestampUpdates();
         lastPlayerData = null;
 
@@ -1316,19 +1321,31 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         try {
-            // 1. Remove Star (★)
-            let clean = name.replace(/★/g, '').trim();
+            // 1. Remove Star (★) and StatTrak™ (handle different encodings)
+            let clean = name.replace(/★/g, '').replace(/StatTrak™/g, '').replace(/StatTrak/g, '').trim();
 
             // 2. Remove Wear (e.g. (Field-Tested)) - split by '(' and take first part
             clean = clean.split('(')[0].trim();
 
             // 3. Handle Subfolders for BOTH Knives and Gloves
             let subFolder = '';
-            if (clean.includes('|')) {
+            let hasSkin = clean.includes('|');
+
+            if (hasSkin) {
                 const parts = clean.split('|');
                 let itemType = parts[0].trim().toLowerCase();
                 // Replace spaces with underscores
                 itemType = itemType.replace(/\s+/g, '_');
+
+                // FIX: Handle "Sport Gloves" (API) -> "sports_gloves" (Folder)
+                if (itemType === 'sport_gloves') {
+                    itemType = 'sports_gloves';
+                }
+
+                subFolder = `${itemType}/`;
+            } else {
+                // No skin specified (vanilla knife/glove) - need to create subfolder from the item name
+                let itemType = clean.toLowerCase().replace(/\s+/g, '_');
 
                 // FIX: Handle "Sport Gloves" (API) -> "sports_gloves" (Folder)
                 if (itemType === 'sport_gloves') {
@@ -1343,9 +1360,16 @@ document.addEventListener('DOMContentLoaded', () => {
             clean = clean.toLowerCase();
             clean = clean.trim().replace(/\s+/g, '_');
 
+
             // FIX: Ensure filename matches folder naming for Sport Gloves
             if (clean.startsWith('sport_gloves')) {
                 clean = clean.replace('sport_gloves', 'sports_gloves');
+            }
+
+            // FIX: Handle vanilla knives/gloves (no skin specified, just the type)
+            // If there's no skin (no pipe), append _vanilla
+            if (!hasSkin) {
+                clean = `${clean}_vanilla`;
             }
 
             return `${folder}/${subFolder}${clean}.png`;
@@ -1370,6 +1394,10 @@ document.addEventListener('DOMContentLoaded', () => {
         // 2. Strip the wear for the tooltip (split by '(' and take the first part)
         const knifeName = rawKnife.split('(')[0].trim();
         const glovesName = rawGloves.split('(')[0].trim();
+
+        // 3. Add "Vanilla" to tooltip if there's no skin specified (no pipe separator)
+        const knifeTooltip = knifeName.includes('|') ? rawKnife : (rawKnife === "Default Knife" ? rawKnife : `${knifeName} Vanilla`);
+        const glovesTooltip = glovesName.includes('|') ? rawGloves : (rawGloves === "Default Gloves" ? rawGloves : `${glovesName} Vanilla`);
 
         // Generate Image URLs using the helper
         const knifeImgSrc = `static/${getLoadoutImage(loadoutData ? loadoutData.knife : null, 'knife')}`;
@@ -1433,30 +1461,28 @@ document.addEventListener('DOMContentLoaded', () => {
                 <h3 class="stats-card-title">Loadout</h3>
                 
                 <!-- UPDATED LOADOUT SECTION -->
-                <div class="summary-stats-container" style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; height: 100%; padding-bottom: 0.5rem;">
+                <div class="summary-stats-container">
                     
                     <!-- Knife Image with Custom Tooltip -->
                     <div class="loadout-item-wrapper">
                         <img src="${knifeImgSrc}" alt="${knifeName}" 
                              class="loadout-item-img"
-                             style="height: 60px; width: auto; object-fit: contain; max-width: 100%;"
                              onerror="this.src='static/knives/knife_default.png'">
-                        <div class="loadout-custom-tooltip">
-                            <div class="loadout-tooltip-name">${rawKnife}</div>
+                        <div class="loadout-custom-tooltip knife-tooltip">
+                            <div class="loadout-tooltip-name">${knifeTooltip}</div>
                         </div>
                     </div>
                     
                     <!-- Plus Sign -->
-                    <span style="font-size: 1.2rem; color: var(--text-color-muted); font-weight: bold;">+</span>
+                    <span class="loadout-plus">+</span>
                     
                     <!-- Gloves Image with Custom Tooltip -->
                     <div class="loadout-item-wrapper">
                         <img src="${glovesImgSrc}" alt="${glovesName}" 
                              class="loadout-item-img"
-                             style="height: 60px; width: auto; object-fit: contain; max-width: 100%;"
                              onerror="this.src='static/gloves/gloves_default.png'">
-                        <div class="loadout-custom-tooltip">
-                            <div class="loadout-tooltip-name">${rawGloves}</div>
+                        <div class="loadout-custom-tooltip glove-tooltip">
+                            <div class="loadout-tooltip-name">${glovesTooltip}</div>
                         </div>
                     </div>
                          
@@ -1889,10 +1915,63 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         renderOrUpdateAccountCheck(accountCheckData, headerContainer.querySelector('.avatar-wrapper'));
+
+        // Update pin icon state and event handler
+        const pinIcon = headerContainer.querySelector('.pin-player-icon');
+        if (pinIcon) {
+            const pinnedPlayer = localStorage.getItem('pinnedPlayer');
+            console.log('Updating pin state for:', profile.nickname, '| Pinned player:', pinnedPlayer);
+
+            // Update visual state
+            if (pinnedPlayer && pinnedPlayer.toLowerCase() === profile.nickname.toLowerCase()) {
+                console.log('Setting pin as ACTIVE');
+                pinIcon.classList.add('active');
+            } else {
+                console.log('Setting pin as INACTIVE');
+                pinIcon.classList.remove('active');
+            }
+
+            // Remove old event listeners by cloning the node
+            const newPinIcon = pinIcon.cloneNode(true);
+            pinIcon.parentNode.replaceChild(newPinIcon, pinIcon);
+
+            // Add new event listener with current profile
+            newPinIcon.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const currentPinned = localStorage.getItem('pinnedPlayer');
+
+                console.log('Pin clicked for:', profile.nickname);
+                console.log('Currently pinned:', currentPinned);
+
+                if (currentPinned && currentPinned.toLowerCase() === profile.nickname.toLowerCase()) {
+                    // Unpin
+                    console.log('Unpinning:', profile.nickname);
+                    localStorage.removeItem('pinnedPlayer');
+                    newPinIcon.classList.remove('active');
+                } else {
+                    // Pin (this will replace any existing pin)
+                    console.log('Pinning:', profile.nickname, '(replacing:', currentPinned, ')');
+                    localStorage.setItem('pinnedPlayer', profile.nickname);
+                    newPinIcon.classList.add('active');
+
+                    // Animation effect
+                    newPinIcon.classList.add('pin-animate');
+                    setTimeout(() => newPinIcon.classList.remove('pin-animate'), 500);
+                }
+
+                // Verify the change
+                console.log('After click, pinnedPlayer is now:', localStorage.getItem('pinnedPlayer'));
+            });
+        }
     }
 
     function renderPlayerStats(data) {
         const { profile, stats, map_stats, match_history, map_elo_changes, account_check, loadout } = data;
+
+        // Start polling for new matches
+        if (match_history && match_history.length > 0) {
+            startMatchPolling(profile.nickname, match_history[0].matchId);
+        }
 
         const isRefresh = !!playerOutput.querySelector('.player-header-container');
         let headerContainer;
@@ -1931,12 +2010,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 e.stopPropagation();
                 const currentPinned = localStorage.getItem('pinnedPlayer');
 
+                console.log('Pin clicked for:', profile.nickname);
+                console.log('Currently pinned:', currentPinned);
+
                 if (currentPinned && currentPinned.toLowerCase() === profile.nickname.toLowerCase()) {
                     // Unpin
+                    console.log('Unpinning:', profile.nickname);
                     localStorage.removeItem('pinnedPlayer');
                     pinIcon.classList.remove('active');
                 } else {
-                    // Pin
+                    // Pin (this will replace any existing pin)
+                    console.log('Pinning:', profile.nickname, '(replacing:', currentPinned, ')');
                     localStorage.setItem('pinnedPlayer', profile.nickname);
                     pinIcon.classList.add('active');
 
@@ -1944,6 +2028,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     pinIcon.classList.add('pin-animate');
                     setTimeout(() => pinIcon.classList.remove('pin-animate'), 500);
                 }
+
+                // Verify the change
+                console.log('After click, pinnedPlayer is now:', localStorage.getItem('pinnedPlayer'));
             });
 
             mainStatsWrapper.appendChild(pinIcon);
@@ -2110,7 +2197,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function fetchStats(nickname) {
-        if (!nickname) return;
+        stopMatchPolling(); // Stop any existing polling
+        if (isLoading) return;
 
         const startTime = performance.now();
         let t1_responded, t2_parsed, t3_images, t4_rendered;
@@ -2467,4 +2555,86 @@ document.addEventListener('DOMContentLoaded', () => {
     // -------------------------------
 
     document.body.classList.remove('loading');
+    // --- New Game Notification Logic ---
+    let matchPollingInterval = null;
+    let lastKnownMatchId = null;
+    let pollingNickname = null;
+
+    function startMatchPolling(nickname, initialMatchId) {
+        stopMatchPolling(); // Clear any existing
+        pollingNickname = nickname;
+        lastKnownMatchId = initialMatchId;
+
+        // Poll every 10 seconds
+        matchPollingInterval = setInterval(() => checkNewMatch(), 10000);
+    }
+
+    function stopMatchPolling() {
+        if (matchPollingInterval) {
+            clearInterval(matchPollingInterval);
+            matchPollingInterval = null;
+        }
+        pollingNickname = null;
+        lastKnownMatchId = null;
+    }
+
+    async function checkNewMatch() {
+        if (document.hidden || !pollingNickname || !lastKnownMatchId) return;
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/player/latest_match/${pollingNickname}`);
+            if (!response.ok) return;
+
+            const match = await response.json();
+            if (match && match.matchId && match.matchId !== lastKnownMatchId) {
+                // New match found!
+                lastKnownMatchId = match.matchId;
+                showMatchNotification(match);
+            }
+        } catch (e) {
+            console.warn("Polling error:", e);
+        }
+    }
+
+    function showMatchNotification(match) {
+        const container = document.getElementById('new-match-notification');
+        if (!container) return;
+
+        const mapName = match.details?.mapName || 'Unknown Map';
+        const result = match.result || 'Match Finished';
+        const eloChange = match.eloChange;
+
+        let eloClass = '';
+        let eloText = '';
+        if (eloChange > 0) {
+            eloClass = 'win';
+            eloText = `+${eloChange} ELO`;
+        } else if (eloChange < 0) {
+            eloClass = 'loss';
+            eloText = `${eloChange} ELO`;
+        } else {
+            eloText = '0 ELO';
+        }
+
+        const mapIcon = `static/maps/icons/${sanitizeHTML(mapName.toLowerCase())}_icon.webp`;
+
+        container.innerHTML = `
+            <img src="${mapIcon}" class="notification-map-icon" onerror="this.src='static/maps/icons/unknown_icon.webp'">
+            <div class="notification-content">
+                <div class="notification-title">${result} - ${sanitizeHTML(mapName)}</div>
+                <div class="notification-details">
+                    <span class="notification-elo ${eloClass}">${eloText}</span>
+                </div>
+            </div>
+            <button class="notification-close" onclick="this.parentElement.classList.remove('show')">×</button>
+        `;
+
+        container.classList.add('show');
+
+        // Auto hide after 8 seconds
+        setTimeout(() => {
+            container.classList.remove('show');
+        }, 8000);
+    }
+
 });
