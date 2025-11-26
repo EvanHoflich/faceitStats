@@ -1,16 +1,6 @@
-async function trackVisit() {
-    try {
-        await fetch('/api/analytics/visit', { method: 'POST' });
-    } catch (e) {
-        console.error('Failed to track visit:', e);
-    }
-}
-
 document.addEventListener('DOMContentLoaded', () => {
-    trackVisit();
     const originalTitle = document.title;
-    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    const API_BASE_URL = isLocal ? '' : 'https://ralph.faceitstats.gg';
+    const API_BASE_URL = 'https://ralph.faceitstats.gg';
     let currentNickname = null;
     let fullGlobalLeaderboard = [];
     let currentLang = 'en';
