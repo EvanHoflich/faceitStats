@@ -12,14 +12,9 @@ from cachetools.keys import hashkey
 from typing import Optional, Dict, List, Any
 from urllib3.util.retry import Retry
 
-from fastapi import FastAPI, HTTPException, Request, Depends, BackgroundTasks
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse, JSONResponse
-from fastapi.security import HTTPBasic, HTTPBasicCredentials
-import sqlite3
-import hashlib
-import secrets
 
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
@@ -62,171 +57,7 @@ CS2_APP_ID = "730"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CACHE_DIR = os.path.join(BASE_DIR, "data")
 CACHE_FILENAME = os.path.join(CACHE_DIR, "leaderboard_cache.json")
-CACHE_FILENAME = os.path.join(CACHE_DIR, "leaderboard_cache.json")
 WEEKLY_CACHE_FILENAME = os.path.join(CACHE_DIR, "weekly_leaderboard_cache.json")
-ANALYTICS_DB_PATH = os.path.join(BASE_DIR, "analytics.db")
-
-# --- Analytics Setup ---
-active_users: Dict[str, float] = {} # ip_hash -> timestamp
-
-def init_db():
-    conn = sqlite3.connect(ANALYTICS_DB_PATH)
-    c = conn.cursor()
-    c.execute('''CREATE TABLE IF NOT EXISTS visits
-                 (timestamp TEXT, ip_hash TEXT, country TEXT, device TEXT)''')
-    c.execute('''CREATE TABLE IF NOT EXISTS searches
-                 (timestamp TEXT, query TEXT, ip_hash TEXT, country TEXT)''')
-    c.execute('''CREATE TABLE IF NOT EXISTS events
-                 (timestamp TEXT, type TEXT, details TEXT, ip_hash TEXT, country TEXT)''')
-    conn.commit()
-    conn.close()
-
-init_db()
-
-def get_ip_hash(ip: str) -> str:
-    return hashlib.sha256(ip.encode()).hexdigest()[:16]
-
-def get_country_from_ip(ip: str) -> str:
-    # Simple caching for IP country lookup could be added here
-    try:
-        response = requests.get(f"http://ip-api.com/json/{ip}?fields=country", timeout=2)
-        if response.status_code == 200:
-            return response.json().get("country", "Unknown")
-    except:
-        pass
-    return "Unknown"
-
-def get_device_type(user_agent: str) -> str:
-    ua = user_agent.lower()
-    if "mobile" in ua:
-        return "Mobile"
-    elif "tablet" in ua or "ipad" in ua:
-        return "Tablet"
-    return "Desktop"
-
-security = HTTPBasic()
-
-def get_current_username(credentials: HTTPBasicCredentials = Depends(security)):
-    correct_username = secrets.compare_digest(credentials.username, "admin")
-    correct_password = secrets.compare_digest(credentials.password, os.getenv("ADMIN_PASSWORD", "admin"))
-    if not (correct_username and correct_password):
-        raise HTTPException(
-            status_code=401,
-            detail="Incorrect email or password",
-            headers={"WWW-Authenticate": "Basic"},
-        )
-    return credentials.username
-
-@app.post("/api/analytics/visit")
-async def track_visit(request: Request, background_tasks: BackgroundTasks):
-    try:
-        client_ip = request.client.host
-        if "x-forwarded-for" in request.headers:
-            client_ip = request.headers["x-forwarded-for"].split(",")[0]
-            
-        ip_hash = get_ip_hash(client_ip)
-        user_agent = request.headers.get("user-agent", "")
-        device = get_device_type(user_agent)
-        
-        # Update active users
-        active_users[ip_hash] = time.time()
-        
-        def _log_visit():
-            country = get_country_from_ip(client_ip)
-            conn = sqlite3.connect(ANALYTICS_DB_PATH)
-            c = conn.cursor()
-            timestamp = datetime.now(timezone.utc).isoformat()
-            c.execute("INSERT INTO visits VALUES (?, ?, ?, ?)", (timestamp, ip_hash, country, device))
-            conn.commit()
-            conn.close()
-            
-        background_tasks.add_task(_log_visit)
-        return {"status": "ok"}
-    except Exception as e:
-        print(f"Visit Tracking Error: {e}")
-        return {"status": "error"}
-
-@app.post("/api/analytics/reset")
-async def reset_analytics(username: str = Depends(get_current_username)):
-    conn = sqlite3.connect(ANALYTICS_DB_PATH)
-    c = conn.cursor()
-    c.execute("DELETE FROM visits")
-    c.execute("DELETE FROM searches")
-    conn.commit()
-    conn.close()
-    active_users.clear()
-    active_users.clear()
-    return {"status": "reset"}
-
-def log_event_background(event_type: str, details: str, ip_hash: str, client_ip: str):
-    try:
-        country = get_country_from_ip(client_ip)
-        conn = sqlite3.connect(ANALYTICS_DB_PATH)
-        c = conn.cursor()
-        timestamp = datetime.now(timezone.utc).isoformat()
-        c.execute("INSERT INTO events VALUES (?, ?, ?, ?, ?)", (timestamp, event_type, details, ip_hash, country))
-        # Also log to visits if it's a visit (handled separately but good to know)
-        conn.commit()
-        conn.close()
-    except Exception as e:
-        print(f"Background Log Error: {e}")
-
-def track_event(event_type: str, details: str, request: Request, background_tasks: BackgroundTasks):
-    try:
-        client_ip = request.client.host
-        if "x-forwarded-for" in request.headers:
-            client_ip = request.headers["x-forwarded-for"].split(",")[0]
-            
-        ip_hash = get_ip_hash(client_ip)
-        
-        # Update active users immediately (in-memory is fast)
-        active_users[ip_hash] = time.time()
-        
-        # Offload DB and IP lookup to background
-        background_tasks.add_task(log_event_background, event_type, details, ip_hash, client_ip)
-            
-    except Exception as e:
-        print(f"Event Tracking Error: {e}")
-
-def track_search(query: str, request: Request, background_tasks: BackgroundTasks):
-    track_event("Search", query, request, background_tasks)
-    try:
-        client_ip = request.client.host
-        # If behind proxy (like Nginx/Cloudflare), use X-Forwarded-For
-        if "x-forwarded-for" in request.headers:
-            client_ip = request.headers["x-forwarded-for"].split(",")[0]
-            
-        ip_hash = get_ip_hash(client_ip)
-        
-        # Update active users (in-memory)
-        active_users[ip_hash] = time.time()
-        
-        # Run in background to not block request
-        def _log():
-            country = get_country_from_ip(client_ip)
-            conn = sqlite3.connect(ANALYTICS_DB_PATH)
-            c = conn.cursor()
-            timestamp = datetime.now(timezone.utc).isoformat()
-            c.execute("INSERT INTO searches VALUES (?, ?, ?, ?)", (timestamp, query, ip_hash, country))
-            conn.commit()
-            conn.close()
-            
-        # Use ThreadPoolExecutor from global scope or create new one
-        # For simplicity in this script, just run it (it's fast enough usually, or use app.background_tasks if converted)
-        # But since we are inside an async route, we should ideally use background tasks.
-        # For now, let's just do it synchronously but catch errors to not break app.
-        _log()
-    except Exception as e:
-        print(f"Analytics Error: {e}")
-
-def clean_active_users():
-    """Remove users inactive for > 5 minutes"""
-    cutoff = time.time() - 300
-    to_remove = [ip for ip, ts in active_users.items() if ts < cutoff]
-    for ip in to_remove:
-        del active_users[ip]
-
-
 
 # --- GLOBAL SESSION (For Faceit/Steam API calls only) ---
 session = requests.Session()
@@ -786,7 +617,7 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
     max_retries = 3
     for attempt in range(max_retries):
         try:
-            fetch_limit = limit + 1 if limit > 0 else 20
+            fetch_limit = limit
             page = offset // limit if limit > 0 else 0
             history_url = f"{UNOFFICIAL_API_BASE_URL}/{player_id}/games/cs2?size={fetch_limit}&page={page}"
             history_resp = session.get(history_url, timeout=5)
@@ -797,15 +628,7 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
             if not raw_matches:
                 return []
             processed_matches = []
-            
-            # We fetched one extra to calculate Elo change for the last item
-            # But we only want to return 'limit' items
-            count = 0
-            
             for i, match in enumerate(raw_matches):
-                if limit > 0 and count >= limit:
-                    break
-                    
                 elo = match.get("elo")
                 elo_change = None
                 result = "Unknown"
@@ -815,26 +638,33 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
                         elo_change = int(elo_change_str)
                 except (ValueError, TypeError):
                     pass
-                
-                # Fallback Elo calculation
-                if elo_change is None and elo is not None:
-                    # Search for the next match with a valid Elo to calculate the difference
-                    for j in range(i + 1, len(raw_matches)):
-                        next_match_elo_val = raw_matches[j].get("elo")
-                        if next_match_elo_val:
-                            try:
-                                elo_change = int(elo) - int(next_match_elo_val)
-                                break
-                            except (ValueError, TypeError):
-                                continue
-
+                if elo_change is None and elo is not None and i < len(raw_matches) - 1:
+                    try:
+                        prev_match_elo = raw_matches[i + 1].get("elo")
+                        if prev_match_elo is not None:
+                            elo_change = int(elo) - int(prev_match_elo)
+                    except (ValueError, TypeError):
+                        pass
+                result_str = match.get("i10")
+                if result_str == "1":
+                    result = "Win"
+                elif result_str == "0":
+                    result = "Loss"
+                if result == "Unknown" and isinstance(elo_change, int):
+                    if elo_change > 0:
+                        result = "Win"
+                    elif elo_change < 0:
+                        result = "Loss"
+                    else:
+                        result = "Draw"
+                if elo_change is None and result == "Draw":
+                    elo_change = 0
                 stats_details = {
-                    "K/D Ratio": match.get("i6", "0"),
-                    "Headshots %": match.get("i8", "0"),
-                    "Kills": match.get("i10", "0"),
-                    "Result": match.get("i18", "0") 
+                    "mapName": match.get("i1", "Unknown Map").replace("de_", ""),
+                    "kills": int(match.get("i6", 0)),
+                    "assists": int(match.get("i7", 0)),
+                    "deaths": int(match.get("i8", 0)),
                 }
-                
                 processed_matches.append({
                     "matchId": match.get("matchId"),
                     "result": result,
@@ -843,8 +673,6 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
                     "eloChange": elo_change,
                     "details": stats_details
                 })
-                count += 1
-                
             return processed_matches
         except requests.exceptions.RequestException:
             if attempt == max_retries - 1:
@@ -943,6 +771,7 @@ def get_api_status(request: Request):
 
 @app.get("/player/details/{nickname}")
 @limiter.limit("15/minute")
+@cached(player_details_cache, key=lambda nickname, request, offset=None: hashkey(nickname, offset))
 def get_player_details(nickname: str, request: Request, offset: Optional[int] = None):
     t_start = time.perf_counter()
     timings = {}
@@ -956,16 +785,15 @@ def get_player_details(nickname: str, request: Request, offset: Optional[int] = 
         timings["1_GetPlayerID"] = (t_player_id - t_start) * 1000
 
         if offset is not None:
-            # Optimized path for pagination - only fetch history
-            history_data = _get_player_match_history_unofficial(player_id, offset, 50)
-            return {"match_history": history_data}
+            history_data = _get_player_match_history_unofficial(player_id, offset, 10)
+            return history_data
 
         rank_info_from_cache = find_player_in_cache(basic_info["nickname"])
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
             future_stats = executor.submit(_get_player_stats_from_api, player_id)
             future_rank_api = executor.submit(_get_global_rank, player_id)
-            future_history = executor.submit(_get_player_match_history_unofficial, player_id, 0, 50)
+            future_history = executor.submit(_get_player_match_history_unofficial, player_id, 0, 5)
             future_steam_summary = executor.submit(get_steam_summary, steam_id)
             future_steam_bans = executor.submit(get_steam_bans, steam_id)
             future_cs2_hours = executor.submit(get_steam_cs2_hours, steam_id)
@@ -1120,21 +948,16 @@ def get_match_scoreboard(match_id: str, request: Request):
                             detail="An unexpected internal server error occurred while processing the scoreboard.")
 
 
-@app.get("/api/rankings/{region}")
+@app.get("/rankings/games/{game_id}/regions/{region}")
 @limiter.limit("15/minute")
-async def get_game_rankings(region: str, request: Request, background_tasks: BackgroundTasks, limit: int = 100, offset: int = 0):
-    if not all_leaderboards:
-        try:
-            with open(CACHE_FILENAME, 'r') as f:
-                all_leaderboards = json.load(f)
-        except (FileNotFoundError, json.JSONDecodeError):
-            raise HTTPException(status_code=503, detail="Leaderboard data is currently unavailable.")
+def get_game_rankings(request: Request, game_id: str, region: str, limit: int = 100, offset: int = 0):
+    try:
+        with open(CACHE_FILENAME, 'r') as f:
+            all_leaderboards = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        raise HTTPException(status_code=503, detail="Leaderboard data is currently unavailable.")
     last_updated_ts, lookup_key = all_leaderboards.get(
         "last_updated"), "All" if region.lower() == "all" else region.upper()
-    
-    # Track Leaderboard View
-    track_event("Leaderboard View", f"Region: {region}", request, background_tasks)
-    
     current_region_data = all_leaderboards.get(lookup_key)
     if not current_region_data: raise HTTPException(status_code=404, detail=f"Region '{region}' not found.")
     try:
@@ -1148,87 +971,20 @@ async def get_game_rankings(region: str, request: Request, background_tasks: Bac
     return {"players": current_region_data[offset: offset + limit], "last_updated": last_updated_ts}
 
 
-@app.get("/api/suggest_players")
+@app.get("/suggest/players/{nickname}")
 @limiter.limit("15/minute")
-async def suggest_players(nickname: str, request: Request, background_tasks: BackgroundTasks):
-    if not nickname or len(nickname) < 2:
-        return []
-        
-    # Track Search
-    track_search(nickname, request, background_tasks)
-    
-    cache_key = f"suggest_{nickname.lower()}"
-    if cache_key in player_suggestion_cache:
-        return player_suggestion_cache[cache_key]
-
+def suggest_players(nickname: str, request: Request, limit: int = 3):
     try:
         search_url = f"{BASE_URL}/search/players"
-        params = {"nickname": nickname, "game": "cs2", "limit": 3} # Default limit to 3
+        params = {"nickname": nickname, "game": "cs2", "limit": limit}
         search_resp = session.get(search_url, headers=HEADERS, params=params, timeout=API_TIMEOUT)
         search_resp.raise_for_status()
-        suggestions = [{"nickname": p.get("nickname"), "level": p.get("games", {}).get("cs2", {}).get("skill_level", 0),
-                        "avatar": p.get("avatar")} for p in search_resp.json().get("items", []) if
-                       p.get("games", {}).get("cs2")]
-        player_suggestion_cache[cache_key] = suggestions
-        return suggestions
+        return [{"nickname": p.get("nickname"), "level": p.get("games", {}).get("cs2", {}).get("skill_level", 0),
+                 "avatar": p.get("avatar")} for p in search_resp.json().get("items", []) if
+                p.get("games", {}).get("cs2")]
     except (requests.RequestException, Exception):
         return []
 
 
 @app.get("/health")
 def health_check(): return {"status": "ok"}
-
-@app.get("/api/analytics/stats")
-async def analytics_stats(days: int = 30, username: str = Depends(get_current_username)):
-    clean_active_users()
-    active_count = len(active_users)
-
-    conn = sqlite3.connect(ANALYTICS_DB_PATH)
-    c = conn.cursor()
-    
-    # Calculate date cutoff
-    cutoff_date = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
-    
-    # Daily New Users (Unique IPs per day from visits)
-    c.execute('''SELECT substr(timestamp, 1, 10) as day, COUNT(DISTINCT ip_hash) 
-                 FROM visits 
-                 WHERE timestamp >= ?
-                 GROUP BY day 
-                 ORDER BY day DESC''', (cutoff_date,))
-    daily_users = c.fetchall()
-    
-    # Total Visits (Website Clicks)
-    c.execute("SELECT COUNT(*) FROM visits WHERE timestamp >= ?", (cutoff_date,))
-    total_visits = c.fetchone()[0]
-
-    # Device Breakdown
-    c.execute('''SELECT device, COUNT(*) as count 
-                 FROM visits 
-                 WHERE timestamp >= ?
-                 GROUP BY device''', (cutoff_date,))
-    device_stats = c.fetchall()
-    
-    # Country Distribution (from visits)
-    c.execute('''SELECT country, COUNT(*) as count 
-                 FROM visits 
-                 WHERE timestamp >= ?
-                 GROUP BY country 
-                 ORDER BY count DESC''', (cutoff_date,))
-    countries = c.fetchall()
-    
-    # Recent Searches
-    c.execute('''SELECT timestamp, query, country 
-                 FROM searches 
-                 ORDER BY timestamp DESC LIMIT 50''')
-    recent_searches = c.fetchall()
-    
-    conn.close()
-    
-    return {
-        "active_users": active_count,
-        "total_visits": total_visits,
-        "daily_users": [{"date": r[0], "count": r[1]} for r in reversed(daily_users)],
-        "countries": [{"name": r[0], "value": r[1]} for r in countries],
-        "devices": [{"name": r[0], "value": r[1]} for r in device_stats],
-        "recent_searches": [{"time": r[0], "query": r[1], "country": r[2]} for r in recent_searches]
-    }
