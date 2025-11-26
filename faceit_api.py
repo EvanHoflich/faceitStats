@@ -805,7 +805,10 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
             for i, match in enumerate(raw_matches):
                 if limit > 0 and count >= limit:
                     break
-                    
+                
+                if count == 0:
+                    print(f"DEBUG MATCH DATA: {json.dumps(match, indent=2)}")
+
                 elo = match.get("elo")
                 elo_change = None
                 result = "Unknown"
@@ -831,26 +834,26 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
                 # Determine result based on Elo change
                 if elo_change is not None:
                     if elo_change > 0:
-                        result = "WIN"
+                        result = "Win"
                     elif elo_change < 0:
-                        result = "LOSS"
+                        result = "Loss"
                     else:
-                        result = "WIN" # Tie or 0 change usually treated as win or neutral? Let's assume WIN for green color or check frontend.
+                        result = "Win" # Tie or 0 change usually treated as win or neutral? Let's assume WIN for green color or check frontend.
                         # Actually, if 0, maybe "TIE"? But standard faceit is usually win/loss.
                         # Let's stick to WIN/LOSS. If 0, maybe it's a win with 0 elo (rare) or loss.
                         # Let's check if i18 has info.
                         pass
                 
-                # Map standard Faceit stats
-                # i10: Kills, i14: Assists, i15: Deaths, i6: K/D, i8: HS%
+                # Map standard Faceit stats (CS2 Unofficial API)
+                # i6: Kills, i7: Assists, i8: Deaths, c2: K/D, c4: HS%
                 stats_details = {
                     "mapName": match.get("i1", "Unknown Map"),
-                    "kills": match.get("i10", "0"),
-                    "assists": match.get("i14", "0"),
-                    "deaths": match.get("i15", "0"),
-                    "K/D Ratio": match.get("i6", "0"),
-                    "Headshots %": match.get("i8", "0"),
-                    "Kills": match.get("i10", "0"), # Keep capitalized for backward compat if needed
+                    "kills": match.get("i6", "0"),
+                    "assists": match.get("i7", "0"),
+                    "deaths": match.get("i8", "0"),
+                    "K/D Ratio": match.get("c2", "0"),
+                    "Headshots %": match.get("c4", "0"),
+                    "Kills": match.get("i6", "0"), # Keep capitalized for backward compat if needed
                     "Result": match.get("i18", "0") 
                 }
                 
