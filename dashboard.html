@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en" class="dark-mode">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FaceitStats Analytics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsvectormap/dist/css/jsvectormap.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/jsvectormap"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsvectormap/dist/maps/world.js"></script>
+    <style>
+        :root {
+            /* Slate Palette */
+            --bg-body: #0f172a;
+            /* Slate 900 */
+            --bg-card: #1e293b;
+            /* Slate 800 */
+            --bg-sidebar: #1e293b;
+            /* Slate 800 */
+            --border-color: #334155;
+            /* Slate 700 */
+            --text-primary: #f8fafc;
+            /* Slate 50 */
+            --text-secondary: #94a3b8;
+            /* Slate 400 */
+            --accent-color: #3b82f6;
+            /* Blue 500 */
+            --accent-hover: #2563eb;
+            /* Blue 600 */
+            --success-color: #10b981;
+            /* Emerald 500 */
+            --danger-color: #ef4444;
+            /* Red 500 */
+            --warning-color: #f59e0b;
+            /* Amber 500 */
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 10;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.025em;
+        }
+
+        .nav-links {
+            padding: 1.5rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            /* Width of sidebar */
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .date-range {
+            position: relative;
+        }
+
+        .date-range-btn {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        .date-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 0.5rem;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            display: none;
+            z-index: 20;
+            min-width: 150px;
+        }
+
+        .date-dropdown.show {
+            display: block;
+        }
+
+        .date-option {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .date-option:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+
+        /* Grid System */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .col-3 {
+            grid-column: span 3;
+        }
+
+        .col-4 {
+            grid-column: span 4;
+        }
+
+        .col-6 {
+            grid-column: span 6;
+        }
+
+        .col-8 {
+            grid-column: span 8;
+        }
+
+        .col-12 {
+            grid-column: span 12;
+        }
+
+        @media (max-width: 1200px) {
+            .col-3 {
+                grid-column: span 6;
+            }
+
+            .col-4 {
+                grid-column: span 12;
+            }
+
+            .col-6 {
+                grid-column: span 12;
+            }
+
+            .col-8 {
+                grid-column: span 12;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .col-3 {
+                grid-column: span 12;
+            }
+        }
+
+        /* Cards */
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-icon {
+            width: 16px;
+            height: 16px;
+            color: var(--text-secondary);
+        }
+
+        .metric-value {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-change {
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .text-success {
+            color: var(--success-color);
+        }
+
+        .text-danger {
+            color: var(--danger-color);
+        }
+
+        /* Chart Container Fix */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        .chart-container-sm {
+            position: relative;
+            height: 200px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Map Section */
+        .map-section-container {
+            display: flex;
+            gap: 2rem;
+            height: 320px;
+        }
+
+        .map-wrapper {
+            flex: 2;
+            position: relative;
+            height: 100%;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+            background-color: transparent;
+        }
+
+        .countries-list {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        /* Scrollbar styling for countries list */
+        .countries-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .countries-list::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .countries-list::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+
+        .country-item {
+            padding: 0.75rem 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .country-item:hover,
+        .country-item.active {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .country-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.4rem;
+            font-size: 0.875rem;
+        }
+
+        .country-name {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .country-stats {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        .progress-bar-bg {
+            height: 4px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background-color: var(--accent-color);
+            border-radius: 2px;
+        }
+
+        /* Table */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 0.75rem 1rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            border-bottom: 1px solid var(--border-color);
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .status-success {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .placeholder-view {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 400px;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-danger:hover {
+            opacity: 0.9;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .event-icon {
+            margin-right: 0.5rem;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-text">FaceitStats.gg</div>
+        </div>
+        <nav class="nav-links">
+            <div class="nav-item active" onclick="switchView('dashboard')">
+                <span>Dashboard</span>
+            </div>
+            <div class="nav-item" onclick="switchView('users')">
+                <span>Users</span>
+            </div>
+            <div class="nav-item" onclick="switchView('settings')">
+                <span>Settings</span>
+            </div>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <!-- Dashboard View -->
+        <div id="dashboard-view" class="view-section active">
+            <header class="header">
+                <div>
+                    <h1 class="page-title">Welcome Evan</h1>
+                    <div style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 0.25rem;">Overview of
+                        your websites performance</div>
+                </div>
+                <div class="date-range">
+                    <div class="date-range-btn" onclick="toggleDateDropdown()">
+                        <span id="current-timeframe">Last 30 Days</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M6 9l6 6 6-6" />
+                        </svg>
+                    </div>
+                    <div class="date-dropdown" id="date-dropdown">
+                        <div class="date-option" onclick="changeTimeframe(7)">Last 7 Days</div>
+                        <div class="date-option" onclick="changeTimeframe(14)">Last 14 Days</div>
+                        <div class="date-option" onclick="changeTimeframe(30)">Last 30 Days</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Key Metrics -->
+            <div class="grid">
+                <div class="card col-3">
+                    <div class="card-header">
+                        <span class="card-title">
+                            <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                            Live Users
+                        </span>
+                    </div>
+                    <div class="metric-value" id="active-users">-</div>
+                    <div class="metric-change text-success">
+                        <span style="color: var(--text-secondary); font-weight: 400;">Live now</span>
+                    </div>
+                </div>
+                <div class="card col-3">
+                    <div class="card-header">
+                        <span class="card-title">
+                            <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                            Total Website Clicks
+                        </span>
+                    </div>
+                    <div class="metric-value" id="total-visits">-</div>
+                    <div class="metric-change text-success">
+                        <span>Total Visits</span>
+                    </div>
+                </div>
+                <div class="card col-3">
+                    <div class="card-header">
+                        <span class="card-title">
+                            <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                            Unique Users
+                        </span>
+                    </div>
+                    <div class="metric-value" id="unique-visitors">-</div>
+                    <div class="metric-change text-success">
+                        <span>New Users</span>
+                    </div>
+                </div>
+                <div class="card col-3">
+                    <div class="card-header">
+                        <span class="card-title">
+                            <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                <line x1="8" y1="21" x2="16" y2="21"></line>
+                                <line x1="12" y1="17" x2="12" y2="21"></line>
+                            </svg>
+                            Devices
+                        </span>
+                    </div>
+                    <div class="chart-container-sm">
+                        <canvas id="devicesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts & Map -->
+            <div class="grid">
+                <div class="card col-6">
+                    <div class="card-header">
+                        <span class="card-title">Daily New Users</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="usersChart"></canvas>
+                    </div>
+                </div>
+                <div class="card col-6">
+                    <div class="card-header">
+                        <span class="card-title">User by Country</span>
+                    </div>
+                    <div class="map-section-container">
+                        <div class="map-wrapper">
+                            <div id="map"></div>
+                        </div>
+                        <div class="countries-list" id="countries-list">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Events -->
+            <div class="card col-12">
+                <div class="card-header">
+                    <span class="card-title">Recent Live Events</span>
+                </div>
+                <div class="table-wrapper">
+                    <table id="events-table">
+                        <thead>
+                            <tr>
+                                <th>Time (NZT)</th>
+                                <th>Event Type</th>
+                                <th>Details</th>
+                                <th>Location</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- JS Populated -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users View -->
+        <div id="users-view" class="view-section">
+            <header class="header">
+                <h1 class="page-title">User Management</h1>
+            </header>
+            <div class="card col-12">
+                <div class="card-header">
+                    <span class="card-title">Unique Users List</span>
+                </div>
+                <div class="table-wrapper">
+                    <table id="users-table">
+                        <thead>
+                            <tr>
+                                <th>Last Seen (NZT)</th>
+                                <th>IP Hash</th>
+                                <th>Country</th>
+                                <th>Device</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- JS Populated -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings View -->
+        <div id="settings-view" class="view-section">
+            <header class="header">
+                <h1 class="page-title">Settings</h1>
+            </header>
+
+            <div class="grid">
+                <div class="card col-6">
+                    <div class="card-header">
+                        <span class="card-title">System Status</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <span
+                                style="width: 12px; height: 12px; background-color: var(--success-color); border-radius: 50%; display: inline-block;"></span>
+                            <span style="font-weight: 500; color: var(--text-primary);">Website Hosting:
+                                Operational</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <span id="api-status-dot"
+                                style="width: 12px; height: 12px; background-color: var(--text-secondary); border-radius: 50%; display: inline-block;"></span>
+                            <span id="api-status-text" style="font-weight: 500; color: var(--text-primary);">API:
+                                Checking...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card col-6">
+                    <div class="card-header">
+                        <span class="card-title">Data Export</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="color: var(--text-secondary); font-size: 0.875rem;">Download current analytics data
+                            as JSON.</span>
+                        <button class="btn-primary" onclick="exportData()">Export Data</button>
+                    </div>
+                </div>
+
+                <div class="card col-12">
+                    <div class="card-header">
+                        <span class="card-title">Database Management</span>
+                    </div>
+                    <div style="padding: 1rem 0;">
+                        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                            Resetting the database will permanently delete all analytics data, including visit logs and
+                            search history. This action cannot be undone.
+                        </p>
+                        <button class="btn-danger" onclick="resetDatabase()">Reset Database</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let mapInstance;
+        let usersChart;
+        let devicesChart;
+        let currentDays = 30;
+        let currentData = null;
+
+        // Track visit on load
+        async function trackVisit() {
+            try {
+                await fetch('/api/analytics/visit', { method: 'POST' });
+            } catch (e) { console.error('Tracking failed', e); }
+        }
+        trackVisit();
+
+        async function fetchAnalytics(days = 30) {
+            try {
+                const response = await fetch(`/api/analytics/stats?days=${days}`);
+                if (!response.ok) throw new Error('Failed to fetch stats');
+                const data = await response.json();
+                currentData = data;
+
+                updateCharts(data);
+                updateEventsTable(data.recent_events);
+                updateUsersTable(data.users_list);
+                updateMetrics(data);
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        function updateMetrics(data) {
+            // Total Visits
+            document.getElementById('total-visits').textContent = (data.total_visits || 0).toLocaleString();
+
+            // Unique Users (Daily Sum)
+            let unique = 0;
+            if (data.daily_users) {
+                unique = data.daily_users.reduce((acc, curr) => acc + curr.count, 0);
+            }
+            document.getElementById('unique-visitors').textContent = unique.toLocaleString();
+
+            // Active Users
+            const active = data.active_users !== undefined ? data.active_users : 0;
+            document.getElementById('active-users').textContent = active;
+        }
+
+        function formatNZTime(isoString) {
+            if (!isoString) return '-';
+            return new Date(isoString).toLocaleTimeString('en-NZ', {
+                timeZone: 'Pacific/Auckland',
+                hour: '2-digit',
+                minute: '2-digit',
+                day: 'numeric',
+                month: 'short'
+            });
+        }
+
+        function updateEventsTable(events) {
+            const tbody = document.querySelector('#events-table tbody');
+            if (!events || events.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: var(--text-secondary);">No recent events</td></tr>';
+                return;
+            }
+            tbody.innerHTML = events.map(e => {
+                let icon = '';
+                if (e.type === 'Search') icon = '🔍';
+                else if (e.type === 'Leaderboard View') icon = '🏆';
+
+                return `
+                <tr>
+                    <td>${formatNZTime(e.time)}</td>
+                    <td><span class="event-icon">${icon}</span>${e.type}</td>
+                    <td style="font-family: monospace; color: var(--accent-color);">${e.details}</td>
+                    <td>${e.country}</td>
+                </tr>
+            `}).join('');
+        }
+
+        function updateUsersTable(users) {
+            const tbody = document.querySelector('#users-table tbody');
+            if (!users || users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: var(--text-secondary);">No user data available</td></tr>';
+                return;
+            }
+            tbody.innerHTML = users.map(u => `
+                <tr>
+                    <td>${formatNZTime(u.last_seen)}</td>
+                    <td style="font-family: monospace;">${u.ip_hash}</td>
+                    <td>${u.country}</td>
+                    <td>${u.device}</td>
+                </tr>
+            `).join('');
+        }
+
+        function updateCharts(data) {
+            // Line Chart
+            const ctx = document.getElementById('usersChart').getContext('2d');
+
+            if (usersChart) usersChart.destroy();
+
+            const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, 'rgba(59, 130, 246, 0.2)');
+            gradient.addColorStop(1, 'rgba(59, 130, 246, 0)');
+
+            usersChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.daily_users.map(d => d.date),
+                    datasets: [{
+                        label: 'New Users',
+                        data: data.daily_users.map(d => d.count),
+                        borderColor: '#3b82f6',
+                        backgroundColor: gradient,
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        pointHoverRadius: 4,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: '#1e293b',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#94a3b8',
+                            borderColor: '#334155',
+                            borderWidth: 1
+                        }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: '#334155', drawBorder: false },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8', maxTicksLimit: 7 }
+                        }
+                    },
+                    interaction: {
+                        mode: 'nearest',
+                        axis: 'x',
+                        intersect: false
+                    }
+                }
+            });
+
+            // Device Doughnut Chart
+            const ctxDevice = document.getElementById('devicesChart').getContext('2d');
+            if (devicesChart) devicesChart.destroy();
+
+            const deviceData = data.devices || [];
+            const labels = deviceData.map(d => d.name);
+            const values = deviceData.map(d => d.value);
+
+            devicesChart = new Chart(ctxDevice, {
+                type: 'doughnut',
+                data: {
+                    labels: labels.length ? labels : ['No Data'],
+                    datasets: [{
+                        data: values.length ? values : [1],
+                        backgroundColor: ['#3b82f6', '#10b981', '#ef4444'],
+                        borderWidth: 0,
+                        cutout: '70%'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#1e293b',
+                            bodyColor: '#f8fafc'
+                        }
+                    }
+                }
+            });
+
+            // Map & Country List
+            const countries = data.countries || [];
+            const maxVal = Math.max(...countries.map(c => c.value), 1);
+
+            // Render List
+            const listContainer = document.getElementById('countries-list');
+            listContainer.innerHTML = countries.map((c, index) => {
+                const percent = ((c.value / maxVal) * 100).toFixed(0);
+                return `
+                <div class="country-item" data-code="${c.name}" onmouseenter="highlightMap('${c.name}')" onmouseleave="resetMap()">
+                    <div class="country-header">
+                        <span class="country-name">${c.name}</span>
+                        <span class="country-stats">${c.value} users <span class="text-success" style="font-size: 0.7rem;">↑</span></span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width: ${percent}%"></div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            // Initialize Map (only once or update data)
+            const mapValues = {};
+            countries.forEach(c => mapValues[c.name] = c.value);
+
+            if (!mapInstance) {
+                mapInstance = new jsVectorMap({
+                    selector: '#map',
+                    map: 'world',
+                    backgroundColor: 'transparent',
+                    zoomButtons: false,
+                    zoomOnScroll: false,
+                    bindTouchEvents: false,
+                    visualizeData: {
+                        scale: ['#334155', '#3b82f6'],
+                        values: mapValues
+                    },
+                    regionStyle: {
+                        initial: { fill: '#334155', stroke: '#1e293b', strokeWidth: 1 },
+                        hover: { fill: '#2563eb' },
+                        selected: { fill: '#2563eb' }
+                    },
+                    onRegionTooltipShow(event, tooltip, code) {
+                        const count = mapValues[code] || 0;
+                        tooltip.text(
+                            `<div style="text-align: center;">
+                               <strong>${tooltip.text()}</strong><br>
+                               ${count} Users
+                             </div>`
+                            , true);
+                    },
+                    onRegionOver(event, code) {
+                        highlightList(code);
+                    },
+                    onRegionOut(event, code) {
+                        resetList();
+                    }
+                });
+            }
+        }
+
+        // Interactivity Functions
+        function highlightMap(code) {
+            if (mapInstance) {
+                mapInstance.setSelectedRegions(code);
+            }
+        }
+
+        function resetMap() {
+            if (mapInstance) {
+                mapInstance.clearSelectedRegions();
+            }
+        }
+
+        function highlightList(code) {
+            const item = document.querySelector(`.country-item[data-code="${code}"]`);
+            if (item) {
+                item.classList.add('active');
+                item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        function resetList() {
+            document.querySelectorAll('.country-item').forEach(el => el.classList.remove('active'));
+        }
+
+        // Navigation
+        function switchView(viewName) {
+            // Update Nav
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            // Update View
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.getElementById(`${viewName}-view`).classList.add('active');
+        }
+
+        // Timeframe Selector
+        function toggleDateDropdown() {
+            document.getElementById('date-dropdown').classList.toggle('show');
+        }
+
+        function changeTimeframe(days) {
+            currentDays = days;
+            document.getElementById('current-timeframe').textContent = `Last ${days} Days`;
+            document.getElementById('date-dropdown').classList.remove('show');
+            fetchAnalytics(days);
+        }
+
+        // Reset Database
+        async function resetDatabase() {
+            if (confirm('Are you sure you want to delete ALL data? This cannot be undone.')) {
+                try {
+                    const res = await fetch('/api/analytics/reset', { method: 'POST' });
+                    if (res.ok) {
+                        alert('Database reset successfully.');
+                        location.reload();
+                    } else {
+                        alert('Failed to reset database.');
+                    }
+                } catch (e) {
+                    console.error(e);
+                    alert('Error resetting database.');
+                }
+            }
+        }
+
+        // Check System Status
+        async function checkSystemStatus() {
+            const dot = document.getElementById('api-status-dot');
+            const text = document.getElementById('api-status-text');
+
+            try {
+                // Use the absolute URL as requested
+                const res = await fetch('https://ralph.faceitstats.gg/health');
+                const data = await res.json();
+
+                if (res.ok && data.status === 'ok') {
+                    dot.style.backgroundColor = 'var(--success-color)';
+                    text.textContent = 'API: Operational';
+                } else {
+                    throw new Error('Invalid status');
+                }
+            } catch (e) {
+                // Fallback to local check if cross-origin fails (e.g. during dev)
+                try {
+                    const res = await fetch('/health');
+                    if (res.ok) {
+                        dot.style.backgroundColor = 'var(--success-color)';
+                        text.textContent = 'API: Operational';
+                        return;
+                    }
+                } catch (err) { }
+
+                dot.style.backgroundColor = 'var(--danger-color)';
+                text.textContent = 'API: Unreachable';
+            }
+        }
+
+        // Export Data
+        function exportData() {
+            if (!currentData) {
+                showToast('No data to export. Please wait...', 'error');
+                return;
+            }
+            const dataStr = JSON.stringify(currentData, null, 2);
+            const blob = new Blob([dataStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", url);
+            downloadAnchorNode.setAttribute("download", `faceitstats_analytics_${new Date().toISOString().split('T')[0]}.json`);
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+            URL.revokeObjectURL(url);
+
+            showToast('Export started successfully!', 'success');
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.style.position = 'fixed';
+            toast.style.bottom = '20px';
+            toast.style.right = '20px';
+            toast.style.backgroundColor = type === 'success' ? 'var(--success-color)' : 'var(--danger-color)';
+            toast.style.color = 'white';
+            toast.style.padding = '1rem 1.5rem';
+            toast.style.borderRadius = '6px';
+            toast.style.boxShadow = '0 4px 6px rgba(0,0,0,0.1)';
+            toast.style.zIndex = '1000';
+            toast.style.fontWeight = '500';
+            toast.style.opacity = '0';
+            toast.style.transition = 'opacity 0.3s ease';
+            toast.textContent = message;
+
+            document.body.appendChild(toast);
+
+            // Trigger reflow
+            toast.offsetHeight;
+
+            toast.style.opacity = '1';
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Close dropdown when clicking outside
+        window.onclick = function (event) {
+            if (!event.target.matches('.date-range-btn') && !event.target.closest('.date-range-btn')) {
+                var dropdowns = document.getElementsByClassName("date-dropdown");
+                for (var i = 0; i < dropdowns.length; i++) {
+                    var openDropdown = dropdowns[i];
+                    if (openDropdown.classList.contains('show')) {
+                        openDropdown.classList.remove('show');
+                    }
+                }
+            }
+        }
+
+        fetchAnalytics();
+        checkSystemStatus();
+        // Refresh status every 30s
+        setInterval(checkSystemStatus, 30000);
+    </script>
+</body>
+
+</html>
