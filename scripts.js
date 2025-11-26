@@ -1745,18 +1745,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const historySection = document.createElement('div');
         historySection.className = 'match-history-section';
-        // We don't strictly need playerId here anymore for fetching, but keeping it for structure if needed
-        // historySection.dataset.playerId = playerId; 
         historySection.innerHTML = `<h2 class="match-history-title">${getTranslation('matchHistory')}</h2><div class="match-list"></div>`;
 
         const listContainer = historySection.querySelector('.match-list');
 
-        // Render initial batch (which is now small, e.g. 5)
-        const initialRows = renderMatches(initialMatches, listContainer);
+        // Render only the first 5 matches initially
+        const matchesToRender = initialMatches.slice(0, 5);
+        const initialRows = renderMatches(matchesToRender, listContainer);
         preloadMatchDetails(initialRows);
 
-        let matchesShown = initialMatches.length;
-        // If we have more matches than currently shown, show the button
+        let matchesShown = matchesToRender.length;
+
+        // If we have more matches available (either in the initial batch or on server), show button
+        // Note: initialMatches has 50. totalMatches has lifetime.
+        // If we sliced to 5, we have more in initialMatches!
+        // We should probably use the rest of initialMatches before fetching more?
+        // OR, simpler: Just keep fetching from server using offset.
+        // But we already have 50 in memory.
+        // Let's use the in-memory matches first.
+
+        const remainingInitialMatches = initialMatches.slice(5);
+
         if (totalMatches > matchesShown) {
             const showMoreBtn = document.createElement('button');
             showMoreBtn.className = 'show-more-btn';
@@ -1768,24 +1777,33 @@ document.addEventListener('DOMContentLoaded', () => {
                 showMoreBtn.innerHTML = `<span class="button-spinner"></span> ${getTranslation('loading')}`;
 
                 try {
-                    // Fetch next batch from API
-                    const response = await fetch(`${API_BASE_URL}/player/details/${encodeURIComponent(nickname)}?offset=${matchesShown}`);
-                    if (!response.ok) throw new Error('Failed to load more matches');
+                    let nextBatch = [];
 
-                    const nextBatch = await response.json();
+                    // First, consume the rest of the in-memory 50 matches
+                    if (matchesShown < initialMatches.length) {
+                        // Take next 5 or 10? Let's take 10.
+                        const nextChunk = initialMatches.slice(matchesShown, matchesShown + 10);
+                        nextBatch = nextChunk;
+                    } else {
+                        // Fetch from API
+                        const response = await fetch(`${API_BASE_URL}/player/details/${encodeURIComponent(nickname)}?offset=${matchesShown}`);
+                        if (!response.ok) throw new Error('Failed to load more matches');
+
+                        const jsonResponse = await response.json();
+                        // Handle both array and {match_history: [...]} formats
+                        nextBatch = Array.isArray(jsonResponse) ? jsonResponse : (jsonResponse.match_history || []);
+                    }
 
                     if (nextBatch && nextBatch.length > 0) {
                         const newRows = renderMatches(nextBatch, listContainer);
                         matchesShown += nextBatch.length;
                         preloadMatchDetails(newRows);
                     } else {
-                        // No more matches returned
                         showMoreBtn.remove();
                         return;
                     }
 
-                    // Check if we reached the end
-                    if (matchesShown >= totalMatches || nextBatch.length === 0) {
+                    if (matchesShown >= totalMatches) {
                         showMoreBtn.remove();
                     } else {
                         showMoreBtn.disabled = false;
