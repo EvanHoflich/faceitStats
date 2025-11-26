@@ -607,7 +607,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 let lastUpdated = null;
 
                 const fetchPromises = regionsToFetch.map(async (region) => {
-                    const response = await fetch(`${API_BASE_URL}/rankings/games/cs2/regions/${region}?limit=${fetchLimit}&offset=0`);
+                    const response = await fetch(`${API_BASE_URL}/api/rankings/${region}?limit=${fetchLimit}&offset=0`);
                     if (!response.ok) {
                         console.warn(`Failed to fetch ${region} for 'All' leaderboard`);
                         return null;
