@@ -68,6 +68,7 @@ ANALYTICS_DB_PATH = os.path.join(BASE_DIR, "analytics.db")
 
 # --- Analytics Setup ---
 active_users: Dict[str, float] = {} # ip_hash -> timestamp
+all_leaderboards = {} # Global cache for leaderboards
 
 def init_db():
     conn = sqlite3.connect(ANALYTICS_DB_PATH)
@@ -1145,6 +1146,7 @@ def get_match_scoreboard(match_id: str, request: Request):
 @app.get("/api/rankings/{region}")
 @limiter.limit("15/minute")
 async def get_game_rankings(region: str, request: Request, background_tasks: BackgroundTasks, limit: int = 100, offset: int = 0):
+    global all_leaderboards
     if not all_leaderboards:
         try:
             with open(CACHE_FILENAME, 'r') as f:
