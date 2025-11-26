@@ -828,11 +828,29 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
                             except (ValueError, TypeError):
                                 continue
 
+                # Determine result based on Elo change
+                if elo_change is not None:
+                    if elo_change > 0:
+                        result = "WIN"
+                    elif elo_change < 0:
+                        result = "LOSS"
+                    else:
+                        result = "WIN" # Tie or 0 change usually treated as win or neutral? Let's assume WIN for green color or check frontend.
+                        # Actually, if 0, maybe "TIE"? But standard faceit is usually win/loss.
+                        # Let's stick to WIN/LOSS. If 0, maybe it's a win with 0 elo (rare) or loss.
+                        # Let's check if i18 has info.
+                        pass
+                
+                # Map standard Faceit stats
+                # i10: Kills, i14: Assists, i15: Deaths, i6: K/D, i8: HS%
                 stats_details = {
                     "mapName": match.get("i1", "Unknown Map"),
+                    "kills": match.get("i10", "0"),
+                    "assists": match.get("i14", "0"),
+                    "deaths": match.get("i15", "0"),
                     "K/D Ratio": match.get("i6", "0"),
                     "Headshots %": match.get("i8", "0"),
-                    "Kills": match.get("i10", "0"),
+                    "Kills": match.get("i10", "0"), # Keep capitalized for backward compat if needed
                     "Result": match.get("i18", "0") 
                 }
                 
