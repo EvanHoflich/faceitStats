@@ -673,7 +673,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const { region, limit } = currentLeaderboardState;
                 const offset = currentLeaderboardState.offset;
 
-                const response = await fetch(`${API_BASE_URL}/rankings/games/cs2/regions/${region}?limit=${limit}&offset=${offset}`);
+                const response = await fetch(`${API_BASE_URL}/api/rankings/${region}?limit=${limit}&offset=${offset}`);
                 if (!response.ok) { throw new Error('API Error'); }
 
                 const data = await response.json();
@@ -2027,7 +2027,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const { profile, stats, map_stats, match_history, map_elo_changes, account_check, loadout } = data;
 
         // Start polling for new matches
-        if (match_history && match_history.length > 0) {
+        // Start polling for new matches ONLY if we are still on the player search view
+        if (match_history && match_history.length > 0 && document.body.classList.contains('player-search-active')) {
             startMatchPolling(profile.nickname, match_history[0].matchId);
         }
 
