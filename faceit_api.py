@@ -829,6 +829,7 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
                                 continue
 
                 stats_details = {
+                    "mapName": match.get("i1", "Unknown Map"),
                     "K/D Ratio": match.get("i6", "0"),
                     "Headshots %": match.get("i8", "0"),
                     "Kills": match.get("i10", "0"),
@@ -1146,6 +1147,20 @@ async def get_game_rankings(region: str, request: Request, background_tasks: Bac
         last_pos = weekly_ranks.get(player['player_id'])
         player['weekly_change'] = last_pos - player['position'] if last_pos is not None else None
     return {"players": current_region_data[offset: offset + limit], "last_updated": last_updated_ts}
+
+
+@app.get("/player/latest_match/{nickname}")
+@limiter.limit("30/minute")
+def get_latest_match(nickname: str, request: Request):
+    try:
+        player_id_data = get_player_id(nickname)
+        player_id = player_id_data["player_id"]
+        history = _get_player_match_history_unofficial(player_id, 0, 1)
+        if history:
+            return {"matchId": history[0]["matchId"]}
+        return JSONResponse(status_code=404, content={"detail": "No matches found"})
+    except Exception:
+        return JSONResponse(status_code=404, content={"detail": "Player not found"})
 
 
 @app.get("/api/suggest_players")
