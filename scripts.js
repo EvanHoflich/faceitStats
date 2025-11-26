@@ -1734,17 +1734,18 @@ document.addEventListener('DOMContentLoaded', () => {
         }));
     }
 
-    async function initializeMatchHistory(nickname, initialMatches, totalMatches) {
+    async function initializeMatchHistory(nickname, playerId, initialMatches, totalMatches) {
         const placeholder = document.getElementById('match-history-placeholder');
         if (!placeholder) return;
 
-        if (!initialMatches || initialMatches.length === 0) {
+        if (!initialMatches || !Array.isArray(initialMatches) || initialMatches.length === 0) {
             placeholder.innerHTML = `<div class="match-history-section"><h2 class="match-history-title">${getTranslation('matchHistory')}</h2><p style="text-align:center;color:var(--text-color-muted);margin-top:1rem;">${getTranslation('noMatches')}</p></div>`;
             return;
         }
 
         const historySection = document.createElement('div');
         historySection.className = 'match-history-section';
+        if (playerId) historySection.dataset.playerId = playerId;
         historySection.innerHTML = `<h2 class="match-history-title">${getTranslation('matchHistory')}</h2><div class="match-list"></div>`;
 
         const listContainer = historySection.querySelector('.match-list');
@@ -1757,15 +1758,6 @@ document.addEventListener('DOMContentLoaded', () => {
         let matchesShown = matchesToRender.length;
 
         // If we have more matches available (either in the initial batch or on server), show button
-        // Note: initialMatches has 50. totalMatches has lifetime.
-        // If we sliced to 5, we have more in initialMatches!
-        // We should probably use the rest of initialMatches before fetching more?
-        // OR, simpler: Just keep fetching from server using offset.
-        // But we already have 50 in memory.
-        // Let's use the in-memory matches first.
-
-        const remainingInitialMatches = initialMatches.slice(5);
-
         if (totalMatches > matchesShown) {
             const showMoreBtn = document.createElement('button');
             showMoreBtn.className = 'show-more-btn';
@@ -1779,9 +1771,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 try {
                     let nextBatch = [];
 
-                    // First, consume the rest of the in-memory 50 matches
+                    // First, consume the rest of the in-memory matches (up to 50)
                     if (matchesShown < initialMatches.length) {
-                        // Take next 5 or 10? Let's take 10.
+                        // Take next 10
                         const nextChunk = initialMatches.slice(matchesShown, matchesShown + 10);
                         nextBatch = nextChunk;
                     } else {
@@ -2259,7 +2251,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const matchHistoryPlaceholder = document.createElement('div');
         matchHistoryPlaceholder.id = 'match-history-placeholder';
         playerOutput.appendChild(matchHistoryPlaceholder);
-        initializeMatchHistory(profile.nickname, match_history, stats.Matches);
+        initializeMatchHistory(profile.nickname, profile.player_id, match_history, stats.Matches);
     }
 
     async function fetchStats(nickname) {
