@@ -1,6 +1,36 @@
+async function trackVisit() {
+    // We need to determine API_BASE_URL here or move it out. 
+    // Since trackVisit is called before DOMContentLoaded, we should move the logic out or duplicate it.
+    // Better: Move API_BASE_URL definition to global scope or top of file.
+    // But for minimal diff, let's just define it inside trackVisit temporarily or move the whole block up.
+
+    // Actually, let's move the config block to the top of the file, outside DOMContentLoaded.
+    // But that might break other things if they depend on DOM.
+    // Let's just fix trackVisit to use the same logic.
+
+    const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    const isFile = window.location.protocol === 'file:';
+    let baseUrl = 'https://ralph.faceitstats.gg';
+    if (isLocalhost) baseUrl = '';
+    if (isFile) baseUrl = 'http://localhost:8000';
+
+    try {
+        await fetch(`${baseUrl}/api/analytics/visit`, { method: 'POST' });
+    } catch (e) {
+        console.error('Failed to track visit:', e);
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    trackVisit();
     const originalTitle = document.title;
-    const API_BASE_URL = 'https://ralph.faceitstats.gg';
+
+    const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    const isFile = window.location.protocol === 'file:';
+    let API_BASE_URL = 'https://ralph.faceitstats.gg';
+    if (isLocalhost) API_BASE_URL = '';
+    if (isFile) API_BASE_URL = 'http://localhost:8000';
+
     let currentNickname = null;
     let fullGlobalLeaderboard = [];
     let currentLang = 'en';
