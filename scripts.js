@@ -2609,19 +2609,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const urlParams = new URLSearchParams(window.location.search);
     const pinnedPlayer = localStorage.getItem('pinnedPlayer');
 
-    console.log(`[Debug] Script reached auto-load block.`);
-    console.log(`[Debug] URL Params has 'q': ${urlParams.has('q')}`);
-    console.log(`[Debug] Pinned Player in localStorage: '${pinnedPlayer}'`);
-
     if (!urlParams.has('q') && pinnedPlayer) {
-        console.log(`[AutoLoad] Found pinned player: ${pinnedPlayer}. Initiating auto-load...`);
-        // Small delay to ensure everything is initialized
+        console.log(`Auto-loading pinned player: ${pinnedPlayer}`);
+
+        // Immediately switch view to show we are loading
+        setupResultsView();
+        showView('player-search-view');
+
+        // Show loading state manually in case fetchStats takes a moment to start
+        if (playerOutput) {
+            playerOutput.innerHTML = '<div class="spinner-wrapper"><div class="details-spinner"></div></div>';
+            playerOutput.classList.remove('hidden');
+        }
+
+        // Fetch stats with a tiny delay to ensure execution stack is clear
         setTimeout(() => {
-            console.log(`[AutoLoad] Calling fetchStats for ${pinnedPlayer}`);
-            fetchStats(pinnedPlayer).catch(e => console.error("[AutoLoad] fetchStats failed:", e));
-        }, 300);
-    } else {
-        console.log("[AutoLoad] No pinned player found or 'q' param present.");
+            fetchStats(pinnedPlayer);
+        }, 50);
     }
     // -------------------------------
 
