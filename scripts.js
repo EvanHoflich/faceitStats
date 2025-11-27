@@ -2610,11 +2610,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const pinnedPlayer = localStorage.getItem('pinnedPlayer');
 
     if (!urlParams.has('q') && pinnedPlayer) {
-        console.log(`Auto-loading pinned player: ${pinnedPlayer}`);
+        console.log(`[AutoLoad] Found pinned player: ${pinnedPlayer}. Initiating auto-load...`);
         // Small delay to ensure everything is initialized
         setTimeout(() => {
-            fetchStats(pinnedPlayer);
-        }, 100);
+            console.log(`[AutoLoad] Calling fetchStats for ${pinnedPlayer}`);
+            fetchStats(pinnedPlayer).catch(e => console.error("[AutoLoad] fetchStats failed:", e));
+        }, 300);
+    } else {
+        console.log("[AutoLoad] No pinned player found or 'q' param present.");
     }
     // -------------------------------
 
