@@ -6,7 +6,7 @@ import concurrent.futures
 import urllib3
 import numpy as np
 from dotenv import load_dotenv
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from cachetools import TTLCache, cached
 from cachetools.keys import hashkey
 from typing import Optional, Dict, List, Any
@@ -1217,7 +1217,7 @@ async def suggest_players(nickname: str, request: Request, background_tasks: Bac
 def health_check(): return {"status": "ok"}
 
 @app.get("/api/analytics/stats")
-async def analytics_stats(days: int = 30, username: str = Depends(get_current_username)):
+async def analytics_stats(days: int = 30):
     clean_active_users()
     active_count = len(active_users)
 
@@ -1259,6 +1259,18 @@ async def analytics_stats(days: int = 30, username: str = Depends(get_current_us
                  FROM searches 
                  ORDER BY timestamp DESC LIMIT 50''')
     recent_searches = c.fetchall()
+
+    # Recent Events (for dashboard table)
+    c.execute('''SELECT timestamp, type, details, country 
+                 FROM events 
+                 ORDER BY timestamp DESC LIMIT 50''')
+    recent_events = c.fetchall()
+
+    # Users List (for users view)
+    c.execute('''SELECT timestamp, ip_hash, country, device 
+                 FROM visits 
+                 ORDER BY timestamp DESC LIMIT 50''')
+    users_list = c.fetchall()
     
     conn.close()
     
@@ -1268,5 +1280,7 @@ async def analytics_stats(days: int = 30, username: str = Depends(get_current_us
         "daily_users": [{"date": r[0], "count": r[1]} for r in reversed(daily_users)],
         "countries": [{"name": r[0], "value": r[1]} for r in countries],
         "devices": [{"name": r[0], "value": r[1]} for r in device_stats],
-        "recent_searches": [{"time": r[0], "query": r[1], "country": r[2]} for r in recent_searches]
+        "recent_searches": [{"time": r[0], "query": r[1], "country": r[2]} for r in recent_searches],
+        "recent_events": [{"time": r[0], "type": r[1], "details": r[2], "country": r[3]} for r in recent_events],
+        "users_list": [{"last_seen": r[0], "ip_hash": r[1], "country": r[2], "device": r[3]} for r in users_list]
     }
