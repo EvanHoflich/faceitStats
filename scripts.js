@@ -392,7 +392,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateTimestampDisplay() {
-        const mobileEl = document.getElementById('timestamp-mobile');
+        const mobileEl = document.getElementById('last-updated-timestamp');
 
         if (lastUpdatedTimestamp && mobileEl) {
             const timeAgo = formatTimeAgo(lastUpdatedTimestamp);
@@ -2611,7 +2611,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!urlParams.has('q') && pinnedPlayer) {
         console.log(`Auto-loading pinned player: ${pinnedPlayer}`);
-        fetchStats(pinnedPlayer);
+        // Small delay to ensure everything is initialized
+        setTimeout(() => {
+            fetchStats(pinnedPlayer);
+        }, 100);
     }
     // -------------------------------
 
