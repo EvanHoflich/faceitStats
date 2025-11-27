@@ -2348,6 +2348,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const saneNickname = sanitizeHTML(profile.nickname);
             document.title = `${saneNickname} - ${originalTitle}`;
 
+            // Update URL without reloading
+            const newUrl = new URL(window.location.href);
+            newUrl.searchParams.set('q', saneNickname);
+            window.history.pushState({ path: newUrl.toString() }, '', newUrl.toString());
+
             await awaitImages([
                 profile.avatar,
                 `static/level${profile.cs2_level || 0}.svg`,
@@ -2605,27 +2610,24 @@ document.addEventListener('DOMContentLoaded', () => {
     displayRandomTeam();
     setupEventListeners();
 
-    // --- Auto-load Pinned Player ---
+    // --- Auto-load Pinned Player & URL Handling ---
     const urlParams = new URLSearchParams(window.location.search);
+    const qParam = urlParams.get('q');
     const pinnedPlayer = localStorage.getItem('pinnedPlayer');
 
-    if (!urlParams.has('q') && pinnedPlayer) {
-        console.log(`Auto-loading pinned player: ${pinnedPlayer}`);
-
-        // Immediately switch view to show we are loading
-        setupResultsView();
-        showView('player-search-view');
-
-        // Show loading state manually in case fetchStats takes a moment to start
-        if (playerOutput) {
-            playerOutput.innerHTML = '<div class="spinner-wrapper"><div class="details-spinner"></div></div>';
-            playerOutput.classList.remove('hidden');
-        }
-
-        // Fetch stats with a tiny delay to ensure execution stack is clear
-        setTimeout(() => {
-            fetchStats(pinnedPlayer);
-        }, 50);
+    if (qParam) {
+        // Case 1: URL has ?q=Nickname -> Load that player
+        console.log(`[AutoLoad] URL has q=${qParam}. Loading...`);
+        fetchStats(qParam);
+    } else if (pinnedPlayer) {
+        // Case 2: No URL param, but have pinned player -> Redirect to ?q=PinnedPlayer
+        console.log(`[AutoLoad] No q param, found pinned: ${pinnedPlayer}. Redirecting...`);
+        const newUrl = new URL(window.location.href);
+        newUrl.searchParams.set('q', pinnedPlayer);
+        window.location.replace(newUrl.toString());
+    } else {
+        // Case 3: No URL param, no pinned player -> Do nothing (stay on home)
+        console.log("[AutoLoad] No q param, no pinned player.");
     }
     // -------------------------------
 
