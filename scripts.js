@@ -2609,6 +2609,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const urlParams = new URLSearchParams(window.location.search);
     const pinnedPlayer = localStorage.getItem('pinnedPlayer');
 
+    console.log(`[Debug] Script reached auto-load block.`);
+    console.log(`[Debug] URL Params has 'q': ${urlParams.has('q')}`);
+    console.log(`[Debug] Pinned Player in localStorage: '${pinnedPlayer}'`);
+
     if (!urlParams.has('q') && pinnedPlayer) {
         console.log(`[AutoLoad] Found pinned player: ${pinnedPlayer}. Initiating auto-load...`);
         // Small delay to ensure everything is initialized
