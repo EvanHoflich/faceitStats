@@ -1231,7 +1231,21 @@ def dashboard(request: Request):
 async def track_visit(request: Request, background_tasks: BackgroundTasks):
     # Extract data
     timestamp = datetime.now(timezone.utc).isoformat()
-    ip = request.client.host
+    
+    # Get Real IP (Cloudflare / Proxy support)
+    ip = request.headers.get("CF-Connecting-IP")
+    if not ip:
+        ip = request.headers.get("X-Forwarded-For")
+        if ip:
+            ip = ip.split(",")[0].strip()
+    if not ip:
+        ip = request.client.host
+        
+    # Check for Excluded IPs
+    excluded_ips = os.getenv("EXCLUDED_IPS", "").split(",")
+    if ip in excluded_ips:
+        return {"status": "ignored", "reason": "excluded_ip"}
+
     # Hash IP for privacy
     ip_hash = hashlib.sha256(ip.encode()).hexdigest()
     user_agent = request.headers.get("User-Agent", "Unknown")
