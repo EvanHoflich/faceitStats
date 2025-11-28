@@ -812,16 +812,8 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
 
                 elo = match.get("elo")
                 elo_change = None
-                result = "Unknown"
-                try:
-                    elo_change_str = match.get("c2")
-                    if elo_change_str:
-                        elo_change = int(elo_change_str)
-                except (ValueError, TypeError):
-                    pass
-                
-                # Fallback Elo calculation
-                if elo_change is None and elo is not None:
+                # Calculate Elo change by comparing with the next match
+                if elo is not None:
                     # Search for the next match with a valid Elo to calculate the difference
                     for j in range(i + 1, len(raw_matches)):
                         next_match_elo_val = raw_matches[j].get("elo")
@@ -831,7 +823,6 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
                                 break
                             except (ValueError, TypeError):
                                 continue
-
                 # Determine result based on Elo change
                 if elo_change is not None:
                     if elo_change > 0:
