@@ -15,7 +15,7 @@ from urllib3.util.retry import Retry
 from fastapi import FastAPI, HTTPException, Request, Depends, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 import sqlite3
 import hashlib
@@ -1217,6 +1217,11 @@ async def suggest_players(nickname: str, request: Request, background_tasks: Bac
 
 @app.get("/health")
 def health_check(): return {"status": "ok"}
+
+
+@app.get("/dashboard")
+def dashboard(request: Request):
+    return FileResponse("dashboard.html")
 
 @app.get("/api/analytics/stats")
 async def analytics_stats(days: int = 30):
