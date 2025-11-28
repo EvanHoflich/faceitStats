@@ -35,6 +35,7 @@ security = HTTPBasic()
 def get_current_username(credentials: HTTPBasicCredentials = Depends(security)):
     admin_password = os.getenv("ADMIN_PASSWORD")
     if not admin_password:
+    if not admin_password:
         # If no password set, allow access (or maybe block? User asked to use the var)
         # Let's assume if not set, it's open, or warn. 
         # Better to fail safe: if not set, deny.
