@@ -808,6 +808,10 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
                     break
                 
                 try:
+                    # Skip matches that are still processing (missing map info)
+                    if not match.get("i1"):
+                        continue
+
                     if count == 0:
                         print(f"DEBUG MATCH DATA: {json.dumps(match, indent=2)}")
 
