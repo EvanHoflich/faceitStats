@@ -2620,11 +2620,9 @@ document.addEventListener('DOMContentLoaded', () => {
         console.log(`[AutoLoad] URL has q=${qParam}. Loading...`);
         fetchStats(qParam);
     } else if (pinnedPlayer) {
-        // Case 2: No URL param, but have pinned player -> Redirect to ?q=PinnedPlayer
-        console.log(`[AutoLoad] No q param, found pinned: ${pinnedPlayer}. Redirecting...`);
-        const newUrl = new URL(window.location.href);
-        newUrl.searchParams.set('q', pinnedPlayer);
-        window.location.replace(newUrl.toString());
+        // Case 2: No URL param, but have pinned player -> Load directly
+        console.log(`[AutoLoad] No q param, found pinned: ${pinnedPlayer}. Loading...`);
+        fetchStats(pinnedPlayer);
     } else {
         // Case 3: No URL param, no pinned player -> Do nothing (stay on home)
         console.log("[AutoLoad] No q param, no pinned player.");
