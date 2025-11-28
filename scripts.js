@@ -21,44 +21,9 @@ async function trackVisit() {
     }
 }
 
-// --- Auto-load Pinned Player Redirect Logic (Run Immediately) ---
-(function () {
-    try {
-        const urlParams = new URLSearchParams(window.location.search);
-        const qParam = urlParams.get('q');
-        const pinnedPlayer = localStorage.getItem('pinnedPlayer');
-
-        if (!qParam && pinnedPlayer) {
-            console.log(`[AutoLoad] No q param, found pinned: ${pinnedPlayer}. Redirecting...`);
-            const newUrl = new URL(window.location.href);
-            newUrl.searchParams.set('q', pinnedPlayer);
-            window.location.replace(newUrl.toString());
-        }
-    } catch (e) {
-        console.error("[AutoLoad] Error in redirect logic:", e);
-    }
-})();
-
 document.addEventListener('DOMContentLoaded', () => {
     trackVisit();
-    trackVisit();
     const originalTitle = document.title;
-
-    // Moved to top to avoid ReferenceError
-    let matchPollingInterval = null;
-    let lastKnownMatchId = null;
-    let pollingNickname = null;
-
-    // Check for q param to load stats (logic moved from bottom)
-    const urlParams = new URLSearchParams(window.location.search);
-    const qParam = urlParams.get('q');
-    if (qParam) {
-        console.log(`[AutoLoad] Found qParam: ${qParam}. Scheduling fetchStats...`);
-        setTimeout(() => {
-            console.log(`[AutoLoad] Calling fetchStats('${qParam}')...`);
-            fetchStats(qParam).catch(e => console.error("[AutoLoad] fetchStats threw error:", e));
-        }, 50);
-    }
 
     const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
     const isFile = window.location.protocol === 'file:';
@@ -2299,7 +2264,6 @@ document.addEventListener('DOMContentLoaded', () => {
         let t1_responded, t2_parsed, t3_images, t4_rendered;
 
         console.log(`%cfetchStats: Starting for "${nickname}"...`, 'color: #88aaff; font-weight: bold;');
-        console.log(`[fetchStats] isLoading: ${isLoading}, isRefresh: ${!!(playerOutput.querySelector('.player-header-container') && currentNickname === nickname)}`);
 
         showErrorMessage('');
 
@@ -2646,11 +2610,32 @@ document.addEventListener('DOMContentLoaded', () => {
     displayRandomTeam();
     setupEventListeners();
 
+    // --- Auto-load Pinned Player & URL Handling ---
+    const urlParams = new URLSearchParams(window.location.search);
+    const qParam = urlParams.get('q');
+    const pinnedPlayer = localStorage.getItem('pinnedPlayer');
 
+    if (qParam) {
+        // Case 1: URL has ?q=Nickname -> Load that player
+        console.log(`[AutoLoad] URL has q=${qParam}. Loading...`);
+        fetchStats(qParam);
+    } else if (pinnedPlayer) {
+        // Case 2: No URL param, but have pinned player -> Redirect to ?q=PinnedPlayer
+        console.log(`[AutoLoad] No q param, found pinned: ${pinnedPlayer}. Redirecting...`);
+        const newUrl = new URL(window.location.href);
+        newUrl.searchParams.set('q', pinnedPlayer);
+        window.location.replace(newUrl.toString());
+    } else {
+        // Case 3: No URL param, no pinned player -> Do nothing (stay on home)
+        console.log("[AutoLoad] No q param, no pinned player.");
+    }
+    // -------------------------------
 
     document.body.classList.remove('loading');
     // --- New Game Notification Logic ---
-    // --- New Game Notification Logic ---
+    let matchPollingInterval = null;
+    let lastKnownMatchId = null;
+    let pollingNickname = null;
 
     function startMatchPolling(nickname, initialMatchId) {
         stopMatchPolling(); // Clear any existing
