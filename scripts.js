@@ -41,7 +41,13 @@ async function trackVisit() {
 
 document.addEventListener('DOMContentLoaded', () => {
     trackVisit();
+    trackVisit();
     const originalTitle = document.title;
+
+    // Moved to top to avoid ReferenceError
+    let matchPollingInterval = null;
+    let lastKnownMatchId = null;
+    let pollingNickname = null;
 
     // Check for q param to load stats (logic moved from bottom)
     const urlParams = new URLSearchParams(window.location.search);
@@ -2643,9 +2649,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.body.classList.remove('loading');
     // --- New Game Notification Logic ---
-    let matchPollingInterval = null;
-    let lastKnownMatchId = null;
-    let pollingNickname = null;
+    // --- New Game Notification Logic ---
 
     function startMatchPolling(nickname, initialMatchId) {
         stopMatchPolling(); // Clear any existing
