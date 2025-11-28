@@ -1227,6 +1227,43 @@ def health_check(): return {"status": "ok"}
 def dashboard(request: Request):
     return FileResponse("dashboard.html")
 
+@app.post("/api/analytics/visit")
+async def track_visit(request: Request, background_tasks: BackgroundTasks):
+    # Extract data
+    timestamp = datetime.now(timezone.utc).isoformat()
+    ip = request.client.host
+    # Hash IP for privacy
+    ip_hash = hashlib.sha256(ip.encode()).hexdigest()
+    user_agent = request.headers.get("User-Agent", "Unknown")
+    
+    # Simple device detection
+    device = "desktop"
+    ua_lower = user_agent.lower()
+    if "mobile" in ua_lower:
+        device = "mobile"
+    elif "tablet" in ua_lower or "ipad" in ua_lower:
+        device = "tablet"
+        
+    # Country detection (mock for now, or use header if available via CDN/Proxy)
+    # Assuming Cloudflare or similar might add CF-IPCountry
+    country = request.headers.get("CF-IPCountry", "Unknown")
+    
+    # Insert into DB
+    def log_visit():
+        try:
+            conn = sqlite3.connect(ANALYTICS_DB_PATH)
+            c = conn.cursor()
+            # Schema: timestamp, ip_hash, country, device
+            c.execute("INSERT INTO visits (timestamp, ip_hash, country, device) VALUES (?, ?, ?, ?)",
+                      (timestamp, ip_hash, country, device))
+            conn.commit()
+            conn.close()
+        except Exception as e:
+            print(f"Error logging visit: {e}")
+
+    background_tasks.add_task(log_visit)
+    return {"status": "ok"}
+
 @app.get("/api/analytics/stats")
 async def analytics_stats(days: int = 30):
     clean_active_users()
