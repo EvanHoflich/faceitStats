@@ -2348,11 +2348,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const saneNickname = sanitizeHTML(profile.nickname);
             document.title = `${saneNickname} - ${originalTitle}`;
 
-            // Update URL without reloading
-            const newUrl = new URL(window.location.href);
-            newUrl.searchParams.set('q', saneNickname);
-            window.history.pushState({ path: newUrl.toString() }, '', newUrl.toString());
-
             await awaitImages([
                 profile.avatar,
                 `static/level${profile.cs2_level || 0}.svg`,
@@ -2610,24 +2605,16 @@ document.addEventListener('DOMContentLoaded', () => {
     displayRandomTeam();
     setupEventListeners();
 
-    // --- Auto-load Pinned Player & URL Handling ---
+    // --- Auto-load Pinned Player ---
     const urlParams = new URLSearchParams(window.location.search);
-    const qParam = urlParams.get('q');
     const pinnedPlayer = localStorage.getItem('pinnedPlayer');
 
-    if (qParam) {
-        // Case 1: URL has ?q=Nickname -> Load that player
-        console.log(`[AutoLoad] URL has q=${qParam}. Loading...`);
-        fetchStats(qParam);
-    } else if (pinnedPlayer) {
-        // Case 2: No URL param, but have pinned player -> Redirect to ?q=PinnedPlayer
-        console.log(`[AutoLoad] No q param, found pinned: ${pinnedPlayer}. Redirecting...`);
-        const newUrl = new URL(window.location.href);
-        newUrl.searchParams.set('q', pinnedPlayer);
-        window.location.replace(newUrl.toString());
-    } else {
-        // Case 3: No URL param, no pinned player -> Do nothing (stay on home)
-        console.log("[AutoLoad] No q param, no pinned player.");
+    if (!urlParams.has('q') && pinnedPlayer) {
+        console.log(`Auto-loading pinned player: ${pinnedPlayer}`);
+        // Small delay to ensure everything is initialized
+        setTimeout(() => {
+            fetchStats(pinnedPlayer);
+        }, 100);
     }
     // -------------------------------
 
