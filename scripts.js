@@ -562,7 +562,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="region-selector-container" id="region-selector">
                 ${Object.keys(regionKeyMap).map((r) => `<button class="region-selector-btn ${r === region ? 'active' : ''}" data-region="${r}">${r}</button>`).join('')}
             </div>
-            <div id="timestamp-mobile" class="leaderboard-timestamp hidden"></div>`;
+            <div id="last-updated-timestamp" class="leaderboard-timestamp hidden"></div>`;
 
         const podiumContainer = leaderboardOutput.querySelector('#leaderboard-podium-container');
         const tableContainer = leaderboardOutput.querySelector('#leaderboard-table-container');
@@ -726,7 +726,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const podiumOrder = [p2, p1, p3];
 
         const podiumHTML = podiumOrder.map((player, index) => {
-            if (!player) return '';
             const rank = player.position;
             const nickname = sanitizeHTML(player.nickname);
             const avatar = sanitizeHTML(player.avatar) || 'static/user.jpg';
@@ -2348,6 +2347,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const saneNickname = sanitizeHTML(profile.nickname);
             document.title = `${saneNickname} - ${originalTitle}`;
 
+            // Update URL without reloading
+            const newUrl = new URL(window.location.href);
+            newUrl.searchParams.set('player', saneNickname);
+            window.history.pushState({ path: newUrl.toString() }, '', newUrl.toString());
+
             await awaitImages([
                 profile.avatar,
                 `static/level${profile.cs2_level || 0}.svg`,
@@ -2605,16 +2609,22 @@ document.addEventListener('DOMContentLoaded', () => {
     displayRandomTeam();
     setupEventListeners();
 
-    // --- Auto-load Pinned Player ---
+    // --- Auto-load Pinned Player & URL Handling ---
     const urlParams = new URLSearchParams(window.location.search);
+    const playerParam = urlParams.get('player');
     const pinnedPlayer = localStorage.getItem('pinnedPlayer');
 
-    if (!urlParams.has('q') && pinnedPlayer) {
-        console.log(`Auto-loading pinned player: ${pinnedPlayer}`);
+    if (playerParam) {
+        console.log(`[AutoLoad] URL has player=${playerParam}. Loading...`);
+        fetchStats(playerParam);
+    } else if (pinnedPlayer) {
+        console.log(`[AutoLoad] No URL param, found pinned: ${pinnedPlayer}. Loading...`);
         // Small delay to ensure everything is initialized
         setTimeout(() => {
             fetchStats(pinnedPlayer);
         }, 100);
+    } else {
+        console.log("[AutoLoad] No URL param, no pinned player.");
     }
     // -------------------------------
 
