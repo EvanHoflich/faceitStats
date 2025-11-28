@@ -807,57 +807,63 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
                 if limit > 0 and count >= limit:
                     break
                 
-                if count == 0:
-                    print(f"DEBUG MATCH DATA: {json.dumps(match, indent=2)}")
+                try:
+                    if count == 0:
+                        print(f"DEBUG MATCH DATA: {json.dumps(match, indent=2)}")
 
-                elo = match.get("elo")
-                elo_change = None
-                # Calculate Elo change by comparing with the next match
-                if elo is not None:
-                    # Search for the next match with a valid Elo to calculate the difference
-                    for j in range(i + 1, len(raw_matches)):
-                        next_match_elo_val = raw_matches[j].get("elo")
-                        if next_match_elo_val:
-                            try:
-                                elo_change = int(elo) - int(next_match_elo_val)
-                                break
-                            except (ValueError, TypeError):
-                                continue
-                # Determine result based on Elo change
-                if elo_change is not None:
-                    if elo_change > 0:
-                        result = "Win"
-                    elif elo_change < 0:
-                        result = "Loss"
+                    elo = match.get("elo")
+                    elo_change = None
+                    # Calculate Elo change by comparing with the next match
+                    if elo is not None:
+                        # Search for the next match with a valid Elo to calculate the difference
+                        for j in range(i + 1, len(raw_matches)):
+                            next_match_elo_val = raw_matches[j].get("elo")
+                            if next_match_elo_val:
+                                try:
+                                    elo_change = int(elo) - int(next_match_elo_val)
+                                    break
+                                except (ValueError, TypeError):
+                                    continue
+                    # Determine result based on Elo change
+                    if elo_change is not None:
+                        if elo_change > 0:
+                            result = "Win"
+                        elif elo_change < 0:
+                            result = "Loss"
+                        else:
+                            result = "Win" # Tie or 0 change usually treated as win or neutral? Let's assume WIN for green color or check frontend.
+                            # Actually, if 0, maybe "TIE"? But standard faceit is usually win/loss.
+                            # Let's stick to WIN/LOSS. If 0, maybe it's a win with 0 elo (rare) or loss.
+                            # Let's check if i18 has info.
+                            pass
                     else:
-                        result = "Win" # Tie or 0 change usually treated as win or neutral? Let's assume WIN for green color or check frontend.
-                        # Actually, if 0, maybe "TIE"? But standard faceit is usually win/loss.
-                        # Let's stick to WIN/LOSS. If 0, maybe it's a win with 0 elo (rare) or loss.
-                        # Let's check if i18 has info.
-                        pass
-                
-                # Map standard Faceit stats (CS2 Unofficial API)
-                # i6: Kills, i7: Assists, i8: Deaths, c2: K/D, c4: HS%
-                stats_details = {
-                    "mapName": match.get("i1", "Unknown Map"),
-                    "kills": match.get("i6", "0"),
-                    "assists": match.get("i7", "0"),
-                    "deaths": match.get("i8", "0"),
-                    "K/D Ratio": match.get("c2", "0"),
-                    "Headshots %": match.get("c4", "0"),
-                    "Kills": match.get("i6", "0"), # Keep capitalized for backward compat if needed
-                    "Result": match.get("i18", "0") 
-                }
-                
-                processed_matches.append({
-                    "matchId": match.get("matchId"),
-                    "result": result,
-                    "date": match.get("date"),
-                    "elo": elo,
-                    "eloChange": elo_change,
-                    "details": stats_details
-                })
-                count += 1
+                         result = "Unknown"
+                    
+                    # Map standard Faceit stats (CS2 Unofficial API)
+                    # i6: Kills, i7: Assists, i8: Deaths, c2: K/D, c4: HS%
+                    stats_details = {
+                        "mapName": match.get("i1", "Unknown Map"),
+                        "kills": match.get("i6", "0"),
+                        "assists": match.get("i7", "0"),
+                        "deaths": match.get("i8", "0"),
+                        "K/D Ratio": match.get("c2", "0"),
+                        "Headshots %": match.get("c4", "0"),
+                        "Kills": match.get("i6", "0"), # Keep capitalized for backward compat if needed
+                        "Result": match.get("i18", "0") 
+                    }
+                    
+                    processed_matches.append({
+                        "matchId": match.get("matchId"),
+                        "result": result,
+                        "date": match.get("date"),
+                        "elo": elo,
+                        "eloChange": elo_change,
+                        "details": stats_details
+                    })
+                    count += 1
+                except Exception as e:
+                    print(f"Error processing match {match.get('matchId')}: {e}")
+                    continue
                 
             return processed_matches
         except requests.exceptions.RequestException:
