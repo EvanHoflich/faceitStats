@@ -831,13 +831,18 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
                         elif elo_change < 0:
                             result = "Loss"
                         else:
-                            result = "Win" # Tie or 0 change usually treated as win or neutral? Let's assume WIN for green color or check frontend.
-                            # Actually, if 0, maybe "TIE"? But standard faceit is usually win/loss.
-                            # Let's stick to WIN/LOSS. If 0, maybe it's a win with 0 elo (rare) or loss.
-                            # Let's check if i18 has info.
-                            pass
+                            result = "Win" 
                     else:
-                         result = "Unknown"
+                        # Fallback: Determine result from Team ID and Winner Team ID (i2)
+                        player_team_id = match.get("teamId")
+                        winner_team_id = match.get("i2")
+                        if player_team_id and winner_team_id:
+                            if player_team_id == winner_team_id:
+                                result = "Win"
+                            else:
+                                result = "Loss"
+                        else:
+                            result = "Unknown"
                     
                     # Map standard Faceit stats (CS2 Unofficial API)
                     # i6: Kills, i7: Assists, i8: Deaths, c2: K/D, c4: HS%
