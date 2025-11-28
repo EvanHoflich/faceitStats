@@ -21,9 +21,38 @@ async function trackVisit() {
     }
 }
 
+// --- Auto-load Pinned Player Redirect Logic (Run Immediately) ---
+(function () {
+    try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const qParam = urlParams.get('q');
+        const pinnedPlayer = localStorage.getItem('pinnedPlayer');
+
+        if (!qParam && pinnedPlayer) {
+            console.log(`[AutoLoad] No q param, found pinned: ${pinnedPlayer}. Redirecting...`);
+            const newUrl = new URL(window.location.href);
+            newUrl.searchParams.set('q', pinnedPlayer);
+            window.location.replace(newUrl.toString());
+        }
+    } catch (e) {
+        console.error("[AutoLoad] Error in redirect logic:", e);
+    }
+})();
+
 document.addEventListener('DOMContentLoaded', () => {
     trackVisit();
     const originalTitle = document.title;
+
+    // Check for q param to load stats (logic moved from bottom)
+    const urlParams = new URLSearchParams(window.location.search);
+    const qParam = urlParams.get('q');
+    if (qParam) {
+        // We need to wait for fetchStats to be defined, but we are inside DOMContentLoaded so it's fine
+        // However, fetchStats is defined later in this scope. We should call it after definition or hoist it.
+        // Function declarations are hoisted, so calling fetchStats here is fine if it's a function declaration.
+        // Let's verify fetchStats definition. It is `async function fetchStats`.
+        setTimeout(() => fetchStats(qParam), 50);
+    }
 
     const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
     const isFile = window.location.protocol === 'file:';
@@ -2610,26 +2639,7 @@ document.addEventListener('DOMContentLoaded', () => {
     displayRandomTeam();
     setupEventListeners();
 
-    // --- Auto-load Pinned Player & URL Handling ---
-    const urlParams = new URLSearchParams(window.location.search);
-    const qParam = urlParams.get('q');
-    const pinnedPlayer = localStorage.getItem('pinnedPlayer');
 
-    if (qParam) {
-        // Case 1: URL has ?q=Nickname -> Load that player
-        console.log(`[AutoLoad] URL has q=${qParam}. Loading...`);
-        fetchStats(qParam);
-    } else if (pinnedPlayer) {
-        // Case 2: No URL param, but have pinned player -> Redirect to ?q=PinnedPlayer
-        console.log(`[AutoLoad] No q param, found pinned: ${pinnedPlayer}. Redirecting...`);
-        const newUrl = new URL(window.location.href);
-        newUrl.searchParams.set('q', pinnedPlayer);
-        window.location.replace(newUrl.toString());
-    } else {
-        // Case 3: No URL param, no pinned player -> Do nothing (stay on home)
-        console.log("[AutoLoad] No q param, no pinned player.");
-    }
-    // -------------------------------
 
     document.body.classList.remove('loading');
     // --- New Game Notification Logic ---
