@@ -742,17 +742,24 @@
         let currentDays = 30;
         let currentData = null;
 
+        // Determine API Base URL
+        const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        const isFile = window.location.protocol === 'file:';
+        let API_BASE_URL = 'https://ralph.faceitstats.gg';
+        if (isLocalhost) API_BASE_URL = '';
+        if (isFile) API_BASE_URL = 'http://localhost:8000';
+
         // Track visit on load
         async function trackVisit() {
             try {
-                await fetch('/api/analytics/visit', { method: 'POST' });
+                await fetch(`${API_BASE_URL}/api/analytics/visit`, { method: 'POST' });
             } catch (e) { console.error('Tracking failed', e); }
         }
         trackVisit();
 
         async function fetchAnalytics(days = 30) {
             try {
-                const response = await fetch(`/api/analytics/stats?days=${days}`);
+                const response = await fetch(`${API_BASE_URL}/api/analytics/stats?days=${days}`);
                 if (!response.ok) throw new Error('Failed to fetch stats');
                 const data = await response.json();
                 currentData = data;
