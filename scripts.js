@@ -53,11 +53,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const urlParams = new URLSearchParams(window.location.search);
     const qParam = urlParams.get('q');
     if (qParam) {
-        // We need to wait for fetchStats to be defined, but we are inside DOMContentLoaded so it's fine
-        // However, fetchStats is defined later in this scope. We should call it after definition or hoist it.
-        // Function declarations are hoisted, so calling fetchStats here is fine if it's a function declaration.
-        // Let's verify fetchStats definition. It is `async function fetchStats`.
-        setTimeout(() => fetchStats(qParam), 50);
+        console.log(`[AutoLoad] Found qParam: ${qParam}. Scheduling fetchStats...`);
+        setTimeout(() => {
+            console.log(`[AutoLoad] Calling fetchStats('${qParam}')...`);
+            fetchStats(qParam).catch(e => console.error("[AutoLoad] fetchStats threw error:", e));
+        }, 50);
     }
 
     const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
@@ -2299,6 +2299,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let t1_responded, t2_parsed, t3_images, t4_rendered;
 
         console.log(`%cfetchStats: Starting for "${nickname}"...`, 'color: #88aaff; font-weight: bold;');
+        console.log(`[fetchStats] isLoading: ${isLoading}, isRefresh: ${!!(playerOutput.querySelector('.player-header-container') && currentNickname === nickname)}`);
 
         showErrorMessage('');
 
