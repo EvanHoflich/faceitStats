@@ -1552,10 +1552,21 @@ document.addEventListener('DOMContentLoaded', () => {
             const mapImageName = mapDisplayName.toLowerCase();
 
             let eloChangeHTML = '';
-            if (match.eloChange !== null && match.eloChange !== undefined) {
-                const sign = match.eloChange > 0 ? '+' : '';
-                const colorClass = match.eloChange > 0 ? 'win-color' : 'loss-color';
-                eloChangeHTML = `<div class="perf-item elo-change-item"><span class="perf-title">ELO</span><span class="perf-value ${colorClass}">${sign}${match.eloChange}</span></div>`;
+            if ((match.eloChange !== null && match.eloChange !== undefined) || (match.result === 'Win' || match.result === 'Loss')) {
+                let sign = '';
+                let valueText = 'N/A';
+                let colorClass = '';
+
+                if (match.eloChange !== null && match.eloChange !== undefined) {
+                    sign = match.eloChange > 0 ? '+' : '';
+                    valueText = `${sign}${match.eloChange}`;
+                    colorClass = match.eloChange > 0 ? 'win-color' : 'loss-color';
+                } else {
+                    // Fallback for missing ELO change but known result
+                    colorClass = match.result === 'Win' ? 'win-color' : 'loss-color';
+                }
+
+                eloChangeHTML = `<div class="perf-item elo-change-item"><span class="perf-title">ELO</span><span class="perf-value ${colorClass}">${valueText}</span></div>`;
             }
 
             matchRow.innerHTML = `<div class="match-content"><div class="match-header"><div class="match-result-group"><span class="match-result">${resultText}</span></div><div class="match-meta"><a href="https://www.faceit.com/en/cs2/room/${match.matchId}" class="matchroom-link" target="_blank" rel="noopener noreferrer" title="View on FACEIT" onclick="event.stopPropagation()"><img src="static/faceit.svg" class="matchroom-icon" alt="Faceit Icon"> ${getTranslation('matchroom')}</a><span class="match-date">${formatRelativeDate(match.date)}</span></div></div><div class="match-body"><div class="map-info"><img src="static/maps/${mapImageName}.png" alt="${mapDisplayName}" class="map-image" onerror="this.onerror=null;this.src='static/maps/unknown.png';"><span class="map-name-detail">${mapDisplayName}</span></div><div class="player-perf"><div class="perf-item"><span class="perf-title">${getTranslation('kad')}</span><span class="perf-value">${details.kills}-${details.assists}-${details.deaths}</span></div>${eloChangeHTML}</div></div></div><div class="scoreboard-container"></div>`;
