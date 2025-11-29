@@ -190,14 +190,14 @@ async def track_visit(request: Request, background_tasks: BackgroundTasks):
         return {"status": "error"}
 
 @app.post("/api/analytics/reset")
-async def reset_analytics(username: str = Depends(get_current_username)):
+async def reset_analytics(user: bool = Depends(get_current_user_cookie)):
     conn = sqlite3.connect(ANALYTICS_DB_PATH)
     c = conn.cursor()
     c.execute("DELETE FROM visits")
     c.execute("DELETE FROM searches")
+    c.execute("DELETE FROM events")
     conn.commit()
     conn.close()
-    active_users.clear()
     active_users.clear()
     return {"status": "reset"}
 
