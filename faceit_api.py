@@ -1350,17 +1350,31 @@ async def analytics_stats(days: int = 30, user: bool = Depends(get_current_user_
     # Calculate date cutoff
     cutoff_date = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
     
-    # Daily New Users (Unique UUIDs per day from visits)
-    # Use user_id if available, fallback to ip_hash for old records
-    c.execute('''SELECT substr(timestamp, 1, 10) as day, COUNT(DISTINCT CASE WHEN user_id IS NOT NULL THEN user_id ELSE ip_hash END) 
-                 FROM visits 
-                 WHERE timestamp >= ?
-                 GROUP BY day 
-                 ORDER BY day DESC''', (cutoff_date,))
+    # Daily New Users (Unique IPs per day from visits + events)
+    c.execute('''
+        SELECT substr(timestamp, 1, 10) as day, 
+               COUNT(DISTINCT CASE WHEN user_id IS NOT NULL THEN user_id ELSE ip_hash END)
+        FROM (
+            SELECT timestamp, user_id, ip_hash FROM visits
+            UNION ALL
+            SELECT timestamp, user_id, ip_hash FROM events
+        )
+        WHERE timestamp >= ?
+        GROUP BY day
+        ORDER BY day DESC
+    ''', (cutoff_date,))
     daily_users = c.fetchall()
-    
-    # Total Visits (Website Clicks)
-    c.execute("SELECT COUNT(*) FROM visits WHERE timestamp >= ?", (cutoff_date,))
+
+    # Total Visits (Website Clicks + Events)
+    c.execute('''
+        SELECT COUNT(*) 
+        FROM (
+            SELECT timestamp FROM visits
+            UNION ALL
+            SELECT timestamp FROM events
+        )
+        WHERE timestamp >= ?
+    ''', (cutoff_date,))
     total_visits = c.fetchone()[0]
 
     # Device Breakdown
@@ -1378,6 +1392,24 @@ async def analytics_stats(days: int = 30, user: bool = Depends(get_current_user_
                  ORDER BY count DESC''', (cutoff_date,))
     countries = c.fetchall()
     
+    # Users List (Merged Visits and Events)
+    # This ensures users show up even if track_visit is blocked but they perform searches/events
+    c.execute('''
+        SELECT MAX(timestamp) as last_seen, 
+               COALESCE(user_id, ip_hash) as unique_id, 
+               country, 
+               device,
+               user_id
+        FROM (
+            SELECT timestamp, user_id, ip_hash, country, device FROM visits
+            UNION ALL
+            SELECT timestamp, user_id, ip_hash, country, 'Unknown' as device FROM events
+        )
+        GROUP BY unique_id
+        ORDER BY last_seen DESC LIMIT 50
+    ''')
+    users_list = c.fetchall()
+
     # Recent Searches
     c.execute('''SELECT timestamp, query, country 
                  FROM searches 
@@ -1391,16 +1423,7 @@ async def analytics_stats(days: int = 30, user: bool = Depends(get_current_user_
                  ORDER BY timestamp DESC LIMIT 50''')
     recent_events = c.fetchall()
 
-    # Users List (for users view) - Unique users by latest visit
-    c.execute('''SELECT MAX(timestamp) as last_seen, 
-                        COALESCE(user_id, ip_hash) as unique_id, 
-                        country, 
-                        device,
-                        user_id
-                 FROM visits 
-                 GROUP BY unique_id
-                 ORDER BY last_seen DESC LIMIT 50''')
-    users_list = c.fetchall()
+
     
     conn.close()
     
