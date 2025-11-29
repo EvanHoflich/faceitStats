@@ -12,14 +12,16 @@ from cachetools.keys import hashkey
 from typing import Optional, Dict, List, Any
 from urllib3.util.retry import Retry
 
-from fastapi import FastAPI, HTTPException, Request, Depends, BackgroundTasks
+from fastapi import FastAPI, HTTPException, Request, Depends, BackgroundTasks, Cookie, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
+from fastapi.responses import HTMLResponse, JSONResponse, FileResponse, RedirectResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
+from pydantic import BaseModel
 import sqlite3
 import hashlib
 import secrets
+import uuid
 
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
@@ -74,15 +76,28 @@ def init_db():
     conn = sqlite3.connect(ANALYTICS_DB_PATH)
     c = conn.cursor()
     c.execute('''CREATE TABLE IF NOT EXISTS visits
-                 (timestamp TEXT, ip_hash TEXT, country TEXT, device TEXT)''')
+                 (timestamp TEXT, ip_hash TEXT, country TEXT, device TEXT, user_id TEXT)''')
     c.execute('''CREATE TABLE IF NOT EXISTS searches
-                 (timestamp TEXT, query TEXT, ip_hash TEXT, country TEXT)''')
+                 (timestamp TEXT, query TEXT, ip_hash TEXT, country TEXT, user_id TEXT)''')
     c.execute('''CREATE TABLE IF NOT EXISTS events
-                 (timestamp TEXT, type TEXT, details TEXT, ip_hash TEXT, country TEXT)''')
+                 (timestamp TEXT, type TEXT, details TEXT, ip_hash TEXT, country TEXT, user_id TEXT)''')
+    conn.commit()
+    conn.close()
+
+def migrate_db():
+    conn = sqlite3.connect(ANALYTICS_DB_PATH)
+    c = conn.cursor()
+    tables = ['visits', 'searches', 'events']
+    for table in tables:
+        try:
+            c.execute(f"ALTER TABLE {table} ADD COLUMN user_id TEXT")
+        except sqlite3.OperationalError:
+            pass 
     conn.commit()
     conn.close()
 
 init_db()
+migrate_db()
 
 def get_ip_hash(ip: str) -> str:
     return hashlib.sha256(ip.encode()).hexdigest()[:16]
@@ -117,6 +132,32 @@ def get_current_username(credentials: HTTPBasicCredentials = Depends(security)):
             headers={"WWW-Authenticate": "Basic"},
         )
     return credentials.username
+
+# --- Auth & Session ---
+class LoginRequest(BaseModel):
+    password: str
+
+def get_admin_hash():
+    # Simple hash of the password to use as a session token
+    pwd = os.getenv("ADMIN_PASSWORD", "admin")
+    return hashlib.sha256(pwd.encode()).hexdigest()
+
+@app.post("/api/auth/login")
+async def login(data: LoginRequest, response: Response):
+    pwd = os.getenv("ADMIN_PASSWORD", "admin")
+    if not secrets.compare_digest(data.password, pwd):
+        raise HTTPException(status_code=401, detail="Incorrect password")
+    
+    # Set cookie
+    token = get_admin_hash()
+    response.set_cookie(key="admin_session", value=token, httponly=True, max_age=86400 * 7, samesite="lax")
+    return {"status": "ok"}
+
+async def get_current_user_cookie(admin_session: Optional[str] = Cookie(None)):
+    expected_token = get_admin_hash()
+    if not admin_session or not secrets.compare_digest(admin_session, expected_token):
+         raise HTTPException(status_code=401, detail="Unauthorized")
+    return True
 
 @app.post("/api/analytics/visit")
 async def track_visit(request: Request, background_tasks: BackgroundTasks):
@@ -159,13 +200,13 @@ async def reset_analytics(username: str = Depends(get_current_username)):
     active_users.clear()
     return {"status": "reset"}
 
-def log_event_background(event_type: str, details: str, ip_hash: str, client_ip: str):
+def log_event_background(event_type: str, details: str, ip_hash: str, client_ip: str, user_id: Optional[str] = None):
     try:
         country = get_country_from_ip(client_ip)
         conn = sqlite3.connect(ANALYTICS_DB_PATH)
         c = conn.cursor()
         timestamp = datetime.now(timezone.utc).isoformat()
-        c.execute("INSERT INTO events VALUES (?, ?, ?, ?, ?)", (timestamp, event_type, details, ip_hash, country))
+        c.execute("INSERT INTO events VALUES (?, ?, ?, ?, ?, ?)", (timestamp, event_type, details, ip_hash, country, user_id))
         # Also log to visits if it's a visit (handled separately but good to know)
         conn.commit()
         conn.close()
@@ -184,7 +225,8 @@ def track_event(event_type: str, details: str, request: Request, background_task
         active_users[ip_hash] = time.time()
         
         # Offload DB and IP lookup to background
-        background_tasks.add_task(log_event_background, event_type, details, ip_hash, client_ip)
+        user_id = request.cookies.get("user_id")
+        background_tasks.add_task(log_event_background, event_type, details, ip_hash, client_ip, user_id)
             
     except Exception as e:
         print(f"Event Tracking Error: {e}")
@@ -205,10 +247,11 @@ def track_search(query: str, request: Request, background_tasks: BackgroundTasks
         # Run in background to not block request
         def _log():
             country = get_country_from_ip(client_ip)
+            user_id = request.cookies.get("user_id")
             conn = sqlite3.connect(ANALYTICS_DB_PATH)
             c = conn.cursor()
             timestamp = datetime.now(timezone.utc).isoformat()
-            c.execute("INSERT INTO searches VALUES (?, ?, ?, ?)", (timestamp, query, ip_hash, country))
+            c.execute("INSERT INTO searches VALUES (?, ?, ?, ?, ?)", (timestamp, query, ip_hash, country, user_id))
             conn.commit()
             conn.close()
             
@@ -1224,11 +1267,18 @@ def health_check(): return {"status": "ok"}
 
 
 @app.get("/dashboard")
-def dashboard(request: Request):
+def dashboard(request: Request, admin_session: Optional[str] = Cookie(None)):
+    expected_token = get_admin_hash()
+    if not admin_session or not secrets.compare_digest(admin_session, expected_token):
+         return RedirectResponse(url="/login")
     return FileResponse("dashboard.html")
 
+@app.get("/login")
+def login_page():
+    return FileResponse("login.html")
+
 @app.post("/api/analytics/visit")
-async def track_visit(request: Request, background_tasks: BackgroundTasks):
+async def track_visit(request: Request, background_tasks: BackgroundTasks, response: Response, user_id: Optional[str] = Cookie(None)):
     # Extract data
     timestamp = datetime.now(timezone.utc).isoformat()
     
@@ -1250,6 +1300,11 @@ async def track_visit(request: Request, background_tasks: BackgroundTasks):
     ip_hash = hashlib.sha256(ip.encode()).hexdigest()
     user_agent = request.headers.get("User-Agent", "Unknown")
     
+    # Handle UUID
+    if not user_id:
+        user_id = str(uuid.uuid4())
+        response.set_cookie(key="user_id", value=user_id, max_age=31536000, samesite="lax") # 1 year
+
     # Simple device detection
     device = "desktop"
     ua_lower = user_agent.lower()
@@ -1267,19 +1322,19 @@ async def track_visit(request: Request, background_tasks: BackgroundTasks):
         try:
             conn = sqlite3.connect(ANALYTICS_DB_PATH)
             c = conn.cursor()
-            # Schema: timestamp, ip_hash, country, device
-            c.execute("INSERT INTO visits (timestamp, ip_hash, country, device) VALUES (?, ?, ?, ?)",
-                      (timestamp, ip_hash, country, device))
+            # Schema: timestamp, ip_hash, country, device, user_id
+            c.execute("INSERT INTO visits (timestamp, ip_hash, country, device, user_id) VALUES (?, ?, ?, ?, ?)",
+                      (timestamp, ip_hash, country, device, user_id))
             conn.commit()
             conn.close()
         except Exception as e:
             print(f"Error logging visit: {e}")
 
     background_tasks.add_task(log_visit)
-    return {"status": "ok"}
+    return {"status": "ok", "user_id": user_id}
 
 @app.get("/api/analytics/stats")
-async def analytics_stats(days: int = 30):
+async def analytics_stats(days: int = 30, user: bool = Depends(get_current_user_cookie)):
     clean_active_users()
     active_count = len(active_users)
 
@@ -1289,8 +1344,9 @@ async def analytics_stats(days: int = 30):
     # Calculate date cutoff
     cutoff_date = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
     
-    # Daily New Users (Unique IPs per day from visits)
-    c.execute('''SELECT substr(timestamp, 1, 10) as day, COUNT(DISTINCT ip_hash) 
+    # Daily New Users (Unique UUIDs per day from visits)
+    # Use user_id if available, fallback to ip_hash for old records
+    c.execute('''SELECT substr(timestamp, 1, 10) as day, COUNT(DISTINCT CASE WHEN user_id IS NOT NULL THEN user_id ELSE ip_hash END) 
                  FROM visits 
                  WHERE timestamp >= ?
                  GROUP BY day 
@@ -1329,7 +1385,7 @@ async def analytics_stats(days: int = 30):
     recent_events = c.fetchall()
 
     # Users List (for users view)
-    c.execute('''SELECT timestamp, ip_hash, country, device 
+    c.execute('''SELECT timestamp, ip_hash, country, device, user_id 
                  FROM visits 
                  ORDER BY timestamp DESC LIMIT 50''')
     users_list = c.fetchall()
@@ -1344,5 +1400,5 @@ async def analytics_stats(days: int = 30):
         "devices": [{"name": r[0], "value": r[1]} for r in device_stats],
         "recent_searches": [{"time": r[0], "query": r[1], "country": r[2]} for r in recent_searches],
         "recent_events": [{"time": r[0], "type": r[1], "details": r[2], "country": r[3]} for r in recent_events],
-        "users_list": [{"last_seen": r[0], "ip_hash": r[1], "country": r[2], "device": r[3]} for r in users_list]
+        "users_list": [{"last_seen": r[0], "ip_hash": r[1], "country": r[2], "device": r[3], "user_id": r[4]} for r in users_list]
     }
