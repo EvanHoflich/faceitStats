@@ -1378,8 +1378,11 @@ async def analytics_stats(days: int = 30, user: bool = Depends(get_current_user_
                  ORDER BY timestamp DESC LIMIT 50''')
     recent_searches = c.fetchall()
 
-    # Recent Events (for dashboard table)
-    c.execute('''SELECT timestamp, type, details, country 
+    # Recent Events (Merged with Searches)
+    c.execute('''SELECT timestamp, 'Search' as type, query as details, country 
+                 FROM searches 
+                 UNION ALL
+                 SELECT timestamp, type, details, country 
                  FROM events 
                  ORDER BY timestamp DESC LIMIT 50''')
     recent_events = c.fetchall()
@@ -1405,5 +1408,5 @@ async def analytics_stats(days: int = 30, user: bool = Depends(get_current_user_
         "devices": [{"name": r[0], "value": r[1]} for r in device_stats],
         "recent_searches": [{"time": r[0], "query": r[1], "country": r[2]} for r in recent_searches],
         "recent_events": [{"time": r[0], "type": r[1], "details": r[2], "country": r[3]} for r in recent_events],
-        "users_list": [{"last_seen": r[0], "ip_hash": r[1], "country": r[2], "device": r[3], "user_id": r[4]} for r in users_list]
+        "users_list": [{"last_seen": r[0], "unique_id": r[1], "country": r[2], "device": r[3], "user_id": r[4]} for r in users_list]
     }
