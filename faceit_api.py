@@ -1016,9 +1016,13 @@ def get_api_status(request: Request):
 
 @app.get("/player/details/{nickname}")
 @limiter.limit("15/minute")
-def get_player_details(nickname: str, request: Request, offset: Optional[int] = None):
+def get_player_details(nickname: str, request: Request, background_tasks: BackgroundTasks, offset: Optional[int] = None):
     t_start = time.perf_counter()
     timings = {}
+    
+    # Track Search (only on initial load, not pagination)
+    if offset is None:
+        track_search(nickname, request, background_tasks)
 
     try:
         basic_info = get_player_id(nickname)
@@ -1381,10 +1385,8 @@ async def analytics_stats(days: int = 30, user: bool = Depends(get_current_user_
     recent_searches = c.fetchall()
 
     # Recent Events (Merged with Searches)
-    c.execute('''SELECT timestamp, 'Search' as type, query as details, country 
-                 FROM searches 
-                 UNION ALL
-                 SELECT timestamp, type, details, country 
+    # Note: track_search calls track_event("Search", ...), so searches are already in events table.
+    c.execute('''SELECT timestamp, type, details, country 
                  FROM events 
                  ORDER BY timestamp DESC LIMIT 50''')
     recent_events = c.fetchall()
