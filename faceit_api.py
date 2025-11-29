@@ -1270,7 +1270,7 @@ def health_check(): return {"status": "ok"}
 def dashboard(request: Request, admin_session: Optional[str] = Cookie(None)):
     expected_token = get_admin_hash()
     if not admin_session or not secrets.compare_digest(admin_session, expected_token):
-         return RedirectResponse(url="/login")
+         return RedirectResponse(url="/login.html")
     return FileResponse("dashboard.html")
 
 @app.get("/login")
