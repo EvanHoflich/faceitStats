@@ -38,7 +38,7 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["https://faceitstats.gg", "https://www.faceitstats.gg", "http://localhost:8000", "http://127.0.0.1:8000"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -150,7 +150,7 @@ async def login(data: LoginRequest, response: Response):
     
     # Set cookie
     token = get_admin_hash()
-    response.set_cookie(key="admin_session", value=token, httponly=True, max_age=86400 * 7, samesite="lax")
+    response.set_cookie(key="admin_session", value=token, httponly=True, max_age=86400 * 7, samesite="none", secure=True)
     return {"status": "ok"}
 
 async def get_current_user_cookie(admin_session: Optional[str] = Cookie(None)):
@@ -1303,7 +1303,7 @@ async def track_visit(request: Request, background_tasks: BackgroundTasks, respo
     # Handle UUID
     if not user_id:
         user_id = str(uuid.uuid4())
-        response.set_cookie(key="user_id", value=user_id, max_age=31536000, samesite="lax") # 1 year
+        response.set_cookie(key="user_id", value=user_id, max_age=31536000, samesite="none", secure=True) # 1 year
 
     # Simple device detection
     device = "desktop"
