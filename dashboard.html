@@ -1058,7 +1058,7 @@
                         alert('Database reset successfully.');
                         location.reload();
                     } else {
-                        alert('Failed to reset database.');
+                        alert(`Failed to reset database. Status: ${res.status} ${res.statusText}`);
                     }
                 } catch (e) {
                     console.error(e);
