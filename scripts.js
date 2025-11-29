@@ -553,6 +553,18 @@ document.addEventListener('DOMContentLoaded', () => {
         updateResponsiveElements();
     }
 
+    async function trackLeaderboardView(region) {
+        try {
+            await fetch(`${API_BASE_URL}/analytics/event`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ type: 'Leaderboard View', details: region })
+            });
+        } catch (e) {
+            console.error("Error tracking leaderboard view:", e);
+        }
+    }
+
     function buildLeaderboardShell(region) {
         const regionKeyMap = { All: 'regionAll', EU: 'regionEU', NA: 'regionNA', SA: 'regionSA', OCE: 'regionOCE', SEA: 'regionSEA' };
         const displayRegionName = getTranslation(regionKeyMap[region] || region.toUpperCase());
@@ -579,6 +591,7 @@ document.addEventListener('DOMContentLoaded', () => {
         showErrorMessage('');
         currentLeaderboardState = { region, limit: INITIAL_DISPLAY_LIMIT, offset: 0, data: [], isLoading: false, isLastPage: false };
         fetchRankings(true);
+        trackLeaderboardView(region); // Call analytics here
     }
 
     async function fetchRankings(isNewFetch = false) {
