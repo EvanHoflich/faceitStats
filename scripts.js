@@ -15,7 +15,10 @@ async function trackVisit() {
     if (isFile) baseUrl = 'http://localhost:8000';
 
     try {
-        await fetch(`${baseUrl}/api/analytics/visit`, { method: 'POST' });
+        await fetch(`${baseUrl}/api/analytics/visit`, {
+            method: 'POST',
+            credentials: 'include'
+        });
     } catch (e) {
         console.error('Failed to track visit:', e);
     }
