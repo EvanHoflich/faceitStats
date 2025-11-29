@@ -80,19 +80,29 @@ def init_db():
     c.execute('''CREATE TABLE IF NOT EXISTS searches
                  (timestamp TEXT, query TEXT, ip_hash TEXT, country TEXT, user_id TEXT)''')
     c.execute('''CREATE TABLE IF NOT EXISTS events
-                 (timestamp TEXT, type TEXT, details TEXT, ip_hash TEXT, country TEXT, user_id TEXT)''')
+                 (timestamp TEXT, type TEXT, details TEXT, ip_hash TEXT, country TEXT, user_id TEXT, device TEXT)''')
     conn.commit()
     conn.close()
 
 def migrate_db():
     conn = sqlite3.connect(ANALYTICS_DB_PATH)
     c = conn.cursor()
-    tables = ['visits', 'searches', 'events']
-    for table in tables:
-        try:
-            c.execute(f"ALTER TABLE {table} ADD COLUMN user_id TEXT")
-        except sqlite3.OperationalError:
-            pass 
+    try:
+        c.execute("ALTER TABLE visits ADD COLUMN user_id TEXT")
+    except sqlite3.OperationalError:
+        pass # Column likely exists
+    try:
+        c.execute("ALTER TABLE searches ADD COLUMN user_id TEXT")
+    except sqlite3.OperationalError:
+        pass
+    try:
+        c.execute("ALTER TABLE events ADD COLUMN user_id TEXT")
+    except sqlite3.OperationalError:
+        pass
+    try:
+        c.execute("ALTER TABLE events ADD COLUMN device TEXT")
+    except sqlite3.OperationalError:
+        pass
     conn.commit()
     conn.close()
 
@@ -201,13 +211,16 @@ async def reset_analytics(user: bool = Depends(get_current_user_cookie)):
     active_users.clear()
     return {"status": "reset"}
 
-def log_event_background(event_type: str, details: str, ip_hash: str, client_ip: str, user_id: Optional[str] = None):
+def log_event_background(event_type: str, details: str, ip_hash: str, client_ip: str, user_id: Optional[str] = None, device: str = "desktop"):
     try:
         country = get_country_from_ip(client_ip)
         conn = sqlite3.connect(ANALYTICS_DB_PATH)
         c = conn.cursor()
         timestamp = datetime.now(timezone.utc).isoformat()
-        c.execute("INSERT INTO events VALUES (?, ?, ?, ?, ?, ?)", (timestamp, event_type, details, ip_hash, country, user_id))
+        # Check if device column exists (handle old schema if migration didn't run yet, though it should have)
+        # But for safety, we assume migration ran.
+        c.execute("INSERT INTO events (timestamp, type, details, ip_hash, country, user_id, device) VALUES (?, ?, ?, ?, ?, ?, ?)", 
+                  (timestamp, event_type, details, ip_hash, country, user_id, device))
         # Also log to visits if it's a visit (handled separately but good to know)
         conn.commit()
         conn.close()
@@ -227,7 +240,11 @@ def track_event(event_type: str, details: str, request: Request, background_task
         
         # Offload DB and IP lookup to background
         user_id = request.cookies.get("user_id")
-        background_tasks.add_task(log_event_background, event_type, details, ip_hash, client_ip, user_id)
+        
+        user_agent = request.headers.get("user-agent", "")
+        device = get_device_type(user_agent)
+        
+        background_tasks.add_task(log_event_background, event_type, details, ip_hash, client_ip, user_id, device)
             
     except Exception as e:
         print(f"Event Tracking Error: {e}")
@@ -1403,7 +1420,7 @@ async def analytics_stats(days: int = 30, user: bool = Depends(get_current_user_
         FROM (
             SELECT timestamp, user_id, ip_hash, country, device FROM visits
             UNION ALL
-            SELECT timestamp, user_id, ip_hash, country, 'Unknown' as device FROM events
+            SELECT timestamp, user_id, ip_hash, country, COALESCE(device, 'Unknown') as device FROM events
         )
         GROUP BY unique_id
         ORDER BY last_seen DESC LIMIT 50
