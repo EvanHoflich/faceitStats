@@ -1384,10 +1384,15 @@ async def analytics_stats(days: int = 30, user: bool = Depends(get_current_user_
                  ORDER BY timestamp DESC LIMIT 50''')
     recent_events = c.fetchall()
 
-    # Users List (for users view)
-    c.execute('''SELECT timestamp, ip_hash, country, device, user_id 
+    # Users List (for users view) - Unique users by latest visit
+    c.execute('''SELECT MAX(timestamp) as last_seen, 
+                        COALESCE(user_id, ip_hash) as unique_id, 
+                        country, 
+                        device,
+                        user_id
                  FROM visits 
-                 ORDER BY timestamp DESC LIMIT 50''')
+                 GROUP BY unique_id
+                 ORDER BY last_seen DESC LIMIT 50''')
     users_list = c.fetchall()
     
     conn.close()
