@@ -150,7 +150,8 @@ async def login(data: LoginRequest, response: Response):
     
     # Set cookie
     token = get_admin_hash()
-    response.set_cookie(key="admin_session", value=token, httponly=True, max_age=86400 * 7, samesite="none", secure=True)
+    cookie_domain = ".faceitstats.gg" if "faceitstats.gg" in request.url.hostname else None
+    response.set_cookie(key="admin_session", value=token, httponly=True, max_age=86400 * 7, samesite="none", secure=True, domain=cookie_domain)
     return {"status": "ok"}
 
 async def get_current_user_cookie(admin_session: Optional[str] = Cookie(None)):
@@ -1303,7 +1304,8 @@ async def track_visit(request: Request, background_tasks: BackgroundTasks, respo
     # Handle UUID
     if not user_id:
         user_id = str(uuid.uuid4())
-        response.set_cookie(key="user_id", value=user_id, max_age=31536000, samesite="none", secure=True) # 1 year
+        cookie_domain = ".faceitstats.gg" if "faceitstats.gg" in request.url.hostname else None
+        response.set_cookie(key="user_id", value=user_id, max_age=31536000, samesite="none", secure=True, domain=cookie_domain) # 1 year
 
     # Simple device detection
     device = "desktop"
