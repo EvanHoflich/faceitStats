@@ -668,7 +668,7 @@
                         <thead>
                             <tr>
                                 <th>Last Seen (NZT)</th>
-                                <th>IP Hash</th>
+                                <th>User ID</th>
                                 <th>Country</th>
                                 <th>Device</th>
                             </tr>
@@ -839,7 +839,7 @@
             tbody.innerHTML = users.map(u => `
                 <tr>
                     <td>${formatNZTime(u.last_seen)}</td>
-                    <td style="font-family: monospace;">${u.ip_hash}</td>
+                    <td style="font-family: monospace;">${u.unique_id ? u.unique_id.substring(0, 8) + '...' : 'Unknown'}</td>
                     <td>${u.country}</td>
                     <td>${u.device}</td>
                 </tr>
