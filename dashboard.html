@@ -752,14 +752,23 @@
         // Track visit on load
         async function trackVisit() {
             try {
-                await fetch(`${API_BASE_URL}/api/analytics/visit`, { method: 'POST' });
+                await fetch(`${API_BASE_URL}/api/analytics/visit`, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
             } catch (e) { console.error('Tracking failed', e); }
         }
         trackVisit();
 
         async function fetchAnalytics(days = 30) {
             try {
-                const response = await fetch(`${API_BASE_URL}/api/analytics/stats?days=${days}`);
+                const response = await fetch(`${API_BASE_URL}/api/analytics/stats?days=${days}`, {
+                    credentials: 'include'
+                });
+                if (response.status === 401) {
+                    window.location.href = '/login';
+                    return;
+                }
                 if (!response.ok) throw new Error('Failed to fetch stats');
                 const data = await response.json();
                 currentData = data;
