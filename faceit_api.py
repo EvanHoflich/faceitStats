@@ -20,7 +20,6 @@ from fastapi.security import HTTPBasic, HTTPBasicCredentials
 import sqlite3
 import hashlib
 import secrets
-from starlette.status import HTTP_401_UNAUTHORIZED
 
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
@@ -29,33 +28,6 @@ from slowapi.errors import RateLimitExceeded
 # --- Configuration & Setup ---
 
 load_dotenv()
-
-security = HTTPBasic()
-
-def get_current_username(credentials: HTTPBasicCredentials = Depends(security)):
-    admin_password = os.getenv("ADMIN_PASSWORD")
-    if not admin_password:
-    if not admin_password:
-        # If no password set, allow access (or maybe block? User asked to use the var)
-        # Let's assume if not set, it's open, or warn. 
-        # Better to fail safe: if not set, deny.
-        raise HTTPException(
-            status_code=HTTP_401_UNAUTHORIZED,
-            detail="Admin password not configured",
-            headers={"WWW-Authenticate": "Basic"},
-        )
-    
-    # User can be anything, we only check password
-    # Using secrets.compare_digest to prevent timing attacks
-    is_correct_password = secrets.compare_digest(credentials.password.encode("utf8"), admin_password.encode("utf8"))
-    
-    if not is_correct_password:
-        raise HTTPException(
-            status_code=HTTP_401_UNAUTHORIZED,
-            detail="Incorrect password",
-            headers={"WWW-Authenticate": "Basic"},
-        )
-    return credentials.username
 
 limiter = Limiter(key_func=get_remote_address)
 app = FastAPI()
@@ -1252,7 +1224,7 @@ def health_check(): return {"status": "ok"}
 
 
 @app.get("/dashboard")
-def dashboard(request: Request, username: str = Depends(get_current_username)):
+def dashboard(request: Request):
     return FileResponse("dashboard.html")
 
 @app.post("/api/analytics/visit")
@@ -1307,8 +1279,7 @@ async def track_visit(request: Request, background_tasks: BackgroundTasks):
     return {"status": "ok"}
 
 @app.get("/api/analytics/stats")
-@app.get("/api/analytics/stats")
-async def analytics_stats(days: int = 30, username: str = Depends(get_current_username)):
+async def analytics_stats(days: int = 30):
     clean_active_users()
     active_count = len(active_users)
 
@@ -1331,14 +1302,14 @@ async def analytics_stats(days: int = 30, username: str = Depends(get_current_us
     total_visits = c.fetchone()[0]
 
     # Device Breakdown
-    c.execute('''SELECT device, COUNT(DISTINCT ip_hash) as count 
+    c.execute('''SELECT device, COUNT(*) as count 
                  FROM visits 
                  WHERE timestamp >= ?
                  GROUP BY device''', (cutoff_date,))
     device_stats = c.fetchall()
     
     # Country Distribution (from visits)
-    c.execute('''SELECT country, COUNT(DISTINCT ip_hash) as count 
+    c.execute('''SELECT country, COUNT(*) as count 
                  FROM visits 
                  WHERE timestamp >= ?
                  GROUP BY country 
