@@ -1394,6 +1394,14 @@ async def analytics_stats(days: int = 30, user: bool = Depends(get_current_user_
     ''', (cutoff_date,))
     total_visits = c.fetchone()[0]
 
+    # Total Player Searches
+    c.execute("SELECT COUNT(*) FROM events WHERE type = 'Search' AND timestamp >= ?", (cutoff_date,))
+    total_searches = c.fetchone()[0]
+
+    # Leaderboard Views
+    c.execute("SELECT COUNT(*) FROM events WHERE type = 'Leaderboard View' AND timestamp >= ?", (cutoff_date,))
+    leaderboard_views = c.fetchone()[0]
+
     # Device Breakdown
     c.execute('''SELECT device, COUNT(*) as count 
                  FROM visits 
@@ -1452,5 +1460,16 @@ async def analytics_stats(days: int = 30, user: bool = Depends(get_current_user_
         "devices": [{"name": r[0], "value": r[1]} for r in device_stats],
         "recent_searches": [{"time": r[0], "query": r[1], "country": r[2]} for r in recent_searches],
         "recent_events": [{"time": r[0], "type": r[1], "details": r[2], "country": r[3]} for r in recent_events],
-        "users_list": [{"last_seen": r[0], "unique_id": r[1], "country": r[2], "device": r[3], "user_id": r[4]} for r in users_list]
+        "users_list": [{"last_seen": r[0], "unique_id": r[1], "country": r[2], "device": r[3], "user_id": r[4]} for r in users_list],
+        "total_searches": total_searches,
+        "leaderboard_views": leaderboard_views
     }
+
+class EventRequest(BaseModel):
+    type: str
+    details: str
+
+@app.post("/api/analytics/event")
+async def log_custom_event(event: EventRequest, request: Request, background_tasks: BackgroundTasks):
+    track_event(event.type, event.details, request, background_tasks)
+    return {"status": "ok"}
