@@ -514,7 +514,7 @@ def get_player_loadout(steam_id: str) -> Dict[str, str]:
 
     try:
         # Attempt 1: Standard API
-        response = local_session.get(url_primary, headers=headers, timeout=10)
+        response = local_session.get(url_primary, headers=headers, timeout=3)
 
         if response.status_code == 200:
             data = response.json()
@@ -525,7 +525,7 @@ def get_player_loadout(steam_id: str) -> Dict[str, str]:
 
             # Attempt 2: Backup JSON Endpoint
         headers["Referer"] = f"https://steamcommunity.com/profiles/{steam_id}"
-        response = local_session.get(url_backup, headers=headers, timeout=10)
+        response = local_session.get(url_backup, headers=headers, timeout=3)
 
         if response.status_code == 200:
             data = response.json()
@@ -1217,13 +1217,11 @@ def get_match_scoreboard(match_id: str, request: Request):
 @app.get("/api/rankings/{region}")
 @limiter.limit("15/minute")
 async def get_game_rankings(region: str, request: Request, background_tasks: BackgroundTasks, limit: int = 100, offset: int = 0):
-    global all_leaderboards
+    # Use the cached function to get data (reloads from disk if TTL expired)
+    all_leaderboards = get_leaderboard_data_from_disk()
+    
     if not all_leaderboards:
-        try:
-            with open(CACHE_FILENAME, 'r') as f:
-                all_leaderboards = json.load(f)
-        except (FileNotFoundError, json.JSONDecodeError):
-            raise HTTPException(status_code=503, detail="Leaderboard data is currently unavailable.")
+        raise HTTPException(status_code=503, detail="Leaderboard data is currently unavailable.")
     last_updated_ts, lookup_key = all_leaderboards.get(
         "last_updated"), "All" if region.lower() == "all" else region.upper()
     
