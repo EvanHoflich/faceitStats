@@ -8,10 +8,11 @@ async function trackVisit() {
     // But that might break other things if they depend on DOM.
     // Let's just fix trackVisit to use the same logic.
 
-    const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    const hostname = window.location.hostname;
+    const isLocalNetwork = hostname === 'localhost' || hostname === '127.0.0.1' || hostname.startsWith('192.168.') || hostname.startsWith('10.');
     const isFile = window.location.protocol === 'file:';
     let baseUrl = 'https://ralph.faceitstats.gg';
-    if (isLocalhost) baseUrl = '';
+    if (isLocalNetwork) baseUrl = '';
     if (isFile) baseUrl = 'http://localhost:8000';
 
     try {
@@ -28,10 +29,11 @@ document.addEventListener('DOMContentLoaded', () => {
     trackVisit();
     const originalTitle = document.title;
 
-    const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    const hostname = window.location.hostname;
+    const isLocalNetwork = hostname === 'localhost' || hostname === '127.0.0.1' || hostname.startsWith('192.168.') || hostname.startsWith('10.');
     const isFile = window.location.protocol === 'file:';
     let API_BASE_URL = 'https://ralph.faceitstats.gg';
-    if (isLocalhost) API_BASE_URL = '';
+    if (isLocalNetwork) API_BASE_URL = '';
     if (isFile) API_BASE_URL = 'http://localhost:8000';
 
     let currentNickname = null;
