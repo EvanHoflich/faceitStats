@@ -1674,37 +1674,56 @@ html.light-mode .stat-icon {
 
 .podium-item-1 {
     width: 220px;
-    transform: translateY(-20px);
+    transform: translateY(-30px);
     border-color: var(--podium-gold);
     box-shadow: 0 0 15px rgba(255, 215, 0, 0.1);
+    z-index: 3;
 }
 
 .podium-item-1:hover {
-    transform: translateY(-25px);
+    transform: translateY(-35px);
     box-shadow: 0 10px 25px rgba(255, 215, 0, 0.2);
 }
 
 .podium-item-2 {
+    transform: translateY(-15px);
     border-color: var(--podium-silver);
+    z-index: 2;
+}
+
+.podium-item-2:hover {
+    transform: translateY(-20px);
 }
 
 .podium-item-3 {
+    transform: translateY(0);
     border-color: var(--podium-bronze);
+    z-index: 1;
+}
+
+.podium-item-3:hover {
+    transform: translateY(-5px);
 }
 
 .podium-week-change {
-    font-size: 0.85rem;
-    font-weight: 600;
-    margin-top: 0.25rem;
-    display: flex;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-left: 0.4rem;
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 0.2rem;
 }
 
-.podium-week-change.up { color: var(--win-color); }
-.podium-week-change.down { color: var(--loss-color); }
-.podium-week-change.neutral { color: var(--text-color-muted); }
+.podium-week-change.up {
+    color: var(--win-color);
+}
+
+.podium-week-change.down {
+    color: var(--loss-color);
+}
+
+.podium-week-change.neutral {
+    color: var(--text-color-muted);
+}
 
 .podium-rank {
     display: none;
