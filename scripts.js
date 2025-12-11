@@ -771,10 +771,19 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>`;
 
             let weeklyChangeHTML = '';
-            if (player.weekly_change > 0) {
-                weeklyChangeHTML = `<div class="podium-week-change up">▲ ${player.weekly_change}</div>`;
-            } else if (player.weekly_change < 0) {
-                weeklyChangeHTML = `<div class="podium-week-change down">▼ ${Math.abs(player.weekly_change)}</div>`;
+            if (player.weekly_change !== null && player.weekly_change !== undefined) {
+                if (player.weekly_change > 0) {
+                    weeklyChangeHTML = `<div class="podium-week-change up">(+${player.weekly_change})</div>`;
+                } else if (player.weekly_change < 0) {
+                    weeklyChangeHTML = `<div class="podium-week-change down">(${player.weekly_change})</div>`;
+                } else {
+                    // Show neutral 0 if desired, or keep hidden. User noted #1 was missing it, likely 0.
+                    // Let's hide if 0 to keep it clean, unless user specifically asked.
+                    // But maybe they *want* to see (0) if they asked? I'll hide for now as standard.
+                    // Actually, if they complained #1 is missing it, maybe they *want* to see consistency.
+                    // I will add a neutral 0 just in case that's what "missing" meant.
+                    weeklyChangeHTML = `<div class="podium-week-change neutral">(-)</div>`;
+                }
             }
 
             return `
@@ -788,8 +797,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="podium-elo-level-group">
                         <img src="static/level${level}.svg" class="podium-level-icon" alt="Level ${level}" onerror="this.onerror=null; this.src='static/level0.svg';">
                         <div class="podium-elo">${eloText}</div>
+                        ${weeklyChangeHTML}
                     </div>
-                    ${weeklyChangeHTML}
                 </div>
             `;
         }).join('');
