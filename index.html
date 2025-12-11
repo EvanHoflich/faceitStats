@@ -13,12 +13,13 @@
 
     <meta charset="UTF-8" />
     <meta name="description"
-        content="Check your CS2 ELO, K/D ratio, win rate, and match history with FaceitStats.gg. The easiest way to look up and track your FACEIT stats and view regional leaderboards."
+        content="Free CS2 Faceit Stats & Elo Checker. View detailed player stats, match history, headshot percentage, and regional leaderboards for Counter-Strike 2."
         data-i18n-content="metaDescription" />
     <meta name="keywords"
-        content="FACEIT stats, CS2 stats, FACEIT stats checker, ELO checker, Counter-Strike 2, player search, match history, faceit tracker, faceit analyser" />
+        content="CS2 stats, Faceit Elo, Faceit stats checker, CS2 leaderboard, Faceit player profile, Counter-Strike 2 stats, Faceit level checker" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="author" content="FaceitStats.gg Team" />
+    <meta name="robots" content="index, follow" />
 
     <script>
         // IIFE to avoid polluting global scope and apply theme instantly
@@ -34,35 +35,36 @@
         })();
     </script>
 
-    <title>FaceitStats.gg</title>
-    <link rel="canonical" href="http://faceitstats.gg" />
+    <title>FaceitStats.gg - CS2 Faceit Stats, Elo & Leaderboards</title>
+    <link rel="canonical" href="https://faceitstats.gg" />
 
-    <meta property="og:title" content="FaceitStats.gg | CS2 & FACEIT Stats Checker" />
+    <meta property="og:title" content="FaceitStats.gg - CS2 Faceit Stats & Elo Checker" />
     <meta property="og:description"
-        content="Check your CS2 ELO, K/D ratio, win rate, and match history with FaceitStats.gg."
+        content="Track your CS2 Faceit progress. Check Elo, K/D ratio, win rate, and view live regional leaderboards for free."
         data-i18n-content="metaDescription" />
-    <meta property="og:url" content="http://faceitstats.gg" />
+    <meta property="og:url" content="https://faceitstats.gg" />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="http://faceitstats.gg/static/preview-image.png" />
+    <meta property="og:image" content="https://faceitstats.gg/static/preview-image.png" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="FaceitStats.gg | CS2 & FACEIT Stats Checker" />
+    <meta name="twitter:title" content="FaceitStats.gg - CS2 Faceit Stats & Elo Checker" />
     <meta name="twitter:description"
-        content="Check your CS2 ELO, K/D ratio, win rate, and match history with FaceitStats.gg."
+        content="Track your CS2 Faceit progress. Check Elo, K/D ratio, win rate, and view live regional leaderboards for free."
         data-i18n-content="metaDescription" />
-    <meta name="twitter:image" content="http://faceitstats.gg/static/preview-image.png" />
+    <meta name="twitter:image" content="https://faceitstats.gg/static/preview-image.png" />
 
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "WebSite",
         "name": "FaceitStats.gg",
-        "url": "http://faceitstats.gg",
+        "url": "https://faceitstats.gg",
         "potentialAction": {
             "@type": "SearchAction",
-            "target": "http://faceitstats.gg/?player={search_term_string}",
+            "target": "https://faceitstats.gg/?player={search_term_string}",
             "query-input": "required name=search_term_string"
-        }
+        },
+        "description": "Comprehensive Faceit stats tracker for Counter-Strike 2. Check Elo, match history, and global leaderboards."
     }
     </script>
 
@@ -124,18 +126,20 @@
 
     <header id="main-header">
         <a href="index.html" class="header-title-link">
-            <h1 class="header-title">FaceitStats.gg</h1>
-            <img src="static/tree.png" alt="Christmas Tree" class="header-tree-icon" id="header-tree-icon">
+            <h1 class="header-title">FaceitStats.gg - CS2 Stats</h1>
+            <img src="static/tree.png" alt="Christmas Tree" class="header-tree-icon" id="header-tree-icon"
+                loading="lazy">
         </a>
         <div id="header-tabs-container"></div>
         <div class="header-right-controls">
             <div id="header-search-box" class="search-box">
                 <input type="text" id="header-nickname" placeholder="Search a player..."
-                    data-i18n-placeholder="headerSearchPlaceholder" autocomplete="off" />
+                    data-i18n-placeholder="headerSearchPlaceholder" autocomplete="off"
+                    aria-label="Search Faceit Player" />
                 <button id="header-fetch-btn" data-i18n="searchButton">Search</button>
             </div>
-            <button class="theme-toggle" id="theme-toggle-header" title="Toggle theme">
-                <img src="static/sun.svg" alt="Toggle light mode" />
+            <button class="theme-toggle" id="theme-toggle-header" title="Toggle theme" aria-label="Toggle Dark Mode">
+                <img src="static/sun.svg" alt="Toggle light mode" loading="lazy" />
             </button>
         </div>
     </header>
@@ -145,10 +149,10 @@
             <div class="hero-title-link">
                 <a href="index.html" class="header-title-link" style="pointer-events: none;">
                     <h2 class="hero-title" data-i18n-html="heroTitle">Your <span class="purple-text">Faceit</span>
-                        stats, simplified</h2>
+                        stats</h2>
                 </a>
                 <p class="hero-tagline" data-i18n="heroTagline">
-                    Track your FACEIT performance, analyze match history, and climb the ranks.
+                    Track your FACEIT performance, analyze CS2 match history, and climb the ranks.
                 </p>
             </div>
 
