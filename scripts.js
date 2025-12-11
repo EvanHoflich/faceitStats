@@ -2381,7 +2381,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             lastPlayerData = data;
 
-            const { profile, match_history, map_stats } = data;
+            const { profile, match_history, map_stats, stats } = data;
             const saneNickname = sanitizeHTML(profile.nickname);
             const titleText = `${saneNickname} CS2 Stats - Faceit Elo & K/D | FaceitStats.gg`;
             document.title = titleText;
