@@ -1676,11 +1676,35 @@ html.light-mode .stat-icon {
     width: 220px;
     transform: translateY(-20px);
     border-color: var(--podium-gold);
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.1);
 }
 
 .podium-item-1:hover {
     transform: translateY(-25px);
+    box-shadow: 0 10px 25px rgba(255, 215, 0, 0.2);
 }
+
+.podium-item-2 {
+    border-color: var(--podium-silver);
+}
+
+.podium-item-3 {
+    border-color: var(--podium-bronze);
+}
+
+.podium-week-change {
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-top: 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+}
+
+.podium-week-change.up { color: var(--win-color); }
+.podium-week-change.down { color: var(--loss-color); }
+.podium-week-change.neutral { color: var(--text-color-muted); }
 
 .podium-rank {
     display: none;
