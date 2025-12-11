@@ -770,6 +770,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 </svg>
             </div>`;
 
+            let weeklyChangeHTML = '';
+            if (player.weekly_change > 0) {
+                weeklyChangeHTML = `<div class="podium-week-change up">▲ ${player.weekly_change}</div>`;
+            } else if (player.weekly_change < 0) {
+                weeklyChangeHTML = `<div class="podium-week-change down">▼ ${Math.abs(player.weekly_change)}</div>`;
+            }
+
             return `
                 <div class="podium-item podium-item-${rank}" data-nickname="${nickname}">
                     ${rankBadgeHTML}
@@ -782,6 +789,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <img src="static/level${level}.svg" class="podium-level-icon" alt="Level ${level}" onerror="this.onerror=null; this.src='static/level0.svg';">
                         <div class="podium-elo">${eloText}</div>
                     </div>
+                    ${weeklyChangeHTML}
                 </div>
             `;
         }).join('');
