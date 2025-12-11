@@ -940,6 +940,7 @@ document.addEventListener('DOMContentLoaded', () => {
         avatar.src = avatarUrl || 'static/user.jpg';
         avatar.alt = 'Player Avatar';
         avatar.id = 'player-avatar';
+        avatar.loading = 'lazy';
         avatar.onerror = () => { avatar.src = 'static/user.jpg'; };
         const levelIcon = document.createElement('img');
         levelIcon.src = `static/level${level >= 1 && level <= 10 ? level : 0}.svg`;
@@ -2374,7 +2375,49 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const { profile, match_history, map_stats } = data;
             const saneNickname = sanitizeHTML(profile.nickname);
-            document.title = `${saneNickname} - ${originalTitle}`;
+            const titleText = `${saneNickname} CS2 Stats - Faceit Elo & K/D | FaceitStats.gg`;
+            document.title = titleText;
+
+            // Dynamic Meta Description Update
+            let metaDesc = document.querySelector('meta[name="description"]');
+            if (metaDesc) {
+                metaDesc.setAttribute('content', `Check ${saneNickname}'s CS2 Faceit stats. Elo: ${profile.cs2_elo}, Level: ${profile.cs2_level}, K/D: ${parseFloat(stats['K/D Ratio'] || 0).toFixed(2)}. View match history and ranking.`);
+            }
+
+            // Dynamic Schema.org Injection
+            const schemaId = 'dynamic-player-schema';
+            let script = document.getElementById(schemaId);
+            if (!script) {
+                script = document.createElement('script');
+                script.id = schemaId;
+                script.type = 'application/ld+json';
+                document.head.appendChild(script);
+            }
+
+            const playerSchema = {
+                "@context": "https://schema.org",
+                "@type": "ProfilePage",
+                "mainEntity": {
+                    "@type": "Person",
+                    "name": saneNickname,
+                    "interactionStatistic": [
+                        {
+                            "@type": "InteractionCounter",
+                            "interactionType": "http://schema.org/WatchAction",
+                            "userInteractionCount": parseInt(stats.Matches || 0)
+                        }
+                    ],
+                    "agentInteractionStatistic": {
+                        "@type": "InteractionCounter",
+                        "interactionType": "http://schema.org/WriteAction",
+                        "userInteractionCount": profile.cs2_elo || 0
+                    },
+                    "image": profile.avatar || "https://faceitstats.gg/static/user.jpg",
+                    "description": `CS2 Player ${saneNickname} - Level ${profile.cs2_level} - Elo ${profile.cs2_elo}`
+                }
+            };
+            script.textContent = JSON.stringify(playerSchema);
+
 
             // Update URL without reloading
             const newUrl = new URL(window.location.href);
