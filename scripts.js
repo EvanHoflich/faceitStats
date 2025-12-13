@@ -1275,7 +1275,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const eloDifference = validHistory[validHistory.length - 1].elo - validHistory[0].elo;
             const sign = eloDifference >= 0 ? '+' : '';
             const colorClass = eloDifference > 0 ? 'win-color' : (eloDifference < 0 ? 'loss-color' : '');
-            titleEl.innerHTML = `${getTranslation('eloHistoryTitle', { numGames })} <span class="elo-difference-display ${colorClass}">(${sign}${eloDifference})</span>`;
+            titleEl.innerHTML = `${getTranslation('eloHistoryTitleNoCount')} <span class="elo-difference-display ${colorClass}">(${sign}${eloDifference})</span>`;
         }
 
         const ctx = canvas.getContext('2d');
@@ -1320,7 +1320,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 scales: {
                     y: {
                         title: {
-                            display: true,
+                            display: window.innerWidth > 600,
                             text: 'Elo',
                             color: textColorMuted,
                             font: { size: 12, weight: '600', family: 'Poppins' }
@@ -1334,7 +1334,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     },
                     x: {
                         title: {
-                            display: true,
+                            display: window.innerWidth > 600,
                             text: 'Date',
                             color: textColorMuted,
                             font: { size: 12, weight: '600', family: 'Poppins' },
@@ -1976,7 +1976,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (rank == 1) rankClass = 'rank-1'; else if (rank == 2) rankClass = 'rank-2'; else if (rank == 3) rankClass = 'rank-3';
 
             rankBadgeHTML = `<div class="rank-badge-container ${rankClass}">
-                <span class="rank-badge-text">#${rank}${regionText}</span>
+                <span class="rank-badge-text">#${rank}<span class="region-text">${regionText}</span></span>
                 <svg class="rank-badge-icon" viewBox="0 0 24 24">
                     <path class="badge-icon-background" d="M12 24c6.627 0 12-5.373 12-12S18.627 0 12 0 0 5.373 0 12s5.373 12 12 12"></path>
                     <path class="badge-icon-wreath" d="${badgeWreathPath}"></path>
@@ -2155,7 +2155,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (rank == 1) rankClass = 'rank-1'; else if (rank == 2) rankClass = 'rank-2'; else if (rank == 3) rankClass = 'rank-3';
 
                 rankBadgeHTML = `<div class="rank-badge-container ${rankClass}">
-                    <span class="rank-badge-text">#${rank}${regionText}</span>
+                    <span class="rank-badge-text">#${rank}<span class="region-text">${regionText}</span></span>
                     <svg class="rank-badge-icon" viewBox="0 0 24 24">
                         <path class="badge-icon-background" d="M12 24c6.627 0 12-5.373 12-12S18.627 0 12 0 0 5.373 0 12s5.373 12 12 12"></path>
                         <path class="badge-icon-wreath" d="${badgeWreathPath}"></path>
@@ -2249,7 +2249,7 @@ document.addEventListener('DOMContentLoaded', () => {
         eloChartSection.className = 'elo-chart-section';
         eloChartSection.innerHTML = `
             <h2 class="elo-chart-title" id="elo-chart-title"></h2>
-            <div class="elo-chart-controls">
+            <div class="elo-chart-controls" style="display: none;">
                 <button class="chart-period-btn" data-games="10">10</button>
                 <button class="chart-period-btn" data-games="25">25</button>
                 <button class="chart-period-btn" data-games="50">50</button>
@@ -2264,10 +2264,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const isMobile = window.innerWidth <= 600;
         const defaultGames = isMobile ? 25 : 50;
         renderEloChart(match_history, defaultGames);
-
-        eloChartSection.querySelectorAll('.chart-period-btn').forEach(btn => {
-            btn.classList.toggle('active', parseInt(btn.dataset.games, 10) === defaultGames);
-        });
 
         eloChartSection.querySelector('.elo-chart-controls').addEventListener('click', (e) => {
             if (e.target.matches('.chart-period-btn')) {
