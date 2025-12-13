@@ -773,16 +773,16 @@ document.addEventListener('DOMContentLoaded', () => {
             let weeklyChangeHTML = '';
             if (player.weekly_change !== null && player.weekly_change !== undefined) {
                 if (player.weekly_change > 0) {
-                    weeklyChangeHTML = `<div class="podium-week-change up">(+${player.weekly_change})</div>`;
+                    weeklyChangeHTML = `<div class="podium-week-change up">▲ ${player.weekly_change}</div>`;
                 } else if (player.weekly_change < 0) {
-                    weeklyChangeHTML = `<div class="podium-week-change down">(${player.weekly_change})</div>`;
+                    weeklyChangeHTML = `<div class="podium-week-change down">▼ ${Math.abs(player.weekly_change)}</div>`;
                 } else {
                     // Show neutral 0 if desired, or keep hidden. User noted #1 was missing it, likely 0.
                     // Let's hide if 0 to keep it clean, unless user specifically asked.
                     // But maybe they *want* to see (0) if they asked? I'll hide for now as standard.
                     // Actually, if they complained #1 is missing it, maybe they *want* to see consistency.
                     // I will add a neutral 0 just in case that's what "missing" meant.
-                    weeklyChangeHTML = `<div class="podium-week-change neutral">(-)</div>`;
+                    weeklyChangeHTML = `<div class="podium-week-change neutral">-</div>`;
                 }
             }
 
@@ -1348,7 +1348,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             autoSkip: true,
                             maxRotation: 0,
                             minRotation: 0,
-                            maxTicksLimit: 6,
+                            maxTicksLimit: window.innerWidth <= 600 ? 3 : 6,
                             callback: function (value, index, ticks) {
                                 const labelVal = this.getLabelForValue(value);
                                 let date = new Date(labelVal);
