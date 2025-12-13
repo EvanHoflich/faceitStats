@@ -1718,11 +1718,11 @@ html.light-mode .stat-icon {
 }
 
 .podium-week-change.down {
-    color: var(--loss-color);
+    color: #e74c3c;
 }
 
 .podium-week-change.neutral {
-    color: var(--text-color-muted);
+    color: #95a5a6;
 }
 
 .podium-rank {
@@ -3712,6 +3712,7 @@ html.light-mode .summary-stat-icon {
     white-space: normal;
     line-height: 1.3;
 }
+
 #header-tree-icon {
     display: none;
     height: 1.5em;
