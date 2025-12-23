@@ -2097,6 +2097,26 @@ document.addEventListener('DOMContentLoaded', () => {
             mainStatsWrapper.className = 'main-stats-wrapper';
             mainStatsWrapper.appendChild(createAvatarWithLevelIcon(profile.avatar, profile.cs2_level));
 
+            // --- STATUS PILL ---
+            const statusMap = { ingame: 'steamStatusIngame', online: 'steamStatusOnline', offline: 'steamStatusOffline' };
+            const statusClass = profile.steam_status?.status || 'offline';
+            const statusKey = statusMap[statusClass] || 'steamStatusOffline';
+            const statusText = getTranslation(statusKey);
+
+            const statusPill = document.createElement('div');
+            statusPill.className = `status-pill ${statusClass}`;
+            statusPill.innerHTML = `
+                <span class="status-dot"></span>
+                <span class="status-text">${statusText}</span>
+            `;
+
+            // Find avatar wrapper and append status pill
+            const avatarWrapper = mainStatsWrapper.querySelector('.avatar-wrapper');
+            if (avatarWrapper) {
+                avatarWrapper.appendChild(statusPill);
+            }
+            // -------------------
+
             // --- PIN PLAYER FEATURE ---
             const pinIcon = document.createElement('div');
             pinIcon.className = 'pin-player-icon';
@@ -2165,15 +2185,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 globalRankDisplayHTML = `<span class="player-global-rank" title="Global Rank #${formatNumber(rank)}"><img src="static/globe.svg" alt="World Rank"> #${formatNumber(rank)}</span>`;
             }
 
-            const statusMap = { ingame: 'steamStatusIngame', online: 'steamStatusOnline', offline: 'steamStatusOffline' };
-            const statusClass = profile.steam_status?.status || 'offline';
-            const statusKey = statusMap[statusClass] || 'steamStatusOffline';
-            const statusText = getTranslation(statusKey);
-            const statusIndicatorHTML = `
-                <span class="steam-status-indicator">
-                    <span class="status-dot ${statusClass}"></span>
-                    <span class="status-tooltip">${statusText}</span>
-                </span>`;
+            // Status logic moved to avatar wrapper
+            // const statusMap = { ingame: 'steamStatusIngame', online: 'steamStatusOnline', offline: 'steamStatusOffline' };
+            // ...
 
             const playerLevel = profile.cs2_level || 1;
             const levelBenchmarks = BENCHMARKS[playerLevel] || BENCHMARKS[1];
@@ -2183,9 +2197,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="name-flag-group">
                     <img src="static/flags/${profile.country ? sanitizeHTML(profile.country.toLowerCase()) : 'un'}.png" alt="${sanitizeHTML(profile.country) || 'N/A'}" class="flag-img" onerror="this.src='static/flags/un.png';">
                     <a class="player-nickname-link" href="https://steamcommunity.com/profiles/${profile.steam_id_64}" target="_blank" rel="noopener noreferrer" title="View Steam Profile">${saneNickname}</a>
-                    ${statusIndicatorHTML}
                     ${rankBadgeHTML}
-                    <a href="https://www.faceit.com/en/players/${encodeURIComponent(profile.nickname)}" target="_blank" rel="noopener noreferrer" class="faceit-link" title="View on Faceit"><img src="static/faceit.svg" alt="Faceit Profile" style="width:16px;height:16px;"></a>
                 </div>
                 <div class="elo-rank-group">
                     <span class="player-elo">${profile.cs2_elo ? formatNumber(profile.cs2_elo) + ' ELO' : 'N/A ELO'}</span>
