@@ -2543,20 +2543,21 @@ footer a {
 /* --- Refresh Button in Progress Bar --- */
 .refresh-btn-progress {
     position: absolute;
-    top: 0.5rem;
-    right: 0.5rem;
-    background: transparent;
-    border: none;
+    top: -12px;
+    right: -12px;
+    background: var(--card-background-alt);
+    border: 1px solid var(--border-color-strong);
     cursor: pointer;
     padding: 6px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background-color 0.2s ease, transform 0.2s ease;
+    transition: all 0.2s ease;
     z-index: 100;
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
 .refresh-btn-progress:hover {
@@ -2770,10 +2771,8 @@ html.light-mode .refresh-btn-progress img {
     display: flex;
     align-items: center;
     gap: 0.3rem;
-    width: 110px;
-    /* Fixed width for alignment */
-    flex: 0 0 110px;
-    /* Reduced to decrease gap */
+    min-width: 80px;
+    flex: 1 1 auto;
 }
 
 .map-list-icon {
@@ -2792,10 +2791,11 @@ html.light-mode .refresh-btn-progress img {
 }
 
 .map-list-bar-container {
-    flex-grow: 1;
+    flex: 2 1 100px;
     background-color: var(--card-background-hover);
     border-radius: 4px;
     height: 8px;
+    overflow: hidden;
 }
 
 .map-list-bar-fill {
@@ -2805,11 +2805,10 @@ html.light-mode .refresh-btn-progress img {
 }
 
 .map-list-matches {
-    font-size: 1rem;
+    font-size: 0.9rem;
     font-weight: 600;
-    width: 90px;
-    /* Fixed width for alignment */
-    flex: 0 0 90px;
+    min-width: 80px;
+    flex: 1 1 auto;
     text-align: right;
     white-space: nowrap;
 }
@@ -4031,4 +4030,31 @@ html.light-mode .summary-stat-icon {
     position: relative;
     top: 5px;
     /* Adjust to align bottom */
+}
+
+/* Mobile scaling for level progression */
+@media (max-width: 600px) {
+    .level-stepper {
+        padding: 5px 10px 0;
+    }
+
+    .stepper-line-container {
+        left: 20px;
+        right: 20px;
+        top: 20px;
+    }
+
+    .node-circle {
+        width: 24px;
+        height: 24px;
+    }
+
+    .node-circle img {
+        width: 28px;
+        height: 28px;
+    }
+
+    .node-label {
+        font-size: 0.5rem;
+    }
 }
