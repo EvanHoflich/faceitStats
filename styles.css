@@ -96,7 +96,7 @@ body {
     height: 48px;
     border-width: 4px;
     border-top-color: var(--primary-gradient-end);
-    border-base-color: var(--border-color);
+    border-color: var(--border-color);
 }
 
 body:not(.loading) #preloader {
@@ -312,6 +312,8 @@ body:not(.results-shown) #header-tabs-container {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    vertical-align: bottom;
+    margin-bottom: -16px;
 }
 
 #main-header .header-title {
@@ -737,10 +739,10 @@ html.light-mode #refresh-stats-btn img {
     font-size: 1.2rem;
     color: var(--text-color);
     min-width: 0;
-    overflow: hidden;
+    overflow: visible;
     text-overflow: ellipsis;
     white-space: nowrap;
-    gap: 0.4rem;
+    gap: 0;
     flex-grow: 1;
 }
 
@@ -811,6 +813,104 @@ html.light-mode #refresh-stats-btn img {
 }
 
 /* --- End Steam Status Indicator --- */
+
+/* --- NEW Status Indicator Styles (Request 2) --- */
+.steam-status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-left: 0.5rem;
+}
+
+/* The outer circle container */
+.status-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    /* Lighter background set by specific status classes below */
+}
+
+/* The inner dot */
+.status-icon .inner-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: currentColor;
+}
+
+/* The text (ONLINE, OFFLINE, IN-GAME) */
+.status-text {
+    font-weight: 700;
+    font-size: 0.75rem;
+    line-height: 1;
+    display: none;
+    /* Hidden by default */
+
+    /* Tooltip Styling */
+    position: absolute;
+    bottom: 130%;
+    /* Position above */
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: var(--card-background-hover);
+    padding: 4px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border-color);
+    white-space: nowrap;
+    z-index: 10;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Show text on hover of the container */
+.steam-status-indicator:hover .status-text {
+    display: block;
+}
+
+.steam-status-indicator {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-left: 0.25rem;
+    margin-right: 1rem;
+    cursor: pointer;
+    /* Indicate interactivity */
+}
+
+/* --- Status: Online (Blue) --- */
+.status-icon.online {
+    background-color: rgba(59, 130, 246, 0.2);
+    color: #3b82f6;
+    /* Blue-500 */
+}
+
+.status-text.online {
+    color: #3b82f6;
+}
+
+/* --- Status: In-Game (Green) --- */
+.status-icon.ingame {
+    background-color: rgba(72, 187, 120, 0.2);
+    color: var(--win-color);
+}
+
+.status-text.ingame {
+    color: var(--win-color);
+}
+
+/* --- Status: Offline (Grey) --- */
+.status-icon.offline {
+    background-color: rgba(113, 128, 150, 0.2);
+    color: var(--text-color-subtle);
+}
+
+.status-text.offline {
+    color: var(--text-color-subtle);
+}
+
 .elo-rank-group {
     display: flex;
     align-items: center;
@@ -920,7 +1020,7 @@ html.light-mode .stat-icon {
     align-items: center;
     font-weight: 700;
     font-size: 0.9rem;
-    cursor: help;
+    cursor: pointer;
 }
 
 .stat-comparison-indicator .stat-comparison-tooltip {
@@ -968,10 +1068,8 @@ html.light-mode .stat-icon {
     opacity: 0;
     position: absolute;
     top: -70px;
-    /* MOVED HIGHER */
     right: 120%;
     margin-right: 20px;
-    /* MOVED FURTHER LEFT */
     padding: 0.5rem 1rem;
     background-color: var(--card-background-hover);
     border: 1px solid var(--border-color-strong);
@@ -1058,7 +1156,7 @@ html.light-mode .stat-icon {
 .progress-section {
     width: 100%;
     max-width: 800px;
-    padding: 1rem 1.5rem;
+    padding: 1.5rem;
     background: var(--card-background);
     border-radius: 12px;
     text-align: left;
@@ -1071,124 +1169,287 @@ html.light-mode .stat-icon {
 }
 
 .progress-info {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 0.75rem;
-    padding: 0 0.5rem;
-    font-size: 0.8rem;
-    font-weight: 500;
-    color: var(--text-color-muted);
-    align-items: center;
+    display: none;
 }
 
 .elo-to-next {
     font-size: 1rem;
     font-weight: 700;
-    color: var(--text-color-muted);
+    color: var(--text-color);
 }
 
-.progress-bar-track {
+/* Stepper Layout - Exact Reference Match */
+.level-stepper {
+    position: relative;
     width: 100%;
-    height: 10px;
-    background-color: var(--progress-bar-bg);
-    border-radius: 6px;
-    overflow: hidden;
-    position: relative;
+    padding: 10px 20px 0;
+    /* Very compact */
+    margin-bottom: 0px;
+    /* Tighter footprint */
 }
 
-.progress-bar-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--primary-gradient-start), var(--primary-gradient-end));
-    border-radius: 6px;
-    width: 0;
-    transition: width 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+.elo-chart-title {
+    display: none !important;
 }
 
-.progress-section.is-visible .progress-bar-fill {
-    width: var(--progress-width, 0%);
-}
-
-.player-elo-marker {
+.stepper-line-container {
     position: absolute;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    width: 12px;
-    height: 12px;
-    background-color: var(--text-color);
-    border: 2px solid var(--background-color);
-    border-radius: 50%;
-    z-index: 2;
-    transition: left 1.2s cubic-bezier(0.25, 1, 0.5, 1);
-    left: 0;
-}
-
-.progress-section.is-visible .player-elo-marker {
-    left: var(--progress-width, 0%);
-}
-
-.level-threshold-marker {
-    position: absolute;
-    top: 0;
-    height: 100%;
-    width: 2px;
-    background-color: var(--background-color);
-    transform: translateX(-50%);
+    height: 4px;
+    /* Slightly thicker for visibility */
+    left: 30px;
+    right: 30px;
+    top: 26px;
+    /* Centered in the 10px+16px area roughly */
     z-index: 1;
+    background: transparent;
+    border-radius: 2px;
 }
 
-.level-markers {
-    position: relative;
-    margin-top: 0.75rem;
-    height: 55px;
-}
-
-.level-marker {
+/* Background track (grey) */
+.stepper-line-background {
+    display: block;
     position: absolute;
     top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+}
+
+/* Progress fill (green) */
+.stepper-line-progress {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0%;
+    /* Start at 0 */
+    height: 100%;
+    background: #10b981;
+    border-radius: 2px;
+    transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+    /* Glow */
+}
+
+/* Hide unused arrow elements */
+.stepper-arrow-container,
+.stepper-arrow-marker,
+.line-segment {
+    display: none;
+}
+
+/* Container for arrow on top of everything */
+/* .stepper-arrow-container {
+    position: absolute;
+    height: 0;
+    left: 30px;
+    right: 30px;
+    top: 36px;
+    z-index: 50;
+    pointer-events: none;
+} */
+
+/* .stepper-line-background,
+.stepper-line-progress {
+    display: none;
+} */
+
+/* Individual line segments between nodes */
+/* .line-segment {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    border-top: 2px solid rgba(255, 255, 255, 0.15);
+    transition: all 0.3s ease;
+    z-index: 1;
+} */
+
+/* .line-segment.completed {
+    border-top: 2px solid #10b981;
+} */
+
+/* .stepper-arrow-marker {
+    position: absolute;
+    top: -38px;
+    left: 0%;
     transform: translateX(-50%);
+    width: 20px;
+    height: 20px;
+    color: #ffffff;
+    z-index: 100;
+    transition: left 1.2s cubic-bezier(0.4, 0, 0.2, 1);
     display: flex;
     flex-direction: column;
     align-items: center;
-    color: var(--text-color-muted);
-    width: auto;
-    text-align: center;
+} */
+
+.progress-section.is-visible .stepper-arrow-marker {
+    left: var(--progress-percentage, 0%);
 }
 
-.level-marker .level-icon-img {
-    width: 34px;
-    height: 34px;
-    margin-bottom: 0.1rem;
+/* Restored Label Style with better spacing */
+/* .stepper-arrow-marker .arrow-elo-label {
+    position: absolute;
+    bottom: 80%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-bottom: -2px;
+
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #ffffff;
+    white-space: nowrap;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+} */
+
+/* Remove the tooltip pointer triangle */
+/* .stepper-arrow-marker::after {
+    display: none;
+} */
+
+/* Restore SVG Arrow */
+/* .stepper-arrow-marker svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
+} */
+
+/* Vertical indicator bar - REMOVED per request */
+/* .stepper-arrow-marker::before {
+    display: none;
+} */
+
+.stepper-nodes {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+    padding-top: 0;
+    padding-bottom: 0.2rem;
+    z-index: 5;
+}
+
+.stepper-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.node-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--card-background);
+    /* Solid background to cover line behind */
+    border: 2px solid transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
     transition: all 0.3s ease;
-    opacity: 0.7;
+    box-shadow: none;
+    position: relative;
+    z-index: 10;
 }
 
+/* Check mark overlay */
+.node-check-mark {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    color: white;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 12;
+}
+
+/* Completed state - green fill */
+.stepper-node.completed .node-circle {
+    background: #10b981;
+    border-color: #10b981;
+}
+
+.stepper-node.completed .node-circle img {
+    opacity: 0;
+    /* Hide the level number/icon when completed */
+    transform: scale(0.5);
+}
+
+.stepper-node.completed .node-check-mark {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* Current/active state - colored border with glow */
+/* REVERTED SCALING as per user request */
+.stepper-node.current .node-circle {
+    background: var(--card-background);
+    border: 2px solid var(--text-color);
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+    /* No transform scale here */
+    z-index: 20;
+}
+
+/* Future/incomplete state - standard grey */
+.stepper-node:not(.completed):not(.current) .node-circle {
+    background: var(--card-background);
+    border: 2px solid #2d3748;
+    /* Darker border to fix "double line" look */
+}
+
+.stepper-node:not(.completed):not(.current) .node-circle img {
+    opacity: 0.3;
+    filter: grayscale(100%);
+}
+
+.node-circle img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    transition: all 0.3s ease;
+}
+
+.node-label {
+    font-size: 0.65rem;
+    font-weight: 500;
+    color: #9ca3af;
+    white-space: nowrap;
+    transition: all 0.3s ease;
+}
+
+.stepper-node.completed .node-label {
+    color: #10b981;
+    font-weight: 600;
+}
+
+.stepper-node.current .node-label {
+    color: var(--text-color);
+    font-weight: 700;
+    /* Removed transform here too to match icon */
+}
+
+/* Old styles - kept for backward compatibility if referenced elsewhere */
+.progress-bar-track,
+.progress-bar-fill,
+.player-elo-marker,
+.level-threshold-marker,
+.level-markers {
+    display: none;
+}
+
+/* Avatar wrapper - restored */
 .avatar-wrapper {
     position: relative;
     flex-shrink: 0;
-    /* REMOVE any display:flex, flex-direction, or align-items here */
-}
-
-
-.level-marker.active .level-icon-img {
-    transform: scale(1.1);
-    opacity: 1;
-}
-
-.level-marker .level-elo-range {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--text-color-subtle);
-    line-height: 1;
-}
-
-.level-marker.wrap .level-elo-range {
-    white-space: normal;
-    max-width: 50px;
-    line-height: 1.2;
-}
-
-.level-marker.active .level-elo-range {
-    color: var(--text-color);
 }
 
 #match-history-placeholder {
@@ -1610,14 +1871,44 @@ html.light-mode .stat-icon {
     /* This will make the shield stroke green */
 }
 
+/* Green (Normal) - Keep Tick */
+.account-check-icon.level-normal::after {
+    background-color: #ffffff;
+    mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M9 12L11 14L15 9.99999' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M9 12L11 14L15 9.99999' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
 .account-check-icon.level-strange {
     background-color: #f6ad55;
     /* This will make the shield stroke orange */
 }
 
+/* Orange (Strange) - Question Mark */
+/* Orange (Strange) - Question Mark */
+.account-check-icon.level-strange::after {
+    background-color: #ffffff;
+    /* Question Mark SVG */
+    mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12 16v.01M12 13a2 2 0 0 0 2-2c0-1.1-.9-2-2-2s-2 .9-2 2' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='19' r='1' fill='currentColor'/%3E%3C/svg%3E") !important;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12 16v.01M12 13a2 2 0 0 0 2-2c0-1.1-.9-2-2-2s-2 .9-2 2' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='19' r='1' fill='currentColor'/%3E%3C/svg%3E") !important;
+}
+
 .account-check-icon.level-sus {
     background-color: var(--loss-color);
     /* This will make the shield stroke red */
+}
+
+/* Red (Sus) - Exclamation Mark Icon */
+.account-check-icon.level-sus::after {
+    background-color: #ffffff !important;
+    /* Exclamation Mark SVG */
+    mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12 7v7M12 17.5v.5' stroke='currentColor' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") !important;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12 7v7M12 17.5v.5' stroke='currentColor' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") !important;
+    mask-repeat: no-repeat !important;
+    -webkit-mask-repeat: no-repeat !important;
+    mask-position: center !important;
+    -webkit-mask-position: center !important;
+    mask-size: 70% !important;
+    -webkit-mask-size: 70% !important;
 }
 
 .scoreboard-table tbody tr.is-main-player {
@@ -1693,6 +1984,8 @@ html.light-mode .stat-icon {
 
 .podium-item-2:hover {
     transform: translateY(-20px);
+    box-shadow: 0 10px 20px rgba(192, 192, 192, 0.15);
+    /* Silver shadow */
 }
 
 .podium-item-3 {
@@ -1703,6 +1996,8 @@ html.light-mode .stat-icon {
 
 .podium-item-3:hover {
     transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(205, 127, 50, 0.15);
+    /* Bronze shadow */
 }
 
 .podium-week-change {
@@ -2365,15 +2660,17 @@ html.light-mode .refresh-btn-progress img {
 /* ----------------------- */
 
 .performance-card {
-    flex: 1.2;
+    flex: 1.6;
 }
 
 .map-stats-card {
-    flex: 2.8;
+    flex: 4.2;
+    /* Increased from 4 */
 }
 
 .overall-stats-card {
-    flex: 1.2;
+    flex: 0.6;
+    /* Decreased from 0.8 */
     overflow: visible;
 }
 
@@ -2394,8 +2691,17 @@ html.light-mode .refresh-btn-progress img {
     text-align: center;
 }
 
-.stat-group {
-    text-align: left;
+.header-tree-icon {
+    height: 40px;
+    /* Bigger size */
+    width: auto;
+    margin-left: 0.5rem;
+    vertical-align: bottom;
+    /* Aligns bottom with text */
+    display: none;
+    /* Hidden by default, toggled by JS */
+    margin-bottom: -2px;
+    /* Fine-tune alignment */
 }
 
 .stat-main {
@@ -2457,16 +2763,17 @@ html.light-mode .refresh-btn-progress img {
 .map-list-item {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: 1rem;
 }
 
 .map-list-info {
     display: flex;
     align-items: center;
     gap: 0.3rem;
-    flex-basis: 120px;
-    flex-shrink: 0;
-    min-width: 120px;
+    width: 110px;
+    /* Fixed width for alignment */
+    flex: 0 0 110px;
+    /* Reduced to decrease gap */
 }
 
 .map-list-icon {
@@ -2500,7 +2807,9 @@ html.light-mode .refresh-btn-progress img {
 .map-list-matches {
     font-size: 1rem;
     font-weight: 600;
-    min-width: 90px;
+    width: 90px;
+    /* Fixed width for alignment */
+    flex: 0 0 90px;
     text-align: right;
     white-space: nowrap;
 }
@@ -3715,9 +4024,11 @@ html.light-mode .summary-stat-icon {
 
 #header-tree-icon {
     display: none;
-    height: 1.5em;
+    height: 2.5em;
+    /* Bigger size */
     vertical-align: bottom;
-    margin-left: 0.2rem;
+    margin-left: 0.5rem;
     position: relative;
-    top: 3px;
+    top: 5px;
+    /* Adjust to align bottom */
 }
