@@ -1202,9 +1202,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const { offsetLeft: positionX, offsetTop: positionY } = chart.canvas;
+        const { y: yScale } = chart.scales;
+        const eloData = chart.data.datasets[0].data;
+        const maxElo = Math.max(...eloData);
+        const maxY = yScale.getPixelForValue(maxElo);
+
         tooltipEl.style.opacity = 1;
         tooltipEl.style.left = positionX + tooltip.caretX + 'px';
-        tooltipEl.style.top = positionY + tooltip.caretY + 'px';
+        // Always at the highest point of the graph
+        tooltipEl.style.top = (positionY + maxY) + 'px';
         tooltipEl.style.transform = 'translate(-50%, -120%)';
     };
 
@@ -1308,10 +1314,19 @@ document.addEventListener('DOMContentLoaded', () => {
                         const sign = diff >= 0 ? '+' : '';
                         const color = diff >= 0 ? 'var(--win-color)' : 'var(--loss-color)';
 
+                        const startMeta = chart.getDatasetMeta(0).data[startIndex];
+                        const endMeta = chart.getDatasetMeta(0).data[endIndex];
+                        const chartArea = chart.chartArea;
+                        const { offsetLeft: positionX, offsetTop: positionY } = chart.canvas;
+
                         selectionTooltip.innerHTML = `Elo Change: <span style="color: ${color};">${sign}${diff}</span>`;
                         selectionTooltip.style.opacity = 1;
-                        selectionTooltip.style.left = `${event.native.pageX}px`;
-                        selectionTooltip.style.top = `${event.native.pageY}px`;
+
+                        // Centered horizontally between points
+                        selectionTooltip.style.left = (positionX + (startMeta.x + endMeta.x) / 2) + 'px';
+                        // Highest point (top of chart)
+                        selectionTooltip.style.top = (positionY + chartArea.top) + 'px';
+                        selectionTooltip.style.transform = 'translate(-50%, -120%)';
                     } else {
                         selectionTooltip.style.opacity = 0;
                     }
@@ -1631,9 +1646,6 @@ document.addEventListener('DOMContentLoaded', () => {
         container.innerHTML = `<div class="stats-row">
             <div class="stats-card stats-card-centered performance-card" style="position: relative;">
             <h3 class="stats-card-title">${getTranslation('performanceTitle')}</h3>
-            <button id="refresh-stats-btn" class="refresh-btn-card" title="Refresh Stats">
-                <img src="static/refresh.svg" alt="Refresh">
-            </button>
             <div class="stats-card-centered-content">
                 <div class="stat-group">
                     <p class="stat-main recent-wl-string">${recentResultsHTML || 'N/A'}</p>
