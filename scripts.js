@@ -41,7 +41,9 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentLang = 'en';
     let lastApiStatusData = null;
     let lastPlayerData = null;
+
     let isLoading = false;
+    let matchPollingInterval = null;
 
     const BCP47_LOCALE_MAP = {
         en: 'en-GB', ru: 'ru-RU', pl: 'pl-PL', de: 'de-DE', cs: 'cs-CZ', fr: 'fr-FR', tr: 'tr-TR'
@@ -129,6 +131,10 @@ document.addEventListener('DOMContentLoaded', () => {
         8: { kd: 1.15, hs: 46 },
         9: { kd: 1.14, hs: 47 },
         10: { kd: 1.21, hs: 48 }
+    };
+
+    const ELO_THRESHOLDS = {
+        1: 0, 2: 801, 3: 951, 4: 1101, 5: 1251, 6: 1401, 7: 1551, 8: 1701, 9: 1851, 10: 2001
     };
 
     function renderApiStatus(data) {
@@ -950,20 +956,36 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function createAvatarWithLevelIcon(avatarUrl, level) {
+    function createAvatarWithLevelIcon(avatarUrl, level, steamId) {
         const wrapper = document.createElement('div');
         wrapper.className = 'avatar-wrapper';
-        const avatar = document.createElement('img');
-        avatar.src = avatarUrl || 'static/user.jpg';
-        avatar.alt = 'Player Avatar';
-        avatar.id = 'player-avatar';
-        avatar.loading = 'lazy';
-        avatar.onerror = () => { avatar.src = 'static/user.jpg'; };
+
+        // Creation of avatar image (wrapped in link if steamId exists)
+        const avatarImg = document.createElement('img');
+        avatarImg.src = avatarUrl || 'static/user.jpg';
+        avatarImg.alt = 'Player Avatar';
+        avatarImg.id = 'player-avatar';
+        avatarImg.loading = 'lazy';
+        avatarImg.onerror = () => { avatarImg.src = 'static/user.jpg'; };
+
+        if (steamId) {
+            const avatarLink = document.createElement('a');
+            avatarLink.href = `https://steamcommunity.com/profiles/${steamId}`;
+            avatarLink.target = '_blank';
+            avatarLink.rel = 'noopener noreferrer';
+            avatarLink.title = 'View Steam Profile';
+            avatarLink.style.display = 'block'; // Ensure it takes up space
+
+            avatarLink.appendChild(avatarImg);
+            wrapper.appendChild(avatarLink);
+        } else {
+            wrapper.appendChild(avatarImg);
+        }
+
         const levelIcon = document.createElement('img');
         levelIcon.src = `static/level${level >= 1 && level <= 10 ? level : 0}.svg`;
         levelIcon.alt = `Level ${level} icon`;
         levelIcon.className = 'level-icon';
-        wrapper.appendChild(avatar);
         wrapper.appendChild(levelIcon);
 
         const accountCheckIcon = document.createElement('div');
@@ -973,57 +995,138 @@ document.addEventListener('DOMContentLoaded', () => {
         return wrapper;
     }
     function createLevelProgressBar(playerElo, playerLevel) {
-        const eloRanges = [{ level: 1, min: 1, max: 500 }, { level: 2, min: 501, max: 750 }, { level: 3, min: 751, max: 900 }, { level: 4, min: 901, max: 1050 }, { level: 5, min: 1051, max: 1200 }, { level: 6, min: 1201, max: 1350 }, { level: 7, min: 1351, max: 1530 }, { level: 8, min: 1531, max: 1750 }, { level: 9, min: 1751, max: 2000 }, { level: 10, min: 2001, max: Infinity },];
+        const eloRanges = [
+            { level: 1, min: 1, max: 500 },
+            { level: 2, min: 501, max: 750 },
+            { level: 3, min: 751, max: 900 },
+            { level: 4, min: 901, max: 1050 },
+            { level: 5, min: 1051, max: 1200 },
+            { level: 6, min: 1201, max: 1350 },
+            { level: 7, min: 1351, max: 1530 },
+            { level: 8, min: 1531, max: 1750 },
+            { level: 9, min: 1751, max: 2000 },
+            { level: 10, min: 2001, max: Infinity }
+        ];
+
         const section = document.createElement('div');
         section.className = 'progress-section';
+
         const safePlayerLevel = typeof playerLevel === 'number' && playerLevel >= 1 && playerLevel <= 10 ? playerLevel : 0;
         const VIRTUAL_ELO_FOR_LVL_10 = 250;
         const barStartElo = eloRanges[0].min;
         const barEndElo = eloRanges[9].min + VIRTUAL_ELO_FOR_LVL_10;
         const totalBarSpan = barEndElo - barStartElo;
-        let playerProgressPercentage = playerElo === null || isNaN(playerElo) ? 0 : Math.max(0, Math.min(100, ((playerElo - barStartElo) / totalBarSpan) * 100));
+
+        // Calculate arrow position based on level progression (nodes are evenly spaced)
+        let playerProgressPercentage = 0;
+        if (playerElo !== null && !isNaN(playerElo) && safePlayerLevel > 0) {
+            // Each level occupies 1/9 of the visual space (10 nodes = 9 segments)
+            const segmentWidth = 100 / 9;
+
+            if (safePlayerLevel === 10) {
+                // Max level - position at the end
+                playerProgressPercentage = 100;
+            } else {
+                // Find progress within current level
+                const currentLevelRange = eloRanges.find(r => r.level === safePlayerLevel);
+                const nextLevelMin = safePlayerLevel < 10 ? eloRanges.find(r => r.level === safePlayerLevel + 1).min : barEndElo;
+                const levelSpan = nextLevelMin - currentLevelRange.min;
+                const progressInLevel = (playerElo - currentLevelRange.min) / levelSpan;
+
+                // Position based on level index (0-indexed) plus progress in current level
+                const levelIndex = safePlayerLevel - 1;
+                playerProgressPercentage = (levelIndex + progressInLevel) * segmentWidth;
+                playerProgressPercentage = Math.max(0, Math.min(100, playerProgressPercentage));
+            }
+        }
+
         let eloToNextText = getTranslation('maxLevel');
-        if (safePlayerLevel === 0 || playerElo === null || isNaN(playerElo)) eloToNextText = getTranslation('unranked');
-        else if (safePlayerLevel < 10) {
+        if (safePlayerLevel === 0 || playerElo === null || isNaN(playerElo)) {
+            eloToNextText = getTranslation('unranked');
+        } else if (safePlayerLevel < 10) {
             const nextLevel = safePlayerLevel + 1;
             const eloNeeded = eloRanges.find((r) => r.level === nextLevel).min;
             const eloDiff = eloNeeded - playerElo;
-            eloToNextText = eloDiff > 0 ? getTranslation('eloToNext', { eloDiff, nextLevel }) : getTranslation('youAreLevel', { playerLevel });
+            eloToNextText = eloDiff > 0 ?
+                getTranslation('eloToNext', { eloDiff, nextLevel }) :
+                getTranslation('youAreLevel', { playerLevel });
         }
-        section.innerHTML = `<div class="progress-info"><span>${getTranslation('levelLabel', { level: 1 })}</span><span class="elo-to-next">${eloToNextText}</span><span>${getTranslation('levelLabel', { level: 10 })}</span></div><div class="progress-bar-track"><div class="progress-bar-fill"></div><div class="player-elo-marker" title="${playerElo !== null && !isNaN(playerElo) ? playerElo + ' ELO' : 'No ELO'}"></div></div><div class="level-markers"></div>`;
-        section.querySelector('.progress-bar-fill').style.background = 'var(--text-color-muted)';
-        section.style.setProperty('--progress-width', `${playerProgressPercentage}%`);
-        const progressBarTrack = section.querySelector('.progress-bar-track');
-        eloRanges.slice(1).forEach((range) => {
-            const thresholdPosition = ((range.min - barStartElo) / totalBarSpan) * 100;
-            if (thresholdPosition < 100) {
-                const markerLine = document.createElement('div');
-                markerLine.className = 'level-threshold-marker';
-                markerLine.style.left = `${thresholdPosition}%`;
-                progressBarTrack.appendChild(markerLine);
+
+        // Create stepper structure
+        section.innerHTML = `
+            <div class="progress-info">
+                <span class="elo-to-next">${eloToNextText}</span>
+            </div>
+            <div class="level-stepper">
+                <div class="stepper-line-container">
+                    <div class="stepper-line-background"></div>
+                    <div class="stepper-line-progress"></div>
+                </div>
+                <div class="stepper-nodes"></div>
+            </div>
+        `;
+
+        // Create level nodes
+        const nodesContainer = section.querySelector('.stepper-nodes');
+        eloRanges.forEach((range, index) => {
+            const node = document.createElement('div');
+            const isCompleted = range.level < safePlayerLevel;
+            const isCurrent = range.level === safePlayerLevel;
+
+            node.className = `stepper-node ${isCurrent ? 'current' : ''}`;
+            node.innerHTML = `
+                <div class="node-circle">
+                    <img src="static/level${range.level}.svg" alt="Level ${range.level}">
+                    <svg class="node-check-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                </div>
+                <div class="node-label">Lvl ${range.level}</div>
+            `;
+
+            nodesContainer.appendChild(node);
+
+            // Note: We no longer create individual "line-segment" divs between nodes. 
+            // We use the continuous .stepper-line-progress bar instead.
+
+            // Animation Logic for Nodes
+            if (isCompleted) {
+                // Calculate delay. Total animation is ~1.2s.
+                // We want to trigger when the line passes.
+                // Line goes 0 -> playerProgressPercentage.
+                // Node pos is (index / 9) * 100.
+                const nodePos = (index / 9) * 100;
+                // Avoid division by zero
+                const finalPos = Math.max(playerProgressPercentage, 1);
+
+                // If the node is BEYOND the final progress (shouldn't happen if logic is correct for "isCompleted"), don't animate.
+                // But isCompleted checks levels, so it's correct.
+
+                const relativePos = nodePos / finalPos;
+                // Map relative position to time.
+                // 1200ms total. Use cubic-bezier approx or just linear delay relative to the transition.
+                // CSS transition is cubic-bezier(0.4, 0, 0.2, 1).
+                // Let's use a slightly faster delay to ensure the line "hits" it.
+                const delay = relativePos * 1000;
+
+                setTimeout(() => {
+                    node.classList.add('completed');
+                }, delay);
             }
         });
-        const markersContainer = section.querySelector('.level-markers');
-        eloRanges.forEach((range) => {
-            const marker = document.createElement('div');
-            const wrapLevels = [3, 4, 5, 6, 7, 8];
-            const isWrap = wrapLevels.includes(range.level);
-            marker.className = `level-marker ${range.level === safePlayerLevel ? 'active' : ''} ${isWrap ? 'wrap' : ''}`;
-            const segmentStartElo = range.min;
-            const segmentEndElo = range.level < 10 ? eloRanges[range.level].min - 1 : barEndElo;
-            const segmentCenterElo = segmentStartElo + (segmentEndElo - segmentStartElo) / 2;
-            let positionPercentage = Math.max(0, Math.min(100, ((segmentCenterElo - barStartElo) / totalBarSpan) * 100));
-            marker.style.left = `${positionPercentage}%`;
-            let rangeText = range.max === Infinity ? `${range.min}+` : `${range.min} - ${range.max}`;
-            marker.title = `Level ${range.level}: ${rangeText} ELO`;
-            marker.innerHTML = `<img src="static/level${range.level}.svg" class="level-icon-img" alt="Level ${range.level}"><div class="level-elo-range">${rangeText}</div>`;
-            markersContainer.appendChild(marker);
-        });
-        setTimeout(() => section.classList.add('is-visible'), 100);
+
+        // Trigger animation
+        setTimeout(() => {
+            section.classList.add('is-visible');
+            const progressLine = section.querySelector('.stepper-line-progress');
+            if (progressLine) {
+                progressLine.style.width = `${playerProgressPercentage}%`;
+            }
+        }, 100);
+
         return section;
     }
 
-    const ELO_THRESHOLDS = { 2: 501, 3: 751, 4: 901, 5: 1051, 6: 1201, 7: 1351, 8: 1531, 9: 1751, 10: 2001 };
 
     function getLevelFromElo(elo) {
         if (elo >= 2001) return 10;
@@ -1261,7 +1364,29 @@ document.addEventListener('DOMContentLoaded', () => {
         const reversedHistory = [...historySlice].reverse();
         const validHistory = reversedHistory.filter(match => match.elo != null);
 
-        if (validHistory.length < 2) return;
+        if (validHistory.length < 2) {
+            const container = canvas.parentElement;
+            if (container) {
+                // Check if message already exists to avoid duplication
+                let msg = container.querySelector('.no-data-msg');
+                if (!msg) {
+                    msg = document.createElement('div');
+                    msg.className = 'no-data-msg';
+                    msg.style.textAlign = 'center';
+                    msg.style.padding = '2rem';
+                    msg.style.color = 'var(--text-color-subtle)';
+                    msg.textContent = getTranslation('notEnoughData') || "Not enough history to display graph";
+                    container.appendChild(msg);
+                }
+                canvas.style.display = 'none';
+            }
+            return;
+        }
+
+        // Reset canvas display in case it was hidden
+        canvas.style.display = 'block';
+        const msg = canvas.parentElement?.querySelector('.no-data-msg');
+        if (msg) msg.remove();
 
         const labels = validHistory.map(match => match.date);
         const eloData = validHistory.map(match => match.elo);
@@ -1290,7 +1415,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 datasets: [{
                     label: 'ELO',
                     data: eloData,
-                    borderColor: textColorMuted,
+                    borderColor: '#a0aec0', /* Hardcoded to ensure visibility */
                     backgroundColor: gradient,
                     fill: true,
                     borderWidth: 2,
@@ -1943,26 +2068,35 @@ document.addEventListener('DOMContentLoaded', () => {
         const nameFlagGroup = headerContainer.querySelector('.name-flag-group');
         nameFlagGroup.querySelector('.flag-img').src = `static/flags/${profile.country ? sanitizeHTML(profile.country.toLowerCase()) : 'un'}.png`;
         nameFlagGroup.querySelector('.flag-img').alt = sanitizeHTML(profile.country) || 'N/A';
-        const nicknameLink = nameFlagGroup.querySelector('.player-nickname-link');
-        nicknameLink.href = `https://steamcommunity.com/profiles/${profile.steam_id_64}`;
-        nicknameLink.textContent = sanitizeHTML(profile.nickname);
-        nameFlagGroup.querySelector('.faceit-link').href = `https://www.faceit.com/en/players/${encodeURIComponent(profile.nickname)}`;
+        const nicknameSpan = nameFlagGroup.querySelector('.player-nickname');
+        if (nicknameSpan) nicknameSpan.textContent = sanitizeHTML(profile.nickname);
+
+        const avatarWrapper = headerContainer.querySelector('.avatar-wrapper');
+        const avatarLink = avatarWrapper.querySelector('a');
+        if (avatarLink) avatarLink.href = `https://steamcommunity.com/profiles/${profile.steam_id_64}`;
+        nameFlagGroup.querySelector('.faceit-link')?.remove();
 
         const statusMap = { ingame: 'steamStatusIngame', online: 'steamStatusOnline', offline: 'steamStatusOffline' };
-
-        let statusIndicator = nameFlagGroup.querySelector('.steam-status-indicator');
-        if (!statusIndicator) {
-            statusIndicator = document.createElement('span');
-            statusIndicator.className = 'steam-status-indicator';
-            nicknameLink.insertAdjacentElement('afterend', statusIndicator);
-        }
         const statusClass = profile.steam_status?.status || 'offline';
         const statusKey = statusMap[statusClass] || 'steamStatusOffline';
         const statusText = getTranslation(statusKey);
+
+        let statusIndicator = nameFlagGroup.querySelector('.steam-status-indicator');
+
+        if (!statusIndicator) {
+            statusIndicator = document.createElement('span');
+            statusIndicator.className = 'steam-status-indicator';
+            const nicknameSpan = nameFlagGroup.querySelector('.player-nickname');
+            if (nicknameSpan) nicknameSpan.insertAdjacentElement('afterend', statusIndicator);
+            else nameFlagGroup.appendChild(statusIndicator);
+        }
+
         statusIndicator.innerHTML = `
-            <span class="status-dot ${statusClass}"></span>
-            <span class="status-tooltip">${statusText}</span>
+            <span class="status-icon ${statusClass}">
+               <span class="inner-dot"></span>
+            <span class="status-text ${statusClass}">${statusText}</span>
         `;
+
 
         const eloRankGroup = headerContainer.querySelector('.elo-rank-group');
         const rank = profile.global_rank;
@@ -1976,12 +2110,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (rank == 1) rankClass = 'rank-1'; else if (rank == 2) rankClass = 'rank-2'; else if (rank == 3) rankClass = 'rank-3';
 
             rankBadgeHTML = `<div class="rank-badge-container ${rankClass}">
-                <span class="rank-badge-text">#${rank}<span class="region-text">${regionText}</span></span>
-                <svg class="rank-badge-icon" viewBox="0 0 24 24">
-                    <path class="badge-icon-background" d="M12 24c6.627 0 12-5.373 12-12S18.627 0 12 0 0 5.373 0 12s5.373 12 12 12"></path>
-                    <path class="badge-icon-wreath" d="${badgeWreathPath}"></path>
-                </svg>
-            </div>`;
+                    <span class="rank-badge-text">#${rank}<span class="region-text">${regionText}</span></span>
+                    <svg class="rank-badge-icon" viewBox="0 0 24 24">
+                        <path class="badge-icon-background" d="M12 24c6.627 0 12-5.373 12-12S18.627 0 12 0 0 5.373 0 12s5.373 12 12 12"></path>
+                        <path class="badge-icon-wreath" d="${badgeWreathPath}"></path>
+                    </svg>
+                </div>`;
         } else if (rank) {
             globalRankDisplayHTML = `<span class="player-global-rank" title="Global Rank #${formatNumber(rank)}"><img src="static/globe.svg" alt="World Rank"> #${formatNumber(rank)}</span>`;
         }
@@ -2093,9 +2227,14 @@ document.addEventListener('DOMContentLoaded', () => {
             headerContainer = document.createElement('div');
             headerContainer.className = 'player-header-container';
 
+            const statusMap = { ingame: 'steamStatusIngame', online: 'steamStatusOnline', offline: 'steamStatusOffline' };
+            const statusClass = profile.steam_status?.status || 'offline';
+            const statusKey = statusMap[statusClass] || 'steamStatusOffline';
+            const statusText = getTranslation(statusKey);
+
             const mainStatsWrapper = document.createElement('div');
             mainStatsWrapper.className = 'main-stats-wrapper';
-            mainStatsWrapper.appendChild(createAvatarWithLevelIcon(profile.avatar, profile.cs2_level));
+            mainStatsWrapper.appendChild(createAvatarWithLevelIcon(profile.avatar, profile.cs2_level, profile.steam_id_64));
 
             // --- PIN PLAYER FEATURE ---
             const pinIcon = document.createElement('div');
@@ -2165,16 +2304,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 globalRankDisplayHTML = `<span class="player-global-rank" title="Global Rank #${formatNumber(rank)}"><img src="static/globe.svg" alt="World Rank"> #${formatNumber(rank)}</span>`;
             }
 
-            const statusMap = { ingame: 'steamStatusIngame', online: 'steamStatusOnline', offline: 'steamStatusOffline' };
-            const statusClass = profile.steam_status?.status || 'offline';
-            const statusKey = statusMap[statusClass] || 'steamStatusOffline';
-            const statusText = getTranslation(statusKey);
-            const statusIndicatorHTML = `
-                <span class="steam-status-indicator">
-                    <span class="status-dot ${statusClass}"></span>
-                    <span class="status-tooltip">${statusText}</span>
-                </span>`;
-
             const playerLevel = profile.cs2_level || 1;
             const levelBenchmarks = BENCHMARKS[playerLevel] || BENCHMARKS[1];
 
@@ -2182,16 +2311,23 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="name-elo-container">
                 <div class="name-flag-group">
                     <img src="static/flags/${profile.country ? sanitizeHTML(profile.country.toLowerCase()) : 'un'}.png" alt="${sanitizeHTML(profile.country) || 'N/A'}" class="flag-img" onerror="this.src='static/flags/un.png';">
-                    <a class="player-nickname-link" href="https://steamcommunity.com/profiles/${profile.steam_id_64}" target="_blank" rel="noopener noreferrer" title="View Steam Profile">${saneNickname}</a>
-                    ${statusIndicatorHTML}
+                    <span class="player-nickname">${saneNickname}</span>
+                    
+                    <span class="steam-status-indicator">
+                        <span class="status-icon ${statusClass}">
+                            <span class="inner-dot"></span>
+                        </span>
+                        <span class="status-text ${statusClass}">${statusText}</span>
+                    </span>
+
                     ${rankBadgeHTML}
-                    <a href="https://www.faceit.com/en/players/${encodeURIComponent(profile.nickname)}" target="_blank" rel="noopener noreferrer" class="faceit-link" title="View on Faceit"><img src="static/faceit.svg" alt="Faceit Profile" style="width:16px;height:16px;"></a>
                 </div>
                 <div class="elo-rank-group">
                     <span class="player-elo">${profile.cs2_elo ? formatNumber(profile.cs2_elo) + ' ELO' : 'N/A ELO'}</span>
                     ${globalRankDisplayHTML}
                 </div>
             </div>
+
             <div class="stats-container">
                 <div class="stat-item">
                     <div class="stat-title"><img src="static/crosshair.png" class="stat-icon"> ${getTranslation('statKD')}</div>
@@ -2210,7 +2346,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="stat-item">
                     <div class="stat-title"><img src="static/trophy2.png" class="stat-icon"> ${getTranslation('statWinRate')}</div>
                     <div class="stat-value-group">
-                        <div class="stat-value">${parseFloat(stats['Win Rate %']).toFixed(0)}%</div>
+                         <div class="stat-value">${parseFloat(stats['Win Rate %']).toFixed(0)}%</div>
                     </div>
                 </div>
             </div>`;
@@ -2248,7 +2384,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const eloChartSection = document.createElement('div');
         eloChartSection.className = 'elo-chart-section';
         eloChartSection.innerHTML = `
-            <h2 class="elo-chart-title" id="elo-chart-title"></h2>
+                <h2 class="elo-chart-title" id="elo-chart-title"></h2>
             <div class="elo-chart-controls" style="display: none;">
                 <button class="chart-period-btn" data-games="10">10</button>
                 <button class="chart-period-btn" data-games="25">25</button>
@@ -2258,7 +2394,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <canvas id="elo-chart-canvas"></canvas>
                 <div id="chart-selection-tooltip"></div>
             </div>
-        `;
+            `;
         playerOutput.appendChild(eloChartSection);
 
         const isMobile = window.innerWidth <= 600;
@@ -2305,199 +2441,201 @@ document.addEventListener('DOMContentLoaded', () => {
         const startTime = performance.now();
         let t1_responded, t2_parsed, t3_images, t4_rendered;
 
-        console.log(`%cfetchStats: Starting for "${nickname}"...`, 'color: #88aaff; font-weight: bold;');
-
-        showErrorMessage('');
-
-        const playerHeaderContainer = playerOutput.querySelector('.player-header-container');
-        const isRefresh = !!playerHeaderContainer && currentNickname === nickname;
-
-        mainInput.value = '';
-        headerInput.value = '';
-
-        const urlMatch = nickname.match(/^https?:\/\/(www\.)?faceit\.com\/[a-zA-Z-]+\/players\/([a-zA-Z0-9-_]+)/);
-        const finalNickname = (urlMatch && urlMatch[2]) ? urlMatch[2] : nickname;
-        currentNickname = finalNickname;
-
-        if (isRefresh) {
-            const refreshBtn = document.getElementById('refresh-stats-btn');
-            if (refreshBtn) {
-                refreshBtn.classList.add('is-loading');
-                refreshBtn.disabled = true;
-            }
-            const oldContent = playerOutput.querySelectorAll(':scope > *:not(.player-header-container)');
-            oldContent.forEach(el => el.remove());
-            const spinnerWrapper = document.createElement('div');
-            spinnerWrapper.className = 'spinner-wrapper';
-            spinnerWrapper.innerHTML = '<div class="details-spinner"></div>';
-            playerOutput.appendChild(spinnerWrapper);
-        } else {
-            setupResultsView();
-            showView('player-search-view');
-            showButtonSpinner();
-
-            if (playerOutput.querySelector('.player-header-container')) {
-                playerOutput.style.opacity = '0.4';
-                playerOutput.style.pointerEvents = 'none';
-
-                const spinner = document.createElement('div');
-                spinner.id = 'transition-spinner';
-                spinner.className = 'transition-spinner';
-                spinner.innerHTML = '<div class="details-spinner"></div>';
-                document.body.appendChild(spinner);
-
-            } else {
-                playerOutput.innerHTML = `<div class="spinner-wrapper"><div class="details-spinner"></div></div>`;
-            }
-
-            playerOutput.classList.remove('hidden');
-            playerSearchView.classList.add('hidden');
-            featuredPlayersContainer.classList.add('hidden');
-        }
-
         try {
-            const response = await fetch(`${API_BASE_URL}/player/details/${encodeURIComponent(finalNickname)}`);
+            console.log(`% cfetchStats: Starting for "${nickname}"...`, 'color: #88aaff; font-weight: bold;');
 
-            t1_responded = performance.now();
-            const serverResponseTime = (t1_responded - startTime);
+            showErrorMessage('');
 
-            if (!response.ok) {
-                if (response.status === 404) {
-                    try {
-                        const suggestionsResponse = await fetch(`${API_BASE_URL}/suggest/players/${encodeURIComponent(finalNickname)}`);
-                        if (suggestionsResponse.ok) {
-                            const suggestions = await suggestionsResponse.json();
-                            if (suggestions.length > 0) { displaySuggestions(suggestions); } else { showErrorMessage(getTranslation('errorPlayerNotFound')); }
-                        }
-                    } catch (e) { showErrorMessage(getTranslation('errorPlayerNotFound')); }
+            const playerHeaderContainer = playerOutput.querySelector('.player-header-container');
+            const isRefresh = !!playerHeaderContainer && currentNickname === nickname;
+
+            mainInput.value = '';
+            headerInput.value = '';
+
+            const urlMatch = nickname.match(/^https?:\/\/(www\.)?faceit\.com\/[a-zA-Z-]+\/players\/([a-zA-Z0-9-_]+)/);
+            const finalNickname = (urlMatch && urlMatch[2]) ? urlMatch[2] : nickname;
+            currentNickname = finalNickname;
+
+            if (isRefresh) {
+                const refreshBtn = document.getElementById('refresh-stats-btn');
+                if (refreshBtn) {
+                    refreshBtn.classList.add('is-loading');
+                    refreshBtn.disabled = true;
+                }
+                const oldContent = playerOutput.querySelectorAll(':scope > *:not(.player-header-container)');
+                oldContent.forEach(el => el.remove());
+                const spinnerWrapper = document.createElement('div');
+                spinnerWrapper.className = 'spinner-wrapper';
+                spinnerWrapper.innerHTML = '<div class="details-spinner"></div>';
+                playerOutput.appendChild(spinnerWrapper);
+            } else {
+                setupResultsView();
+                showView('player-search-view');
+                showButtonSpinner();
+
+                if (playerOutput.querySelector('.player-header-container')) {
+                    playerOutput.style.opacity = '0.4';
+                    playerOutput.style.pointerEvents = 'none';
+
+                    const spinner = document.createElement('div');
+                    spinner.id = 'transition-spinner';
+                    spinner.className = 'transition-spinner';
+                    spinner.innerHTML = '<div class="details-spinner"></div>';
+                    document.body.appendChild(spinner);
+
                 } else {
-                    const errorData = await response.json().catch(() => ({ detail: getTranslation('errorAPIComm') }));
-                    showErrorMessage(getTranslation(errorData.detail) || errorData.detail);
+                    playerOutput.innerHTML = `<div class="spinner-wrapper"><div class="details-spinner"></div></div>`;
                 }
-                document.title = originalTitle;
-                lastPlayerData = null;
-                throw new Error(getTranslation('errorFailedToFetch'));
+
+                playerOutput.classList.remove('hidden');
+                playerSearchView.classList.add('hidden');
+                featuredPlayersContainer.classList.add('hidden');
             }
 
-            const data = await response.json();
+            try {
+                const response = await fetch(`${API_BASE_URL}/player/details/${encodeURIComponent(finalNickname)}`);
 
-            t2_parsed = performance.now();
-            const jsonParseTime = (t2_parsed - t1_responded);
+                t1_responded = performance.now();
+                const serverResponseTime = (t1_responded - startTime);
 
-            lastPlayerData = data;
+                if (!response.ok) {
+                    if (response.status === 404) {
+                        try {
+                            const suggestionsResponse = await fetch(`${API_BASE_URL}/suggest/players/${encodeURIComponent(finalNickname)}`);
+                            if (suggestionsResponse.ok) {
+                                const suggestions = await suggestionsResponse.json();
+                                if (suggestions.length > 0) { displaySuggestions(suggestions); } else { showErrorMessage(getTranslation('errorPlayerNotFound')); }
+                            }
+                        } catch (e) { showErrorMessage(getTranslation('errorPlayerNotFound')); }
+                    } else {
+                        const errorData = await response.json().catch(() => ({ detail: getTranslation('errorAPIComm') }));
+                        showErrorMessage(getTranslation(errorData.detail) || errorData.detail);
+                    }
+                    document.title = originalTitle;
+                    lastPlayerData = null;
+                    throw new Error(getTranslation('errorFailedToFetch'));
+                }
 
-            const { profile, match_history, map_stats, stats } = data;
-            const saneNickname = sanitizeHTML(profile.nickname);
-            const titleText = `${saneNickname} CS2 Stats - Faceit Elo & K/D | FaceitStats.gg`;
-            document.title = titleText;
+                const data = await response.json();
 
-            // Dynamic Meta Description Update
-            let metaDesc = document.querySelector('meta[name="description"]');
-            if (metaDesc) {
-                metaDesc.setAttribute('content', `Check ${saneNickname}'s CS2 Faceit stats. Elo: ${profile.cs2_elo}, Level: ${profile.cs2_level}, K/D: ${parseFloat(stats['K/D Ratio'] || 0).toFixed(2)}. View match history and ranking.`);
-            }
+                t2_parsed = performance.now();
+                const jsonParseTime = (t2_parsed - t1_responded);
 
-            // Dynamic Schema.org Injection
-            const schemaId = 'dynamic-player-schema';
-            let script = document.getElementById(schemaId);
-            if (!script) {
-                script = document.createElement('script');
-                script.id = schemaId;
-                script.type = 'application/ld+json';
-                document.head.appendChild(script);
-            }
+                lastPlayerData = data;
 
-            const playerSchema = {
-                "@context": "https://schema.org",
-                "@type": "ProfilePage",
-                "mainEntity": {
-                    "@type": "Person",
-                    "name": saneNickname,
-                    "interactionStatistic": [
-                        {
+                const { profile, match_history, map_stats, stats } = data;
+                const saneNickname = sanitizeHTML(profile.nickname);
+                const titleText = `${saneNickname} CS2 Stats - Faceit Elo & K / D | FaceitStats.gg`;
+                document.title = titleText;
+
+                // Dynamic Meta Description Update
+                let metaDesc = document.querySelector('meta[name="description"]');
+                if (metaDesc) {
+                    metaDesc.setAttribute('content', `Check ${saneNickname}'s CS2 Faceit stats. Elo: ${profile.cs2_elo}, Level: ${profile.cs2_level}, K/D: ${parseFloat(stats['K / D Ratio'] || 0).toFixed(2)}. View match history and ranking.`);
+                }
+
+                // Dynamic Schema.org Injection
+                const schemaId = 'dynamic-player-schema';
+                let script = document.getElementById(schemaId);
+                if (!script) {
+                    script = document.createElement('script');
+                    script.id = schemaId;
+                    script.type = 'application/ld+json';
+                    document.head.appendChild(script);
+                }
+
+                const playerSchema = {
+                    "@context": "https://schema.org",
+                    "@type": "ProfilePage",
+                    "mainEntity": {
+                        "@type": "Person",
+                        "name": saneNickname,
+                        "interactionStatistic": [
+                            {
+                                "@type": "InteractionCounter",
+                                "interactionType": "http://schema.org/WatchAction",
+                                "userInteractionCount": parseInt(stats.Matches || 0)
+                            }
+                        ],
+                        "agentInteractionStatistic": {
                             "@type": "InteractionCounter",
-                            "interactionType": "http://schema.org/WatchAction",
-                            "userInteractionCount": parseInt(stats.Matches || 0)
-                        }
-                    ],
-                    "agentInteractionStatistic": {
-                        "@type": "InteractionCounter",
-                        "interactionType": "http://schema.org/WriteAction",
-                        "userInteractionCount": profile.cs2_elo || 0
-                    },
-                    "image": profile.avatar || "https://faceitstats.gg/static/user.jpg",
-                    "description": `CS2 Player ${saneNickname} - Level ${profile.cs2_level} - Elo ${profile.cs2_elo}`
-                }
-            };
-            script.textContent = JSON.stringify(playerSchema);
+                            "interactionType": "http://schema.org/WriteAction",
+                            "userInteractionCount": profile.cs2_elo || 0
+                        },
+                        "image": profile.avatar || "https://faceitstats.gg/static/user.jpg",
+                        "description": `CS2 Player ${saneNickname} - Level ${profile.cs2_level} - Elo ${profile.cs2_elo}`
+                    }
+                };
+                script.textContent = JSON.stringify(playerSchema);
 
 
-            // Update URL without reloading
-            const newUrl = new URL(window.location.href);
-            newUrl.searchParams.set('player', saneNickname);
-            window.history.pushState({ path: newUrl.toString() }, '', newUrl.toString());
+                // Update URL without reloading
+                const newUrl = new URL(window.location.href);
+                newUrl.searchParams.set('player', saneNickname);
+                window.history.pushState({ path: newUrl.toString() }, '', newUrl.toString());
 
-            await awaitImages([
-                profile.avatar,
-                `static/level${profile.cs2_level || 0}.svg`,
-                `static/flags/${profile.country ? profile.country.toLowerCase() : 'un'}.png`,
-                ...match_history.flatMap(match => match.details?.mapName ? [`static/maps/${match.details.mapName.replace('de_', '').toLowerCase()}.png`, `static/maps/icons/${match.details.mapName.replace('de_', '').toLowerCase()}_icon.webp`] : []),
-                ...map_stats.slice(0, 5).map(map => `static/maps/icons/${map.name.toLowerCase()}_icon.webp`)
-            ]);
+                await awaitImages([
+                    profile.avatar,
+                    `static/level${profile.cs2_level || 0}.svg`,
+                    `static/flags/${profile.country ? profile.country.toLowerCase() : 'un'}.png`,
+                    ...match_history.flatMap(match => match.details?.mapName ? [`static/maps/${match.details.mapName.replace('de_', '').toLowerCase()}.png`, `static/maps/icons/${match.details.mapName.replace('de_', '').toLowerCase()}_icon.webp`] : []),
+                    ...map_stats.slice(0, 5).map(map => `static/maps/icons/${map.name.toLowerCase()}_icon.webp`)
+                ]);
 
-            t3_images = performance.now();
-            const imagePreloadTime = (t3_images - t2_parsed);
+                t3_images = performance.now();
+                const imagePreloadTime = (t3_images - t2_parsed);
 
-            const overlaySpinner = document.getElementById('transition-spinner');
-            if (overlaySpinner) overlaySpinner.remove();
+                const overlaySpinner = document.getElementById('transition-spinner');
+                if (overlaySpinner) overlaySpinner.remove();
 
-            playerOutput.style.opacity = '1';
-            playerOutput.style.pointerEvents = 'auto';
+                playerOutput.style.opacity = '1';
+                playerOutput.style.pointerEvents = 'auto';
 
-            renderPlayerStats(data);
+                renderPlayerStats(data);
 
-            t4_rendered = performance.now();
-            const renderTime = (t4_rendered - t3_images);
-            const totalDuration = (t4_rendered - startTime);
+                t4_rendered = performance.now();
+                const renderTime = (t4_rendered - t3_images);
+                const totalDuration = (t4_rendered - startTime);
 
-            console.groupCollapsed(`%cLoad Report for "${finalNickname}" (Total: ${totalDuration.toFixed(0)} ms)`, 'font-weight: bold; color: #48bb78;');
+                console.groupCollapsed(`%cLoad Report for "${finalNickname}" (Total: ${totalDuration.toFixed(0)} ms)`, 'font-weight: bold; color: #48bb78;');
 
-            console.group("Frontend Timings (Browser)");
-            console.log(`JSON Parse:       ${jsonParseTime.toFixed(0)} ms`);
-            console.log(`Image Preload:    ${imagePreloadTime.toFixed(0)} ms`);
-            console.log(`Render Stats:     ${renderTime.toFixed(0)} ms`);
-            console.groupEnd();
-
-            console.log(`Total API time:   ${serverResponseTime.toFixed(0)} ms (This is your Pi's total response time)`);
-
-            if (data.timings) {
-                console.groupCollapsed("Backend Timings (Raspberry Pi Breakdown)");
-                console.log(`Get Player ID:    ${data.timings["1_GetPlayerID"].toFixed(0)} ms`);
-                console.log(`All Steam/FACEIT: ${data.timings["2_Parallel_APIs"].toFixed(0)} ms`);
-                console.log(`Account Check:    ${data.timings["3_AccountCheck"].toFixed(0)} ms`);
-                console.log(`Final Processing: ${data.timings["4_Processing"].toFixed(0)} ms`);
-                console.log(`---------------------------------`);
-                console.log(`%cTotal (Backend):  ${data.timings["TOTAL_BACKEND"].toFixed(0)} ms`, 'font-weight: bold;');
+                console.group("Frontend Timings (Browser)");
+                console.log(`JSON Parse:       ${jsonParseTime.toFixed(0)} ms`);
+                console.log(`Image Preload:    ${imagePreloadTime.toFixed(0)} ms`);
+                console.log(`Render Stats:     ${renderTime.toFixed(0)} ms`);
                 console.groupEnd();
-            } else {
-                console.warn("No 'timings' object received from backend. Update your backend to see a detailed breakdown.");
-            }
 
-            console.groupEnd();
+                console.log(`Total API time:   ${serverResponseTime.toFixed(0)} ms (This is your Pi's total response time)`);
 
-        } catch (error) {
-            const overlaySpinner = document.getElementById('transition-spinner');
-            if (overlaySpinner) overlaySpinner.remove();
-            console.log(error);
-            document.title = originalTitle;
-            if (!isRefresh) {
-                playerOutput.innerHTML = '';
-                playerOutput.classList.add('hidden');
-                playerSearchView.classList.remove('hidden');
-                featuredPlayersContainer.classList.remove('hidden');
-            } else {
-                playerOutput.querySelector('.spinner-wrapper')?.remove();
-                playerOutput.insertAdjacentHTML('beforeend', `<p style="text-align: center; color: var(--loss-color); padding: 2rem;">${getTranslation('errorRefreshFailed')}</p>`);
+                if (data.timings) {
+                    console.groupCollapsed("Backend Timings (Raspberry Pi Breakdown)");
+                    console.log(`Get Player ID:    ${data.timings["1_GetPlayerID"].toFixed(0)} ms`);
+                    console.log(`All Steam/FACEIT: ${data.timings["2_Parallel_APIs"].toFixed(0)} ms`);
+                    console.log(`Account Check:    ${data.timings["3_AccountCheck"].toFixed(0)} ms`);
+                    console.log(`Final Processing: ${data.timings["4_Processing"].toFixed(0)} ms`);
+                    console.log(`---------------------------------`);
+                    console.log(`%cTotal (Backend):  ${data.timings["TOTAL_BACKEND"].toFixed(0)} ms`, 'font-weight: bold;');
+                    console.groupEnd();
+                } else {
+                    console.warn("No 'timings' object received from backend. Update your backend to see a detailed breakdown.");
+                }
+
+                console.groupEnd();
+
+            } catch (error) {
+                const overlaySpinner = document.getElementById('transition-spinner');
+                if (overlaySpinner) overlaySpinner.remove();
+                console.log(error);
+                document.title = originalTitle;
+                if (!isRefresh) {
+                    playerOutput.innerHTML = '';
+                    playerOutput.classList.add('hidden');
+                    playerSearchView.classList.remove('hidden');
+                    featuredPlayersContainer.classList.remove('hidden');
+                } else {
+                    playerOutput.querySelector('.spinner-wrapper')?.remove();
+                    playerOutput.insertAdjacentHTML('beforeend', `<p style="text-align: center; color: var(--loss-color); padding: 2rem;">${getTranslation('errorRefreshFailed')}</p>`);
+                }
             }
         } finally {
             isLoading = false;
@@ -2511,13 +2649,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function showButtonSpinner() {
-        fetchBtn.disabled = true; fetchBtn.innerHTML = `<span class="button-spinner"></span>`;
-        headerFetchBtn.disabled = true; headerFetchBtn.innerHTML = `<span class="button-spinner"></span>`;
+        if (fetchBtn) { fetchBtn.disabled = true; fetchBtn.innerHTML = `<span class="button-spinner"></span>`; }
+        if (headerFetchBtn) { headerFetchBtn.disabled = true; headerFetchBtn.innerHTML = `<span class="button-spinner"></span>`; }
     }
 
     function hideButtonSpinner() {
-        fetchBtn.disabled = false; fetchBtn.textContent = getTranslation('searchButton');
-        headerFetchBtn.disabled = false; headerFetchBtn.textContent = getTranslation('searchButton');
+        if (fetchBtn) { fetchBtn.disabled = false; fetchBtn.textContent = getTranslation('searchButton'); }
+        if (headerFetchBtn) { headerFetchBtn.disabled = false; headerFetchBtn.textContent = getTranslation('searchButton'); }
     }
 
     function displayRandomTeam() {
@@ -2715,7 +2853,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.body.classList.remove('loading');
     // --- New Game Notification Logic ---
-    let matchPollingInterval = null;
+
     let lastKnownMatchId = null;
     let pollingNickname = null;
 
