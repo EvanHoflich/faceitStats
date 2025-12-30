@@ -882,15 +882,18 @@ body.leaderboard-active .hero-visual-section {
     gap: 0.3rem;
     opacity: 0;
     animation: fadeInUp 0.8s ease-out 0.2s forwards;
-    width: fit-content;
     margin-left: auto;
     margin-right: auto;
+    width: fit-content;
+    border: 1px solid var(--border-color);
 }
 
 .tab-button {
     padding: 0.5rem 1.5rem;
     font-size: 1rem;
     font-weight: 600;
+    color: var(--text-color-muted);
+    background: transparent;
     color: var(--text-color-muted);
     background: transparent;
     border: none;
@@ -935,7 +938,7 @@ body.leaderboard-active .hero-visual-section {
 }
 
 .search-box:focus-within {
-    border-color: var(--primary-gradient-end);
+    border-color: var(--border-color);
     box-shadow: none;
 }
 
@@ -1054,7 +1057,7 @@ body.leaderboard-active .hero-visual-section {
     /* Reduced from 2rem */
     background: var(--card-background);
     border-radius: 12px;
-    border: 1px solid var(--border-color-strong);
+    border: 1px solid var(--border-color);
 }
 
 /* #refresh-stats-btn styles moved to .refresh-btn-progress and #refresh-stats-btn specific overrides below */
@@ -1575,6 +1578,7 @@ html.light-mode .stat-icon {
     max-width: 800px;
     padding: 0.25rem 1rem 0.1rem 1rem;
     background: var(--card-background);
+    border: 1px solid var(--border-color);
     border-radius: 12px;
     text-align: left;
     opacity: 0;
@@ -3444,6 +3448,11 @@ html.light-mode .summary-stat-icon {
         transform: translate(50%, -50%);
         /* Move 50% right, 50% up */
     }
+
+    /* Fix: Refresh button jump on hover in mobile */
+    #refresh-stats-btn:hover {
+        transform: translate(50%, -50%) rotate(180deg) !important;
+    }
 }
 
 @media (max-width: 600px) {
@@ -3851,6 +3860,8 @@ html.light-mode .summary-stat-icon {
 .stats-card {
     gap: 0.6rem;
     padding: 0.8rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
 }
 
 .map-stats-list {
@@ -3891,6 +3902,7 @@ html.light-mode .summary-stat-icon {
     max-width: 800px;
     padding: 1rem 1.5rem 0.5rem;
     background: var(--card-background);
+    border: 1px solid var(--border-color);
     border-radius: 12px;
     text-align: left;
     margin-top: 0.4rem;
@@ -4041,6 +4053,7 @@ html.light-mode .summary-stat-icon {
     max-width: 800px;
     padding: 0.75rem 1.25rem 1.25rem;
     background: var(--card-background);
+    border: 1px solid var(--border-color);
     border-radius: 12px;
     text-align: left;
     opacity: 0;
@@ -4491,8 +4504,11 @@ html.light-mode .summary-stat-icon {
     .stepper-line-container {
         left: 20px;
         right: 20px;
-        top: 20px;
+        top: 17px;
     }
+
+    /* Fix: Refresh button jump on hover in mobile */
+    /* Fix: Refresh button jump on hover in mobile - Removed incorrect override */
 
     .node-circle {
         width: 24px;
