@@ -1091,27 +1091,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Animation Logic for Nodes
             if (isCompleted) {
-                // Calculate delay. Total animation is ~1.2s.
+                // Calculate delay. Total animation is 2.5s.
                 // We want to trigger when the line passes.
                 // Line goes 0 -> playerProgressPercentage.
                 // Node pos is (index / 9) * 100.
                 const nodePos = (index / 9) * 100;
-                // Avoid division by zero
-                const finalPos = Math.max(playerProgressPercentage, 1);
 
-                // If the node is BEYOND the final progress (shouldn't happen if logic is correct for "isCompleted"), don't animate.
-                // But isCompleted checks levels, so it's correct.
-
-                const relativePos = nodePos / finalPos;
-                // Map relative position to time.
-                // 1200ms total. Use cubic-bezier approx or just linear delay relative to the transition.
-                // CSS transition is cubic-bezier(0.4, 0, 0.2, 1).
-                // Let's use a slightly faster delay to ensure the line "hits" it.
-                const delay = relativePos * 1000;
-
-                setTimeout(() => {
+                // If it's the first level (index 0), complete it immediately
+                if (index === 0) {
                     node.classList.add('completed');
-                }, delay);
+                } else {
+                    // Avoid division by zero
+                    const finalPos = Math.max(playerProgressPercentage, 1);
+
+                    const relativePos = nodePos / finalPos;
+                    // Map relative position to time (2500ms total duration)
+                    // CSS transition is cubic-bezier(0.4, 0, 0.2, 1).
+                    // We approximate the delay to sync with the bar passing.
+                    // Reduced multiplier to 1800ms to ensure ticks don't lag behind the fast start of the line.
+                    const delay = relativePos * 1800;
+
+                    setTimeout(() => {
+                        node.classList.add('completed');
+                    }, delay);
+                }
             }
         });
 
@@ -1414,8 +1417,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (titleEl) {
             const eloDifference = validHistory[validHistory.length - 1].elo - validHistory[0].elo;
             const sign = eloDifference >= 0 ? '+' : '';
-            const colorClass = eloDifference > 0 ? 'win-color' : (eloDifference < 0 ? 'loss-color' : '');
-            titleEl.innerHTML = `${getTranslation('eloHistoryTitleNoCount')} <span class="elo-difference-display ${colorClass}">(${sign}${eloDifference})</span>`;
+            // No color class, just default text color (which inherits or is set to muted/grey in CSS)
+            titleEl.innerHTML = `PROGRESSION GRAPH <span class="elo-difference-display">(${sign}${eloDifference})</span>`;
         }
 
         const ctx = canvas.getContext('2d');
@@ -1466,7 +1469,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             font: { size: 12, weight: '600', family: 'Poppins' }
                         },
                         grid: { color: borderColor, drawBorder: false },
-                        ticks: { color: textColorMuted, font: { weight: '600' } },
+                        ticks: { color: textColorMuted, font: { weight: '600' }, stepSize: 100 },
                         afterDataLimits: (scale) => {
                             scale.max = scale.max * 1.05;
                             scale.min = scale.min * 0.95;
@@ -1474,7 +1477,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     },
                     x: {
                         title: {
-                            display: window.innerWidth > 600,
+                            display: false,
                             text: 'Date',
                             color: textColorMuted,
                             font: { size: 12, weight: '600', family: 'Poppins' },
@@ -1490,6 +1493,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             minRotation: 0,
                             maxTicksLimit: window.innerWidth <= 600 ? 3 : 6,
                             callback: function (value, index, ticks) {
+                                if (index === 0) return ''; // Hide the first date label
                                 const labelVal = this.getLabelForValue(value);
                                 let date = new Date(labelVal);
 
@@ -1644,22 +1648,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         container.innerHTML = `<div class="stats-row">
-            <div class="stats-card stats-card-centered performance-card" style="position: relative;">
-            <h3 class="stats-card-title">${getTranslation('performanceTitle')}</h3>
-            <div class="stats-card-centered-content">
-                <div class="stat-group">
-                    <p class="stat-main recent-wl-string">${recentResultsHTML || 'N/A'}</p>
-                </div>
-                <div class="stat-group">
-                    <p class="stat-main">${formatNumber(matches)}</p>
-                    <p class="stat-sub">${getTranslation('matchHistory')}</p>
-                </div>
-                <div class="stat-group">
-                    <p class="stat-main" style="font-size: 1.2rem;">W: ${wins}&nbsp;&nbsp;&nbsp;L: ${matches > 0 ? matches - wins : 0}</p>
-                    <p class="stat-sub">${getTranslation('longestWinStreak', { streak: safeStat(statsData['Longest Win Streak'], 0) })}</p>
-                </div>
-            </div> </div>
-
             <div class="stats-card overall-stats-card">
                 <h3 class="stats-card-title">Loadout</h3>
                 
@@ -1691,6 +1679,22 @@ document.addEventListener('DOMContentLoaded', () => {
                          
                 </div>
             </div>
+
+            <div class="stats-card stats-card-centered performance-card" style="position: relative;">
+            <h3 class="stats-card-title">${getTranslation('performanceTitle')}</h3>
+            <div class="stats-card-centered-content">
+                <div class="stat-group">
+                    <p class="stat-main recent-wl-string">${recentResultsHTML || 'N/A'}</p>
+                </div>
+                <div class="stat-group">
+                    <p class="stat-main">${formatNumber(matches)}</p>
+                    <p class="stat-sub">${getTranslation('matchHistory')}</p>
+                </div>
+                <div class="stat-group">
+                    <p class="stat-main" style="font-size: 1.2rem;">W: ${wins}&nbsp;&nbsp;&nbsp;L: ${matches > 0 ? matches - wins : 0}</p>
+                    <p class="stat-sub">${getTranslation('longestWinStreak', { streak: safeStat(statsData['Longest Win Streak'], 0) })}</p>
+                </div>
+            </div> </div>
 
             <div class="stats-card map-stats-card">
                 <h3 class="stats-card-title">${getTranslation('mostPlayedMaps')}</h3>
