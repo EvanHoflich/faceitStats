@@ -2882,7 +2882,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- Auto-load Pinned Player & URL Handling ---
     const urlParams = new URLSearchParams(window.location.search);
-    const playerParam = urlParams.get('player');
+    let playerParam = urlParams.get('player');
+
+    // Support faceitstats.gg/player=nickname
+    if (!playerParam) {
+        const path = window.location.pathname;
+        if (path.includes('player=')) {
+            playerParam = path.split('player=')[1].split('/')[0];
+        }
+    }
+
     const pinnedPlayer = localStorage.getItem('pinnedPlayer');
 
     if (playerParam) {
@@ -2895,7 +2904,9 @@ document.addEventListener('DOMContentLoaded', () => {
             fetchStats(pinnedPlayer);
         }, 100);
     } else {
-        console.log("[AutoLoad] No URL param, no pinned player.");
+        console.log("[AutoLoad] No player in URL, no pinned player. Show hero.");
+        // Ensure hero is visible if no player is being loaded
+        document.body.classList.remove('results-shown', 'player-search-active', 'leaderboard-active');
     }
     // -------------------------------
 
