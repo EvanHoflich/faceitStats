@@ -951,7 +951,23 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
 
 @app.get("/")
 def read_root():
-    return {"message": "Faceit Stats API is running!"}
+    return FileResponse('index.html')
+
+@app.get("/index.html")
+def read_index():
+    return FileResponse('index.html')
+
+@app.get("/styles.css")
+def read_styles():
+    return FileResponse('styles.css')
+
+@app.get("/scripts.js")
+def read_scripts():
+    return FileResponse('scripts.js')
+
+@app.get("/languages.js")
+def read_languages():
+    return FileResponse('languages.js')
 
 
 @app.get("/api/status")
