@@ -1122,7 +1122,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     // CSS transition is cubic-bezier(0.4, 0, 0.2, 1).
                     // We approximate the delay to sync with the bar passing.
                     // Reduced multiplier to 1800ms to ensure ticks don't lag behind the fast start of the line.
-                    const delay = relativePos * 1800;
+                    const delay = relativePos * 2000;
 
                     setTimeout(() => {
                         node.classList.add('completed');
@@ -1135,7 +1135,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const nodePos = (index / 9) * 100;
                 const finalPos = Math.max(playerProgressPercentage, 1);
                 const relativePos = nodePos / finalPos;
-                const delay = relativePos * 1800;
+                const delay = relativePos * 2000;
 
                 setTimeout(() => {
                     node.classList.add('animated');
@@ -1762,7 +1762,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (match.eloChange !== null && match.eloChange !== undefined) {
                     sign = match.eloChange > 0 ? '+' : '';
                     valueText = `${sign}${match.eloChange}`;
-                    colorClass = match.eloChange > 0 ? 'win-color' : 'loss-color';
+                    colorClass = match.eloChange > 0 ? 'win-color' : (match.eloChange < 0 ? 'loss-color' : '');
                 } else {
                     // Fallback for missing ELO change but known result
                     colorClass = match.result === 'Win' ? 'win-color' : 'loss-color';
