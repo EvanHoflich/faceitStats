@@ -429,12 +429,414 @@ body.results-shown.leaderboard-active .initial-view-container {
     padding-top: 0;
 }
 
+.hero-main-layout {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    max-width: 1200px;
+    min-height: auto;
+}
+
+.hero-content-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.hero-visual-section {
+    position: absolute !important;
+    right: -5px;
+    /* Nudged left slightly from -20px */
+    top: 145%;
+    /* Raised further up from 180% */
+    transform: translateY(-20%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    perspective: 1000px;
+    height: 350px;
+    pointer-events: none;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+body.results-shown .hero-visual-section,
+body.leaderboard-active .hero-visual-section {
+    display: none !important;
+}
+
+.floating-cards-container {
+    position: relative;
+    width: 300px;
+    height: 400px;
+    transform-style: preserve-3d;
+}
+
+.floating-card {
+    position: absolute !important;
+    /* Force absolute to override shared result card classes */
+    width: 280px;
+    height: 125px;
+    /* Unified height for all three floating cards */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: var(--card-background);
+    padding: 0.75rem 1.25rem;
+    border-radius: 12px;
+    border: 1px solid var(--border-color-strong);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(10px);
+    animation: float 6s ease-in-out infinite;
+    overflow: hidden;
+}
+
+/* Internal overrides for floating cards to fit the smaller size */
+.floating-card .main-stats-wrapper {
+    min-width: 0;
+    padding: 0;
+}
+
+.floating-card #player-avatar {
+    width: 50px;
+    height: 50px;
+}
+
+.floating-card .avatar-wrapper {
+    position: relative;
+    width: 50px;
+    height: 50px;
+}
+
+.floating-card .level-icon {
+    width: 20px;
+    height: 20px;
+    top: -8px;
+    left: -8px;
+}
+
+.floating-card #player-info {
+    margin-left: 0.75rem;
+}
+
+.floating-card .name-elo-container {
+    padding-bottom: 0.25rem;
+    margin-bottom: 0.25rem;
+}
+
+.floating-card .player-nickname {
+    font-size: 1rem;
+}
+
+.floating-card .player-elo {
+    font-size: 0.8rem;
+}
+
+.floating-card .stats-container {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+}
+
+.floating-card .stat-item {
+    text-align: center;
+}
+
+.floating-card .stat-title {
+    font-size: 0.7rem;
+    color: var(--text-color-muted);
+}
+
+.floating-card .stat-value {
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+/* Performance and Loadout overrides for floating cards */
+.floating-card .stats-card-title {
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+    text-align: left;
+    width: 100%;
+}
+
+.floating-card .recent-results {
+    gap: 4px;
+    margin-bottom: 0.5rem;
+}
+
+.floating-card .recent-results span {
+    width: 20px;
+    height: 20px;
+    font-size: 0.7rem;
+    line-height: 20px;
+}
+
+.floating-card .stat-row {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 2px;
+}
+
+.floating-card .loadout-horizontal {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+    width: 100%;
+    padding: 0.5rem 0;
+}
+
+.floating-card .loadout-item-img {
+    width: 125px;
+    /* Increased from 90px to fill space */
+    height: auto;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+}
+
+.floating-card .loadout-plus {
+    font-size: 1.2rem;
+}
+
+.floating-card .stats-card-centered-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+.floating-card .stat-group {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Sparkline Styling */
+.sparkline-container {
+    width: 100%;
+    height: 90px;
+    /* Increased from 40px to fill more of the 125px card */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 5px;
+}
+
+.sparkline {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    /* Ensure shadow/glow isn't clipped */
+}
+
+.sparkline-path {
+    filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.5));
+    /* Subtler, more realistic white glow */
+}
+
+/* Increased diagonal staggered spacing significantly for maximum visibility */
+.card-ropz-main {
+    top: 0;
+    left: 0;
+    z-index: 3;
+    animation-delay: 0s;
+}
+
+.card-ropz-performance {
+    top: 60px;
+    /* Increased stagger to 60px */
+    left: 60px;
+    /* Increased stagger to 60px */
+    z-index: 2;
+    animation-delay: 0.2s;
+    background: rgba(26, 29, 36, 0.95);
+    width: 280px;
+}
+
+.card-ropz-loadout {
+    top: 120px;
+    /* Increased stagger to 120px total */
+    left: 120px;
+    /* Increased stagger to 120px total */
+    z-index: 1;
+    animation-delay: 0.4s;
+    background: rgba(26, 29, 36, 0.9);
+    width: 280px;
+}
+
+@keyframes float {
+
+    0%,
+    100% {
+        transform: translateY(0) rotateX(2deg) rotateY(-5deg);
+    }
+
+    50% {
+        transform: translateY(-20px) rotateX(2deg) rotateY(-5deg);
+    }
+}
+
+/* Card Content Styles */
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.card-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--primary-gradient-end);
+}
+
+.card-user-info {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    text-align: left;
+}
+
+.card-nickname {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--text-color);
+}
+
+.card-level {
+    font-size: 0.8rem;
+    color: var(--text-color-muted);
+}
+
+.card-level-icon {
+    width: 24px;
+    height: 24px;
+}
+
+.card-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    border-top: 1px solid var(--border-color);
+    padding-top: 1rem;
+}
+
+.card-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.stat-label {
+    font-size: 0.7rem;
+    color: var(--text-color-muted);
+    text-transform: uppercase;
+}
+
+.stat-val {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--win-color);
+}
+
+.card-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-color-muted);
+    margin-bottom: 0.75rem;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.recent-results {
+    display: flex;
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+}
+
+.recent-results span {
+    font-weight: 700;
+    font-size: 0.75rem;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+}
+
+.win {
+    color: var(--win-color);
+}
+
+.loss {
+    color: var(--loss-color);
+}
+
+.card-stat-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    margin-top: 0.4rem;
+}
+
+.card-stat-row .label {
+    color: var(--text-color-muted);
+}
+
+.card-stat-row .val {
+    font-weight: 600;
+}
+
+.loadout-images {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.loadout-img {
+    height: 60px;
+    object-fit: contain;
+}
+
+.loadout-plus {
+    font-size: 1.2rem;
+    color: var(--text-color-muted);
+    font-weight: 700;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1200px) {
+    .hero-visual-section {
+        display: none !important;
+    }
+}
+
+@media (max-width: 900px) {
+    .hero-main-layout {
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .floating-cards-container {
+        transform: scale(0.8);
+    }
+}
+
 .hero-title-link {
     transition: all 0.6s ease;
     z-index: 10;
     text-decoration: none;
     pointer-events: auto;
-    margin-bottom: 2.5rem;
+    margin-bottom: 0.5rem;
 }
 
 .hero-title {
@@ -454,6 +856,8 @@ body.results-shown.leaderboard-active .initial-view-container {
     font-size: 1.2rem;
     font-weight: 400;
     margin-top: 0.5rem;
+    margin-bottom: 5.5rem;
+    /* Increased margin to push search components lower */
     opacity: 0;
     animation: fadeIn 1s ease 0.5s forwards;
 }
@@ -462,6 +866,7 @@ body.results-shown.leaderboard-active .initial-view-container {
     width: 100%;
     max-width: 450px;
     margin: 0 auto;
+    z-index: 10;
 }
 
 .tabs {
@@ -518,7 +923,7 @@ body.results-shown.leaderboard-active .initial-view-container {
 
 .search-box {
     background: var(--card-background);
-    border-color: var(--border-color);
+    border: 1px solid var(--border-color);
     border-radius: 12px;
     width: 100%;
     display: flex;
@@ -583,7 +988,8 @@ body.results-shown.leaderboard-active .initial-view-container {
 }
 
 .featured-players {
-    margin-top: 2rem;
+    margin-top: 1rem;
+    /* Decreased gap to shift search block down without increasing page size */
     color: var(--text-color-subtle);
     opacity: 0;
     animation: fadeIn 1s ease 0.2s forwards;
@@ -648,6 +1054,7 @@ body.results-shown.leaderboard-active .initial-view-container {
     /* Reduced from 2rem */
     background: var(--card-background);
     border-radius: 12px;
+    border: 1px solid var(--border-color-strong);
 }
 
 /* #refresh-stats-btn styles moved to .refresh-btn-progress and #refresh-stats-btn specific overrides below */
@@ -1435,18 +1842,46 @@ html.light-mode .stat-icon {
     }
 }
 
-/* Current/active state - colored border with glow */
-/* REVERTED SCALING as per user request */
+/* Current/active state - circular border animation */
 .stepper-node.current .node-circle {
     background: var(--card-background);
-    border: none;
     box-shadow: none;
     z-index: 20;
     position: relative;
-    /* Ensure positioning context for pseudo */
 }
 
-/* Animation Removed */
+/* SVG circle border overlay */
+.node-border-circle {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    width: 32px;
+    height: 32px;
+    pointer-events: none;
+    transform: rotate(180deg);
+    z-index: 25;
+}
+
+.node-border-circle circle {
+    fill: none;
+    stroke: #10b981;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 91.1;
+    /* 2 * PI * 14.5 (radius) */
+    stroke-dashoffset: 91.1;
+}
+
+/* Animate the stroke to draw around the circle */
+.stepper-node.current.animated .node-border-circle circle {
+    animation: drawCircleBorder 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes drawCircleBorder {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
 
 /* Future/incomplete state - standard grey */
 .stepper-node:not(.completed):not(.current) .node-circle {
@@ -1800,6 +2235,10 @@ html.light-mode .stat-icon {
 
 .scoreboard-table tbody tr:hover {
     background-color: var(--card-background-hover);
+}
+
+.scoreboard-table tbody tr:focus-visible {
+    outline: none;
 }
 
 .scoreboard-table tbody td {
@@ -2400,14 +2839,15 @@ html.light-mode .stat-icon {
 
 footer {
     width: 100%;
-    padding: 0.1rem;
+    padding: 1.5rem 0.1rem;
+    /* Added padding to raise elements from the bottom edge */
     text-align: center;
     color: var(--text-color-subtle);
     font-size: 0.8rem;
     z-index: 1;
     position: relative;
     margin-top: auto;
-    margin-bottom: 20px;
+    margin-bottom: 0px;
 }
 
 footer a {
@@ -3460,10 +3900,10 @@ html.light-mode .summary-stat-icon {
 
 .elo-chart-title {
     text-align: center;
-    font-size: 1.3rem;
-    font-weight: 700;
+    font-size: 1.0rem;
+    font-weight: 600;
     margin-bottom: 1rem;
-    color: var(--text-color);
+    color: var(--text-color-muted);
 }
 
 .elo-chart-container {
@@ -3504,7 +3944,7 @@ html.light-mode .summary-stat-icon {
 }
 
 .elo-difference-display {
-    font-size: 1.1rem;
+    font-size: 1.0rem;
     font-weight: 700;
     margin-left: 0.75rem;
 }
