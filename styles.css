@@ -3477,18 +3477,163 @@ html.light-mode .summary-stat-icon {
         grid-template-columns: repeat(2, 1fr);
     }
 
+    .container {
+        padding: 0.5rem !important;
+        /* Reduce large side gaps */
+    }
+
+    body.results-shown .container {
+        padding-top: 0.5rem !important;
+    }
+
+    .match-content {
+        padding: 0.25rem 0.5rem !important;
+        /* Tighten internal spacing */
+    }
+
+    .scoreboard-container {
+        padding: 0 0.5rem !important;
+    }
+
+    .col-adr {
+        display: none !important;
+    }
+
+    .match-history-section {
+        padding: 0.6rem 0.35rem 0.4rem !important;
+        /* Tighten outer container gaps on mobile */
+    }
+
+    .match-content {
+        padding: 0.2rem 0 !important;
+        /* Expand match row content horizontally */
+    }
+
+    .scoreboard-container {
+        padding: 0 !important;
+        /* Fill space fully */
+    }
+
+    .match-row {
+        margin-bottom: 0.4rem;
+        border-radius: 4px;
+        /* Slightly sharper for tighter look */
+    }
+
+    .match-content {
+        padding: 0.25rem 0.15rem !important;
+        /* Reduced side padding to expand content */
+    }
+
+    .scoreboard-container {
+        padding: 0 0.15rem !important;
+        /* Expansion to match match-content */
+    }
+
     .team-section {
         flex-direction: column;
         align-items: stretch;
-        gap: 1rem;
+        gap: 0 !important;
+        padding: 0 !important;
+        /* Remove gaps below team score */
+        margin-bottom: 0;
+    }
+
+    .team-score-label,
+    .team-name-big,
+    .team-half-scores {
+        display: none;
+        /* Hide per user request */
+    }
+
+    .team-final-score {
+        font-size: 1.8rem;
+    }
+
+    .scoreboard-table {
+        font-size: 0.82rem;
+        table-layout: auto !important;
+        /* Allow columns to size to content */
+        width: 100% !important;
+    }
+
+    /* Shift stats right and provide a small gap */
+    .scoreboard-table th:first-child,
+    .scoreboard-table td:first-child {
+        width: 170px;
+        /* Shifted stats further right yet again */
+        max-width: 170px;
+        text-align: left;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .scoreboard-table th:nth-child(2),
+    .scoreboard-table td:nth-child(2) {
+        width: 1%;
+        /* Shrink to content */
+        text-align: left;
+        white-space: nowrap;
+        padding-left: 0.5rem;
+        padding-right: 0.7rem;
+        /* Reduced to create a 'small gap' */
+        /* Small gap between K/A/D and +/- */
+    }
+
+    .scoreboard-table th:nth-child(3),
+    .scoreboard-table td:nth-child(3) {
+        width: 1%;
+        /* Shrink to content */
+        text-align: right;
+        white-space: nowrap;
+        padding-right: 0.4rem;
+    }
+
+    .scoreboard-table thead th,
+    .scoreboard-table tbody td {
+        padding: 0.15rem 0.4rem;
+    }
+
+    /* Hide flags on mobile scoreboard */
+    .scoreboard-player-cell .flag-img,
+    .scoreboard-player-cell .scoreboard-flag {
+        display: none !important;
+    }
+
+    /* Divider and Borders cleanup */
+    .team-section {
+        border-bottom: none !important;
+        padding-bottom: 0.2rem !important;
+        margin-bottom: 0 !important;
+    }
+
+    .team-section:first-of-type {
+        border-bottom: 1px solid var(--border-color-strong) !important;
+        padding-bottom: 0.25rem !important;
+        /* Tighter divider */
+        margin-bottom: 0.4rem !important;
     }
 
     .team-score-info {
         width: 100%;
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
         border-right: none;
-        border-bottom: 1px solid var(--border-color-strong);
+        border-bottom: none;
         padding-right: 0;
-        padding-bottom: 0.75rem;
+        padding-bottom: 0 !important;
+        margin-bottom: -0.1rem !important;
+        /* Pull up next section */
+    }
+
+    /* Final Divider Cleanup */
+    .scoreboard-table {
+        border-bottom: none !important;
+    }
+
+    .scoreboard-table tbody tr:last-child td {
+        border-bottom: none !important;
     }
 
     .region-selector-container {
@@ -3500,8 +3645,7 @@ html.light-mode .summary-stat-icon {
         padding: 0.7rem 0.5rem;
     }
 
-    .leaderboard-table th:nth-child(6),
-    .scoreboard-table td:nth-child(4) {
+    .leaderboard-table th:nth-child(6) {
         display: none;
     }
 
@@ -4125,7 +4269,8 @@ html.light-mode .summary-stat-icon {
 .match-history-section {
     width: 100%;
     max-width: 800px;
-    padding: 0.75rem 1.25rem 1.25rem;
+    padding: 0.75rem 0.5rem 0.5rem;
+    /* Reduced horizontal padding from 1.25rem */
     background: var(--card-background);
     border: 1px solid var(--border-color);
     border-radius: 12px;
