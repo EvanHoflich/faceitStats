@@ -1908,7 +1908,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     </td>
                     <td>${stat(player.kills, isTop.kills)}-${sanitizeHTML(player.deaths)}</td>
                     <td class="${plusMinusClass}">${plusMinusSign}${plusMinus}</td>
-                    <td>${stat(player.adr ? parseFloat(player.adr).toFixed(1) : 'N/A', isTop.adr)}</td>
+                    <td class="col-adr">${stat(player.adr ? parseFloat(player.adr).toFixed(1) : 'N/A', isTop.adr)}</td>
                 </tr>`;
             }).join('');
             const teamName = sanitizeHTML(team.name.replace(/^team_/, ''));
@@ -1926,7 +1926,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <div class="team-player-table">
                                     <table class="scoreboard-table">
                                         <thead>
-                                            <tr><th>${getTranslation('player')}</th><th>${getTranslation('kad')}</th><th>${getTranslation('plusMinus')}</th><th>${getTranslation('adr')}</th></tr>
+                                            <tr><th>${getTranslation('player')}</th><th>${getTranslation('kad')}</th><th>${getTranslation('plusMinus')}</th><th class="col-adr">${getTranslation('adr')}</th></tr>
                                         </thead>
                                         <tbody>${tableRows}</tbody>
                                     </table>
