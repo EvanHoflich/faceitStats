@@ -187,6 +187,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function checkApiStatus() {
         try {
+            // Check cache first to avoid "blinking" or unnecessary loading states
+            const cachedStatus = localStorage.getItem('api_status_data');
+            if (cachedStatus) {
+                lastApiStatusData = JSON.parse(cachedStatus);
+                renderApiStatus(lastApiStatusData);
+            }
+
             const response = await fetch(`${API_BASE_URL}/api/status`);
             if (!response.ok) {
                 if (response.status === 429) {
@@ -196,8 +203,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error('API status endpoint failed');
             }
             const data = await response.json();
-            lastApiStatusData = data;
-            renderApiStatus(lastApiStatusData);
+
+            // Only update and re-render if the data has changed to prevent "flicker"
+            if (JSON.stringify(data) !== JSON.stringify(lastApiStatusData)) {
+                lastApiStatusData = data;
+                localStorage.setItem('api_status_data', JSON.stringify(data));
+                renderApiStatus(lastApiStatusData);
+            }
         } catch (error) {
             console.error("Could not fetch API status:", error);
             const faceitDot = document.querySelector('#faceit-status .status-dot');
@@ -1080,6 +1092,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <svg class="node-check-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="20 6 9 17 4 12"></polyline>
                     </svg>
+                    ${isCurrent ? '<svg class="node-border-circle" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5"/></svg>' : ''}
                 </div>
                 <div class="node-label">Lvl ${range.level}</div>
             `;
@@ -1115,6 +1128,18 @@ document.addEventListener('DOMContentLoaded', () => {
                         node.classList.add('completed');
                     }, delay);
                 }
+            }
+
+            // Trigger border animation on current level when progress bar reaches it
+            if (isCurrent) {
+                const nodePos = (index / 9) * 100;
+                const finalPos = Math.max(playerProgressPercentage, 1);
+                const relativePos = nodePos / finalPos;
+                const delay = relativePos * 1800;
+
+                setTimeout(() => {
+                    node.classList.add('animated');
+                }, delay);
             }
         });
 
@@ -2766,6 +2791,13 @@ document.addEventListener('DOMContentLoaded', () => {
         setupLanguageSelector();
         const initialLang = getInitialLanguage();
         setLanguage(initialLang);
+
+        // Initialize status instantly from cache
+        const cachedStatus = localStorage.getItem('api_status_data');
+        if (cachedStatus) {
+            lastApiStatusData = JSON.parse(cachedStatus);
+            renderApiStatus(lastApiStatusData);
+        }
 
         checkApiStatus();
         setInterval(checkApiStatus, 120000);
