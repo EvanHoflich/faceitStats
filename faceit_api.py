@@ -64,7 +64,6 @@ CS2_APP_ID = "730"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CACHE_DIR = os.path.join(BASE_DIR, "data")
 CACHE_FILENAME = os.path.join(CACHE_DIR, "leaderboard_cache.json")
-CACHE_FILENAME = os.path.join(CACHE_DIR, "leaderboard_cache.json")
 WEEKLY_CACHE_FILENAME = os.path.join(CACHE_DIR, "weekly_leaderboard_cache.json")
 ANALYTICS_DB_PATH = os.path.join(BASE_DIR, "analytics.db")
 
@@ -113,7 +112,8 @@ def get_ip_hash(ip: str) -> str:
     return hashlib.sha256(ip.encode()).hexdigest()[:16]
 
 def get_country_from_ip(ip: str) -> str:
-    # Simple caching for IP country lookup could be added here
+    if ip in ("127.0.0.1", "localhost", "::1"):
+        return "Local (Dev)"
     try:
         response = requests.get(f"http://ip-api.com/json/{ip}?fields=country", timeout=2)
         if response.status_code == 200:
@@ -153,7 +153,7 @@ def get_admin_hash():
     return hashlib.sha256(pwd.encode()).hexdigest()
 
 @app.post("/api/auth/login")
-async def login(data: LoginRequest, response: Response):
+async def login(data: LoginRequest, request: Request, response: Response):
     pwd = os.getenv("ADMIN_PASSWORD", "admin")
     if not secrets.compare_digest(data.password, pwd):
         raise HTTPException(status_code=401, detail="Incorrect password")
@@ -170,34 +170,6 @@ async def get_current_user_cookie(admin_session: Optional[str] = Cookie(None)):
          raise HTTPException(status_code=401, detail="Unauthorized")
     return True
 
-@app.post("/api/analytics/visit")
-async def track_visit(request: Request, background_tasks: BackgroundTasks):
-    try:
-        client_ip = request.client.host
-        if "x-forwarded-for" in request.headers:
-            client_ip = request.headers["x-forwarded-for"].split(",")[0]
-            
-        ip_hash = get_ip_hash(client_ip)
-        user_agent = request.headers.get("user-agent", "")
-        device = get_device_type(user_agent)
-        
-        # Update active users
-        active_users[ip_hash] = time.time()
-        
-        def _log_visit():
-            country = get_country_from_ip(client_ip)
-            conn = sqlite3.connect(ANALYTICS_DB_PATH)
-            c = conn.cursor()
-            timestamp = datetime.now(timezone.utc).isoformat()
-            c.execute("INSERT INTO visits VALUES (?, ?, ?, ?)", (timestamp, ip_hash, country, device))
-            conn.commit()
-            conn.close()
-            
-        background_tasks.add_task(_log_visit)
-        return {"status": "ok"}
-    except Exception as e:
-        print(f"Visit Tracking Error: {e}")
-        return {"status": "error"}
 
 @app.post("/api/analytics/reset")
 async def reset_analytics(user: bool = Depends(get_current_user_cookie)):
@@ -955,7 +927,7 @@ def read_root():
 
 @app.get("/index.html")
 def read_index():
-    return FileResponse('index.html')
+    return RedirectResponse(url="/")
 
 @app.get("/styles.css")
 def read_styles():
@@ -1306,12 +1278,20 @@ def health_check(): return {"status": "ok"}
 def dashboard(request: Request, admin_session: Optional[str] = Cookie(None)):
     expected_token = get_admin_hash()
     if not admin_session or not secrets.compare_digest(admin_session, expected_token):
-         return RedirectResponse(url="/login.html")
+         return RedirectResponse(url="/login")
     return FileResponse("dashboard.html")
+
+@app.get("/dashboard.html")
+def read_dashboard_html():
+    return RedirectResponse(url="/dashboard")
 
 @app.get("/login")
 def login_page():
     return FileResponse("login.html")
+
+@app.get("/login.html")
+def read_login_html():
+    return RedirectResponse(url="/login")
 
 @app.post("/api/analytics/visit")
 async def track_visit(request: Request, background_tasks: BackgroundTasks, response: Response, user_id: Optional[str] = Cookie(None)):
@@ -1350,9 +1330,10 @@ async def track_visit(request: Request, background_tasks: BackgroundTasks, respo
     elif "tablet" in ua_lower or "ipad" in ua_lower:
         device = "tablet"
         
-    # Country detection (mock for now, or use header if available via CDN/Proxy)
-    # Assuming Cloudflare or similar might add CF-IPCountry
-    country = request.headers.get("CF-IPCountry", "Unknown")
+    # Country detection (Mock for now, or use header if available via CDN/Proxy)
+    country = request.headers.get("CF-IPCountry")
+    if not country or country == "Unknown":
+        country = get_country_from_ip(ip)
     
     # Insert into DB
     def log_visit():
@@ -1378,62 +1359,68 @@ async def analytics_stats(days: int = 30, user: bool = Depends(get_current_user_
     conn = sqlite3.connect(ANALYTICS_DB_PATH)
     c = conn.cursor()
     
-    # Calculate date cutoff
-    cutoff_date = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
-    
-    # Daily New Users (Unique IPs per day from visits + events)
-    c.execute('''
+    # Calculate date cutoff (0 = All Time)
+    if days > 0:
+        cutoff_date = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+        date_filter = "WHERE timestamp >= ?"
+        date_params = (cutoff_date,)
+    else:
+        cutoff_date = "1970-01-01T00:00:00"
+        date_filter = ""
+        date_params = ()
+
+    # Daily New Users
+    c.execute(f'''
         SELECT substr(timestamp, 1, 10) as day, 
-               COUNT(DISTINCT CASE WHEN user_id IS NOT NULL THEN user_id ELSE ip_hash END)
+               COUNT(DISTINCT COALESCE(user_id, ip_hash))
         FROM (
             SELECT timestamp, user_id, ip_hash FROM visits
             UNION ALL
             SELECT timestamp, user_id, ip_hash FROM events
         )
-        WHERE timestamp >= ?
+        {date_filter}
         GROUP BY day
         ORDER BY day DESC
-    ''', (cutoff_date,))
+    ''', date_params)
     daily_users = c.fetchall()
 
-    # Total Visits (Website Clicks + Events)
-    c.execute('''
+    c.execute(f'''
         SELECT COUNT(*) 
         FROM (
             SELECT timestamp FROM visits
             UNION ALL
             SELECT timestamp FROM events
         )
-        WHERE timestamp >= ?
-    ''', (cutoff_date,))
+        {date_filter}
+    ''', date_params)
     total_visits = c.fetchone()[0]
 
     # Total Player Searches
-    c.execute("SELECT COUNT(*) FROM events WHERE type = 'Search' AND timestamp >= ?", (cutoff_date,))
+    c.execute(f"SELECT COUNT(*) FROM events WHERE type = 'Search' {'AND timestamp >= ?' if date_filter else ''}", date_params)
     total_searches = c.fetchone()[0]
 
     # Leaderboard Views
-    c.execute("SELECT COUNT(*) FROM events WHERE type = 'Leaderboard View' AND timestamp >= ?", (cutoff_date,))
+    c.execute(f"SELECT COUNT(*) FROM events WHERE type = 'Leaderboard View' {'AND timestamp >= ?' if date_filter else ''}", date_params)
     leaderboard_views = c.fetchone()[0]
 
     # Device Breakdown
-    c.execute('''SELECT device, COUNT(*) as count 
+    c.execute(f'''SELECT device, COUNT(*) as count 
                  FROM visits 
-                 WHERE timestamp >= ?
-                 GROUP BY device''', (cutoff_date,))
+                 {date_filter}
+                 GROUP BY device''', date_params)
     device_stats = c.fetchall()
     
     # Country Distribution (from visits)
-    c.execute('''SELECT country, COUNT(*) as count 
+    c.execute(f'''SELECT country, COUNT(*) as count 
                  FROM visits 
-                 WHERE timestamp >= ?
+                 {date_filter}
                  GROUP BY country 
-                 ORDER BY count DESC''', (cutoff_date,))
+                 ORDER BY count DESC''', date_params)
     countries = c.fetchall()
     
     # Users List (Merged Visits and Events)
     # This ensures users show up even if track_visit is blocked but they perform searches/events
-    c.execute('''
+    c.execute(f'''
         SELECT MAX(timestamp) as last_seen, 
                COALESCE(user_id, ip_hash) as unique_id, 
                country, 
@@ -1444,31 +1431,47 @@ async def analytics_stats(days: int = 30, user: bool = Depends(get_current_user_
             UNION ALL
             SELECT timestamp, user_id, ip_hash, country, COALESCE(device, 'Unknown') as device FROM events
         )
+        {date_filter}
         GROUP BY unique_id
         ORDER BY last_seen DESC LIMIT 50
-    ''')
+    ''', date_params)
     users_list = c.fetchall()
 
     # Recent Searches
-    c.execute('''SELECT timestamp, query, country 
+    c.execute(f'''SELECT timestamp, query, country 
                  FROM searches 
-                 ORDER BY timestamp DESC LIMIT 50''')
+                 {date_filter}
+                 ORDER BY timestamp DESC LIMIT 50''', date_params)
     recent_searches = c.fetchall()
 
     # Recent Events (Merged with Searches)
     # Note: track_search calls track_event("Search", ...), so searches are already in events table.
-    c.execute('''SELECT timestamp, type, details, country 
+    c.execute(f'''SELECT timestamp, type, details, country 
                  FROM events 
-                 ORDER BY timestamp DESC LIMIT 50''')
+                 {date_filter}
+                 ORDER BY timestamp DESC LIMIT 50''', date_params)
     recent_events = c.fetchall()
 
 
     
-    conn.close()
+    # Total Unique Users for Period
+    c.execute('''
+        SELECT COUNT(DISTINCT COALESCE(user_id, ip_hash))
+        FROM (
+            SELECT timestamp, user_id, ip_hash FROM visits
+            UNION ALL
+            SELECT timestamp, user_id, ip_hash FROM events
+        )
+        WHERE timestamp >= ?
+    ''', (cutoff_date,))
+    total_unique_users = c.fetchone()[0]
     
+    conn.close()
+
     return {
         "active_users": active_count,
         "total_visits": total_visits,
+        "total_unique_users": total_unique_users,
         "daily_users": [{"date": r[0], "count": r[1]} for r in reversed(daily_users)],
         "countries": [{"name": r[0], "value": r[1]} for r in countries],
         "devices": [{"name": r[0], "value": r[1]} for r in device_stats],
