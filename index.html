@@ -165,14 +165,23 @@
                         <div class="floating-card card-ropz-main player-header-container">
                             <div class="main-stats-wrapper">
                                 <div class="avatar-wrapper">
-                                    <img src="static/user.jpg" alt="ropz" id="player-avatar">
+                                    <img src="https://distribution.faceit-cdn.net/images/702c7586-cb7e-4866-9864-1a700f5143c0.jpeg"
+                                        alt="ropz" id="player-avatar">
                                     <img src="static/level10.svg" alt="Level 10" class="level-icon">
+                                    <div class="account-check-icon level-normal" title="Account Score: 98/100"></div>
                                 </div>
                                 <div id="player-info">
                                     <div class="name-elo-container">
                                         <div class="name-flag-group" style="border-bottom: none; padding-bottom: 0;">
                                             <img src="static/flags/ee.png" class="flag-img" alt="EE">
                                             <span class="player-nickname">ropz</span>
+                                            <span class="steam-status-indicator"
+                                                style="transform: scale(0.85); margin-left: 0.25rem;">
+                                                <span class="status-icon ingame">
+                                                    <span class="inner-dot"></span>
+                                                </span>
+                                                <span class="status-text ingame">In-Game</span>
+                                            </span>
                                         </div>
                                         <div class="elo-rank-group">
                                             <span class="player-elo">2,584 ELO</span>
@@ -180,15 +189,18 @@
                                     </div>
                                     <div class="stats-container">
                                         <div class="stat-item">
-                                            <div class="stat-title">KD</div>
+                                            <div class="stat-title"><img src="static/crosshair.png" class="stat-icon"
+                                                    style="width: 12px; height: 12px;"> KD</div>
                                             <div class="stat-value">1.4</div>
                                         </div>
                                         <div class="stat-item">
-                                            <div class="stat-title">HS%</div>
+                                            <div class="stat-title"><img src="static/headshot.png" class="stat-icon"
+                                                    style="width: 12px; height: 12px;"> HS%</div>
                                             <div class="stat-value">52%</div>
                                         </div>
                                         <div class="stat-item">
-                                            <div class="stat-title">Win Rate</div>
+                                            <div class="stat-title"><img src="static/trophy2.png" class="stat-icon"
+                                                    style="width: 12px; height: 12px;"> Win Rate</div>
                                             <div class="stat-value">60%</div>
                                         </div>
                                     </div>
@@ -204,11 +216,16 @@
                                             <stop offset="0%" style="stop-color:#ffffff;stop-opacity:1" />
                                             <stop offset="100%" style="stop-color:#ffffff;stop-opacity:0" />
                                         </linearGradient>
+                                        <linearGradient id="sparkline-stroke-gradient" x1="0%" y1="0%" x2="100%"
+                                            y2="0%">
+                                            <stop offset="0%" style="stop-color:#4299e1;stop-opacity:0.1" />
+                                            <stop offset="100%" style="stop-color:#4299e1;stop-opacity:1" />
+                                        </linearGradient>
                                     </defs>
                                     <path
                                         d="M0,28 L5,24 L10,26 L15,20 L20,22 L25,15 L30,18 L35,14 L40,11 L45,13 L50,8 L55,10 L60,6 L65,8 L70,3 L75,5 L80,2 L85,7 L90,4 L95,6 L100,2"
-                                        class="sparkline-path" fill="none" stroke="#ffffff" stroke-width="1.5"
-                                        stroke-linecap="round" stroke-linejoin="round" />
+                                        class="sparkline-path" fill="none" stroke="url(#sparkline-stroke-gradient)"
+                                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
                                 </svg>
                             </div>
                         </div>
