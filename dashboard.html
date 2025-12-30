@@ -199,6 +199,10 @@
             margin-bottom: 1.5rem;
         }
 
+        .col-2 {
+            grid-column: span 2;
+        }
+
         .col-3 {
             grid-column: span 3;
         }
@@ -213,6 +217,10 @@
 
         .col-8 {
             grid-column: span 8;
+        }
+
+        .col-9 {
+            grid-column: span 9;
         }
 
         .col-12 {
@@ -532,6 +540,7 @@
                         </svg>
                     </div>
                     <div class="date-dropdown" id="date-dropdown">
+                        <div class="date-option" onclick="changeTimeframe(0)">All Time</div>
                         <div class="date-option" onclick="changeTimeframe(7)">Last 7 Days</div>
                         <div class="date-option" onclick="changeTimeframe(14)">Last 14 Days</div>
                         <div class="date-option" onclick="changeTimeframe(30)">Last 30 Days</div>
@@ -539,115 +548,73 @@
                 </div>
             </header>
 
-            <!-- Key Metrics -->
+            <!-- Row 1: Key Metrics + User Chart -->
             <div class="grid">
-                <div class="card col-3">
+                <div class="card col-2">
                     <div class="card-header">
-                        <span class="card-title">
-                            <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                                <circle cx="9" cy="7" r="4"></circle>
-                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                            </svg>
-                            Live Users
-                        </span>
+                        <span class="card-title">Live Users</span>
                     </div>
-                    <div class="metric-value" id="active-users">-</div>
+                    <div class="metric-value" id="active-users" style="font-size: 1.5rem;">-</div>
                     <div class="metric-change text-success">
-                        <span style="color: var(--text-secondary); font-weight: 400;">Live now</span>
+                        <span style="color: var(--text-secondary); font-weight: 400; font-size: 0.75rem;">Live
+                            now</span>
                     </div>
                 </div>
-                <div class="card col-3">
+                <div class="card col-2">
                     <div class="card-header">
-                        <span class="card-title">
-                            <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <circle cx="11" cy="11" r="8"></circle>
-                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                            </svg>
-                            Total Player Searches
-                        </span>
+                        <span class="card-title">Searches</span>
                     </div>
-                    <div class="metric-value" id="totalSearches">-</div>
+                    <div class="metric-value" id="totalSearches" style="font-size: 1.5rem;">-</div>
                     <div class="metric-change text-success">
-                        <span>All time</span>
+                        <span style="font-size: 0.75rem;">Selected Period</span>
                     </div>
                 </div>
-                <div class="card col-3">
+                <div class="card col-2">
                     <div class="card-header">
-                        <span class="card-title">
-                            <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <line x1="8" y1="6" x2="21" y2="6"></line>
-                                <line x1="8" y1="12" x2="21" y2="12"></line>
-                                <line x1="8" y1="18" x2="21" y2="18"></line>
-                                <line x1="3" y1="6" x2="3.01" y2="6"></line>
-                                <line x1="3" y1="12" x2="3.01" y2="12"></line>
-                                <line x1="3" y1="18" x2="3.01" y2="18"></line>
-                            </svg>
-                            Leaderboard Views
-                        </span>
+                        <span class="card-title">Leaderboard</span>
                     </div>
-                    <div class="metric-value" id="leaderboardViews">-</div>
+                    <div class="metric-value" id="leaderboardViews" style="font-size: 1.5rem;">-</div>
                     <div class="metric-change text-success">
-                        <span>All time</span>
+                        <span style="font-size: 0.75rem;">Selected Period</span>
                     </div>
                 </div>
-                <div class="card col-3">
+                <div class="card col-2">
                     <div class="card-header">
-                        <span class="card-title">
-                            <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                <circle cx="12" cy="7" r="4"></circle>
-                            </svg>
-                            Unique Users
-                        </span>
+                        <span class="card-title">Unique Users</span>
                     </div>
-                    <div class="metric-value" id="unique-visitors">-</div>
+                    <div class="metric-value" id="unique-visitors" style="font-size: 1.5rem;">-</div>
                     <div class="metric-change text-success">
-                        <span>New Users</span>
+                        <span style="font-size: 0.75rem;">New Users</span>
                     </div>
                 </div>
-                <div class="card col-3">
-                    <div class="card-header">
-                        <span class="card-title">
-                            <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-                                <line x1="8" y1="21" x2="16" y2="21"></line>
-                                <line x1="12" y1="17" x2="12" y2="21"></line>
-                            </svg>
-                            Devices
-                        </span>
-                    </div>
-                    <div class="chart-container-sm">
-                        <canvas id="devicesChart"></canvas>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Charts & Map -->
-            <div class="grid">
-                <div class="card col-6">
+                <div class="card col-4">
                     <div class="card-header">
                         <span class="card-title">Daily New Users</span>
                     </div>
-                    <div class="chart-container">
+                    <div class="chart-container" style="height: 100px;">
                         <canvas id="usersChart"></canvas>
                     </div>
                 </div>
-                <div class="card col-6">
+            </div>
+            <!-- Row 2: Devices + Countries -->
+            <div class="grid">
+                <div class="card col-3">
+                    <div class="card-header">
+                        <span class="card-title">Devices</span>
+                    </div>
+                    <div class="chart-container-sm" style="height: 180px; margin-top: 1rem;">
+                        <canvas id="devicesChart"></canvas>
+                    </div>
+                </div>
+                <div class="card col-9">
                     <div class="card-header">
                         <span class="card-title">User by Country</span>
                     </div>
-                    <div class="map-section-container">
-                        <div class="map-wrapper">
+                    <div class="map-section-container" style="height: 200px;">
+                        <div class="map-wrapper" style="flex: 1.5;">
                             <div id="map"></div>
                         </div>
-                        <div class="countries-list" id="countries-list">
+                        <div class="countries-list" id="countries-list" style="flex: 1;">
                             <!-- Populated by JS -->
                         </div>
                     </div>
@@ -768,9 +735,18 @@
         // Determine API Base URL
         const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
         const isFile = window.location.protocol === 'file:';
-        let API_BASE_URL = 'https://ralph.faceitstats.gg';
-        if (isLocalhost) API_BASE_URL = '';
+        let API_BASE_URL = ''; // Default to relative for same-origin production
+
         if (isFile) API_BASE_URL = 'http://localhost:8000';
+        else if (isLocalhost) API_BASE_URL = '';
+        else {
+            // Production check: if on main domain, use relative. If elsewhere, use the ralph subdomain.
+            if (window.location.hostname.includes('faceitstats.gg')) {
+                API_BASE_URL = '';
+            } else {
+                API_BASE_URL = 'https://ralph.faceitstats.gg';
+            }
+        }
 
         // Track visit on load
         async function trackVisit() {
@@ -789,7 +765,7 @@
                     credentials: 'include'
                 });
                 if (response.status === 401) {
-                    window.location.href = 'login.html';
+                    window.location.href = '/login';
                     return;
                 }
                 if (!response.ok) throw new Error('Failed to fetch stats');
@@ -816,12 +792,8 @@
             // Leaderboard Views
             document.getElementById('leaderboardViews').textContent = (data.leaderboard_views || 0).toLocaleString();
 
-            // Unique Users (Daily Sum)
-            let unique = 0;
-            if (data.daily_users) {
-                unique = data.daily_users.reduce((acc, curr) => acc + curr.count, 0);
-            }
-            document.getElementById('unique-visitors').textContent = unique.toLocaleString();
+            // Unique Users (Period Total)
+            document.getElementById('unique-visitors').textContent = (data.total_unique_users || 0).toLocaleString();
 
 
         }
@@ -1069,7 +1041,16 @@
 
         function changeTimeframe(days) {
             currentDays = days;
-            document.getElementById('current-timeframe').textContent = `Last ${days} Days`;
+            document.getElementById('current-timeframe').textContent = days === 0 ? 'All Time' : `Last ${days} Days`;
+
+            // Update metric subtitles
+            const sub = days === 0 ? 'All time' : 'Selected Period';
+            document.querySelectorAll('.metric-change span').forEach(el => {
+                if (el.textContent !== 'Live now' && el.textContent !== 'New Users') {
+                    el.textContent = sub;
+                }
+            });
+
             document.getElementById('date-dropdown').classList.remove('show');
             fetchAnalytics(days);
         }
