@@ -480,8 +480,10 @@ body.leaderboard-active .hero-visual-section {
     position: absolute !important;
     /* Force absolute to override shared result card classes */
     width: 280px;
-    height: 125px;
-    /* Unified height for all three floating cards */
+    height: 100px;
+    /* Reduced height to fit content perfectly */
+    padding: 0.5rem 0.5rem 0.5rem 1.25rem;
+    /* Reduced right padding to push content further right */
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -519,6 +521,18 @@ body.leaderboard-active .hero-visual-section {
     left: -8px;
 }
 
+.floating-card .account-check-icon {
+    display: block !important;
+    width: 18px;
+    height: 18px;
+    bottom: -4px;
+    right: -4px;
+}
+
+.floating-card .steam-status-indicator {
+    display: flex !important;
+}
+
 .floating-card #player-info {
     margin-left: 0.75rem;
 }
@@ -538,12 +552,30 @@ body.leaderboard-active .hero-visual-section {
 
 .floating-card .stats-container {
     display: flex;
-    gap: 0.75rem;
-    margin-top: 0.25rem;
+    margin-top: 0.35rem;
+    justify-content: flex-end;
+}
+
+.floating-card .stat-item:last-child {
+    padding-right: 0;
+    /* No padding on far right item */
 }
 
 .floating-card .stat-item {
-    text-align: center;
+    padding: 0 0.75rem;
+    /* Symmetrical padding to center the divider */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.floating-card .stat-item:first-child {
+    padding-left: 0;
+    /* Align first item to the right edge properly */
+}
+
+.floating-card .stat-item:not(:first-child) {
+    border-left: 1px solid var(--border-color-alt);
 }
 
 .floating-card .stat-title {
@@ -554,6 +586,20 @@ body.leaderboard-active .hero-visual-section {
 .floating-card .stat-value {
     font-size: 0.85rem;
     font-weight: 700;
+}
+
+.floating-card .loadout-item-img {
+    height: 45px;
+    /* Shrunk as requested */
+    width: auto;
+    object-fit: contain;
+}
+
+.floating-card .loadout-horizontal {
+    justify-content: center;
+    gap: 1.5rem;
+    height: 100%;
+    align-items: center;
 }
 
 /* Performance and Loadout overrides for floating cards */
@@ -636,8 +682,8 @@ body.leaderboard-active .hero-visual-section {
 }
 
 .sparkline-path {
-    filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.5));
-    /* Subtler, more realistic white glow */
+    filter: drop-shadow(0 0 3px rgba(66, 153, 225, 0.6));
+    /* Blue glow instead of white */
 }
 
 /* Increased diagonal staggered spacing significantly for maximum visibility */
@@ -645,27 +691,30 @@ body.leaderboard-active .hero-visual-section {
     top: 0;
     left: 0;
     z-index: 3;
-    animation-delay: 0s;
+    animation-delay: -1s;
+    /* Leading the phase */
 }
 
 .card-ropz-performance {
-    top: 60px;
-    /* Increased stagger to 60px */
-    left: 60px;
-    /* Increased stagger to 60px */
+    top: 45px;
+    /* Adjusted stagger to 45px */
+    left: 45px;
+    /* Adjusted stagger to 45px */
     z-index: 2;
-    animation-delay: 0.2s;
+    animation-delay: -0.5s;
+    /* Following main card */
     background: rgba(26, 29, 36, 0.95);
     width: 280px;
 }
 
 .card-ropz-loadout {
-    top: 120px;
-    /* Increased stagger to 120px total */
-    left: 120px;
-    /* Increased stagger to 120px total */
+    top: 90px;
+    /* Adjusted stagger to 90px total (45px increments) */
+    left: 90px;
+    /* Adjusted stagger to 90px total (45px increments) */
     z-index: 1;
-    animation-delay: 0.4s;
+    animation-delay: 0s;
+    /* Following performance card */
     background: rgba(26, 29, 36, 0.9);
     width: 280px;
 }
@@ -1661,7 +1710,8 @@ html.light-mode .stat-icon {
     background: #10b981;
     border-radius: 2px;
     border-radius: 2px;
-    transition: width 2.5s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: width 2s linear;
+    /* Sped up from 4s */
     box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
     /* Glow */
 }
@@ -2096,6 +2146,8 @@ html.light-mode .stat-icon {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    color: var(--text-color);
+    /* Explicitly white */
 }
 
 .player-perf {
@@ -2104,6 +2156,8 @@ html.light-mode .stat-icon {
     gap: 0.75rem;
     justify-content: flex-end;
     flex-grow: 1;
+    text-align: right;
+    /* Ensure internal text aligns right */
 }
 
 .perf-item {
@@ -2123,6 +2177,16 @@ html.light-mode .stat-icon {
     font-size: 1.1rem;
     font-weight: 700;
     margin-top: 2px;
+    color: var(--text-color);
+}
+
+/* Specifically color the ELO change values */
+.elo-change-item .perf-value.win-color {
+    color: var(--win-color);
+}
+
+.elo-change-item .perf-value.loss-color {
+    color: var(--loss-color);
 }
 
 .scoreboard-container {
@@ -2135,13 +2199,15 @@ html.light-mode .stat-icon {
 
 .match-row.expanded .scoreboard-container {
     max-height: 1000px;
-    padding: 0.35rem 0.75rem 0.1rem;
+    padding: 0.1rem 0.75rem 0;
+    /* Reduced top/bottom padding */
 }
 
 .team-section {
     background-color: transparent;
     border-radius: 0;
-    padding: 0.6rem 0;
+    padding: 0.25rem 0;
+    /* Reduced from 0.6rem */
     margin-bottom: 0;
     display: flex;
     gap: 1.1rem;
@@ -2246,7 +2312,8 @@ html.light-mode .stat-icon {
 }
 
 .scoreboard-table tbody td {
-    padding: 0.2rem 0.35rem;
+    padding: 0.15rem 0.25rem;
+    /* Reduced from 0.2rem 0.35rem */
     border-bottom: none;
     font-weight: 600;
     vertical-align: middle;
@@ -2254,19 +2321,27 @@ html.light-mode .stat-icon {
     color: var(--text-color);
 }
 
-.scoreboard-table th:first-child,
-.scoreboard-table td:first-child {
-    text-align: left;
-    width: 70%;
-}
-
 .scoreboard-table th:nth-child(2),
 .scoreboard-table td:nth-child(2),
 .scoreboard-table th:nth-child(3),
-.scoreboard-table td:nth-child(3),
+.scoreboard-table td:nth-child(3) {
+    width: 60px;
+    /* Fixed width for tighter grouping */
+    text-align: right;
+}
+
 .scoreboard-table th:nth-child(4),
 .scoreboard-table td:nth-child(4) {
-    width: 10%;
+    width: 70px;
+    /* Fixed width for tighter grouping */
+    text-align: right;
+}
+
+/* Ensure the player column takes the rest */
+.scoreboard-table th:first-child,
+.scoreboard-table td:first-child {
+    text-align: left;
+    width: auto;
 }
 
 .scoreboard-table td.plus-minus-positive {
@@ -2282,7 +2357,8 @@ html.light-mode .stat-icon {
 .scoreboard-player-cell {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.4rem;
+    /* Reduced from 0.6rem */
 }
 
 .scoreboard-player-link {
@@ -3215,17 +3291,17 @@ footer a {
 }
 
 .map-list-item {
-    display: flex;
+    display: grid;
+    grid-template-columns: 100px 1fr 130px;
     align-items: center;
-    gap: 0.2rem;
+    gap: 0.75rem;
 }
 
 .map-list-info {
     display: flex;
     align-items: center;
     gap: 0.3rem;
-    min-width: 80px;
-    flex: 1 1 auto;
+    min-width: 0;
 }
 
 .map-list-icon {
@@ -3244,11 +3320,11 @@ footer a {
 }
 
 .map-list-bar-container {
-    flex: 2 1 100px;
     background-color: var(--card-background-hover);
     border-radius: 4px;
     height: 8px;
     overflow: hidden;
+    width: 100%;
 }
 
 .map-list-bar-fill {
@@ -3260,8 +3336,6 @@ footer a {
 .map-list-matches {
     font-size: 0.75rem;
     font-weight: 600;
-    min-width: 80px;
-    flex: 1 1 auto;
     text-align: right;
     white-space: nowrap;
 }
