@@ -44,6 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let isLoading = false;
     let matchPollingInterval = null;
+    let eloChartInstance = null; // Global reference for reactive updates
 
     const BCP47_LOCALE_MAP = {
         en: 'en-GB', ru: 'ru-RU', pl: 'pl-PL', de: 'de-DE', cs: 'cs-CZ', fr: 'fr-FR', tr: 'tr-TR'
@@ -315,6 +316,41 @@ document.addEventListener('DOMContentLoaded', () => {
                     particlesContainer.options.particles.links.color = newParticleColor;
                 }
                 particlesContainer.refresh();
+            }
+
+            // Update Elo Chart Color if it exists
+            if (eloChartInstance) {
+                const newTextColor = isLight ? '#000000' : '#a0aec0';
+                const newBorderColor = getComputedStyle(document.documentElement).getPropertyValue('--border-color').trim();
+                const newLineColor = isLight ? '#000000' : '#a0aec0';
+
+                // Update Axis & Grid Colors
+                if (eloChartInstance.options.scales) {
+                    if (eloChartInstance.options.scales.x) {
+                        eloChartInstance.options.scales.x.ticks.color = newTextColor;
+                    }
+                    if (eloChartInstance.options.scales.y) {
+                        eloChartInstance.options.scales.y.ticks.color = newTextColor;
+                        eloChartInstance.options.scales.y.title.color = newTextColor;
+                        eloChartInstance.options.scales.y.grid.color = newBorderColor;
+                    }
+                }
+
+                // Update Dataset: Line Color & Background Gradient
+                if (eloChartInstance.data.datasets[0]) {
+                    eloChartInstance.data.datasets[0].borderColor = newLineColor;
+                    eloChartInstance.data.datasets[0].pointBackgroundColor = newTextColor;
+
+                    // Recreate Gradient
+                    const ctx = eloChartInstance.ctx;
+                    if (ctx) {
+                        const gradient = ctx.createLinearGradient(0, 0, 0, 250);
+                        gradient.addColorStop(0, `${newTextColor}40`);
+                        gradient.addColorStop(1, `${newTextColor}00`);
+                        eloChartInstance.data.datasets[0].backgroundColor = gradient;
+                    }
+                }
+                eloChartInstance.update();
             }
         });
     });
@@ -1451,14 +1487,21 @@ document.addEventListener('DOMContentLoaded', () => {
         gradient.addColorStop(0, `${textColorMuted}40`);
         gradient.addColorStop(1, `${textColorMuted}00`);
 
-        new Chart(ctx, {
+        const isLightMode = document.documentElement.classList.contains('light-mode');
+        const graphLineColor = isLightMode ? '#000000' : '#a0aec0';
+
+        if (eloChartInstance) {
+            eloChartInstance.destroy();
+        }
+
+        eloChartInstance = new Chart(ctx, {
             type: 'line',
             data: {
                 labels: labels,
                 datasets: [{
-                    label: 'ELO',
+                    label: 'Elo',
                     data: eloData,
-                    borderColor: '#a0aec0', /* Hardcoded to ensure visibility */
+                    borderColor: graphLineColor,
                     backgroundColor: gradient,
                     fill: true,
                     borderWidth: 2,
@@ -2488,7 +2531,8 @@ document.addEventListener('DOMContentLoaded', () => {
             showErrorMessage('');
 
             const playerHeaderContainer = playerOutput.querySelector('.player-header-container');
-            const isRefresh = !!playerHeaderContainer && currentNickname === nickname;
+            // Normalize caching check to be case-insensitive
+            const isRefresh = !!playerHeaderContainer && currentNickname && (currentNickname.toLowerCase() === nickname.toLowerCase());
 
             mainInput.value = '';
             headerInput.value = '';
@@ -2880,6 +2924,153 @@ document.addEventListener('DOMContentLoaded', () => {
     displayRandomTeam();
     setupEventListeners();
 
+    // --- New Game Notification Logic ---
+    let lastKnownMatchId = null;
+    let pollingNickname = null;
+
+    function startMatchPolling(nickname, initialMatchId) {
+        stopMatchPolling(); // Clear any existing
+        pollingNickname = nickname;
+        lastKnownMatchId = initialMatchId;
+
+        // Poll every 10 seconds
+        matchPollingInterval = setInterval(() => checkNewMatch(), 10000);
+    }
+
+    function stopMatchPolling() {
+        if (matchPollingInterval) {
+            clearInterval(matchPollingInterval);
+            matchPollingInterval = null;
+        }
+        pollingNickname = null;
+        lastKnownMatchId = null;
+    }
+
+    async function checkNewMatch() {
+        if (document.hidden || !pollingNickname || !lastKnownMatchId) return;
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/player/latest_match/${pollingNickname}`);
+            if (!response.ok) return;
+            const match = await response.json();
+
+            // 1. Initial Check: Is it a new match ID?
+            if (match && match.matchId && match.matchId !== lastKnownMatchId) {
+                const mapName = match.details?.mapName || '';
+                const eloChange = match.eloChange;
+
+                // 2. Data Validation: Ensure we have actual results (Elo change or Map)
+                // Filter out "Unknown Map" or missing Elo data which implies processing isn't done
+                const isValidData = eloChange !== undefined && eloChange !== null && mapName !== 'Unknown Map' && mapName !== '';
+
+                if (isValidData) {
+                    // Valid new match found!
+                    lastKnownMatchId = match.matchId;
+
+                    // Trigger Auto-Refresh
+                    console.log("[Polling] New valid match found. Refreshing data...");
+                    if (pollingNickname) {
+                        // Clear backend cache first to ensure we get fresh stats
+                        // Add catch block to ensure fetchStats runs even if clear_cache fails
+                        await fetch(`${API_BASE_URL}/player/clear_cache/${pollingNickname}`, { method: 'POST' })
+                            .catch(err => console.error("Cache clear failed:", err));
+                        fetchStats(pollingNickname);
+                    }
+
+                    // Show Notification
+                    showMatchNotification(match);
+                } else {
+                    console.log("[Polling] New match ID detected but data incomplete (processing). Retrying next poll.");
+                }
+            }
+        } catch (e) {
+            console.warn("Polling error:", e);
+        }
+    }
+
+    // Expose for testing
+    window.testNotification = function (mapName = 'Dust2') {
+        showMatchNotification({
+            result: 'Win',
+            eloChange: 25,
+            details: {
+                mapName: mapName,
+                kills: 22,
+                assists: 4,
+                deaths: 15
+            }
+        });
+
+        // Simulate refresh for testing
+        if (pollingNickname) {
+            // Force clear cache for the current user to ensure fresh data
+            fetch(`${API_BASE_URL}/player/clear_cache/${pollingNickname}`, { method: 'POST' })
+                .then(() => fetchStats(pollingNickname))
+                .catch(err => {
+                    console.error("Test cache clear failed:", err);
+                    fetchStats(pollingNickname);
+                });
+        } else {
+            // Default to ropz if no player is loaded so the user sees something happen
+            console.log("[Test] No player loaded, defaulting to 'ropz' for refresh test.");
+            // Ideally we'd clear cache for ropz too, but this is just a visual test
+            fetchStats('ropz');
+        }
+    };
+
+    function showMatchNotification(match) {
+        const container = document.getElementById('new-match-notification');
+        if (!container) return;
+
+        const mapName = match.details?.mapName || 'Unknown Map';
+        const result = match.result || 'Match Finished';
+        const eloChange = match.eloChange;
+
+        // Stats
+        const kills = parseInt(match.details?.kills || 0);
+        const assists = parseInt(match.details?.assists || 0);
+        const deaths = parseInt(match.details?.deaths || 0);
+        const plusMinus = kills - deaths;
+        const plusMinusSign = plusMinus > 0 ? '+' : '';
+        let plusMinusClass = plusMinus > 0 ? 'win-color' : (plusMinus < 0 ? 'loss-color' : '');
+        if (plusMinus === 0) plusMinusClass = '';
+
+        let eloClass = '';
+        let eloText = '';
+        if (eloChange > 0) {
+            eloClass = 'win';
+            eloText = `+${eloChange} ELO`;
+        } else if (eloChange < 0) {
+            eloClass = 'loss';
+            eloText = `${eloChange} ELO`;
+        } else {
+            eloText = '0 ELO';
+        }
+
+        const mapIcon = `static/maps/icons/${sanitizeHTML(mapName.toLowerCase())}_icon.webp`;
+
+        container.innerHTML = `
+            <img src="${mapIcon}" class="notification-map-icon" onerror="this.src='static/maps/icons/unknown_icon.webp'">
+            <div class="notification-content">
+                <div class="notification-title">${result} - ${sanitizeHTML(mapName)}</div>
+                <div class="notification-details">
+                    <span class="notification-stats">
+                        ${kills}-${assists}-${deaths} <span class="${plusMinusClass}">(${plusMinusSign}${plusMinus})</span>
+                    </span>
+                    <span class="notification-elo ${eloClass}">${eloText}</span>
+                </div>
+            </div>
+            <button class="notification-close" onclick="this.parentElement.classList.remove('show')">×</button>
+        `;
+
+        container.classList.add('show');
+
+        // Auto hide after 8 seconds
+        setTimeout(() => {
+            container.classList.remove('show');
+        }, 8000);
+    }
+
     // --- Auto-load Pinned Player & URL Handling ---
     const urlParams = new URLSearchParams(window.location.search);
     let playerParam = urlParams.get('player');
@@ -2911,85 +3102,4 @@ document.addEventListener('DOMContentLoaded', () => {
     // -------------------------------
 
     document.body.classList.remove('loading');
-    // --- New Game Notification Logic ---
-
-    let lastKnownMatchId = null;
-    let pollingNickname = null;
-
-    function startMatchPolling(nickname, initialMatchId) {
-        stopMatchPolling(); // Clear any existing
-        pollingNickname = nickname;
-        lastKnownMatchId = initialMatchId;
-
-        // Poll every 10 seconds
-        matchPollingInterval = setInterval(() => checkNewMatch(), 10000);
-    }
-
-    function stopMatchPolling() {
-        if (matchPollingInterval) {
-            clearInterval(matchPollingInterval);
-            matchPollingInterval = null;
-        }
-        pollingNickname = null;
-        lastKnownMatchId = null;
-    }
-
-    async function checkNewMatch() {
-        if (document.hidden || !pollingNickname || !lastKnownMatchId) return;
-
-        try {
-            const response = await fetch(`${API_BASE_URL}/player/latest_match/${pollingNickname}`);
-            if (!response.ok) return;
-
-            const match = await response.json();
-            if (match && match.matchId && match.matchId !== lastKnownMatchId) {
-                // New match found!
-                lastKnownMatchId = match.matchId;
-                showMatchNotification(match);
-            }
-        } catch (e) {
-            console.warn("Polling error:", e);
-        }
-    }
-
-    function showMatchNotification(match) {
-        const container = document.getElementById('new-match-notification');
-        if (!container) return;
-
-        const mapName = match.details?.mapName || 'Unknown Map';
-        const result = match.result || 'Match Finished';
-        const eloChange = match.eloChange;
-
-        let eloClass = '';
-        let eloText = '';
-        if (eloChange > 0) {
-            eloClass = 'win';
-            eloText = `+${eloChange} ELO`;
-        } else if (eloChange < 0) {
-            eloClass = 'loss';
-            eloText = `${eloChange} ELO`;
-        } else {
-            eloText = '0 ELO';
-        }
-
-        const mapIcon = `static/maps/icons/${sanitizeHTML(mapName.toLowerCase())}_icon.webp`;
-
-        container.innerHTML = `
-            <img src="${mapIcon}" class="notification-map-icon" onerror="this.src='static/maps/icons/unknown_icon.webp'">
-            <div class="notification-content">
-                <div class="notification-title">${result} - ${sanitizeHTML(mapName)}</div>
-                <div class="notification-details">
-                    <span class="notification-elo ${eloClass}">${eloText}</span>
-                </div>
-            </div>
-            <button class="notification-close" onclick="this.parentElement.classList.remove('show')">×</button>
-        `;
-
-        container.classList.add('show');
-
-        // Auto hide after 8 seconds
-        setTimeout(() => {
-            container.classList.remove('show');
-        }, 8000);
-    }
 });
