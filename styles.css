@@ -32,12 +32,12 @@
 html.light-mode {
     --background-color: #f0f2f5;
     --text-color: #1c1e21;
-    --text-color-muted: #606770;
-    --text-color-subtle: #8a929c;
+    --text-color-muted: #000000;
+    --text-color-subtle: #000000;
     --card-background: #ffffff;
     --card-background-alt: #f7f8fa;
     --card-background-hover: #e9ecef;
-    --border-color: #dce1e6;
+    --border-color: #000000;
     --border-color-alt: #ced4da;
     --border-color-strong: #adb5bd;
     --win-color: #1e8e3e;
@@ -1144,7 +1144,29 @@ body.leaderboard-active .hero-visual-section {
 }
 
 html.light-mode #refresh-stats-btn img {
-    filter: invert(30%);
+    filter: brightness(0);
+}
+
+html.light-mode .pin-player-icon {
+    color: #000000 !important;
+}
+
+html.light-mode .main-stats-wrapper .level-icon {
+    filter: none !important;
+    box-shadow: none !important;
+}
+
+html.light-mode .map-list-bar-fill {
+    background-color: #000000 !important;
+}
+
+html.light-mode .show-more-btn {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+}
+
+html.light-mode .show-more-btn:hover {
+    background-color: #333333 !important;
 }
 
 .main-stats-wrapper {
@@ -2042,9 +2064,14 @@ html.light-mode .stat-icon {
 
 .match-row {
     width: 100%;
-    background-color: var(--card-background-alt);
+    background-color: var(--card-background);
+    /* Neutral dark charcoal instead of blue-tinted alt */
     border-radius: 6px;
     border-left: 4px solid var(--border-color-strong);
+    border: 1px solid var(--border-color);
+    /* Add standard border around the rest */
+    border-left-width: 4px;
+    /* Ensure left border stays thick */
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -2055,8 +2082,9 @@ html.light-mode .stat-icon {
 
 .match-row:hover {
     background-color: var(--card-background-hover);
+    /* Use the standard card background for hover */
     transform: translateY(-3px);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1) !important;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2) !important;
 }
 
 .match-row:focus-visible {
@@ -2207,7 +2235,7 @@ html.light-mode .stat-icon {
 }
 
 .scoreboard-container {
-    background-color: var(--card-background-alt);
+    background-color: var(--card-background);
     max-height: 0;
     overflow: hidden;
     transition: max-height 0.3s ease-out, padding 0.3s ease-out;
@@ -2317,7 +2345,7 @@ html.light-mode .stat-icon {
 .scoreboard-table tbody tr {
     transition: background-color 0.2s ease;
     cursor: pointer;
-    background-color: var(--card-background-alt);
+    background-color: var(--card-background);
 }
 
 .scoreboard-table tbody tr:hover {
@@ -2512,6 +2540,19 @@ html.light-mode .stat-icon {
 .scoreboard-table tbody tr.is-main-player td:last-child {
     border-top-right-radius: 6px;
     border-bottom-right-radius: 6px;
+}
+
+.scoreboard-player-link {
+    color: inherit;
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.scoreboard-player-link:hover {
+    color: var(--text-color);
+    text-decoration: underline;
 }
 
 #leaderboard-output {
@@ -3487,7 +3528,16 @@ html.light-mode .summary-stat-icon {
 
 @media (max-width: 768px) {
     .stats-row {
-        flex-direction: column;
+        flex-wrap: wrap;
+    }
+
+    .overall-stats-card,
+    .performance-card {
+        flex: 1 1 calc(50% - 0.4rem) !important;
+    }
+
+    .map-stats-card {
+        flex: 1 1 100% !important;
     }
 
     .summary-stats-container {
@@ -4091,6 +4141,15 @@ html.light-mode .summary-stat-icon {
     font-size: 0.9rem;
 }
 
+@media (max-width: 550px) {
+
+    .overall-stats-card,
+    .performance-card,
+    .map-stats-card {
+        flex: 1 1 100% !important;
+    }
+}
+
 /* --- Compact Layout Adjustments --- */
 .stats-card {
     gap: 0.6rem;
@@ -4620,6 +4679,14 @@ html.light-mode .summary-stat-icon {
 
 .notification-elo {
     font-weight: 700;
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.notification-stats {
+    font-weight: 700;
+    color: var(--text-color);
     padding: 0.1rem 0.4rem;
     border-radius: 4px;
     background: rgba(0, 0, 0, 0.2);
