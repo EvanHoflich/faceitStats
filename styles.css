@@ -1900,8 +1900,15 @@ html.light-mode .stat-icon {
 .stepper-node.current .node-circle {
     background: var(--card-background);
     box-shadow: none;
+    /* Reset static shadow */
     z-index: 20;
     position: relative;
+    transition: box-shadow 0.3s ease;
+}
+
+/* Animate the glow in sync with the border */
+.stepper-node.current.animated .node-circle {
+    animation: glowIn 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 /* SVG circle border overlay */
@@ -1918,8 +1925,8 @@ html.light-mode .stat-icon {
 
 .node-border-circle circle {
     fill: none;
-    stroke: #10b981;
-    stroke-width: 2;
+    stroke: var(--border-color-strong);
+    stroke-width: 3;
     stroke-linecap: round;
     stroke-dasharray: 91.1;
     /* 2 * PI * 14.5 (radius) */
@@ -1934,6 +1941,16 @@ html.light-mode .stat-icon {
 @keyframes drawCircleBorder {
     to {
         stroke-dashoffset: 0;
+    }
+}
+
+@keyframes glowIn {
+    from {
+        box-shadow: 0 0 0 rgba(255, 255, 255, 0);
+    }
+
+    to {
+        box-shadow: 0 0 15px rgba(255, 255, 255, 0.15);
     }
 }
 
