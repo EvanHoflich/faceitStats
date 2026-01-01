@@ -738,15 +738,7 @@
         let API_BASE_URL = ''; // Default to relative for same-origin production
 
         if (isFile) API_BASE_URL = 'http://localhost:8000';
-        else if (isLocalhost) API_BASE_URL = '';
-        else {
-            // Production check: if on main domain, use relative. If elsewhere, use the ralph subdomain.
-            if (window.location.hostname.includes('faceitstats.gg')) {
-                API_BASE_URL = '';
-            } else {
-                API_BASE_URL = 'https://ralph.faceitstats.gg';
-            }
-        }
+        else API_BASE_URL = ''; // Relative path for all hosted environments (localhost or production)
 
         // Track visit on load
         async function trackVisit() {
