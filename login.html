@@ -148,9 +148,10 @@
 
             try {
                 // Determine API URL (same logic as dashboard)
+                // Determine API URL (same logic as dashboard)
                 const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
                 const isFile = window.location.protocol === 'file:';
-                let API_BASE_URL = 'https://ralph.faceitstats.gg';
+                let API_BASE_URL = ''; // Default to relative path for production
                 if (isLocalhost) API_BASE_URL = '';
                 if (isFile) API_BASE_URL = 'http://localhost:8000';
 
