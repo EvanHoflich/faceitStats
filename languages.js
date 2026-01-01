@@ -10,11 +10,11 @@ const translations = {
         apiStatusChecking: "Checking...",
         apiStatusSourceSteam: 'Data from <a href="https://steamcommunity.com/dev" target="_blank" rel="noopener noreferrer">Steam Web API</a>',
         apiStatusSourceFaceit: 'Data from <a href="https://www.faceitstatus.com/" target="_blank" rel="noopener noreferrer">FACEIT Status</a>',
-        heroTitle: 'Your <span class="purple-text">faceit</span> stats, simplified',
+        heroTitle: 'Your <span class="purple-text">Faceit</span> stats, simplified',
         heroTagline: "Track your FACEIT performance, analyze match history, and climb the ranks.",
         playerSearchTab: "Player Search",
         leaderboardTab: "Leaderboard",
-        nicknamePlaceholder: "Your faceit nickname",
+        nicknamePlaceholder: "Your Faceit nickname",
         nicknamePlaceholderShort: "Enter nickname...",
         featuredPlayersText: "Or try one of these players:",
         featuredPlayersFromTeam: "Featured players from ${teamName}:",
@@ -103,6 +103,8 @@ const translations = {
         statKD: "K/D",
         statHS: "HS%",
         statWinRate: "Win Rate",
+        statELO: "ELO",
+        accountScore: "Account Score: 98/100",
         levelLabel: "Level ${level}"
     },
     // Russian
@@ -208,6 +210,8 @@ const translations = {
         statKD: "У/С",
         statHS: "% ХШ",
         statWinRate: "Побед",
+        statELO: "ЭЛО",
+        accountScore: "Рейтинг аккаунта: 98/100",
         levelLabel: "Уровень ${level}"
     },
     // Polish
@@ -313,6 +317,8 @@ const translations = {
         statKD: "K/D",
         statHS: "% HS",
         statWinRate: "Wygrane",
+        statELO: "ELO",
+        accountScore: "Wynik konta: 98/100",
         levelLabel: "Poziom ${level}"
     },
     // German
@@ -418,6 +424,8 @@ const translations = {
         statKD: "K/T",
         statHS: "HS%",
         statWinRate: "Siegrate",
+        statELO: "ELO",
+        accountScore: "Account-Score: 98/100",
         levelLabel: "Level ${level}"
     },
     // Czech
@@ -523,6 +531,8 @@ const translations = {
         statKD: "K/D",
         statHS: "% HS",
         statWinRate: "Výhry",
+        statELO: "ELO",
+        accountScore: "Skóre účtu: 98/100",
         levelLabel: "Úroveň ${level}"
     },
     // French
@@ -628,6 +638,8 @@ const translations = {
         statKD: "K/D",
         statHS: "% HS",
         statWinRate: "Victoires",
+        statELO: "ELO",
+        accountScore: "Score du compte : 98/100",
         levelLabel: "Niveau ${level}"
     },
     // Turkish
@@ -733,6 +745,8 @@ const translations = {
         statKD: "K/D",
         statHS: "HS%",
         statWinRate: "Kazanma %",
+        statELO: "ELO",
+        accountScore: "Hesap Skoru: 98/100",
         levelLabel: "Seviye ${level}"
     }
 };
