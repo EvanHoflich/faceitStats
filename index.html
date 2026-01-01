@@ -168,7 +168,7 @@
                                     <img src="https://distribution.faceit-cdn.net/images/702c7586-cb7e-4866-9864-1a700f5143c0.jpeg"
                                         alt="ropz" id="player-avatar">
                                     <img src="static/level10.svg" alt="Level 10" class="level-icon">
-                                    <div class="account-check-icon level-normal" title="Account Score: 98/100"></div>
+                                    <div class="account-check-icon level-normal" data-i18n-title="accountScore"></div>
                                 </div>
                                 <div id="player-info">
                                     <div class="name-elo-container">
@@ -180,27 +180,32 @@
                                                 <span class="status-icon ingame">
                                                     <span class="inner-dot"></span>
                                                 </span>
-                                                <span class="status-text ingame">In-Game</span>
+                                                <span class="status-text ingame"
+                                                    data-i18n="steamStatusIngame">In-Game</span>
                                             </span>
                                         </div>
                                         <div class="elo-rank-group">
-                                            <span class="player-elo">2,584 ELO</span>
+                                            <span class="player-elo"><span id="ropz-elo-val">2,584</span> <span
+                                                    data-i18n="statELO">ELO</span></span>
                                         </div>
                                     </div>
                                     <div class="stats-container">
                                         <div class="stat-item">
                                             <div class="stat-title"><img src="static/crosshair.png" class="stat-icon"
-                                                    style="width: 12px; height: 12px;"> KD</div>
+                                                    style="width: 12px; height: 12px;"> <span
+                                                    data-i18n="statKD">KD</span></div>
                                             <div class="stat-value">1.4</div>
                                         </div>
                                         <div class="stat-item">
                                             <div class="stat-title"><img src="static/headshot.png" class="stat-icon"
-                                                    style="width: 12px; height: 12px;"> HS%</div>
+                                                    style="width: 12px; height: 12px;"> <span
+                                                    data-i18n="statHS">HS%</span></div>
                                             <div class="stat-value">52%</div>
                                         </div>
                                         <div class="stat-item">
                                             <div class="stat-title"><img src="static/trophy2.png" class="stat-icon"
-                                                    style="width: 12px; height: 12px;"> Win Rate</div>
+                                                    style="width: 12px; height: 12px;"> <span
+                                                    data-i18n="statWinRate">Win Rate</span></div>
                                             <div class="stat-value">60%</div>
                                         </div>
                                     </div>
@@ -212,20 +217,24 @@
                             <div class="sparkline-container">
                                 <svg class="sparkline" viewBox="0 0 100 30" preserveAspectRatio="none">
                                     <defs>
-                                        <linearGradient id="sparkline-gradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                                            <stop offset="0%" style="stop-color:#ffffff;stop-opacity:1" />
-                                            <stop offset="100%" style="stop-color:#ffffff;stop-opacity:0" />
+                                        <linearGradient id="sparkline-underglow" x1="0%" y1="0%" x2="0%" y2="100%">
+                                            <stop offset="0%" style="stop-color:#4299e1;stop-opacity:0.4" />
+                                            <stop offset="100%" style="stop-color:#4299e1;stop-opacity:0" />
                                         </linearGradient>
                                         <linearGradient id="sparkline-stroke-gradient" x1="0%" y1="0%" x2="100%"
                                             y2="0%">
-                                            <stop offset="0%" style="stop-color:#4299e1;stop-opacity:0.1" />
+                                            <stop offset="0%" style="stop-color:#4299e1;stop-opacity:0.6" />
                                             <stop offset="100%" style="stop-color:#4299e1;stop-opacity:1" />
                                         </linearGradient>
                                     </defs>
                                     <path
-                                        d="M0,28 L5,24 L10,26 L15,20 L20,22 L25,15 L30,18 L35,14 L40,11 L45,13 L50,8 L55,10 L60,6 L65,8 L70,3 L75,5 L80,2 L85,7 L90,4 L95,6 L100,2"
+                                        d="M0,25 L3,24 L5,26 L8,23 L11,25 L14,24 L17,24 L20,21 L23,26 L26,23 L29,25 L32,20 L35,22 L38,19 L41,21 L44,22 L47,19 L50,16 L53,18 L56,14 L59,16 L62,12 L65,15 L68,10 L71,13 L74,8 L77,11 L80,7 L83,12 L86,9 L89,7 L92,4 L95,6 L98,2 L100,5 L100,30 L0,30 Z"
+                                        fill="url(#sparkline-underglow)" />
+                                    <path
+                                        d="M0,25 L3,24 L5,26 L8,23 L11,25 L14,24 L17,24 L20,21 L23,26 L26,23 L29,25 L32,20 L35,22 L38,19 L41,21 L44,22 L47,19 L50,16 L53,18 L56,14 L59,16 L62,12 L65,15 L68,10 L71,13 L74,8 L77,11 L80,7 L83,12 L86,9 L89,7 L92,4 L95,6 L98,2 L100,5"
                                         class="sparkline-path" fill="none" stroke="url(#sparkline-stroke-gradient)"
-                                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                                        stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+                                    <!-- Match points removed for cleaner look -->
                                 </svg>
                             </div>
                         </div>
@@ -234,12 +243,13 @@
                         <div class="floating-card card-ropz-loadout stats-card overall-stats-card">
                             <div class="summary-stats-container loadout-horizontal">
                                 <div class="loadout-item-wrapper">
-                                    <img src="static/knives/karambit/karambit_vanilla.png" alt="Knife"
-                                        class="loadout-item-img" onerror="this.src='static/knives/knife_default.png'">
-                                </div>
-                                <div class="loadout-item-wrapper">
-                                    <img src="static/gloves/sports_gloves/sports_gloves_hedge_maze.png" alt="Gloves"
+                                    <img src="static/gloves/sports_gloves/sports_gloves_amphibious.png" alt="Gloves"
                                         class="loadout-item-img" onerror="this.src='static/gloves/gloves_default.png'">
+                                </div>
+                                <div class="loadout-plus">+</div>
+                                <div class="loadout-item-wrapper">
+                                    <img src="static/knives/karambit/karambit_doppler.png" alt="Knife"
+                                        class="loadout-item-img" onerror="this.src='static/knives/knife_default.png'">
                                 </div>
                             </div>
                         </div>
