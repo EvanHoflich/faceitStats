@@ -45,6 +45,17 @@ app.add_middleware(
 )
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
+@app.middleware("http")
+async def add_robots_headers(request: Request, call_next):
+    response = await call_next(request)
+    # Only index the main page and static files, not dashboard/login
+    url_path = request.url.path
+    if url_path in ["/", "/index.html"] or url_path.startswith("/static/"):
+        response.headers["X-Robots-Tag"] = "index, follow"
+    elif url_path in ["/dashboard", "/login", "/api/auth/login"]:
+        response.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return response
+
 FACEIT_API_KEY = os.getenv("FACEIT_API_KEY")
 STEAM_API_KEY = os.getenv("STEAM_API_KEY")
 if not FACEIT_API_KEY:
@@ -235,21 +246,19 @@ def track_search(query: str, request: Request, background_tasks: BackgroundTasks
         active_users[ip_hash] = time.time()
         
         # Run in background to not block request
-        def _log():
-            country = get_country_from_ip(client_ip)
-            user_id = request.cookies.get("user_id")
-            conn = sqlite3.connect(ANALYTICS_DB_PATH)
-            c = conn.cursor()
-            timestamp = datetime.now(timezone.utc).isoformat()
-            c.execute("INSERT INTO searches VALUES (?, ?, ?, ?, ?)", (timestamp, query, ip_hash, country, user_id))
-            conn.commit()
-            conn.close()
+        def _log(client_ip, ip_hash, query, user_id):
+            try:
+                country = get_country_from_ip(client_ip)
+                conn = sqlite3.connect(ANALYTICS_DB_PATH)
+                c = conn.cursor()
+                timestamp = datetime.now(timezone.utc).isoformat()
+                c.execute("INSERT INTO searches VALUES (?, ?, ?, ?, ?)", (timestamp, query, ip_hash, country, user_id))
+                conn.commit()
+                conn.close()
+            except Exception as e:
+                print(f"Search Logging Error: {e}")
             
-        # Use ThreadPoolExecutor from global scope or create new one
-        # For simplicity in this script, just run it (it's fast enough usually, or use app.background_tasks if converted)
-        # But since we are inside an async route, we should ideally use background tasks.
-        # For now, let's just do it synchronously but catch errors to not break app.
-        _log()
+        background_tasks.add_task(_log, client_ip, ip_hash, query, user_id)
     except Exception as e:
         print(f"Analytics Error: {e}")
 
@@ -413,31 +422,45 @@ def get_steam_bans(steam_id: str) -> Dict[str, Any]:
 def get_steam_cs2_hours(steam_id: str) -> Optional[int]:
     if not steam_id:
         return None
-    try:
-        url = "https://api.steampowered.com/IPlayerService/GetRecentlyPlayedGames/v1/"
-        params = {"key": STEAM_API_KEY, "steamid": steam_id, "count": 10}
-        response = session.get(url, params=params, timeout=API_TIMEOUT)
-        response.raise_for_status()
-        data = response.json().get("response", {})
-        if "games" in data:
-            cs2_game = next((game for game in data["games"] if game["appid"] == int(CS2_APP_ID)), None)
-            if cs2_game:
-                return cs2_game.get("playtime_forever", 0) // 60
-    except requests.RequestException:
-        pass
-    try:
-        url = "https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/"
-        params = {"key": STEAM_API_KEY, "steamid": steam_id, "include_played_free_games": "1"}
-        response = session.get(url, params=params, timeout=15)
-        response.raise_for_status()
-        data = response.json().get("response", {})
-        if "games" in data:
-            cs2_game = next((game for game in data["games"] if game["appid"] == int(CS2_APP_ID)), None)
-            if cs2_game:
-                return cs2_game.get("playtime_forever", 0) // 60
-        return 0
-    except requests.RequestException:
+
+    def get_recently_played():
+        try:
+            url = "https://api.steampowered.com/IPlayerService/GetRecentlyPlayedGames/v1/"
+            params = {"key": STEAM_API_KEY, "steamid": steam_id, "count": 10}
+            response = session.get(url, params=params, timeout=API_TIMEOUT)
+            response.raise_for_status()
+            data = response.json().get("response", {})
+            if "games" in data:
+                cs2_game = next((game for game in data["games"] if game["appid"] == int(CS2_APP_ID)), None)
+                if cs2_game:
+                    return cs2_game.get("playtime_forever", 0) // 60
+        except Exception:
+            pass
         return None
+
+    def get_owned_games():
+        try:
+            url = "https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/"
+            params = {"key": STEAM_API_KEY, "steamid": steam_id, "include_played_free_games": "1"}
+            response = session.get(url, params=params, timeout=5)
+            response.raise_for_status()
+            data = response.json().get("response", {})
+            if "games" in data:
+                cs2_game = next((game for game in data["games"] if game["appid"] == int(CS2_APP_ID)), None)
+                if cs2_game:
+                    return cs2_game.get("playtime_forever", 0) // 60
+            return 0
+        except Exception:
+            return None
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
+        future_recent = executor.submit(get_recently_played)
+        future_owned = executor.submit(get_owned_games)
+        
+        recent_hours = future_recent.result()
+        if recent_hours is not None:
+            return recent_hours
+        return future_owned.result()
 
 
 @cached(steam_level_cache)
@@ -486,27 +509,24 @@ def get_player_loadout(steam_id: str) -> Dict[str, str]:
 
     try:
         # Attempt 1: Standard API
-        response = local_session.get(url_primary, headers=headers, timeout=3)
+        response = local_session.get(url_primary, headers=headers, timeout=2)
 
         if response.status_code == 200:
             data = response.json()
             return _parse_inventory_exact(data)
         else:
-            print(f"DEBUG: Attempt 1 Failed (Status {response.status_code})... Trying backup method.")
-            time.sleep(1)
-
             # Attempt 2: Backup JSON Endpoint
-        headers["Referer"] = f"https://steamcommunity.com/profiles/{steam_id}"
-        response = local_session.get(url_backup, headers=headers, timeout=3)
+            headers["Referer"] = f"https://steamcommunity.com/profiles/{steam_id}"
+            response = local_session.get(url_backup, headers=headers, timeout=2)
 
-        if response.status_code == 200:
-            data = response.json()
-            if 'rgDescriptions' in data:
-                data['descriptions'] = list(data['rgDescriptions'].values())
+            if response.status_code == 200:
+                data = response.json()
+                if 'rgDescriptions' in data:
+                    data['descriptions'] = list(data['rgDescriptions'].values())
 
-            return _parse_inventory_exact(data)
-        else:
-            print(f"DEBUG: Attempt 2 Failed (Status {response.status_code}). Steam blocked request.")
+                return _parse_inventory_exact(data)
+            else:
+                print(f"DEBUG: Steam inventory requests failed (Status {response.status_code}).")
 
     except Exception as e:
         print(f"DEBUG: Inventory fetch error for {steam_id}: {e}")
@@ -845,9 +865,6 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
                     if not match.get("i1"):
                         continue
 
-                    if count == 0:
-                        print(f"DEBUG MATCH DATA: {json.dumps(match, indent=2)}")
-
                     elo = match.get("elo")
                     elo_change = None
                     # Calculate Elo change by comparing with the next match
@@ -903,8 +920,7 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
                         "details": stats_details
                     })
                     count += 1
-                except Exception as e:
-                    print(f"Error processing match {match.get('matchId')}: {e}")
+                except Exception:
                     continue
                 
             return processed_matches
@@ -925,6 +941,14 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
 def read_root():
     return FileResponse('index.html')
 
+@app.get("/login")
+def read_login():
+    return FileResponse('login.html')
+
+@app.get("/dashboard")
+def read_dashboard():
+    return FileResponse('dashboard.html')
+
 @app.get("/index.html")
 def read_index():
     return RedirectResponse(url="/")
@@ -940,6 +964,14 @@ def read_scripts():
 @app.get("/languages.js")
 def read_languages():
     return FileResponse('languages.js')
+
+@app.get("/robots.txt")
+def read_robots():
+    return FileResponse('robots.txt')
+
+@app.get("/sitemap.xml")
+def read_sitemap():
+    return FileResponse('sitemap.xml', media_type="application/xml")
 
 
 @app.get("/api/status")
@@ -1042,9 +1074,7 @@ def get_player_details(nickname: str, request: Request, background_tasks: Backgr
             history_data = _get_player_match_history_unofficial(player_id, offset, 50)
             return {"match_history": history_data}
 
-        rank_info_from_cache = find_player_in_cache(basic_info["nickname"])
-
-        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=15) as executor:
             future_stats = executor.submit(_get_player_stats_from_api, player_id)
             future_rank_api = executor.submit(_get_global_rank, player_id)
             future_history = executor.submit(_get_player_match_history_unofficial, player_id, 0, 50)
@@ -1054,6 +1084,7 @@ def get_player_details(nickname: str, request: Request, background_tasks: Backgr
             future_steam_level = executor.submit(get_steam_level, steam_id)
             future_faceit_ban = executor.submit(get_faceit_ban_status, player_id)
             future_loadout = executor.submit(get_player_loadout, steam_id)
+            future_cache_rank = executor.submit(find_player_in_cache, basic_info["nickname"])
 
             stats_data = future_stats.result()
             global_rank_from_api = future_rank_api.result()
@@ -1064,6 +1095,7 @@ def get_player_details(nickname: str, request: Request, background_tasks: Backgr
             steam_level = future_steam_level.result()
             faceit_ban_info = future_faceit_ban.result()
             loadout = future_loadout.result()
+            rank_info_from_cache = future_cache_rank.result()
 
         t_apis = time.perf_counter()
         timings["2_Parallel_APIs"] = (t_apis - t_player_id) * 1000
@@ -1237,7 +1269,7 @@ def get_latest_match(nickname: str, request: Request):
         player_id = player_id_data["player_id"]
         history = _get_player_match_history_unofficial(player_id, 0, 1)
         if history:
-            return {"matchId": history[0]["matchId"]}
+            return history[0]
         return JSONResponse(status_code=404, content={"detail": "No matches found"})
     except Exception:
         return JSONResponse(status_code=404, content={"detail": "Player not found"})
