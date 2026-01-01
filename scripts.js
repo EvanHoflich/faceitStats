@@ -75,6 +75,9 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('[data-i18n-content]').forEach(el => {
             el.setAttribute('content', getTranslation(el.dataset.i18nContent));
         });
+        document.querySelectorAll('[data-i18n-title]').forEach(el => {
+            el.setAttribute('title', getTranslation(el.dataset.i18nTitle));
+        });
 
         updateResponsiveElements();
         if (lastApiStatusData) {
@@ -627,13 +630,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const leaderboardTitleText = getTranslation('leaderboardTitle', { regionName: sanitizeHTML(displayRegionName) });
 
         leaderboardView.innerHTML = `
-            <div class="leaderboard-header">
-                <h2 class="leaderboard-title">${leaderboardTitleText}</h2>
-            </div>
             <div class="region-selector-container" id="region-selector">
                 ${Object.keys(regionKeyMap).map((r) => `<button class="region-selector-btn ${r === region ? 'active' : ''}" data-region="${r}">${r}</button>`).join('')}
-            </div>
-            <div id="last-updated-timestamp" class="leaderboard-timestamp hidden"></div>`;
+            </div>`;
 
         const podiumContainer = leaderboardOutput.querySelector('#leaderboard-podium-container');
         const tableContainer = leaderboardOutput.querySelector('#leaderboard-table-container');
@@ -904,7 +903,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (isDesktop && podiumPlayers.length > 0) {
                 renderPodium(podiumPlayers);
             }
-            tableContainer.innerHTML = `<div class="leaderboard-container"><div class="leaderboard-table-wrapper"><table class="leaderboard-table"><thead><tr>
+            tableContainer.innerHTML = `
+                <div id="last-updated-timestamp" class="leaderboard-timestamp hidden"></div>
+                <div class="leaderboard-container">
+                <div class="leaderboard-table-wrapper"><table class="leaderboard-table"><thead><tr>
                 <th>${rankHeaderText}</th>
                 <th>${weekChangeHeaderText}</th>
                 <th>${getTranslation('leaderboardHeaderPlayer')}</th>
@@ -989,6 +991,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         });
+
+        // Ensure timestamp is updated after rendering table
+        updateTimestampDisplay();
     }
 
     function addShowMoreButton(isLastPage, container) {
