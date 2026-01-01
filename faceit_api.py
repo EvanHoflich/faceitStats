@@ -47,13 +47,38 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 
 @app.middleware("http")
 async def add_robots_headers(request: Request, call_next):
+    # This middleware runs for all requests.
+    # To ensure it has the final say on the response headers, 
+    # we modify the response object AFTER call_next.
     response = await call_next(request)
-    # Only index the main page and static files, not dashboard/login
-    url_path = request.url.path
-    if url_path in ["/", "/index.html"] or url_path.startswith("/static/"):
+    
+    path = request.url.path.lower()
+    
+    # Define indexable paths
+    is_indexable = (
+        path == "/" or 
+        path == "/index.html" or 
+        path.startswith("/static/") or
+        path == "/sitemap.xml" or
+        path == "/robots.txt"
+    )
+    
+    # Define explicitly hidden paths
+    is_hidden = (
+        path.startswith("/dashboard") or 
+        path.startswith("/login") or 
+        path.startswith("/api/auth") or
+        path.startswith("/api/analytics")
+    )
+    
+    if is_indexable:
+        # Remove any existing X-Robots-Tag to avoid duplicates/conflicts
+        if "X-Robots-Tag" in response.headers:
+            del response.headers["X-Robots-Tag"]
         response.headers["X-Robots-Tag"] = "index, follow"
-    elif url_path in ["/dashboard", "/login", "/api/auth/login"]:
+    elif is_hidden:
         response.headers["X-Robots-Tag"] = "noindex, nofollow"
+        
     return response
 
 FACEIT_API_KEY = os.getenv("FACEIT_API_KEY")
@@ -938,15 +963,18 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
 # --- API Endpoints ---
 
 @app.get("/")
-def read_root():
+def read_root(response: Response):
+    response.headers["X-Robots-Tag"] = "index, follow"
     return FileResponse('index.html')
 
 @app.get("/login")
-def read_login():
+def read_login(response: Response):
+    response.headers["X-Robots-Tag"] = "noindex, nofollow"
     return FileResponse('login.html')
 
 @app.get("/dashboard")
-def read_dashboard():
+def read_dashboard(response: Response):
+    response.headers["X-Robots-Tag"] = "noindex, nofollow"
     return FileResponse('dashboard.html')
 
 @app.get("/index.html")
