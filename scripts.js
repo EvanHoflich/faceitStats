@@ -2994,10 +2994,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Expose for testing
-    window.testNotification = function (mapName = 'Dust2') {
+    window.simulateMatch = function (result = 'Win', mapName = 'Dust2', eloChange = 25) {
         showMatchNotification({
-            result: 'Win',
-            eloChange: 25,
+            result: result,
+            eloChange: eloChange,
             details: {
                 mapName: mapName,
                 kills: 22,
@@ -3008,19 +3008,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Simulate refresh for testing
         if (pollingNickname) {
-            // Force clear cache for the current user to ensure fresh data
+            console.log(`[Test] Simulating ${result} on ${mapName}. Refreshing ${pollingNickname}...`);
             fetch(`${API_BASE_URL}/player/clear_cache/${pollingNickname}`, { method: 'POST' })
                 .then(() => fetchStats(pollingNickname))
                 .catch(err => {
                     console.error("Test cache clear failed:", err);
                     fetchStats(pollingNickname);
                 });
-        } else {
-            // Default to ropz if no player is loaded so the user sees something happen
-            console.log("[Test] No player loaded, defaulting to 'ropz' for refresh test.");
-            // Ideally we'd clear cache for ropz too, but this is just a visual test
-            fetchStats('ropz');
         }
+    };
+
+    window.testNotification = function (mapName = 'Dust2') {
+        window.simulateMatch('Win', mapName, 25);
     };
 
     function showMatchNotification(match) {
