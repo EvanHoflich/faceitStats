@@ -559,7 +559,44 @@ document.addEventListener('DOMContentLoaded', () => {
     const errorMessageEl = document.getElementById('error-message');
     const safeStat = (value, fallback = 'N/A') => value !== null && value !== undefined ? value : fallback;
     const formatNumber = (num) => { const parsedNum = parseFloat(num); return !isNaN(parsedNum) ? parsedNum.toLocaleString('en-US') : 'N/A'; };
-    const showErrorMessage = (message) => { errorMessageEl.textContent = message; errorMessageEl.style.color = 'var(--loss-color)'; };
+    const showErrorMessage = (message) => {
+        if (!message) {
+            errorMessageEl.innerHTML = '';
+            errorMessageEl.classList.remove('visible');
+            return;
+        }
+
+        // Professional Redesign: Heading + Subtext
+        const isNotFound = message === getTranslation('errorPlayerNotFound');
+        const headingText = isNotFound ? 'Player not found' : 'Player not found, please try again';
+        const subtextContent = isNotFound ? 'Please check the spelling or try searching for another nickname.' : '';
+
+        errorMessageEl.innerHTML = `
+            <div class="error-content animate-fade-in-up">
+                <h2 class="error-heading">
+                    ${headingText}
+                </h2>
+                ${subtextContent ? `<p class="error-subtext">${subtextContent}</p>` : ''}
+            </div>
+        `;
+        errorMessageEl.classList.add('visible');
+    };
+
+    // Delegated listener for suggestion chips in error messages
+    errorMessageEl.addEventListener('click', (e) => {
+        const chip = e.target.closest('.suggestion-chip');
+        if (chip) {
+            e.preventDefault();
+            const nickname = chip.getAttribute('data-nickname');
+            if (nickname) {
+                console.log(`[SuggestionClick] Searching for: ${nickname}`);
+                fetchStats(nickname);
+            }
+        }
+    });
+
+    let lastPlayerPageViewTime = 0;
+
 
     function setupResultsView() {
         if (resultsAreVisible) return;
@@ -1285,7 +1322,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const verticalLinePlugin = {
         id: 'customVerticalLine',
-        afterDraw: (chart) => {
+        beforeDatasetsDraw: (chart) => {
             if (chart.tooltip && chart.tooltip._active && chart.tooltip._active.length) {
                 const ctx = chart.ctx;
                 const activePoint = chart.tooltip._active[0];
@@ -1510,10 +1547,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     backgroundColor: gradient,
                     fill: true,
                     borderWidth: 2,
-                    pointRadius: 2,
+                    pointRadius: 0,
                     pointHoverRadius: 5,
                     pointBackgroundColor: textColorMuted,
-                    tension: 0.1
+                    tension: 0.4
                 }]
             },
             options: {
@@ -1522,6 +1559,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 interaction: {
                     mode: 'index',
                     intersect: false,
+                },
+                layout: {
+                    padding: {
+                        left: 0,
+                        right: 15,
+                        top: 10,
+                        bottom: 0
+                    }
                 },
                 plugins: {
                     legend: { display: false },
@@ -1536,13 +1581,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 scales: {
                     y: {
                         title: {
-                            display: window.innerWidth > 600,
-                            text: 'Elo',
-                            color: textColorMuted,
-                            font: { size: 12, weight: '600', family: 'Poppins' }
+                            display: false, // Hidden to maximize graph space
                         },
-                        grid: { color: borderColor, drawBorder: false },
-                        ticks: { color: textColorMuted, font: { weight: '600' }, stepSize: 100 },
+                        grid: { display: false, drawBorder: false },
+                        ticks: { color: textColorMuted, font: { weight: '600' }, stepSize: 100, padding: 0 },
                         afterDataLimits: (scale) => {
                             scale.max = scale.max * 1.05;
                             scale.min = scale.min * 0.95;
@@ -2079,9 +2121,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     function displaySuggestions(suggestions) {
-        let suggestionsHTML = suggestions.map(p => `<a href="#" class="suggestion-link" data-nickname="${sanitizeHTML(p.nickname)}"><img src="static/level${p.level || 0}.svg" class="suggestion-level-icon" alt="Lvl ${p.level || 0}"> ${sanitizeHTML(p.nickname)}</a>`).join(', ');
-        errorMessageEl.innerHTML = getTranslation('didYouMean') + suggestionsHTML;
-        errorMessageEl.style.color = 'var(--text-color-muted)';
+        let suggestionsHTML = suggestions.map(p => `
+            <a href="#" class="suggestion-chip" data-nickname="${sanitizeHTML(p.nickname)}">
+                <img src="static/level${p.level || 0}.svg" class="suggestion-level-icon" alt="Lvl ${p.level || 0}">
+                <span>${sanitizeHTML(p.nickname)}</span>
+            </a>
+        `).join('');
+
+        const wrapper = `
+            <div class="suggestions-section">
+                <p class="suggestions-label">${getTranslation('didYouMean')}</p>
+                <div class="suggestions-list">${suggestionsHTML}</div>
+            </div>
+        `;
+
+        // Append to error message for an integrated look
+        errorMessageEl.insertAdjacentHTML('beforeend', wrapper);
+        errorMessageEl.classList.add('visible');
     }
 
     const createComparisonIndicatorHTML = (playerStat, benchStat, statLabel, playerLevel, isPercentage = false) => {
@@ -2596,7 +2652,14 @@ document.addEventListener('DOMContentLoaded', () => {
                                 const suggestions = await suggestionsResponse.json();
                                 if (suggestions.length > 0) { displaySuggestions(suggestions); } else { showErrorMessage(getTranslation('errorPlayerNotFound')); }
                             }
-                        } catch (e) { showErrorMessage(getTranslation('errorPlayerNotFound')); }
+                        } catch (e) {
+                            showErrorMessage(getTranslation('errorPlayerNotFound'));
+                        }
+                        // Reset view for error display
+                        playerOutput.innerHTML = '';
+                        playerOutput.classList.add('hidden');
+                        playerSearchView.classList.remove('hidden');
+                        featuredPlayersContainer.classList.remove('hidden');
                     } else {
                         const errorData = await response.json().catch(() => ({ detail: getTranslation('errorAPIComm') }));
                         showErrorMessage(getTranslation(errorData.detail) || errorData.detail);
@@ -2681,6 +2744,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 playerOutput.style.opacity = '1';
                 playerOutput.style.pointerEvents = 'auto';
 
+                lastPlayerPageViewTime = Date.now();
                 renderPlayerStats(data);
 
                 t4_rendered = performance.now();
@@ -2715,9 +2779,16 @@ document.addEventListener('DOMContentLoaded', () => {
             } catch (error) {
                 const overlaySpinner = document.getElementById('transition-spinner');
                 if (overlaySpinner) overlaySpinner.remove();
-                console.log(error);
+                console.error("fetchStats error:", error);
+
+                // Show error if not already handled
+                if (!errorMessageEl.textContent) {
+                    showErrorMessage(getTranslation('errorFailedToFetch'));
+                }
+
                 document.title = originalTitle;
                 if (!isRefresh) {
+                    document.body.classList.add('search-failure');
                     playerOutput.innerHTML = '';
                     playerOutput.classList.add('hidden');
                     playerSearchView.classList.remove('hidden');
@@ -3023,8 +3094,19 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     function showMatchNotification(match) {
+        // 1. Only show if we are on a player page (results-shown AND NOT leaderboard-active)
+        const isPlayerPage = document.body.classList.contains('results-shown') && !document.body.classList.contains('leaderboard-active');
+        if (!isPlayerPage) return;
+
+        // 2. Only show if user has been on the page for at least 3 seconds
+        if (Date.now() - lastPlayerPageViewTime < 3000) {
+            console.log("[Notification] Skipping: page viewed for less than 3 seconds.");
+            return;
+        }
+
         const container = document.getElementById('new-match-notification');
         if (!container) return;
+
 
         const mapName = match.details?.mapName || 'Unknown Map';
         const result = match.result || 'Match Finished';
