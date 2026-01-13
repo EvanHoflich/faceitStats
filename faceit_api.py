@@ -527,8 +527,8 @@ def get_player_loadout(steam_id: str) -> Dict[str, str]:
         "Upgrade-Insecure-Requests": "1"
     }
 
-    url_primary = f"https://steamcommunity.com/inventory/{steam_id}/730/2?l=english&count=1000"
-    url_backup = f"https://steamcommunity.com/profiles/{steam_id}/inventory/json/730/2"
+    url_primary = f"https://steamcommunity.com/inventory/{steam_id}/730/2?l=english&count=1000&_t={int(time.time())}"
+    url_backup = f"https://steamcommunity.com/profiles/{steam_id}/inventory/json/730/2?_t={int(time.time())}"
 
     print(f"DEBUG: Checking Loadout for: {steam_id}")
 
@@ -538,20 +538,22 @@ def get_player_loadout(steam_id: str) -> Dict[str, str]:
 
         if response.status_code == 200:
             data = response.json()
+            print(f"DEBUG: Steam inventory success for {steam_id}. Items found: {len(data.get('descriptions', []))}")
             return _parse_inventory_exact(data)
         else:
+            print(f"DEBUG: Steam inventory failed (Status {response.status_code}) for {steam_id}")
             # Attempt 2: Backup JSON Endpoint
             headers["Referer"] = f"https://steamcommunity.com/profiles/{steam_id}"
-            response = local_session.get(url_backup, headers=headers, timeout=2)
+            response = local_session.get(url_backup, headers=headers, timeout=5)
 
             if response.status_code == 200:
                 data = response.json()
                 if 'rgDescriptions' in data:
                     data['descriptions'] = list(data['rgDescriptions'].values())
-
+                print(f"DEBUG: Steam backup success for {steam_id}. Items found: {len(data.get('descriptions', []))}")
                 return _parse_inventory_exact(data)
             else:
-                print(f"DEBUG: Steam inventory requests failed (Status {response.status_code}).")
+                print(f"DEBUG: Steam backup failed (Status {response.status_code}) for {steam_id}")
 
     except Exception as e:
         print(f"DEBUG: Inventory fetch error for {steam_id}: {e}")
@@ -574,6 +576,7 @@ def _score_item(market_name: str, item_type: str) -> int:
             knife_types = {
                 'karambit': 1000, 'm9 bayonet': 900, 'butterfly': 850,
                 'bayonet': 800, 'talon': 750, 'ursus': 700,
+                'flip knife': 750, 'kukri': 700,
                 'navaja': 650, 'stiletto': 700, 'huntsman': 600,
                 'bowie': 550, 'falchion': 500, 'shadow daggers': 450,
                 'gut knife': 400, 'classic': 500, 'paracord': 550,
@@ -663,10 +666,13 @@ def _parse_inventory_exact(data: Dict) -> Dict[str, str]:
                 continue
         
         # Select the highest-scoring items
+        print(f"DEBUG: Parsed inventory for {len(descriptions)} items. Knives: {len(knives)}, Gloves: {len(gloves_list)}")
         if knives:
             knife = max(knives, key=lambda x: x[1])[0]
+            print(f"DEBUG: Selected Knife: {knife}")
         if gloves_list:
             gloves = max(gloves_list, key=lambda x: x[1])[0]
+            print(f"DEBUG: Selected Gloves: {gloves}")
         
         return {"knife": knife, "gloves": gloves}
     except Exception as e:
