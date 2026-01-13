@@ -312,6 +312,8 @@ body:not(.results-shown) #header-tabs-container {
     justify-self: start;
     text-decoration: none;
     flex-shrink: 0;
+    display: flex;
+    align-items: center;
 }
 
 .header-title {
@@ -322,8 +324,6 @@ body:not(.results-shown) #header-tabs-container {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    vertical-align: bottom;
-    margin-bottom: -16px;
 }
 
 #main-header .header-title {
@@ -342,6 +342,7 @@ body:not(.results-shown) #header-tabs-container {
 
 #header-tabs-container .tabs {
     margin-bottom: 0;
+    margin-top: 0;
     animation: none;
     opacity: 1;
 }
@@ -421,18 +422,31 @@ html.light-mode .theme-toggle img {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    /* Changed from flex-start to center */
+    justify-content: flex-start;
+    /* Default back to top alignment */
     padding-top: 4rem;
-    /* Increased to move content down slightly */
     padding-bottom: 2rem;
     width: 100%;
     min-height: 0;
-    flex-grow: 1;
-    /* Ensure it fills the container */
-    /* Removed min-height to prevent forcing a scrollbar */
     box-sizing: border-box;
 }
+
+body.search-failure .initial-view-container {
+    justify-content: center;
+    min-height: calc(100vh - 80px);
+    /* Fill screen minus header */
+    padding-top: 25vh;
+    /* Large top gap as requested */
+    padding-bottom: 5vh;
+    /* Less bottom padding to shift visual center up */
+    transform: none;
+    /* Removed manual transform */
+}
+
+body.search-failure .hero-main-layout {
+    display: none !important;
+}
+
 
 body.results-shown .container {
     justify-content: flex-start;
@@ -446,7 +460,7 @@ body.results-shown .hero-title-link {
 body.results-shown.player-search-active .initial-view-container {
     min-height: 0;
     justify-content: flex-start;
-    padding-top: 10vh;
+    padding-top: 5rem;
 }
 
 body.results-shown.leaderboard-active .initial-view-container {
@@ -1069,11 +1083,108 @@ body.leaderboard-active .hero-visual-section {
 }
 
 #error-message {
-    color: var(--loss-color);
-    margin-top: 10px;
-    min-height: 1.2em;
-    font-weight: 600;
+    display: none;
+    text-align: center;
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto 2rem auto;
 }
+
+#error-message.visible {
+    display: block;
+}
+
+/* Redesigned Failure Elements */
+.error-content {
+    margin-bottom: 0.5rem;
+}
+
+.error-heading {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--loss-color);
+    margin-bottom: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.error-subtext {
+    font-size: 1.1rem;
+    color: var(--text-color-muted);
+    margin-bottom: 0;
+    line-height: 1.6;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.suggestions-section {
+    margin-top: 4rem;
+    width: 100%;
+}
+
+.suggestions-label {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text-color-subtle);
+    margin-bottom: 1.5rem;
+    font-weight: 700;
+}
+
+.suggestions-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.85rem;
+}
+
+.suggestion-chip {
+    display: flex;
+    align-items: center;
+    background: var(--card-background-light);
+    border: 1px solid var(--border-color);
+    padding: 0.6rem 1.2rem;
+    border-radius: 100px;
+    color: var(--text-color);
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.suggestion-chip:hover {
+    background: var(--hover-color);
+    transform: translateY(-3px) scale(1.05);
+    border-color: var(--purple-accent);
+    box-shadow: 0 8px 15px rgba(121, 63, 223, 0.2);
+}
+
+.suggestion-chip .suggestion-level-icon {
+    width: 20px;
+    height: 20px;
+    margin-right: 0.6rem;
+}
+
+/* Entrance Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in-up {
+    opacity: 0;
+    animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 
 .featured-players {
     margin-top: 0.5rem;
@@ -3039,7 +3150,7 @@ footer {
     font-size: 0.8rem;
     z-index: 1;
     position: relative;
-    margin-top: 2rem;
+    margin-top: 1rem;
     /* Raised slightly */
     margin-bottom: 0px;
     max-width: 1400px;
@@ -3343,12 +3454,8 @@ footer a {
     /* Bigger size */
     width: auto;
     margin-left: 0.5rem;
-    vertical-align: bottom;
-    /* Aligns bottom with text */
     display: none;
     /* Hidden by default, toggled by JS */
-    margin-bottom: -2px;
-    /* Fine-tune alignment */
 }
 
 .stat-main {
