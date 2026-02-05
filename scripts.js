@@ -1,22 +1,12 @@
+const hostname = window.location.hostname;
+const isFile = window.location.protocol === 'file:';
+const isLocal = hostname === 'localhost' || hostname === '127.0.0.1';
+const isWrongPort = isLocal && window.location.port !== '8000';
+const API_BASE_URL = (isFile || isWrongPort) ? 'http://localhost:8000' : '';
+
 async function trackVisit() {
-    // We need to determine API_BASE_URL here or move it out. 
-    // Since trackVisit is called before DOMContentLoaded, we should move the logic out or duplicate it.
-    // Better: Move API_BASE_URL definition to global scope or top of file.
-    // But for minimal diff, let's just define it inside trackVisit temporarily or move the whole block up.
-
-    // Actually, let's move the config block to the top of the file, outside DOMContentLoaded.
-    // But that might break other things if they depend on DOM.
-    // Let's just fix trackVisit to use the same logic.
-
-    const hostname = window.location.hostname;
-    const isLocalNetwork = hostname === 'localhost' || hostname === '127.0.0.1' || hostname.startsWith('192.168.') || hostname.startsWith('10.');
-    const isFile = window.location.protocol === 'file:';
-    let baseUrl = 'https://ralph.faceitstats.gg';
-    if (isLocalNetwork) baseUrl = '';
-    if (isFile) baseUrl = 'http://localhost:8000';
-
     try {
-        await fetch(`${baseUrl}/api/analytics/visit`, {
+        await fetch(`${API_BASE_URL}/api/analytics/visit`, {
             method: 'POST',
             credentials: 'include'
         });
@@ -28,13 +18,6 @@ async function trackVisit() {
 document.addEventListener('DOMContentLoaded', () => {
     trackVisit();
     const originalTitle = document.title;
-
-    const hostname = window.location.hostname;
-    const isLocalNetwork = hostname === 'localhost' || hostname === '127.0.0.1' || hostname.startsWith('192.168.') || hostname.startsWith('10.');
-    const isFile = window.location.protocol === 'file:';
-    let API_BASE_URL = 'https://ralph.faceitstats.gg';
-    if (isLocalNetwork) API_BASE_URL = '';
-    if (isFile) API_BASE_URL = 'http://localhost:8000';
 
     let currentNickname = null;
     let fullGlobalLeaderboard = [];
@@ -241,69 +224,131 @@ document.addEventListener('DOMContentLoaded', () => {
 
     updateThemeAssets(savedTheme);
 
-    const particleColor = getComputedStyle(document.body).getPropertyValue('--particle-color').trim();
+    // --- Topographic Background (Three.js) ---
+    let topoColor = getComputedStyle(document.body).getPropertyValue('--particle-color').trim();
+    let topoScene, topoCamera, topoRenderer, topoMaterial, topoPlane;
 
-    const currentMonth = new Date().getMonth();
+    function initTopographicBackground() {
+        const canvas = document.getElementById('bg-canvas');
+        if (!canvas) return;
 
-    if (currentMonth === 11) {
-        document.getElementById('header-tree-icon').style.display = 'inline';
+        topoScene = new THREE.Scene();
+        topoCamera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        topoCamera.position.z = 5;
 
-        tsParticles.load('tsparticles', {
-            fullScreen: { enable: true, zIndex: 0 },
-            particles: {
-                number: {
-                    value: 80,
-                    density: { enable: true, area: 800 }
-                },
-                color: { value: particleColor },
-                shape: { type: 'circle' },
-                opacity: {
-                    value: { min: 0.1, max: 0.5 },
-                    animation: {
-                        enable: true,
-                        speed: 0.5,
-                        minimumValue: 0.1,
-                        sync: false
-                    }
-                },
-                size: {
-                    value: { min: 1, max: 3 }
-                },
-                links: { enable: false },
-                move: {
-                    enable: true,
-                    speed: { min: 0.5, max: 1.5 },
-                    direction: "bottom",
-                    straight: false,
-                    random: true,
-                    outModes: { default: "out" },
-                    wobble: {
-                        enable: true,
-                        distance: 3,
-                        speed: { min: 1, max: 3 }
-                    }
+        topoRenderer = new THREE.WebGLRenderer({
+            canvas: canvas,
+            alpha: true,
+            antialias: true
+        });
+        topoRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        topoRenderer.setSize(window.innerWidth, window.innerHeight);
+
+        const geometry = new THREE.PlaneGeometry(24, 14, 1, 1);
+
+        topoMaterial = new THREE.ShaderMaterial({
+            uniforms: {
+                uTime: { value: 0 },
+                uColor: { value: new THREE.Color(topoColor) },
+                uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }
+            },
+            vertexShader: `
+                varying vec2 vUv;
+                void main() {
+                    vUv = uv;
+                    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
                 }
-            },
-            detectRetina: true,
-            background: { color: 'transparent' }
+            `,
+            fragmentShader: `
+                uniform vec3 uColor;
+                uniform float uTime;
+                uniform vec2 uResolution;
+                varying vec2 vUv;
+                
+                // Simplex 2D noise
+                vec3 permute(vec3 x) { return mod(((x*34.0)+1.0)*x, 289.0); }
+                float snoise(vec2 v){
+                  const vec4 C = vec4(0.211324865405187, 0.366025403784439,
+                           -0.577350269189626, 0.024390243902439);
+                  vec2 i  = floor(v + dot(v, C.yy) );
+                  vec2 x0 = v -   i + dot(i, C.xx);
+                  vec2 i1;
+                  i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+                  vec4 x12 = x0.xyxy + C.xxzz;
+                  x12.xy -= i1;
+                  i = mod(i, 289.0);
+                  vec3 p = permute( permute( i.y + vec3(0.0, i1.y, 1.0 ))
+                  + i.x + vec3(0.0, i1.x, 1.0 ));
+                  vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy),
+                    dot(x12.zw,x12.zw)), 0.0);
+                  m = m*m ;
+                  m = m*m ;
+                  vec3 x = 2.0 * fract(p * C.www) - 1.0;
+                  vec3 h = abs(x) - 0.5;
+                  vec3 a0 = x - floor(x + 0.5);
+                  vec3 r = 1.79284291400159 - 0.85373472095314 * ( a0*a0 + h*h );
+                  vec3 g;
+                  g.x  = a0.x  * r.x  + h.x  * r.x;
+                  g.yz = a0.yz * r.yz + h.yz * r.yz;
+                  return 130.0 * dot(m, g);
+                }
+
+                void main() {
+                    vec2 uv = vUv * 2.0 - 1.0;
+                    uv.x *= uResolution.x / uResolution.y;
+                    
+                    // Domain warping for extra waviness and randomness
+                    vec2 warp = uv;
+                    warp.x += snoise(uv * 0.4 + uTime * 0.004) * 0.5;
+                    warp.y += snoise(uv * 0.3 - uTime * 0.002) * 0.5;
+                    
+                    // Main noise with ultra-low frequency for slow sweeping ridges
+                    float noise = snoise(warp * 0.2 + uTime * 0.001);
+                    noise += 0.4 * snoise(warp * 0.5 - uTime * 0.0005);
+                    noise += 0.2 * snoise(warp * 1.0 + uTime * 0.0002);
+                    
+                    // Map to very few levels for an ultra-minimal look
+                    float v = (noise + 1.8) * 1.8; 
+                    
+                    float f = fract(v);
+                    float grad = fwidth(v);
+                    
+                    // Ultra-sharp lines matching the reference
+                    float line = smoothstep(grad * 1.5, grad * 0.5, abs(f - 0.5));
+                    
+                    // Subtle transparency modulation - reduced for less distraction
+                    float alpha = line * 0.18;
+                    
+                    // Subtle premium glow - reduced
+                    alpha += smoothstep(grad * 6.0, grad * 1.0, abs(f - 0.5)) * 0.02;
+                    
+                    gl_FragColor = vec4(uColor, alpha);
+                }
+            `,
+            transparent: true,
+            side: THREE.DoubleSide
         });
 
-    } else {
-        tsParticles.load('tsparticles', {
-            fullScreen: { enable: true, zIndex: 0 },
-            particles: {
-                number: { value: 40, density: { enable: true, area: 800 } },
-                color: { value: particleColor },
-                shape: { type: 'circle' },
-                opacity: { value: 0.2, },
-                size: { value: 1.5, random: { enable: true, minimumValue: 1 } },
-                links: { enable: true, distance: 150, color: particleColor, opacity: 0.1, width: 1 },
-                move: { enable: true, speed: 0.5, direction: 'none', random: false, straight: false, outModes: { default: 'out' } }
-            },
-            detectRetina: true,
-            background: { color: 'transparent' }
+        topoPlane = new THREE.Mesh(geometry, topoMaterial);
+        topoScene.add(topoPlane);
+
+        window.addEventListener('resize', () => {
+            topoCamera.aspect = window.innerWidth / window.innerHeight;
+            topoCamera.updateProjectionMatrix();
+            topoRenderer.setSize(window.innerWidth, window.innerHeight);
+            topoMaterial.uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
         });
+
+        const randomOffset = Math.random() * 10000;
+        const animateTopo = (time) => {
+            topoMaterial.uniforms.uTime.value = (time * 0.001) + randomOffset;
+            topoRenderer.render(topoScene, topoCamera);
+            requestAnimationFrame(animateTopo);
+        };
+        requestAnimationFrame(animateTopo);
     }
+
+    initTopographicBackground();
 
     themeToggleBtns.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -311,14 +356,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const newTheme = isLight ? 'light' : 'dark';
             localStorage.setItem('theme', newTheme);
             updateThemeAssets(newTheme);
-            const particlesContainer = tsParticles.domItem(0);
-            if (particlesContainer) {
-                const newParticleColor = getComputedStyle(document.body).getPropertyValue('--particle-color').trim();
-                particlesContainer.options.particles.color.value = newParticleColor;
-                if (particlesContainer.options.particles.links) {
-                    particlesContainer.options.particles.links.color = newParticleColor;
-                }
-                particlesContainer.refresh();
+            if (topoMaterial) {
+                const newTopoColor = getComputedStyle(document.body).getPropertyValue('--particle-color').trim();
+                topoMaterial.uniforms.uColor.value.set(newTopoColor);
             }
 
             // Update Elo Chart Color if it exists
@@ -367,12 +407,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function awaitImages(urls) {
         const promises = urls.filter(url => !!url).map(url => {
-            return new Promise((resolve) => {
-                const img = new Image();
-                img.onload = resolve;
-                img.onerror = resolve;
-                img.src = url;
-            });
+            return Promise.race([
+                new Promise((resolve) => {
+                    const img = new Image();
+                    img.onload = resolve;
+                    img.onerror = resolve;
+                    img.src = url;
+                }),
+                new Promise(resolve => setTimeout(resolve, 800)) // Reduced from 3s to 800ms timeout per image
+            ]);
         });
         return Promise.all(promises);
     }
@@ -573,6 +616,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         errorMessageEl.innerHTML = `
             <div class="error-content animate-fade-in-up">
+                <div class="error-icon-wrapper">
+                    <div class="error-icon-circle"></div>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="error-icon-svg">
+                        <path fill-rule="evenodd" d="M9.401 3.003c1.155-2 4.043-2 5.197 0l7.355 12.748c1.154 2-.29 4.5-2.599 4.5H4.645c-2.309 0-3.752-2.5-2.598-4.5L9.4 3.003zM12 8.25a.75.75 0 01.75.75v3.75a.75.75 0 01-1.5 0V9a.75.75 0 01.75-.75zm0 8.25a.75.75 0 100-1.5.75.75 0 000 1.5z" clip-rule="evenodd" />
+                    </svg>
+                </div>
                 <h2 class="error-heading">
                     ${headingText}
                 </h2>
@@ -598,6 +647,82 @@ document.addEventListener('DOMContentLoaded', () => {
     let lastPlayerPageViewTime = 0;
 
 
+    // --- Navbar Scroll Logic ---
+    let isTransitioningOut = false;
+    let wasScrolled = false;
+
+    window.addEventListener('scroll', () => {
+        const header = document.getElementById('main-header');
+        const isLeaderboardActive = document.body.classList.contains('leaderboard-active');
+
+        if (window.scrollY > 0) {
+            // Cancel any transitioning-out animation if user scrolls back down
+            if (isTransitioningOut) {
+                isTransitioningOut = false;
+                header.classList.remove('transitioning-out');
+            }
+
+            header.classList.add('scrolled');
+            wasScrolled = true;
+
+            // On leaderboard page, move region selector to navbar
+            if (isLeaderboardActive) {
+                // Ensure the class is added immediately
+                header.classList.add('leaderboard-scrolled');
+
+                const regionSelector = document.getElementById('region-selector');
+                const headerRegionContainer = document.getElementById('header-region-container');
+
+                if (regionSelector && headerRegionContainer && !headerRegionContainer.querySelector('.region-selector-container')) {
+                    // Clone the region selector into the header
+                    const clone = regionSelector.cloneNode(true);
+                    clone.id = 'region-selector-header'; // Prevent duplicate ID
+                    headerRegionContainer.appendChild(clone);
+
+                    // Add event listeners to the cloned buttons
+                    clone.querySelectorAll('.region-selector-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            handleRegionClick(btn.dataset.region);
+
+                            // Manually update clone active state since handleRegionClick targets original ID
+                            clone.querySelectorAll('.region-selector-btn').forEach(b => b.classList.remove('active'));
+                            btn.classList.add('active');
+
+                            const indicator = clone.querySelector('.region-active-indicator');
+                            if (indicator) {
+                                indicator.style.width = `${btn.offsetWidth}px`;
+                                indicator.style.left = `${btn.offsetLeft}px`;
+                            }
+                        });
+                    });
+
+                    // Fix indicator position for clone after layout is complete
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            const indicator = clone.querySelector('.region-active-indicator');
+                            const activeBtn = clone.querySelector('.region-selector-btn.active');
+                            if (indicator && activeBtn) {
+                                indicator.style.width = `${activeBtn.offsetWidth}px`;
+                                indicator.style.left = `${activeBtn.offsetLeft}px`;
+                            }
+                        });
+                    });
+                }
+            } else {
+                header.classList.remove('leaderboard-scrolled');
+            }
+        } else if (wasScrolled && window.scrollY <= 0) {
+            header.classList.remove('scrolled', 'leaderboard-scrolled', 'transitioning-out');
+            wasScrolled = false;
+
+            // Clear the header region container when scrolled back up
+            const headerRegionContainer = document.getElementById('header-region-container');
+            if (headerRegionContainer) {
+                headerRegionContainer.innerHTML = '';
+            }
+        }
+    });
+
     function setupResultsView() {
         if (resultsAreVisible) return;
         document.body.classList.add('results-shown');
@@ -606,6 +731,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function showView(viewId) {
+        window.scrollTo(0, 0); // Always reset scroll to top when switching views
+
         // Stop polling if leaving player view (or just stop and restart if needed, but safe to stop here)
         if (viewId !== 'player-search-view') {
             stopMatchPolling();
@@ -629,13 +756,16 @@ document.addEventListener('DOMContentLoaded', () => {
             leaderboardView.classList.add('hidden');
             if (playerOutput.classList.contains('hidden')) {
                 document.title = originalTitle;
+                document.body.classList.add('search-centered-mode');
                 playerSearchView.classList.remove('hidden');
                 featuredPlayersContainer.classList.remove('hidden');
             } else {
+                document.body.classList.remove('search-centered-mode');
                 playerSearchView.classList.add('hidden');
                 featuredPlayersContainer.classList.add('hidden');
             }
         } else if (viewId === 'leaderboard-view') {
+            document.body.classList.remove('search-centered-mode');
             document.title = originalTitle;
             setupResultsView();
             playerOutput.classList.add('hidden');
@@ -643,6 +773,12 @@ document.addEventListener('DOMContentLoaded', () => {
             featuredPlayersContainer.classList.add('hidden');
             leaderboardOutput.classList.remove('hidden');
             leaderboardView.classList.remove('hidden');
+            showErrorMessage(''); // Clear any lingering search errors
+
+            // Ensure the region selector exists before we try to handle region clicks
+            if (!document.getElementById('region-selector')) {
+                buildLeaderboardShell(currentLeaderboardState.region);
+            }
 
             handleRegionClick(currentLeaderboardState.region);
         }
@@ -668,8 +804,58 @@ document.addEventListener('DOMContentLoaded', () => {
 
         leaderboardView.innerHTML = `
             <div class="region-selector-container" id="region-selector">
+                <div class="region-active-indicator" id="region-indicator"></div>
                 ${Object.keys(regionKeyMap).map((r) => `<button class="region-selector-btn ${r === region ? 'active' : ''}" data-region="${r}">${r}</button>`).join('')}
             </div>`;
+
+        // Small delay to ensure browser has calculated button widths
+        setTimeout(() => {
+            updateRegionIndicator();
+
+            // If already scrolled when building, immediately populate header
+            if (window.scrollY > 0) {
+                const regionSelector = document.getElementById('region-selector');
+                const headerRegionContainer = document.getElementById('header-region-container');
+                const header = document.getElementById('main-header');
+
+                if (regionSelector && headerRegionContainer) {
+                    headerRegionContainer.innerHTML = '';
+                    const clone = regionSelector.cloneNode(true);
+                    clone.id = 'region-selector-header'; // Prevent duplicate ID
+                    headerRegionContainer.appendChild(clone);
+
+                    clone.querySelectorAll('.region-selector-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            handleRegionClick(btn.dataset.region);
+
+                            // Manually update clone active state
+                            clone.querySelectorAll('.region-selector-btn').forEach(b => b.classList.remove('active'));
+                            btn.classList.add('active');
+
+                            const indicator = clone.querySelector('.region-active-indicator');
+                            if (indicator) {
+                                indicator.style.width = `${btn.offsetWidth}px`;
+                                indicator.style.left = `${btn.offsetLeft}px`;
+                            }
+                        });
+                    });
+
+                    header.classList.add('leaderboard-scrolled');
+
+                    // Update indicator position for the clone
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            const cloneIndicator = clone.querySelector('.region-active-indicator');
+                            const activeBtn = clone.querySelector('.region-selector-btn.active');
+                            if (cloneIndicator && activeBtn) {
+                                cloneIndicator.style.width = `${activeBtn.offsetWidth}px`;
+                                cloneIndicator.style.left = `${activeBtn.offsetLeft}px`;
+                            }
+                        });
+                    });
+                }
+            }
+        }, 0);
 
         const podiumContainer = leaderboardOutput.querySelector('#leaderboard-podium-container');
         const tableContainer = leaderboardOutput.querySelector('#leaderboard-table-container');
@@ -678,12 +864,51 @@ document.addEventListener('DOMContentLoaded', () => {
         if (tableContainer) tableContainer.innerHTML = `<div class="spinner-wrapper"><div class="details-spinner"></div></div>`;
     }
 
+    function updateRegionIndicator() {
+        const container = document.getElementById('region-selector');
+        const activeBtn = container?.querySelector('.region-selector-btn.active');
+        const indicator = document.getElementById('region-indicator');
+
+        if (activeBtn && indicator) {
+            indicator.style.width = `${activeBtn.offsetWidth}px`;
+            indicator.style.left = `${activeBtn.offsetLeft}px`;
+        }
+    }
+
     function handleRegionClick(region) {
-        buildLeaderboardShell(region);
+        // Build shell ONLY if it's missing (e.g. first load)
+        const selector = document.getElementById('region-selector');
+        if (!selector) {
+            buildLeaderboardShell(region);
+        } else {
+            // Update active class immediately for animation without rebuilding HTML
+            const buttons = selector.querySelectorAll('.region-selector-btn');
+            buttons.forEach(btn => btn.classList.toggle('active', btn.dataset.region === region));
+            updateRegionIndicator();
+
+            // Also update the navbar clone if it exists
+            const headerRegionContainer = document.getElementById('header-region-container');
+            const headerSelector = headerRegionContainer?.querySelector('.region-selector-container');
+            if (headerSelector) {
+                const headerButtons = headerSelector.querySelectorAll('.region-selector-btn');
+                headerButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.region === region));
+
+                // Update the header indicator with proper timing
+                requestAnimationFrame(() => {
+                    const headerIndicator = headerSelector.querySelector('.region-active-indicator');
+                    const headerActiveBtn = headerSelector.querySelector('.region-selector-btn.active');
+                    if (headerIndicator && headerActiveBtn) {
+                        headerIndicator.style.width = `${headerActiveBtn.offsetWidth}px`;
+                        headerIndicator.style.left = `${headerActiveBtn.offsetLeft}px`;
+                    }
+                });
+            }
+        }
+
         showErrorMessage('');
         currentLeaderboardState = { region, limit: INITIAL_DISPLAY_LIMIT, offset: 0, data: [], isLoading: false, isLastPage: false };
         fetchRankings(true);
-        trackLeaderboardView(region); // Call analytics here
+        trackLeaderboardView(region);
     }
 
     async function fetchRankings(isNewFetch = false) {
@@ -699,58 +924,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             if (currentLeaderboardState.region === 'All') {
+                const { limit, offset } = currentLeaderboardState;
+                const response = await fetch(`${API_BASE_URL}/api/rankings/all?limit=${limit}&offset=${offset}`);
+                if (!response.ok) { throw new Error('API Error'); }
 
-                if (isNewFetch) {
-                    fullGlobalLeaderboard = [];
-                    currentLeaderboardState.data = [];
-                    currentLeaderboardState.offset = 0;
+                const data = await response.json();
+                const newPlayers = data.players;
+
+                if (data.last_updated) {
+                    lastUpdatedTimestamp = data.last_updated;
+                    startTimestampUpdates();
                 }
-
-                const totalToFetch = currentLeaderboardState.offset + currentLeaderboardState.limit;
-
-                const fetchLimit = Math.min(totalToFetch, 1000);
-
-                const regionsToFetch = ['EU', 'NA', 'SA', 'OCE', 'SEA'];
-                let allPlayersMap = new Map();
-                let lastUpdated = null;
-
-                const fetchPromises = regionsToFetch.map(async (region) => {
-                    const response = await fetch(`${API_BASE_URL}/api/rankings/${region}?limit=${fetchLimit}&offset=0`);
-                    if (!response.ok) {
-                        console.warn(`Failed to fetch ${region} for 'All' leaderboard`);
-                        return null;
-                    }
-                    return await response.json();
-                });
-
-                const results = await Promise.all(fetchPromises);
-
-                for (const data of results) {
-                    if (data && data.players) {
-                        if (data.last_updated && (!lastUpdated || new Date(data.last_updated) > new Date(lastUpdated))) {
-                            lastUpdated = data.last_updated;
-                        }
-                        data.players.forEach(player => {
-                            if (!allPlayersMap.has(player.player_id)) {
-                                allPlayersMap.set(player.player_id, player);
-                            }
-                        });
-                    }
-                }
-
-                if (allPlayersMap.size === 0 && isNewFetch) {
-                    throw new Error('Failed to load any regional data for "All" leaderboard.');
-                }
-
-                const combinedPlayers = Array.from(allPlayersMap.values());
-                combinedPlayers.sort((a, b) => (b.faceit_elo || 0) - (a.faceit_elo || 0));
-                combinedPlayers.forEach((player, index) => {
-                    player.position = index + 1;
-                });
-
-                fullGlobalLeaderboard = combinedPlayers;
-
-                const newPlayers = fullGlobalLeaderboard.slice(currentLeaderboardState.offset, totalToFetch);
 
                 if (isNewFetch) {
                     currentLeaderboardState.data = newPlayers;
@@ -760,17 +944,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 currentLeaderboardState.offset = currentLeaderboardState.data.length;
 
-                const totalFetched = allPlayersMap.size;
-                currentLeaderboardState.isLastPage = newPlayers.length < currentLeaderboardState.limit || fetchLimit >= 1000 || currentLeaderboardState.offset >= totalFetched;
+                // Server returns top 1000 for 'All' as well
+                currentLeaderboardState.isLastPage = newPlayers.length < limit || currentLeaderboardState.offset >= 1000;
 
-
-                if (lastUpdated) {
-                    lastUpdatedTimestamp = lastUpdated;
-                    startTimestampUpdates();
+                // View check: only render if we are still on leaderboard-view
+                if (document.body.classList.contains('leaderboard-active')) {
+                    renderRankings(currentLeaderboardState.data, true, currentLeaderboardState.isLastPage);
                 }
-
-                renderRankings(currentLeaderboardState.data, true, currentLeaderboardState.isLastPage);
-
             } else {
                 if (isNewFetch) {
                     fullGlobalLeaderboard = [];
@@ -803,7 +983,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 const isLastPage = newPlayers.length < limit || currentLeaderboardState.offset >= 1000;
                 currentLeaderboardState.isLastPage = isLastPage;
 
-                renderRankings(currentLeaderboardState.data, true, isLastPage);
+                // View check: only render if we are still on leaderboard-view
+                if (document.body.classList.contains('leaderboard-active')) {
+                    renderRankings(currentLeaderboardState.data, true, isLastPage);
+                }
             }
 
             leaderboardOutput.dataset.initialized = 'true';
@@ -1578,6 +1761,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     dragSelect: { isDragging: false, startIndex: null, endIndex: null },
                     horizontalLevelLines: {}
                 },
+                animation: false,
+                responsiveAnimationDuration: 0,
+                transitions: {
+                    active: { animation: { duration: 0 } }
+                },
                 scales: {
                     y: {
                         title: {
@@ -1704,13 +1892,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function renderNewStats(statsData, mapData, historyData, mapEloChanges, loadoutData) {
+    function renderNewStats(profileData, statsData, mapData, historyData, mapEloChanges, loadoutData) {
         const container = document.createElement('div');
         container.className = 'stats-grid-container';
         const matches = safeStat(statsData.Matches, 0);
         const wins = safeStat(statsData.Wins, 0);
         const resultKeyMap = { 'Win': 'W', 'Loss': 'L', 'Draw': 'D', 'Unknown': '?' };
-        const recentResultsHTML = historyData.slice(0, 5).reverse().map((m) => `<span class="${m.result.toLowerCase()}-color">${sanitizeHTML(resultKeyMap[m.result] || '?')}</span>`).join(' ');
 
         // 1. Get raw names from API (defaults if null)
         let rawKnife = loadoutData ? sanitizeHTML(loadoutData.knife) : "Default Knife";
@@ -1762,6 +1949,43 @@ document.addEventListener('DOMContentLoaded', () => {
             }).join('');
         }
 
+        // --- Account Information ---
+        const isPrivate = !profileData.steam_time_created && !profileData.steam_playtime_hours;
+
+        let accountColumnHTML = '';
+        if (isPrivate) {
+            accountColumnHTML = `
+                <div class="stats-card stats-card-centered account-card" style="position: relative;">
+                    <h3 class="stats-card-title">${getTranslation('accountTitle')}</h3>
+                    <div class="private-account-fallback">${getTranslation('privateAccount')}</div>
+                </div>
+            `;
+        } else {
+            const memberSinceDate = profileData.steam_time_created
+                ? new Date(profileData.steam_time_created * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                : 'N/A';
+
+            const rawHours = profileData.steam_playtime_hours;
+            const hours = (rawHours !== null && rawHours > 0) ? `${formatNumber(rawHours)}h` : 'Private';
+
+            accountColumnHTML = `
+                <div class="account-column">
+                    <div class="stats-card account-sub-card">
+                        <h3 class="stats-card-title">${getTranslation('accountCreated')}</h3>
+                        <div class="stats-card-centered-content">
+                            <p class="stat-main">${memberSinceDate}</p>
+                        </div>
+                    </div>
+                    <div class="stats-card account-sub-card">
+                        <h3 class="stats-card-title">${getTranslation('accountCS2Hours')}</h3>
+                        <div class="stats-card-centered-content">
+                            <p class="stat-main">${hours}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
         container.innerHTML = `<div class="stats-row">
             <div class="stats-card overall-stats-card">
                 <h3 class="stats-card-title">Loadout</h3>
@@ -1795,21 +2019,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             </div>
 
-            <div class="stats-card stats-card-centered performance-card" style="position: relative;">
-            <h3 class="stats-card-title">${getTranslation('performanceTitle')}</h3>
-            <div class="stats-card-centered-content">
-                <div class="stat-group">
-                    <p class="stat-main recent-wl-string">${recentResultsHTML || 'N/A'}</p>
-                </div>
-                <div class="stat-group">
-                    <p class="stat-main">${formatNumber(matches)}</p>
-                    <p class="stat-sub">${getTranslation('matchHistory')}</p>
-                </div>
-                <div class="stat-group">
-                    <p class="stat-main" style="font-size: 1.2rem;">W: ${wins}&nbsp;&nbsp;&nbsp;L: ${matches > 0 ? matches - wins : 0}</p>
-                    <p class="stat-sub">${getTranslation('longestWinStreak', { streak: safeStat(statsData['Longest Win Streak'], 0) })}</p>
-                </div>
-            </div> </div>
+            ${accountColumnHTML}
 
             <div class="stats-card map-stats-card">
                 <h3 class="stats-card-title">${getTranslation('mostPlayedMaps')}</h3>
@@ -2505,6 +2715,130 @@ document.addEventListener('DOMContentLoaded', () => {
             playerOutput.appendChild(headerContainer);
         }
 
+        // --- Leetify Ranks Section ---
+        if (profile.leetify_stats && (profile.leetify_stats.map_ranks || profile.leetify_stats.premier_rank)) {
+            const ranksContainer = document.createElement('div');
+            ranksContainer.className = 'leetify-ranks-container';
+
+            let badgeHTML = '';
+            // Row 1: Premier Rank
+            const pRank = profile.leetify_stats ? (profile.leetify_stats.premier_rank || profile.leetify_stats.premier_rating) : null;
+
+
+            if (pRank && Number(pRank) > 0) {
+                const elo = Number(pRank);
+                let tier = 'grey';
+                let bgUrl = 'https://static.csstats.gg/images/ranks/cs2/rating.nuke.png';
+
+                if (elo >= 30000) {
+                    tier = 'gold';
+                    bgUrl = 'https://static.csstats.gg/images/ranks/cs2/rating.dust2.png';
+                } else if (elo >= 25000) {
+                    tier = 'red';
+                    bgUrl = 'static/redPremiere.png';
+                } else if (elo >= 20000) {
+                    tier = 'pink';
+                    bgUrl = 'https://static.csstats.gg/images/ranks/cs2/rating.anubis.png';
+                } else if (elo >= 15000) {
+                    tier = 'purple';
+                    bgUrl = 'https://static.csstats.gg/images/ranks/cs2/rating.inferno.png';
+                } else if (elo >= 10000) {
+                    tier = 'blue';
+                    bgUrl = 'https://static.csstats.gg/images/ranks/cs2/rating.overpass.png';
+                } else if (elo >= 5000) {
+                    tier = 'lightblue';
+                    bgUrl = 'https://static.csstats.gg/images/ranks/cs2/rating.mirage.png';
+                }
+
+                const formattedElo = formatNumber(elo);
+                const commaIndex = formattedElo.indexOf(',');
+                let eloHTML = '';
+
+                if (commaIndex !== -1) {
+                    const beforeComma = formattedElo.substring(0, commaIndex);
+                    const afterComma = formattedElo.substring(commaIndex);
+                    eloHTML = `<span class="rating-big">${beforeComma}</span><span class="rating-small">${afterComma}</span>`;
+                } else {
+                    eloHTML = `<span class="rating-big">${formattedElo}</span>`;
+                }
+
+                const stripesHTML = tier === 'red' ? '' : `
+                        <div class="premier-stripes">
+                            <div class="stripe-1"></div>
+                            <div class="stripe-2"></div>
+                        </div>`;
+
+                badgeHTML = `
+                    <div class="premier-badge-modern tier-${tier}" style="--bg-url: url('${bgUrl}')">
+                        ${stripesHTML}
+                        <div class="premier-rating-text">${eloHTML}</div>
+                    </div>
+                `;
+            }
+
+            // Map Matchmaking Ranks
+            let mapRanksGridHTML = '';
+            if (profile.leetify_stats.map_ranks) {
+                // Expanded map list to include all potential maps from API
+                const mapOrder = [
+                    'mirage', 'inferno', 'vertigo', 'nuke', 'ancient', 'anubis', 'dust2',
+                    'train', 'overpass', 'cache', 'tuscan',
+                    'edin', 'grail', 'jura', 'thera', 'mills', 'basalt',
+                    'cs_italy', 'cs_office', 'cs_agency'
+                ];
+
+                const sortedMaps = Object.keys(profile.leetify_stats.map_ranks).sort((a, b) => {
+                    // Normalize map names for sorting comparison
+                    const normA = a.toLowerCase();
+                    const normB = b.toLowerCase();
+
+                    const idxA = mapOrder.indexOf(normA);
+                    const idxB = mapOrder.indexOf(normB);
+
+                    // Put known maps in order, unknown maps at the end sorted alphabetically
+                    if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+                    if (idxA !== -1) return -1;
+                    if (idxB !== -1) return 1;
+                    return normA.localeCompare(normB);
+                });
+
+                const rankMap = {
+                    1: 'silver_1.svg', 2: 'silver_2.svg', 3: 'silver_3.svg', 4: 'silver_4.svg',
+                    5: 'silver_elite.svg', 6: 'silver_elite_master.svg',
+                    7: 'gold_nova_1.svg', 8: 'gold_nova_2.svg', 9: 'gold_nova_3.svg', 10: 'gold_nova_master.svg',
+                    11: 'master_gaurdian_1.svg', 12: 'master_gaurdian_2.svg', 13: 'master_gaurdian_elite.svg',
+                    14: 'dmg.svg', 15: 'legendary_eagle.svg', 16: 'legendary_eagle_master.svg',
+                    17: 'supreme.svg', 18: 'global_elite.svg', 0: 'none.svg'
+                };
+
+                sortedMaps.forEach(map => {
+                    const rankLevel = profile.leetify_stats.map_ranks[map];
+                    if (rankLevel > 0) {
+                        const rankIcon = rankMap[rankLevel] || 'unknown.svg';
+                        // Sanitize map name for filename: lowercase, no special chars
+                        const sanitizedMap = sanitizeHTML(map.toLowerCase());
+
+                        mapRanksGridHTML += `
+                            <div class="leetify-rank-item">
+                                <img src="static/maps/icons/${sanitizedMap}_icon.webp" 
+                                     class="leetify-map-icon" 
+                                     alt="${map}" 
+                                     onerror="this.onerror=null; this.src='static/maps/icons/unknown_icon.webp';">
+                                <img src="static/ranks/${rankIcon}" class="leetify-rank-icon" alt="Rank ${rankLevel}">
+                            </div>
+                        `;
+                    }
+                });
+            }
+
+            const finalHTML = `${badgeHTML}${mapRanksGridHTML ? `<div class="map-ranks-grid">${mapRanksGridHTML}</div>` : ''}`;
+
+            if (finalHTML) {
+                ranksContainer.innerHTML = finalHTML;
+                playerOutput.appendChild(ranksContainer);
+            }
+        }
+
         const progressBarSection = createLevelProgressBar(profile.cs2_elo, profile.cs2_level);
 
         // Create and append refresh button to progress section
@@ -2557,25 +2891,19 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        const newStatsContent = renderNewStats(stats, map_stats, match_history, map_elo_changes, loadout);
-        playerOutput.appendChild(newStatsContent);
+        // Defer parsing and rendering of the rest of the elements
+        // This ensures the main card and chart appear instantly
+        setTimeout(() => {
+            requestAnimationFrame(() => {
+                const newStatsContent = renderNewStats(profile, stats, map_stats, match_history, map_elo_changes, loadout);
+                playerOutput.insertBefore(newStatsContent, eloChartSection);
 
-        // Attach event listener to the new refresh button location
-        const newRefreshBtn = playerOutput.querySelector('#refresh-stats-btn');
-        if (newRefreshBtn) {
-            newRefreshBtn.addEventListener('click', () => {
-                const avatarWrapper = playerOutput.querySelector('.avatar-wrapper');
-                if (avatarWrapper) renderOrUpdateAccountCheck(account_check, avatarWrapper);
-
-                if (currentNickname && !newRefreshBtn.disabled) {
-                    fetchStats(currentNickname);
-                }
+                const matchHistoryPlaceholder = document.createElement('div');
+                matchHistoryPlaceholder.id = 'match-history-placeholder';
+                playerOutput.appendChild(matchHistoryPlaceholder);
+                initializeMatchHistory(profile.nickname, profile.player_id, match_history, stats.Matches);
             });
-        }
-        const matchHistoryPlaceholder = document.createElement('div');
-        matchHistoryPlaceholder.id = 'match-history-placeholder';
-        playerOutput.appendChild(matchHistoryPlaceholder);
-        initializeMatchHistory(profile.nickname, profile.player_id, match_history, stats.Matches);
+        }, 150);
     }
 
     async function fetchStats(nickname) {
@@ -2595,8 +2923,9 @@ document.addEventListener('DOMContentLoaded', () => {
             // Normalize caching check to be case-insensitive
             const isRefresh = !!playerHeaderContainer && currentNickname && (currentNickname.toLowerCase() === nickname.toLowerCase());
 
-            mainInput.value = '';
-            headerInput.value = '';
+            // Moved clearing inputs to after successful fetch or in specific UI states
+            // mainInput.value = '';
+            // headerInput.value = '';
 
             const urlMatch = nickname.match(/^https?:\/\/(www\.)?faceit\.com\/[a-zA-Z-]+\/players\/([a-zA-Z0-9-_]+)/);
             const finalNickname = (urlMatch && urlMatch[2]) ? urlMatch[2] : nickname;
@@ -2619,21 +2948,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 showView('player-search-view');
                 showButtonSpinner();
 
-                if (playerOutput.querySelector('.player-header-container')) {
-                    playerOutput.style.opacity = '0.4';
-                    playerOutput.style.pointerEvents = 'none';
-
-                    const spinner = document.createElement('div');
-                    spinner.id = 'transition-spinner';
-                    spinner.className = 'transition-spinner';
-                    spinner.innerHTML = '<div class="details-spinner"></div>';
-                    document.body.appendChild(spinner);
-
-                } else {
-                    playerOutput.innerHTML = `<div class="spinner-wrapper"><div class="details-spinner"></div></div>`;
-                }
+                playerOutput.style.opacity = '1';
+                playerOutput.style.pointerEvents = 'auto';
+                playerOutput.innerHTML = `<div class="spinner-wrapper"><div class="details-spinner"></div></div>`;
 
                 playerOutput.classList.remove('hidden');
+                document.body.classList.remove('search-centered-mode');
                 playerSearchView.classList.add('hidden');
                 featuredPlayersContainer.classList.add('hidden');
             }
@@ -2645,9 +2965,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 const serverResponseTime = (t1_responded - startTime);
 
                 if (!response.ok) {
+                    // View check: only handle errors if we are still on player-search-view
+                    if (!document.body.classList.contains('player-search-active')) {
+                        return;
+                    }
+
                     if (response.status === 404) {
                         try {
-                            const suggestionsResponse = await fetch(`${API_BASE_URL}/suggest/players/${encodeURIComponent(finalNickname)}`);
+                            const suggestionsResponse = await fetch(`${API_BASE_URL}/api/suggest_players?nickname=${encodeURIComponent(finalNickname)}`);
                             if (suggestionsResponse.ok) {
                                 const suggestions = await suggestionsResponse.json();
                                 if (suggestions.length > 0) { displaySuggestions(suggestions); } else { showErrorMessage(getTranslation('errorPlayerNotFound')); }
@@ -2670,6 +2995,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 const data = await response.json();
+
+                // View check: only proceed with rendering if we are still on player-search-view
+                if (!document.body.classList.contains('player-search-active')) {
+                    return;
+                }
 
                 t2_parsed = performance.now();
                 const jsonParseTime = (t2_parsed - t1_responded);
@@ -2731,8 +3061,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     profile.avatar,
                     `static/level${profile.cs2_level || 0}.svg`,
                     `static/flags/${profile.country ? profile.country.toLowerCase() : 'un'}.png`,
-                    ...match_history.flatMap(match => match.details?.mapName ? [`static/maps/${match.details.mapName.replace('de_', '').toLowerCase()}.png`, `static/maps/icons/${match.details.mapName.replace('de_', '').toLowerCase()}_icon.webp`] : []),
-                    ...map_stats.slice(0, 5).map(map => `static/maps/icons/${map.name.toLowerCase()}_icon.webp`)
+                    // Only preload top 3 recent match maps instead of all matches for faster load
+                    ...match_history.slice(0, 3).flatMap(match => match.details?.mapName ? [`static/maps/${match.details.mapName.replace('de_', '').toLowerCase()}.png`, `static/maps/icons/${match.details.mapName.replace('de_', '').toLowerCase()}_icon.webp`] : []),
+                    ...map_stats.slice(0, 3).map(map => `static/maps/icons/${map.name.toLowerCase()}_icon.webp`)
                 ]);
 
                 t3_images = performance.now();
@@ -2743,6 +3074,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 playerOutput.style.opacity = '1';
                 playerOutput.style.pointerEvents = 'auto';
+
+                // Clear inputs only after successful render
+                mainInput.value = '';
+                headerInput.value = '';
 
                 lastPlayerPageViewTime = Date.now();
                 renderPlayerStats(data);
@@ -2814,9 +3149,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (headerFetchBtn) { headerFetchBtn.disabled = true; headerFetchBtn.innerHTML = `<span class="button-spinner"></span>`; }
     }
 
+    const SEARCH_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 24px; height: 24px;"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>`;
+
     function hideButtonSpinner() {
-        if (fetchBtn) { fetchBtn.disabled = false; fetchBtn.textContent = getTranslation('searchButton'); }
-        if (headerFetchBtn) { headerFetchBtn.disabled = false; headerFetchBtn.textContent = getTranslation('searchButton'); }
+        if (fetchBtn) { fetchBtn.disabled = false; fetchBtn.innerHTML = SEARCH_ICON_SVG; }
+        if (headerFetchBtn) { headerFetchBtn.disabled = false; headerFetchBtn.innerHTML = SEARCH_ICON_SVG; }
     }
 
     function displayRandomTeam() {
@@ -2825,6 +3162,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const listElement = featuredPlayersContainer.querySelector('ul');
         if (!textElement || !listElement) return;
         textElement.textContent = getTranslation('featuredPlayersFromTeam', { teamName: sanitizeHTML(randomTeam.name) });
+        textElement.removeAttribute('data-i18n');
         listElement.innerHTML = '';
         randomTeam.players.forEach(player => {
             const listItem = document.createElement('li');
@@ -2979,9 +3317,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        window.addEventListener('scroll', () => {
-            mainHeader.classList.toggle('scrolled', window.scrollY > 10);
-        });
+
 
         let resizeTimer;
         window.addEventListener('resize', () => {
@@ -3187,5 +3523,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     // -------------------------------
 
-    document.body.classList.remove('loading');
+    // Use a small timeout to ensure theme logic has fully executed before fading out preloader
+    setTimeout(() => {
+        document.body.classList.remove('loading');
+    }, 50);
 });
