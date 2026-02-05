@@ -2,6 +2,44 @@
 <html lang="en">
 
 <head>
+    <script id="theme-logic">
+        // IIFE to avoid polluting global scope and apply theme instantly
+        (function () {
+            try {
+                const savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+                if (savedTheme === 'light') {
+                    document.documentElement.classList.add('light-mode');
+                }
+            } catch (e) {
+                console.error('Failed to set initial theme', e);
+            }
+        })();
+    </script>
+    <style id="critical-css">
+        html {
+            background-color: #12141d !important;
+        }
+
+        html.light-mode {
+            background-color: #f0f2f5 !important;
+        }
+
+        body {
+            background-color: #12141d !important;
+        }
+
+        html.light-mode body {
+            background-color: #f0f2f5 !important;
+        }
+
+        #preloader {
+            background-color: #12141d !important;
+        }
+
+        html.light-mode #preloader {
+            background-color: #f0f2f5 !important;
+        }
+    </style>
     <script defer data-domain="faceitstats.gg" src="https://plausible.io/js/script.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-V7DJPMHLEP"></script>
     <script>
@@ -21,19 +59,7 @@
     <meta name="author" content="FACEITStats.gg Team" />
     <meta name="robots" content="index, follow" />
 
-    <script>
-        // IIFE to avoid polluting global scope and apply theme instantly
-        (function () {
-            try {
-                const savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-                if (savedTheme === 'light') {
-                    document.documentElement.classList.add('light-mode');
-                }
-            } catch (e) {
-                console.error('Failed to set initial theme', e);
-            }
-        })();
-    </script>
+
 
     <title>FaceitStats.gg - CS2 FACEIT Stats, Elo & Leaderboards</title>
     <link rel="canonical" href="https://faceitstats.gg" />
@@ -83,7 +109,7 @@
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap">
     </noscript>
 
-    <link rel="stylesheet" href="/styles.css?v=12" />
+    <link rel="stylesheet" href="/styles.css?v=17" />
     <link rel="icon" type="image/png" href="/static/crosshairFavicon.png" />
 </head>
 
@@ -122,26 +148,42 @@
         </div>
     </div>
 
-    <div id="tsparticles"></div>
+    <canvas id="bg-canvas"></canvas>
 
     <header id="main-header">
-        <a href="/" class="header-title-link">
-            <h1 class="header-title">FaceitStats.gg - CS2 Stats</h1>
-            <img src="static/tree.png" alt="Christmas Tree" class="header-tree-icon" id="header-tree-icon"
-                loading="lazy">
-        </a>
-        <div id="header-tabs-container"></div>
-        <div class="header-right-controls">
-            <div id="header-search-box" class="search-box">
-                <input type="text" id="header-nickname" placeholder="Search a player..."
-                    data-i18n-placeholder="headerSearchPlaceholder" autocomplete="off"
-                    aria-label="Search Faceit Player" />
-                <button id="header-fetch-btn" data-i18n="searchButton">Search</button>
+        <div class="header-inner">
+            <div class="header-left">
+                <a href="/" class="header-title-link">
+                    <span class="logo-full">FaceitStats.gg</span>
+                    <span class="logo-short">FS.gg</span>
+                    <img src="static/tree.png" alt="Christmas Tree" class="header-tree-icon" id="header-tree-icon"
+                        loading="lazy">
+                </a>
+                <div class="header-divider"></div>
             </div>
-            <button class="theme-toggle" id="theme-toggle-header" title="Toggle theme" aria-label="Toggle Dark Mode">
-                <img src="static/sun.svg" alt="Toggle light mode" loading="lazy" />
-            </button>
+
+            <div id="header-tabs-container"></div>
+
+            <div class="header-right-controls">
+                <div id="header-search-box" class="search-box">
+                    <input type="text" id="header-nickname" placeholder="Search a player..."
+                        data-i18n-placeholder="headerSearchPlaceholder" autocomplete="off"
+                        aria-label="Search Faceit Player" />
+                    <button id="header-fetch-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                            stroke="currentColor" style="width: 20px; height: 20px;">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
         </div>
+
+        <div id="header-region-container"></div>
+        <button class="theme-toggle" id="header-theme-toggle" aria-label="Toggle theme">
+            <img src="static/dark.png" alt="Toggle dark mode" />
+        </button>
     </header>
 
     <div class="container">
@@ -272,7 +314,13 @@
                     <div class="search-box">
                         <input type="text" id="nickname" placeholder="Your faceit nickname"
                             data-i18n-placeholder="nicknamePlaceholder" autocomplete="off" />
-                        <button id="fetch-btn" data-i18n="searchButton">Search</button>
+                        <button id="fetch-btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                                stroke="currentColor" style="width: 24px; height: 24px;">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                            </svg>
+                        </button>
                     </div>
                 </div>
 
@@ -298,8 +346,9 @@
     <footer>
         <p data-i18n="footerDisclaimer">FaceitStats.gg is not affiliated with FACEIT or Valve.</p>
         <p data-i18n-html="footerSource">
-            All data is sourced from the official
-            <a href="https://www.faceit.com/en" target="_blank" rel="noopener noreferrer">FACEIT API</a>.
+            Data provided by the official
+            <a href="https://developers.faceit.com/" target="_blank" rel="noopener noreferrer">FACEIT API</a> and <a
+                href="https://leetify.com/" target="_blank" rel="noopener noreferrer">Leetify</a>.
         </p>
         <div class="language-selector-container">
             <label for="language-selector-toggle" data-i18n="languageSelectorLabel">Language:</label>
@@ -312,10 +361,11 @@
         </div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.11.1/tsparticles.bundle.min.js" defer></script>
-    <script src="/languages.js" defer></script>
-    <script src="/scripts.js?v=12" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/simplex-noise@2.4.0/simplex-noise.min.js"></script>
+    <script src="/languages.js?v=13" defer></script>
+    <script src="/scripts.js?v=17" defer></script>
 </body>
 
 </html>
