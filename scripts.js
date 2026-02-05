@@ -2,11 +2,11 @@ const hostname = window.location.hostname;
 const isFile = window.location.protocol === 'file:';
 const isLocal = hostname === 'localhost' || hostname === '127.0.0.1';
 const isWrongPort = isLocal && window.location.port !== '8000';
-const API_BASE_URL = (isFile || isWrongPort) ? 'http://localhost:8000' : '';
+const API_BASE_URL = (isFile || isWrongPort) ? 'http://localhost:8000/api' : '/api';
 
 async function trackVisit() {
     try {
-        await fetch(`${API_BASE_URL}/api/analytics/visit`, {
+        await fetch(`${API_BASE_URL}/analytics/visit`, {
             method: 'POST',
             credentials: 'include'
         });
@@ -181,7 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 renderApiStatus(lastApiStatusData);
             }
 
-            const response = await fetch(`${API_BASE_URL}/api/status`);
+            const response = await fetch(`${API_BASE_URL}/status`);
             if (!response.ok) {
                 if (response.status === 429) {
                     console.warn('API status check rate-limited. Retrying later.');
@@ -925,7 +925,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             if (currentLeaderboardState.region === 'All') {
                 const { limit, offset } = currentLeaderboardState;
-                const response = await fetch(`${API_BASE_URL}/api/rankings/all?limit=${limit}&offset=${offset}`);
+                const response = await fetch(`${API_BASE_URL}/rankings/all?limit=${limit}&offset=${offset}`);
                 if (!response.ok) { throw new Error('API Error'); }
 
                 const data = await response.json();
@@ -961,7 +961,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const { region, limit } = currentLeaderboardState;
                 const offset = currentLeaderboardState.offset;
 
-                const response = await fetch(`${API_BASE_URL}/api/rankings/${region}?limit=${limit}&offset=${offset}`);
+                const response = await fetch(`${API_BASE_URL}/rankings/${region}?limit=${limit}&offset=${offset}`);
                 if (!response.ok) { throw new Error('API Error'); }
 
                 const data = await response.json();
@@ -2972,7 +2972,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     if (response.status === 404) {
                         try {
-                            const suggestionsResponse = await fetch(`${API_BASE_URL}/api/suggest_players?nickname=${encodeURIComponent(finalNickname)}`);
+                            const suggestionsResponse = await fetch(`${API_BASE_URL}/suggest_players?nickname=${encodeURIComponent(finalNickname)}`);
                             if (suggestionsResponse.ok) {
                                 const suggestions = await suggestionsResponse.json();
                                 if (suggestions.length > 0) { displaySuggestions(suggestions); } else { showErrorMessage(getTranslation('errorPlayerNotFound')); }
