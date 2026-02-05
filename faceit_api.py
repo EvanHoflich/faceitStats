@@ -97,6 +97,9 @@ STATUS_HEADERS = {
 }
 CS2_APP_ID = "730"
 
+LEETIFY_API_KEY = os.getenv("LEETIFY_API_KEY", "").strip()
+LEETIFY_BASE_URL = "https://api-public.cs-prod.leetify.com"
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CACHE_DIR = os.path.join(BASE_DIR, "data")
 CACHE_FILENAME = os.path.join(CACHE_DIR, "leaderboard_cache.json")
@@ -267,6 +270,9 @@ def track_search(query: str, request: Request, background_tasks: BackgroundTasks
             
         ip_hash = get_ip_hash(client_ip)
         
+        # Extract user_id from cookies if present
+        user_id = request.cookies.get("user_id")
+        
         # Update active users (in-memory)
         active_users[ip_hash] = time.time()
         
@@ -360,8 +366,31 @@ def find_player_in_cache(nickname: str) -> Optional[Dict]:
 
 @cached(player_id_cache)
 def get_player_id(nickname: str) -> Dict:
-    profile_url = f"{BASE_URL}/players?nickname={nickname}"
-    profile_resp = session.get(profile_url, headers=HEADERS, timeout=API_TIMEOUT)
+    # 1. Check for Steam Profile URL
+    steam_id_from_url = None
+    if "steamcommunity.com/profiles/" in nickname:
+        try:
+            steam_id_from_url = nickname.split("profiles/")[1].split("/")[0]
+        except:
+            pass
+            
+    # 2. Check for raw Steam ID (17 digits) or extracted ID
+    search_id = steam_id_from_url if steam_id_from_url else (nickname if nickname.isdigit() and len(nickname) == 17 else None)
+
+    if search_id:
+        print(f"DEBUG: Resolving via Steam ID: {search_id}")
+        # Try both CS2 and CSGO to find the Faceit account linked to this Steam ID
+        params = {"game": "cs2", "game_player_id": search_id}
+        profile_resp = session.get(f"{BASE_URL}/players", headers=HEADERS, params=params, timeout=API_TIMEOUT)
+        
+        if profile_resp.status_code == 404:
+             params["game"] = "csgo"
+             profile_resp = session.get(f"{BASE_URL}/players", headers=HEADERS, params=params, timeout=API_TIMEOUT)
+    else:
+        # 3. Standard Nickname Lookup
+        params = {"nickname": nickname}
+        profile_resp = session.get(f"{BASE_URL}/players", headers=HEADERS, params=params, timeout=API_TIMEOUT)
+        
     profile_resp.raise_for_status()
     profile = profile_resp.json()
     player_id = profile.get("player_id")
@@ -678,6 +707,53 @@ def _parse_inventory_exact(data: Dict) -> Dict[str, str]:
     except Exception as e:
         print(f"DEBUG: Error parsing inventory: {e}")
         return {"knife": "Default Knife", "gloves": "Default Gloves"}
+
+
+@cached(cache=TTLCache(maxsize=1000, ttl=3600))
+def get_leetify_stats(steam_id: str) -> Optional[Dict]:
+    """
+    Fetches map ranks from Leetify API.
+    """
+    if not LEETIFY_API_KEY or not steam_id:
+        return None
+
+    try:
+        # Include User-Agent to avoid blocking by WAF
+        headers = {
+            "Authorization": f"Bearer {LEETIFY_API_KEY}",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+        }
+        
+        response = session.get(
+            f"{LEETIFY_BASE_URL}/v3/profile",
+            headers=headers, 
+            params={"id": steam_id},
+            timeout=5
+        )
+        
+        if response.status_code != 200:
+            return None
+            
+        data = response.json()
+        
+        # Extract map ranks
+        map_ranks = {}
+        ranks_data = data.get("ranks", {})
+        
+        premier_rank = ranks_data.get("premier") or ranks_data.get("premier_rating")
+
+        for m in ranks_data.get("competitive", []):
+            if isinstance(m, dict):
+                map_name = m.get("map_name", "").replace("de_", "").lower()
+                rank = m.get("rank")
+                if rank:
+                    map_ranks[map_name] = rank
+                    
+        return {"map_ranks": map_ranks, "premier_rank": premier_rank}
+        
+    except Exception as e:
+        print(f"Leetify API Error: {e}")
+        return None
 
 
 # ------------------------------------------------------------
@@ -1109,30 +1185,45 @@ def get_player_details(nickname: str, request: Request, background_tasks: Backgr
             return {"match_history": history_data}
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=15) as executor:
-            future_stats = executor.submit(_get_player_stats_from_api, player_id)
-            future_rank_api = executor.submit(_get_global_rank, player_id)
-            future_history = executor.submit(_get_player_match_history_unofficial, player_id, 0, 50)
-            future_steam_summary = executor.submit(get_steam_summary, steam_id)
-            future_steam_bans = executor.submit(get_steam_bans, steam_id)
-            future_cs2_hours = executor.submit(get_steam_cs2_hours, steam_id)
-            future_steam_level = executor.submit(get_steam_level, steam_id)
-            future_faceit_ban = executor.submit(get_faceit_ban_status, player_id)
-            future_loadout = executor.submit(get_player_loadout, steam_id)
-            future_cache_rank = executor.submit(find_player_in_cache, basic_info["nickname"])
+            def timed_call(fn, *args, **kwargs):
+                t_sub_start = time.perf_counter()
+                res = fn(*args, **kwargs)
+                t_sub_end = time.perf_counter()
+                return res, (t_sub_end - t_sub_start) * 1000
 
-            stats_data = future_stats.result()
-            global_rank_from_api = future_rank_api.result()
-            history_data = future_history.result()
-            steam_summary = future_steam_summary.result()
-            steam_bans = future_steam_bans.result()
-            cs2_hours = future_cs2_hours.result()
-            steam_level = future_steam_level.result()
-            faceit_ban_info = future_faceit_ban.result()
-            loadout = future_loadout.result()
-            rank_info_from_cache = future_cache_rank.result()
+            future_stats = executor.submit(timed_call, _get_player_stats_from_api, player_id)
+            future_rank_api = executor.submit(timed_call, _get_global_rank, player_id)
+            future_history = executor.submit(timed_call, _get_player_match_history_unofficial, player_id, 0, 50)
+            future_steam_summary = executor.submit(timed_call, get_steam_summary, steam_id)
+            future_steam_bans = executor.submit(timed_call, get_steam_bans, steam_id)
+            future_cs2_hours = executor.submit(timed_call, get_steam_cs2_hours, steam_id)
+            future_steam_level = executor.submit(timed_call, get_steam_level, steam_id)
+            future_faceit_ban = executor.submit(timed_call, get_faceit_ban_status, player_id)
+            future_loadout = executor.submit(timed_call, get_player_loadout, steam_id)
+            future_cache_rank = executor.submit(timed_call, find_player_in_cache, basic_info["nickname"])
+            future_leetify_stats = executor.submit(timed_call, get_leetify_stats, steam_id)
+
+            stats_data, t_stats = future_stats.result()
+            global_rank_from_api, t_rank = future_rank_api.result()
+            history_data, t_hist = future_history.result()
+            steam_summary, t_steam_sum = future_steam_summary.result()
+            steam_bans, t_steam_ban = future_steam_bans.result()
+            cs2_hours, t_cs2_h = future_cs2_hours.result()
+            steam_level, t_steam_lvl = future_steam_level.result()
+            faceit_ban_info, t_faceit_ban = future_faceit_ban.result()
+            loadout, t_loadout = future_loadout.result()
+            rank_info_from_cache, t_rank_cache = future_cache_rank.result()
+            leetify_stats, t_leetify = future_leetify_stats.result()
 
         t_apis = time.perf_counter()
         timings["2_Parallel_APIs"] = (t_apis - t_player_id) * 1000
+        timings["BREAKDOWN"] = {
+            "stats": t_stats, "rank": t_rank, "history": t_hist,
+            "steam_sum": t_steam_sum, "steam_ban": t_steam_ban,
+            "cs2_hours": t_cs2_h, "steam_lvl": t_steam_lvl,
+            "faceit_ban": t_faceit_ban, "loadout": t_loadout,
+            "rank_cache": t_rank_cache, "leetify": t_leetify
+        }
 
         faceit_avatar = basic_info.get("avatar")
         steam_avatar = None
@@ -1182,6 +1273,9 @@ def get_player_details(nickname: str, request: Request, background_tasks: Backgr
         map_stats.sort(key=lambda x: x["matches"], reverse=True)
 
         profile_data = {**basic_info}
+        profile_data["steam_time_created"] = steam_summary.get("timecreated") if steam_summary else None
+        profile_data["steam_playtime_hours"] = cs2_hours
+        profile_data["leetify_stats"] = leetify_stats
         if rank_info_from_cache:
             profile_data.update(rank_info_from_cache)
         elif global_rank_from_api:
@@ -1208,7 +1302,7 @@ def get_player_details(nickname: str, request: Request, background_tasks: Backgr
                             detail="The request to Faceit's services timed out. Please try again later.")
     except requests.RequestException as e:
         if e.response is not None and e.response.status_code == 404:
-            raise HTTPException(status_code=404, detail="Player does not exist.")
+            raise HTTPException(status_code=404, detail="errorPlayerNotFound")
         else:
             raise HTTPException(status_code=502,
                                 detail="A problem occurred while communicating with Faceit's services. Please try again later.")
