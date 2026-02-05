@@ -1418,6 +1418,7 @@ def clear_player_cache(nickname: str):
     return {"status": "cleared"}
 
 
+@app.get("/api/suggest_players")
 @limiter.limit("15/minute")
 async def suggest_players(nickname: str, request: Request, background_tasks: BackgroundTasks):
     if not nickname or len(nickname) < 2:
