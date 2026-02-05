@@ -44,7 +44,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-app.mount("/static", StaticFiles(directory="static"), name="static")
+app.mount("/static", StaticFiles(directory=os.path.join(BASE_DIR, "static")), name="static")
 
 @app.middleware("http")
 async def add_robots_headers(request: Request, call_next):
@@ -1048,17 +1048,22 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
 @app.get("/")
 def read_root(response: Response):
     response.headers["X-Robots-Tag"] = "index, follow"
-    return FileResponse('index.html')
+    return FileResponse(os.path.join(BASE_DIR, 'index.html'))
 
 @app.get("/login")
-def read_login(response: Response):
-    response.headers["X-Robots-Tag"] = "noindex, nofollow"
-    return FileResponse('login.html')
+def read_login(response: Response = None):
+    # Public route, but we set robots headers
+    if response:
+        response.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return FileResponse(os.path.join(BASE_DIR, 'login.html'))
 
 @app.get("/dashboard")
-def read_dashboard(response: Response):
-    response.headers["X-Robots-Tag"] = "noindex, nofollow"
-    return FileResponse('dashboard.html')
+def read_dashboard(request: Request, admin_session: Optional[str] = Cookie(None)):
+     # Protected route
+     expected_token = get_admin_hash()
+     if not admin_session or not secrets.compare_digest(admin_session, expected_token):
+          return RedirectResponse(url="/login")
+     return FileResponse(os.path.join(BASE_DIR, 'dashboard.html'))
 
 @app.get("/index.html")
 def read_index():
@@ -1066,23 +1071,23 @@ def read_index():
 
 @app.get("/styles.css")
 def read_styles():
-    return FileResponse('styles.css')
+    return FileResponse(os.path.join(BASE_DIR, 'styles.css'))
 
 @app.get("/scripts.js")
 def read_scripts():
-    return FileResponse('scripts.js')
+    return FileResponse(os.path.join(BASE_DIR, 'scripts.js'))
 
 @app.get("/languages.js")
 def read_languages():
-    return FileResponse('languages.js')
+    return FileResponse(os.path.join(BASE_DIR, 'languages.js'))
 
 @app.get("/robots.txt")
 def read_robots():
-    return FileResponse('robots.txt')
+    return FileResponse(os.path.join(BASE_DIR, 'robots.txt'))
 
 @app.get("/sitemap.xml")
 def read_sitemap():
-    return FileResponse('sitemap.xml', media_type="application/xml")
+    return FileResponse(os.path.join(BASE_DIR, 'sitemap.xml'), media_type="application/xml")
 
 
 @app.get("/api/status")
@@ -1433,26 +1438,6 @@ async def suggest_players(nickname: str, request: Request, background_tasks: Bac
 
 @app.get("/health")
 def health_check(): return {"status": "ok"}
-
-
-@app.get("/dashboard")
-def dashboard(request: Request, admin_session: Optional[str] = Cookie(None)):
-    expected_token = get_admin_hash()
-    if not admin_session or not secrets.compare_digest(admin_session, expected_token):
-         return RedirectResponse(url="/login")
-    return FileResponse("dashboard.html")
-
-@app.get("/dashboard.html")
-def read_dashboard_html():
-    return RedirectResponse(url="/dashboard")
-
-@app.get("/login")
-def login_page():
-    return FileResponse("login.html")
-
-@app.get("/login.html")
-def read_login_html():
-    return RedirectResponse(url="/login")
 
 @app.post("/api/analytics/visit")
 async def track_visit(request: Request, background_tasks: BackgroundTasks, response: Response, user_id: Optional[str] = Cookie(None)):
