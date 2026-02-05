@@ -28,8 +28,9 @@ from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 
 # --- Configuration & Setup ---
-
-load_dotenv()
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# Load .env from absolute path to ensure it works regardless of where the app is started
+load_dotenv(os.path.join(BASE_DIR, ".env"))
 
 limiter = Limiter(key_func=get_remote_address)
 app = FastAPI()
@@ -81,8 +82,8 @@ async def add_robots_headers(request: Request, call_next):
         
     return response
 
-FACEIT_API_KEY = os.getenv("FACEIT_API_KEY")
-STEAM_API_KEY = os.getenv("STEAM_API_KEY")
+FACEIT_API_KEY = os.getenv("FACEIT_API_KEY", "").strip()
+STEAM_API_KEY = os.getenv("STEAM_API_KEY", "").strip()
 if not FACEIT_API_KEY:
     raise ValueError("FACEIT_API_KEY not found in environment variables.")
 if not STEAM_API_KEY:
