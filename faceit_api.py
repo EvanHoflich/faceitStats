@@ -1167,7 +1167,7 @@ def get_api_status(request: Request):
         return {"faceit": future_faceit.result(), "steam": future_steam.result()}
 
 
-@app.get("/player/details/{nickname}")
+@app.get("/api/player/details/{nickname}")
 @limiter.limit("15/minute")
 def get_player_details(nickname: str, request: Request, background_tasks: BackgroundTasks, offset: Optional[int] = None):
     t_start = time.perf_counter()
@@ -1319,7 +1319,7 @@ def get_player_details(nickname: str, request: Request, background_tasks: Backgr
         raise HTTPException(status_code=500, detail=f"Internal Server Error: {str(e)}")
 
 
-@app.get("/matches/{match_id}/scoreboard")
+@app.get("/api/matches/{match_id}/scoreboard")
 @limiter.limit("15/minute")
 def get_match_scoreboard(match_id: str, request: Request):
     try:
@@ -1395,7 +1395,7 @@ async def get_game_rankings(region: str, request: Request, background_tasks: Bac
     return {"players": current_region_data[offset: offset + limit], "last_updated": last_updated_ts}
 
 
-@app.get("/player/latest_match/{nickname}")
+@app.get("/api/player/latest_match/{nickname}")
 @limiter.limit("30/minute")
 def get_latest_match(nickname: str, request: Request):
     try:
@@ -1408,8 +1408,16 @@ def get_latest_match(nickname: str, request: Request):
     except Exception:
         return JSONResponse(status_code=404, content={"detail": "Player not found"})
 
+@app.post("/api/player/clear_cache/{nickname}")
+def clear_player_cache(nickname: str):
+    # Normalize nickname
+    n = nickname.strip().lower()
+    # Clear from TTLCache if it exists
+    if n in player_details_cache:
+        del player_details_cache[n]
+    return {"status": "cleared"}
 
-@app.get("/api/suggest_players")
+
 @limiter.limit("15/minute")
 async def suggest_players(nickname: str, request: Request, background_tasks: BackgroundTasks):
     if not nickname or len(nickname) < 2:
