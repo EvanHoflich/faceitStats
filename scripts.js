@@ -740,7 +740,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const views = ['player-search-view', 'leaderboard-view'];
         stopTimestampUpdates();
-        lastPlayerData = null;
 
         document.body.classList.remove('player-search-active', 'leaderboard-active');
         if (viewId) {
@@ -754,17 +753,27 @@ document.addEventListener('DOMContentLoaded', () => {
         if (viewId === 'player-search-view') {
             leaderboardOutput.classList.add('hidden');
             leaderboardView.classList.add('hidden');
-            if (playerOutput.classList.contains('hidden')) {
+
+            const lastSearchedPlayer = sessionStorage.getItem('lastSearchedPlayer');
+
+            if (isLoading) {
+                document.body.classList.remove('search-centered-mode');
+                playerSearchView.classList.add('hidden');
+                featuredPlayersContainer.classList.add('hidden');
+            } else if (!playerOutput.classList.contains('hidden')) {
+                document.body.classList.remove('search-centered-mode');
+                playerSearchView.classList.add('hidden');
+                featuredPlayersContainer.classList.add('hidden');
+            } else if (lastSearchedPlayer) {
+                fetchStats(lastSearchedPlayer);
+            } else {
                 document.title = originalTitle;
                 document.body.classList.add('search-centered-mode');
                 playerSearchView.classList.remove('hidden');
                 featuredPlayersContainer.classList.remove('hidden');
-            } else {
-                document.body.classList.remove('search-centered-mode');
-                playerSearchView.classList.add('hidden');
-                featuredPlayersContainer.classList.add('hidden');
             }
-        } else if (viewId === 'leaderboard-view') {
+        }
+        else if (viewId === 'leaderboard-view') {
             document.body.classList.remove('search-centered-mode');
             document.title = originalTitle;
             setupResultsView();
@@ -1082,7 +1091,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 e.preventDefault();
                 e.stopPropagation();
                 const nickname = e.currentTarget.dataset.nickname;
-                showView('player-search-view');
                 fetchStats(nickname);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             });
@@ -1205,7 +1213,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 e.stopPropagation();
                 const nickname = row.dataset.nickname;
                 if (nickname) {
-                    showView('player-search-view');
                     fetchStats(nickname);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                 }
@@ -1229,7 +1236,50 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function createAvatarWithLevelIcon(avatarUrl, level, steamId) {
+    function getPremiereBadgeHTML(profile) {
+        if (!profile.leetify_stats) return '';
+        const pRank = profile.leetify_stats.premier_rank || profile.leetify_stats.premier_rating;
+        const pRankNum = Number(pRank);
+
+        const tierColors = {
+            grey: { border: '#B0C3D9', bg: '#2D3238' },
+            cyan: { border: '#5E98D9', bg: '#1A2A3A' },
+            blue: { border: '#4B69FF', bg: '#12193D' },
+            purple: { border: '#8847FF', bg: '#21113D' },
+            pink: { border: '#D32CE6', bg: '#340B39' },
+            red: { border: '#EB4B4B', bg: '#3A1212' },
+            gold: { border: '#E4AE39', bg: '#3A2D0E' }
+        };
+
+        if (!pRank || pRankNum <= 0) {
+            return `<div class="avatar-premiere-badge unranked"><img src="/static/ranks/premier_unranked.svg" alt="Unranked" class="premier-unranked-svg"></div>`;
+        }
+
+        let tier = 'grey';
+        if (pRankNum >= 30000) tier = 'gold';
+        else if (pRankNum >= 25000) tier = 'red';
+        else if (pRankNum >= 20000) tier = 'pink';
+        else if (pRankNum >= 15000) tier = 'purple';
+        else if (pRankNum >= 10000) tier = 'blue';
+        else if (pRankNum >= 5000) tier = 'cyan';
+
+        const colors = tierColors[tier];
+        const formattedElo = formatNumber(pRankNum);
+
+        return `
+            <div class="avatar-premiere-badge">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="10 30 380 130">
+                    <path d="M0 0 C0.89 -0.01 1.78 -0.01 2.70 -0.02 C3.69 -0.02 4.68 -0.01 5.69 -0.01 C7.26 -0.02 7.26 -0.02 8.85 -0.02 C12.37 -0.03 15.89 -0.03 19.41 -0.03 C21.93 -0.04 24.44 -0.05 26.96 -0.05 C33.09 -0.07 39.23 -0.08 45.36 -0.08 C50.35 -0.08 55.33 -0.08 60.32 -0.09 C74.45 -0.11 88.58 -0.12 102.71 -0.11 C103.85 -0.11 103.85 -0.11 105.02 -0.11 C106.16 -0.11 106.16 -0.11 107.33 -0.11 C119.70 -0.11 132.06 -0.13 144.43 -0.16 C157.12 -0.19 169.81 -0.20 182.50 -0.20 C189.63 -0.20 196.76 -0.21 203.89 -0.23 C210.59 -0.25 217.29 -0.25 224.00 -0.23 C226.46 -0.23 228.92 -0.23 231.39 -0.25 C234.74 -0.26 238.10 -0.25 241.46 -0.24 C242.44 -0.25 243.42 -0.26 244.43 -0.27 C248.74 -0.22 251.11 -0.15 254.85 2.16 C258.22 5.85 257.98 8.31 257.76 13.25 C257.30 16.24 256.66 19.18 256.01 22.13 C254.39 29.85 253.03 37.58 251.83 45.38 C250.31 55.17 248.54 64.89 246.63 74.62 C244.99 82.99 243.50 91.37 242.11 99.78 C239.67 114.29 239.67 114.29 235.83 117.13 C232.16 119.67 229.75 120.38 225.40 120.38 C224.05 120.38 224.05 120.38 222.68 120.38 C221.69 120.38 220.70 120.38 219.69 120.37 C218.64 120.37 217.59 120.37 216.51 120.38 C212.98 120.38 209.45 120.37 205.92 120.37 C203.40 120.37 200.88 120.37 198.36 120.37 C192.92 120.37 187.48 120.36 182.04 120.36 C174.17 120.35 166.31 120.35 158.44 120.35 C145.68 120.34 132.92 120.34 120.16 120.33 C107.77 120.32 95.37 120.31 82.98 120.31 C82.21 120.31 81.45 120.31 80.66 120.31 C76.83 120.31 73.00 120.30 69.16 120.30 C37.36 120.29 5.56 120.27 -26.23 120.25 C-27.04 117.25 -27.25 115.17 -26.74 112.08 C-26.61 111.27 -26.48 110.46 -26.34 109.62 C-26.20 108.78 -26.06 107.93 -25.91 107.06 C-24.91 101.01 -24.08 94.97 -23.43 88.87 C-22.14 77.29 -20.00 65.85 -17.97 54.39 C-17.29 50.56 -16.62 46.74 -15.95 42.91 C-15.51 40.44 -15.07 37.97 -14.64 35.49 C-14.34 33.81 -14.34 33.81 -14.04 32.09 C-13.01 26.32 -11.92 20.55 -10.76 14.80 C-10.54 13.69 -10.32 12.58 -10.09 11.44 C-8.46 5.45 -6.78 0.01 0 0 Z" fill="${colors.border}" transform="translate(79.23,35.74)"/>
+                    <path d="M9.76 6.25 C7.29 20.19 4.81 34.12 2.33 48.05 C1.18 54.52 0.03 60.99 -1.11 67.46 C-2.22 73.70 -3.33 79.94 -4.43 86.17 C-4.86 88.56 -5.28 90.95 -5.71 93.33 C-6.30 96.66 -6.89 99.99 -7.48 103.32 C-7.75 104.81 -7.75 104.81 -8.02 106.34 C-8.18 107.24 -8.34 108.14 -8.50 109.07 C-8.64 109.86 -8.78 110.65 -8.93 111.46 C-9.25 113.11 -9.25 113.11 -9.23 114.25 C21.14 114.34 51.52 114.41 81.90 114.46 C85.49 114.46 89.07 114.47 92.66 114.47 C93.37 114.47 94.08 114.47 94.82 114.48 C106.38 114.49 117.95 114.52 129.51 114.56 C141.37 114.60 153.23 114.62 165.09 114.63 C171.75 114.63 178.42 114.65 185.08 114.68 C191.35 114.70 197.61 114.71 203.88 114.70 C206.19 114.71 208.49 114.71 210.80 114.73 C213.93 114.75 217.07 114.74 220.21 114.73 C221.59 114.75 221.59 114.75 222.99 114.77 C227.98 114.75 227.98 114.75 232.30 112.44 C234.42 109.28 234.97 106.04 235.59 102.36 C235.75 101.51 235.91 100.66 236.07 99.78 C236.43 97.78 236.79 95.78 237.14 93.78 C237.85 89.79 238.57 85.80 239.30 81.81 C240.76 73.73 242.20 65.65 243.62 57.57 C244.37 53.32 245.13 49.07 245.89 44.82 C246.48 41.51 247.06 38.20 247.64 34.89 C247.92 33.33 248.20 31.76 248.48 30.19 C248.87 28.01 249.25 25.82 249.63 23.64 C249.85 22.40 250.07 21.16 250.30 19.89 C250.81 15.89 250.98 12.28 250.76 8.25 C248.05 5.54 245.93 6.01 242.25 5.99 C241.33 6.00 240.40 6.01 239.45 6.01 C238.47 6.01 237.50 6.01 236.49 6.01 C233.19 6.00 229.90 6.01 226.60 6.03 C224.24 6.03 221.89 6.03 219.53 6.02 C213.12 6.02 206.71 6.04 200.30 6.05 C194.29 6.06 188.27 6.06 182.25 6.06 C170.34 6.07 158.42 6.08 146.50 6.10 C134.92 6.12 123.35 6.13 111.77 6.14 C111.05 6.14 110.34 6.14 109.61 6.14 C106.03 6.15 102.45 6.15 98.87 6.15 C69.17 6.17 39.47 6.21 9.76 6.25 Z" fill="${colors.bg}" transform="translate(79.23,35.74)"/>
+                    <path d="M0 0 C1.90 0.02 1.90 0.02 3.83 0.04 C5.74 0.05 5.74 0.05 7.68 0.06 C10.77 0.23 10.77 0.23 11.77 1.23 C11.57 8.60 10.26 15.92 8.96 23.17 C8.78 24.21 8.60 25.24 8.41 26.30 C7.82 29.67 7.22 33.05 6.62 36.42 C6.21 38.77 5.79 41.13 5.37 43.48 C4.50 48.40 3.62 53.32 2.74 58.23 C1.62 64.54 0.51 70.86 -0.59 77.17 C-1.45 82.03 -2.31 86.88 -3.18 91.73 C-3.60 94.06 -4.01 96.39 -4.41 98.72 C-4.98 101.96 -5.56 105.20 -6.15 108.44 C-6.31 109.41 -6.48 110.38 -6.65 111.37 C-6.81 112.25 -6.97 113.13 -7.14 114.03 C-7.28 114.80 -7.41 115.57 -7.55 116.35 C-8.22 118.23 -8.22 118.23 -11.22 120.23 C-14.57 120.42 -14.57 120.42 -18.41 120.35 C-19.68 120.33 -20.95 120.31 -22.26 120.30 C-23.24 120.27 -24.21 120.25 -25.22 120.23 C-26.12 117.26 -26.24 115.11 -25.73 112.06 C-25.60 111.24 -25.47 110.43 -25.34 109.59 C-25.19 108.75 -25.05 107.91 -24.91 107.04 C-23.91 100.98 -23.07 94.95 -22.42 88.84 C-21.13 77.27 -19.00 65.82 -16.96 54.36 C-16.28 50.54 -15.61 46.71 -14.94 42.89 C-14.50 40.41 -14.07 37.94 -13.63 35.46 C-13.33 33.78 -13.33 33.78 -13.03 32.07 C-12.00 26.29 -10.91 20.53 -9.75 14.77 C-9.53 13.66 -9.31 12.55 -9.08 11.41 C-6.10 0.43 -6.10 0.43 0 0 Z" fill="${colors.border}" transform="translate(78.22,35.76)"/>
+                    <path d="M0 0 C0.99 -0.00 1.98 -0.00 3.00 -0.00 C5.43 0.12 5.43 0.12 6.43 1.12 C6.25 8.82 5.00 16.42 3.61 23.98 C3.42 24.99 3.24 26.00 3.05 27.05 C2.46 30.34 1.85 33.64 1.25 36.94 C0.83 39.24 0.41 41.55 -0.00 43.86 C-0.88 48.67 -1.76 53.48 -2.64 58.29 C-3.77 64.47 -4.90 70.64 -6.01 76.82 C-6.88 81.57 -7.74 86.32 -8.62 91.08 C-9.03 93.35 -9.45 95.63 -9.86 97.91 C-10.43 101.08 -11.02 104.25 -11.60 107.42 C-11.77 108.37 -11.94 109.31 -12.11 110.28 C-12.28 111.14 -12.44 112.00 -12.60 112.89 C-12.74 113.64 -12.88 114.39 -13.02 115.16 C-13.56 117.12 -13.56 117.12 -15.56 120.12 C-18.49 120.55 -18.49 120.55 -22 120.56 C-23.15 120.58 -24.30 120.60 -25.49 120.62 C-28.56 120.12 -28.56 120.12 -30.26 118.41 C-31.86 115.58 -31.76 114.20 -31.35 111.00 C-31.17 109.54 -31.17 109.54 -30.99 108.06 C-30.35 103.68 -29.66 99.32 -28.87 94.97 C-28.70 94.02 -28.54 93.07 -28.36 92.10 C-27.81 89.00 -27.26 85.91 -26.70 82.82 C-26.51 81.76 -26.32 80.69 -26.12 79.60 C-25.11 73.98 -24.09 68.36 -23.07 62.75 C-22.01 56.96 -20.98 51.17 -19.96 45.38 C-19.16 40.91 -18.35 36.44 -17.53 31.97 C-17.14 29.84 -16.76 27.70 -16.39 25.57 C-15.86 22.58 -15.32 19.60 -14.76 16.62 C-14.61 15.75 -14.46 14.87 -14.31 13.96 C-13.23 8.33 -11.65 5.18 -7.56 1.12 C-4.93 -0.18 -2.92 -0.00 0 0 Z" fill="${colors.border}" transform="translate(60.56,35.87)"/>
+                    <text x="195" y="100" fill="${colors.border}" font-family="Poppins, sans-serif" font-weight="900" font-size="65" font-style="italic" text-anchor="middle" dominant-baseline="middle">${formattedElo}</text>
+                </svg>
+            </div>
+        `;
+    }
+
+    function createAvatarWithLevelIcon(avatarUrl, level, steamId, premiereBadgeHTML = '') {
         const wrapper = document.createElement('div');
         wrapper.className = 'avatar-wrapper';
 
@@ -1261,9 +1311,14 @@ document.addEventListener('DOMContentLoaded', () => {
         levelIcon.className = 'level-icon';
         wrapper.appendChild(levelIcon);
 
-        const accountCheckIcon = document.createElement('div');
-        accountCheckIcon.className = 'account-check-icon';
-        wrapper.appendChild(accountCheckIcon);
+        if (premiereBadgeHTML) {
+            const badgeWrapper = document.createElement('div');
+            badgeWrapper.innerHTML = premiereBadgeHTML;
+            // Append the actual content if it was wrapped in a string
+            while (badgeWrapper.firstChild) {
+                wrapper.appendChild(badgeWrapper.firstChild);
+            }
+        }
 
         return wrapper;
     }
@@ -2371,16 +2426,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     function renderOrUpdateAccountCheck(accountCheckData, container) {
-        const accountIcon = container.querySelector('.account-check-icon');
+        let accountIcon = container.querySelector('.account-check-icon');
         const oldTooltip = container.querySelector('.account-check-tooltip');
 
         if (oldTooltip) {
             oldTooltip.remove();
         }
 
-        if (!accountCheckData || !accountIcon) {
+        if (!accountCheckData) {
             if (accountIcon) accountIcon.style.display = 'none';
             return;
+        }
+
+        if (!accountIcon) {
+            accountIcon = document.createElement('div');
+            accountIcon.className = 'account-check-icon';
+            container.appendChild(accountIcon);
         }
 
         const { score, level, reasons } = accountCheckData;
@@ -2427,9 +2488,39 @@ document.addEventListener('DOMContentLoaded', () => {
         if (nicknameSpan) nicknameSpan.textContent = sanitizeHTML(profile.nickname);
 
         const avatarWrapper = headerContainer.querySelector('.avatar-wrapper');
-        const avatarLink = avatarWrapper.querySelector('a');
+        if (avatarWrapper) {
+            const oldBadge = avatarWrapper.querySelector('.avatar-premiere-badge');
+            if (oldBadge) oldBadge.remove();
+
+            const premiereBadgeHTML = getPremiereBadgeHTML(profile);
+            if (premiereBadgeHTML) {
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = premiereBadgeHTML;
+                while (tempDiv.firstChild) {
+                    avatarWrapper.appendChild(tempDiv.firstChild);
+                }
+            }
+        }
+
+        const avatarLink = avatarWrapper?.querySelector('a');
         if (avatarLink) avatarLink.href = `https://steamcommunity.com/profiles/${profile.steam_id_64}`;
         nameFlagGroup.querySelector('.faceit-link')?.remove();
+
+        // Update MM Ranks Ribbon (Pinned to progressSection area)
+        const oldProgressRibbon = headerContainer.parentElement?.querySelector('.progress-section .mm-ranks-ribbon-container');
+        if (oldProgressRibbon) oldProgressRibbon.remove();
+
+        const profileRibbonHTML = getMMRanksRibbonHTML(profile);
+        if (profileRibbonHTML) {
+            const ribbon = document.createElement('div');
+            ribbon.className = 'mm-ranks-ribbon-container';
+            ribbon.innerHTML = profileRibbonHTML;
+
+            const progressSection = headerContainer.parentElement?.querySelector('.progress-section');
+            if (progressSection) progressSection.appendChild(ribbon);
+        }
+
+        // renderOrUpdateAccountCheck(accountCheckData, headerContainer); // Removed per request
 
         const statusMap = { ingame: 'steamStatusIngame', online: 'steamStatusOnline', offline: 'steamStatusOffline' };
         const statusClass = profile.steam_status?.status || 'offline';
@@ -2507,7 +2598,7 @@ document.addEventListener('DOMContentLoaded', () => {
             statItems[2].querySelector('.stat-value-group').innerHTML = `<div class="stat-value">${parseFloat(stats['Win Rate %']).toFixed(0)}%</div>`;
         }
 
-        renderOrUpdateAccountCheck(accountCheckData, headerContainer.querySelector('.avatar-wrapper'));
+        // renderOrUpdateAccountCheck(accountCheckData, headerContainer.querySelector('.avatar-wrapper')); // Removed per request
 
         // Update pin icon state and event handler
         const pinIcon = headerContainer.querySelector('.pin-player-icon');
@@ -2558,6 +2649,42 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function getMMRanksRibbonHTML(profile) {
+        if (!profile || !profile.leetify_stats || !profile.leetify_stats.map_ranks) return '';
+
+        // Sort by rank level descending (highest rank first)
+        const sortedMaps = Object.keys(profile.leetify_stats.map_ranks).sort((a, b) => {
+            return profile.leetify_stats.map_ranks[b] - profile.leetify_stats.map_ranks[a];
+        });
+
+        const rankMap = {
+            1: 'silver_1.svg', 2: 'silver_2.svg', 3: 'silver_3.svg', 4: 'silver_4.svg',
+            5: 'silver_elite.svg', 6: 'silver_elite_master.svg',
+            7: 'gold_nova_1.svg', 8: 'gold_nova_2.svg', 9: 'gold_nova_3.svg', 10: 'gold_nova_master.svg',
+            11: 'master_gaurdian_1.svg', 12: 'master_gaurdian_2.svg', 13: 'master_gaurdian_elite.svg',
+            14: 'dmg.svg', 15: 'legendary_eagle.svg', 16: 'legendary_eagle_master.svg',
+            17: 'supreme.svg', 18: 'global_elite.svg', 0: 'none.svg'
+        };
+
+        const validRanks = sortedMaps.filter(map => profile.leetify_stats.map_ranks[map] > 0);
+        if (validRanks.length === 0) return '';
+
+        let ribbonHTML = `<h3 class="mm-ranks-title">MM RANKS</h3><div class="mm-ranks-list">`;
+        validRanks.forEach(map => {
+            const rankLevel = profile.leetify_stats.map_ranks[map];
+            const rankIcon = rankMap[rankLevel] || 'unknown.svg';
+            const sanitizedMap = sanitizeHTML(map.toLowerCase());
+            ribbonHTML += `
+                <div class="ribbon-tag" title="${map}">
+                     <img src="static/ranks/${rankIcon}" class="leetify-rank-icon">
+                    <img src="static/maps/icons/${sanitizedMap}_icon.webp" class="leetify-map-icon" onerror="this.onerror=null; this.src='static/maps/icons/unknown_icon.webp';">
+                </div>
+            `;
+        });
+        ribbonHTML += `</div>`;
+        return ribbonHTML;
+    }
+
     function renderPlayerStats(data) {
         const { profile, stats, map_stats, match_history, map_elo_changes, account_check, loadout } = data;
 
@@ -2587,9 +2714,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const statusKey = statusMap[statusClass] || 'steamStatusOffline';
             const statusText = getTranslation(statusKey);
 
+            const premiereBadgeHTML = getPremiereBadgeHTML(profile);
+
             const mainStatsWrapper = document.createElement('div');
             mainStatsWrapper.className = 'main-stats-wrapper';
-            mainStatsWrapper.appendChild(createAvatarWithLevelIcon(profile.avatar, profile.cs2_level, profile.steam_id_64));
+            mainStatsWrapper.appendChild(createAvatarWithLevelIcon(profile.avatar, profile.cs2_level, profile.steam_id_64, premiereBadgeHTML));
 
             // --- PIN PLAYER FEATURE ---
             const pinIcon = document.createElement('div');
@@ -2708,138 +2837,23 @@ document.addEventListener('DOMContentLoaded', () => {
             mainStatsWrapper.appendChild(info);
             headerContainer.appendChild(mainStatsWrapper);
 
-            renderOrUpdateAccountCheck(account_check, mainStatsWrapper.querySelector('.avatar-wrapper'));
+
 
             // Refresh button moved to renderNewStats
 
             playerOutput.appendChild(headerContainer);
         }
 
-        // --- Leetify Ranks Section ---
-        if (profile.leetify_stats && (profile.leetify_stats.map_ranks || profile.leetify_stats.premier_rank)) {
-            const ranksContainer = document.createElement('div');
-            ranksContainer.className = 'leetify-ranks-container';
-
-            let badgeHTML = '';
-            // Row 1: Premier Rank
-            const pRank = profile.leetify_stats ? (profile.leetify_stats.premier_rank || profile.leetify_stats.premier_rating) : null;
-
-
-            if (pRank && Number(pRank) > 0) {
-                const elo = Number(pRank);
-                let tier = 'grey';
-                let bgUrl = 'https://static.csstats.gg/images/ranks/cs2/rating.nuke.png';
-
-                if (elo >= 30000) {
-                    tier = 'gold';
-                    bgUrl = 'https://static.csstats.gg/images/ranks/cs2/rating.dust2.png';
-                } else if (elo >= 25000) {
-                    tier = 'red';
-                    bgUrl = 'static/redPremiere.png';
-                } else if (elo >= 20000) {
-                    tier = 'pink';
-                    bgUrl = 'https://static.csstats.gg/images/ranks/cs2/rating.anubis.png';
-                } else if (elo >= 15000) {
-                    tier = 'purple';
-                    bgUrl = 'https://static.csstats.gg/images/ranks/cs2/rating.inferno.png';
-                } else if (elo >= 10000) {
-                    tier = 'blue';
-                    bgUrl = 'https://static.csstats.gg/images/ranks/cs2/rating.overpass.png';
-                } else if (elo >= 5000) {
-                    tier = 'lightblue';
-                    bgUrl = 'https://static.csstats.gg/images/ranks/cs2/rating.mirage.png';
-                }
-
-                const formattedElo = formatNumber(elo);
-                const commaIndex = formattedElo.indexOf(',');
-                let eloHTML = '';
-
-                if (commaIndex !== -1) {
-                    const beforeComma = formattedElo.substring(0, commaIndex);
-                    const afterComma = formattedElo.substring(commaIndex);
-                    eloHTML = `<span class="rating-big">${beforeComma}</span><span class="rating-small">${afterComma}</span>`;
-                } else {
-                    eloHTML = `<span class="rating-big">${formattedElo}</span>`;
-                }
-
-                const stripesHTML = tier === 'red' ? '' : `
-                        <div class="premier-stripes">
-                            <div class="stripe-1"></div>
-                            <div class="stripe-2"></div>
-                        </div>`;
-
-                badgeHTML = `
-                    <div class="premier-badge-modern tier-${tier}" style="--bg-url: url('${bgUrl}')">
-                        ${stripesHTML}
-                        <div class="premier-rating-text">${eloHTML}</div>
-                    </div>
-                `;
-            }
-
-            // Map Matchmaking Ranks
-            let mapRanksGridHTML = '';
-            if (profile.leetify_stats.map_ranks) {
-                // Expanded map list to include all potential maps from API
-                const mapOrder = [
-                    'mirage', 'inferno', 'vertigo', 'nuke', 'ancient', 'anubis', 'dust2',
-                    'train', 'overpass', 'cache', 'tuscan',
-                    'edin', 'grail', 'jura', 'thera', 'mills', 'basalt',
-                    'cs_italy', 'cs_office', 'cs_agency'
-                ];
-
-                const sortedMaps = Object.keys(profile.leetify_stats.map_ranks).sort((a, b) => {
-                    // Normalize map names for sorting comparison
-                    const normA = a.toLowerCase();
-                    const normB = b.toLowerCase();
-
-                    const idxA = mapOrder.indexOf(normA);
-                    const idxB = mapOrder.indexOf(normB);
-
-                    // Put known maps in order, unknown maps at the end sorted alphabetically
-                    if (idxA !== -1 && idxB !== -1) return idxA - idxB;
-                    if (idxA !== -1) return -1;
-                    if (idxB !== -1) return 1;
-                    return normA.localeCompare(normB);
-                });
-
-                const rankMap = {
-                    1: 'silver_1.svg', 2: 'silver_2.svg', 3: 'silver_3.svg', 4: 'silver_4.svg',
-                    5: 'silver_elite.svg', 6: 'silver_elite_master.svg',
-                    7: 'gold_nova_1.svg', 8: 'gold_nova_2.svg', 9: 'gold_nova_3.svg', 10: 'gold_nova_master.svg',
-                    11: 'master_gaurdian_1.svg', 12: 'master_gaurdian_2.svg', 13: 'master_gaurdian_elite.svg',
-                    14: 'dmg.svg', 15: 'legendary_eagle.svg', 16: 'legendary_eagle_master.svg',
-                    17: 'supreme.svg', 18: 'global_elite.svg', 0: 'none.svg'
-                };
-
-                sortedMaps.forEach(map => {
-                    const rankLevel = profile.leetify_stats.map_ranks[map];
-                    if (rankLevel > 0) {
-                        const rankIcon = rankMap[rankLevel] || 'unknown.svg';
-                        // Sanitize map name for filename: lowercase, no special chars
-                        const sanitizedMap = sanitizeHTML(map.toLowerCase());
-
-                        mapRanksGridHTML += `
-                            <div class="leetify-rank-item">
-                                <img src="static/maps/icons/${sanitizedMap}_icon.webp" 
-                                     class="leetify-map-icon" 
-                                     alt="${map}" 
-                                     onerror="this.onerror=null; this.src='static/maps/icons/unknown_icon.webp';">
-                                <img src="static/ranks/${rankIcon}" class="leetify-rank-icon" alt="Rank ${rankLevel}">
-                            </div>
-                        `;
-                    }
-                });
-            }
-
-            const finalHTML = `${badgeHTML}${mapRanksGridHTML ? `<div class="map-ranks-grid">${mapRanksGridHTML}</div>` : ''}`;
-
-            if (finalHTML) {
-                ranksContainer.innerHTML = finalHTML;
-                playerOutput.appendChild(ranksContainer);
-            }
-        }
-
         const progressBarSection = createLevelProgressBar(profile.cs2_elo, profile.cs2_level);
+
+        // --- Matchmaking Ranks Ribbon ---
+        const ribbonHTML = getMMRanksRibbonHTML(profile);
+        if (ribbonHTML) {
+            const ribbonContainer = document.createElement('div');
+            ribbonContainer.className = 'mm-ranks-ribbon-container';
+            ribbonContainer.innerHTML = ribbonHTML;
+            progressBarSection.appendChild(ribbonContainer);
+        }
 
         // Create and append refresh button to progress section
         const refreshBtn = document.createElement('button');
@@ -2849,9 +2863,6 @@ document.addEventListener('DOMContentLoaded', () => {
         refreshBtn.innerHTML = `<img src="static/refresh.svg" alt="Refresh">`;
 
         refreshBtn.addEventListener('click', () => {
-            const avatarWrapper = playerOutput.querySelector('.avatar-wrapper');
-            if (avatarWrapper) renderOrUpdateAccountCheck(account_check, avatarWrapper);
-
             if (currentNickname && !refreshBtn.disabled) {
                 fetchStats(currentNickname);
             }
@@ -2910,7 +2921,8 @@ document.addEventListener('DOMContentLoaded', () => {
         stopMatchPolling(); // Stop any existing polling
         if (isLoading) return;
         isLoading = true;
-
+        // Reset view time to prevent immediate notifications
+        lastPlayerPageViewTime = 0;
         const startTime = performance.now();
         let t1_responded, t2_parsed, t3_images, t4_rendered;
 
@@ -2931,6 +2943,15 @@ document.addEventListener('DOMContentLoaded', () => {
             const finalNickname = (urlMatch && urlMatch[2]) ? urlMatch[2] : nickname;
             currentNickname = finalNickname;
 
+            setupResultsView();
+            showView('player-search-view');
+            playerOutput.classList.remove('hidden');
+            document.body.classList.remove('search-centered-mode');
+            playerSearchView.classList.add('hidden');
+            featuredPlayersContainer.classList.add('hidden');
+            playerOutput.style.opacity = '1';
+            playerOutput.style.pointerEvents = 'auto';
+
             if (isRefresh) {
                 const refreshBtn = document.getElementById('refresh-stats-btn');
                 if (refreshBtn) {
@@ -2944,18 +2965,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 spinnerWrapper.innerHTML = '<div class="details-spinner"></div>';
                 playerOutput.appendChild(spinnerWrapper);
             } else {
-                setupResultsView();
-                showView('player-search-view');
                 showButtonSpinner();
-
-                playerOutput.style.opacity = '1';
-                playerOutput.style.pointerEvents = 'auto';
                 playerOutput.innerHTML = `<div class="spinner-wrapper"><div class="details-spinner"></div></div>`;
-
-                playerOutput.classList.remove('hidden');
-                document.body.classList.remove('search-centered-mode');
-                playerSearchView.classList.add('hidden');
-                featuredPlayersContainer.classList.add('hidden');
             }
 
             try {
@@ -3005,6 +3016,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const jsonParseTime = (t2_parsed - t1_responded);
 
                 lastPlayerData = data;
+
+                // Store the current player in sessionStorage for tab navigation persistence
+                sessionStorage.setItem('lastSearchedPlayer', finalNickname);
 
                 const { profile, match_history, map_stats, stats } = data;
                 const saneNickname = sanitizeHTML(profile.nickname);
@@ -3271,6 +3285,15 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
+        // Logo / Home links reset
+        document.querySelectorAll('.header-title-link').forEach(link => {
+            link.addEventListener('click', () => {
+                sessionStorage.removeItem('lastSearchedPlayer');
+                // No need to clear currentNickname here as page reloads on normal click,
+                // but if we had SPA routing we'd do more.
+            });
+        });
+
         leaderboardView.addEventListener('click', (e) => {
             if (e.target.matches('.region-selector-btn')) {
                 const newRegion = e.target.dataset.region;
@@ -3434,9 +3457,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const isPlayerPage = document.body.classList.contains('results-shown') && !document.body.classList.contains('leaderboard-active');
         if (!isPlayerPage) return;
 
-        // 2. Only show if user has been on the page for at least 3 seconds
-        if (Date.now() - lastPlayerPageViewTime < 3000) {
-            console.log("[Notification] Skipping: page viewed for less than 3 seconds.");
+        // 2. ONLY show if we are NOT currently searching/loading another player
+        if (isLoading || document.body.classList.contains('loading')) {
+            console.log("[Notification] Skipping: currently loading or searching.");
+            return;
+        }
+
+        // 3. Only show if user has been on the page for at least 2 seconds (as requested)
+        if (!lastPlayerPageViewTime || Date.now() - lastPlayerPageViewTime < 2000) {
+            console.log("[Notification] Skipping: page viewed for less than 2 seconds.");
             return;
         }
 
@@ -3444,7 +3473,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!container) return;
 
 
-        const mapName = match.details?.mapName || 'Unknown Map';
+        const rawMapName = match.details?.mapName || 'Unknown Map';
+        const displayMapName = rawMapName.replace('de_', '');
         const result = match.result || 'Match Finished';
         const eloChange = match.eloChange;
 
@@ -3469,12 +3499,14 @@ document.addEventListener('DOMContentLoaded', () => {
             eloText = '0 ELO';
         }
 
-        const mapIcon = `static/maps/icons/${sanitizeHTML(mapName.toLowerCase())}_icon.webp`;
+        // Fix map icon path: camelCase map name (e.g., Dust2)
+        const camelMapName = displayMapName.charAt(0).toUpperCase() + displayMapName.slice(1).toLowerCase();
+        const mapIcon = `static/maps/icons/${camelMapName}_icon.webp`;
 
         container.innerHTML = `
             <img src="${mapIcon}" class="notification-map-icon" onerror="this.src='static/maps/icons/unknown_icon.webp'">
             <div class="notification-content">
-                <div class="notification-title">${result} - ${sanitizeHTML(mapName)}</div>
+                <div class="notification-title">${result} - ${sanitizeHTML(displayMapName.toUpperCase())}</div>
                 <div class="notification-details">
                     <span class="notification-stats">
                         ${kills}-${assists}-${deaths} <span class="${plusMinusClass}">(${plusMinusSign}${plusMinus})</span>

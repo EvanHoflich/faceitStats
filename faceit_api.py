@@ -948,7 +948,9 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
     max_retries = 3
     for attempt in range(max_retries):
         try:
-            fetch_limit = limit + 1 if limit > 0 else 20
+            # Increase fetch limit buffer to have a better chance of finding a baseline Elo match
+            # If we need 10/50 matches, fetch 20/70 to find baselines for the oldest matches in the set
+            fetch_limit = limit + 20 if limit > 0 else 50
             page = offset // limit if limit > 0 else 0
             history_url = f"{UNOFFICIAL_API_BASE_URL}/{player_id}/games/cs2?size={fetch_limit}&page={page}"
             history_resp = session.get(history_url, timeout=5)

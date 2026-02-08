@@ -151,11 +151,31 @@ def extract_stats(profile_data: dict) -> dict:
     }
 
     # Map Ranks (Source: CS2)
+    # 1. Get current snapshot ranks
     map_ranks = {}
     for m in get_val(ranks_data, "competitive", []):
         if isinstance(m, dict):
             map_name = m.get("map_name", "").replace("de_", "").title()
-            map_ranks[map_name] = (m.get("rank"), "CS2")
+            rank = m.get("rank")
+            if rank and rank > 0:
+                map_ranks[map_name] = (rank, "CS2 (Current)")
+            else:
+                map_ranks[map_name] = (0, "CS2")
+
+    # 2. Scan recent matches for historical bests (Fallback)
+    # CS2 Ranks are 1-18. Premier is 1000+.
+    recent_matches = profile_data.get("recent_matches", [])
+    for match in recent_matches:
+        if match.get("data_source") == "matchmaking":
+            rank = match.get("rank")
+            map_name = match.get("map_name", "").replace("de_", "").title()
+            
+            # Heuristic: If rank is between 1 and 18, it's likely a Competitive Rank (Silver-Global)
+            # Premier ranks are usually 1000+, so this safe.
+            if rank and 1 <= rank <= 18:
+                current_val = map_ranks.get(map_name, (0, ""))[0]
+                if rank > current_val:
+                    map_ranks[map_name] = (rank, "CS2 (History)")
 
     # 3. Leetify Specfic Ratings (Source: Leetify)
     rating_data = profile_data.get("rating", {})
@@ -269,13 +289,27 @@ def display_stats(faceit_nickname: str, all_stats: dict):
     print_section("Competitive Ranks", all_stats['ranks'])
     
     # Map Ranks (Special handling to sort)
-    if all_stats['map_ranks']:
+    if all_stats.get('map_ranks'):
         print(f"\n🔹 CS2 MAP RANKS")
         print("-" * 70)
+        
+        rank_names = {
+            1: "Silver I", 2: "Silver II", 3: "Silver III", 4: "Silver IV", 5: "Silver Elite", 6: "Silver Elite Master",
+            7: "Gold Nova I", 8: "Gold Nova II", 9: "Gold Nova III", 10: "Gold Nova Master",
+            11: "Master Guardian I", 12: "Master Guardian II", 13: "Master Guardian Elite", 14: "Distinguished Master Guardian",
+            15: "Legendary Eagle", 16: "Legendary Eagle Master", 17: "Supreme Master First Class", 18: "The Global Elite"
+        }
+
         sorted_maps = sorted(all_stats['map_ranks'].items(), key=lambda x: x[1][0] if x[1][0] else 0, reverse=True)
         for m_name, (rank, src) in sorted_maps:
-             rank_display = rank if rank else "Unranked"
-             print(f"  {m_name:<20} : {rank_display:<15} [Source: {src}]")
+             if rank in rank_names:
+                 rank_display = f"{rank_names[rank]} ({rank})"
+             elif rank == 0:
+                 rank_display = "Unranked"
+             else:
+                 rank_display = str(rank)
+             
+             print(f"  {m_name:<20} : {rank_display:<30} [Source: {src}]")
 
     # 3. Ratings
     print_section("Leetify Skill Ratings", all_stats['ratings'])
