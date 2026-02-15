@@ -141,10 +141,34 @@ def extract_stats(profile_data: dict) -> dict:
 
     # 2. Ranks & Competitiveness (Source: Faceit / CS2 / Leetify)
     ranks_data = profile_data.get("ranks", {})
+    # Rank Extraction Logic
+    premier_rating = get_val(ranks_data, "premier")
+    premier_source = "CS2"
+    
+    if not premier_rating or premier_rating == "N/A":
+        # Fallback: Scan recent matches for latest Premier rank
+        latest_premier_match = None
+        
+        recent_matches = profile_data.get("recent_matches", [])
+        for match in recent_matches:
+             rank = match.get("rank")
+             # Heuristic: Premier ranks are > 1000. 
+             # rank_type 11 is also observed for Premier in the JSON.
+             if rank and isinstance(rank, (int, float)) and rank > 1000:
+                 current_date = match.get("finished_at", "")
+                 latest_date = latest_premier_match.get("finished_at", "") if latest_premier_match else ""
+                 
+                 if latest_premier_match is None or current_date > latest_date:
+                     latest_premier_match = match
+        
+        if latest_premier_match:
+            premier_rating = latest_premier_match.get("rank")
+            premier_source = "CS2 (History)"
+
     ranks = {
         "Faceit Level": (get_val(ranks_data, "faceit"), "Faceit"),
         "Faceit Elo": (get_val(ranks_data, "faceit_elo"), "Faceit"),
-        "Premier Rating": (get_val(ranks_data, "premier"), "CS2"),
+        "Premier Rating": (premier_rating, premier_source),
         "Wingman Rank": (get_val(ranks_data, "wingman"), "CS2"),
         "Renown Rank": (get_val(ranks_data, "renown"), "Renown"),
         "Leetify Rating": (get_val(ranks_data, "leetify"), "Leetify"),

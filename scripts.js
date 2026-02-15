@@ -1237,8 +1237,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function getPremiereBadgeHTML(profile) {
-        if (!profile.leetify_stats) return '';
-        const pRank = profile.leetify_stats.premier_rank || profile.leetify_stats.premier_rating;
+        // Change: Always return unranked badge if no leetify_stats or invalid rank
+        const pRank = profile.leetify_stats ? (profile.leetify_stats.premier_rank || profile.leetify_stats.premier_rating) : null;
+        const isHistorical = profile.leetify_stats && profile.leetify_stats.premier_is_historical;
         const pRankNum = Number(pRank);
 
         const tierColors = {
@@ -1252,7 +1253,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         if (!pRank || pRankNum <= 0) {
-            return `<div class="avatar-premiere-badge unranked"><img src="/static/ranks/premier_unranked.svg" alt="Unranked" class="premier-unranked-svg"></div>`;
+            return `<div class="avatar-premiere-badge unranked"><img src="static/ranks/premier_unranked.svg" alt="Unranked" class="premier-unranked-svg"></div>`;
         }
 
         let tier = 'grey';
@@ -1266,15 +1267,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const colors = tierColors[tier];
         const formattedElo = formatNumber(pRankNum);
 
+        // Tooltip logic
+        const tooltipHTML = isHistorical
+            ? `<div class="premier-tooltip">Highest Rank Achieved: ${formatNumber(pRankNum)}</div>`
+            : '';
+
         return `
             <div class="avatar-premiere-badge">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="10 30 380 130">
                     <path d="M0 0 C0.89 -0.01 1.78 -0.01 2.70 -0.02 C3.69 -0.02 4.68 -0.01 5.69 -0.01 C7.26 -0.02 7.26 -0.02 8.85 -0.02 C12.37 -0.03 15.89 -0.03 19.41 -0.03 C21.93 -0.04 24.44 -0.05 26.96 -0.05 C33.09 -0.07 39.23 -0.08 45.36 -0.08 C50.35 -0.08 55.33 -0.08 60.32 -0.09 C74.45 -0.11 88.58 -0.12 102.71 -0.11 C103.85 -0.11 103.85 -0.11 105.02 -0.11 C106.16 -0.11 106.16 -0.11 107.33 -0.11 C119.70 -0.11 132.06 -0.13 144.43 -0.16 C157.12 -0.19 169.81 -0.20 182.50 -0.20 C189.63 -0.20 196.76 -0.21 203.89 -0.23 C210.59 -0.25 217.29 -0.25 224.00 -0.23 C226.46 -0.23 228.92 -0.23 231.39 -0.25 C234.74 -0.26 238.10 -0.25 241.46 -0.24 C242.44 -0.25 243.42 -0.26 244.43 -0.27 C248.74 -0.22 251.11 -0.15 254.85 2.16 C258.22 5.85 257.98 8.31 257.76 13.25 C257.30 16.24 256.66 19.18 256.01 22.13 C254.39 29.85 253.03 37.58 251.83 45.38 C250.31 55.17 248.54 64.89 246.63 74.62 C244.99 82.99 243.50 91.37 242.11 99.78 C239.67 114.29 239.67 114.29 235.83 117.13 C232.16 119.67 229.75 120.38 225.40 120.38 C224.05 120.38 224.05 120.38 222.68 120.38 C221.69 120.38 220.70 120.38 219.69 120.37 C218.64 120.37 217.59 120.37 216.51 120.38 C212.98 120.38 209.45 120.37 205.92 120.37 C203.40 120.37 200.88 120.37 198.36 120.37 C192.92 120.37 187.48 120.36 182.04 120.36 C174.17 120.35 166.31 120.35 158.44 120.35 C145.68 120.34 132.92 120.34 120.16 120.33 C107.77 120.32 95.37 120.31 82.98 120.31 C82.21 120.31 81.45 120.31 80.66 120.31 C76.83 120.31 73.00 120.30 69.16 120.30 C37.36 120.29 5.56 120.27 -26.23 120.25 C-27.04 117.25 -27.25 115.17 -26.74 112.08 C-26.61 111.27 -26.48 110.46 -26.34 109.62 C-26.20 108.78 -26.06 107.93 -25.91 107.06 C-24.91 101.01 -24.08 94.97 -23.43 88.87 C-22.14 77.29 -20.00 65.85 -17.97 54.39 C-17.29 50.56 -16.62 46.74 -15.95 42.91 C-15.51 40.44 -15.07 37.97 -14.64 35.49 C-14.34 33.81 -14.34 33.81 -14.04 32.09 C-13.01 26.32 -11.92 20.55 -10.76 14.80 C-10.54 13.69 -10.32 12.58 -10.09 11.44 C-8.46 5.45 -6.78 0.01 0 0 Z" fill="${colors.border}" transform="translate(79.23,35.74)"/>
                     <path d="M9.76 6.25 C7.29 20.19 4.81 34.12 2.33 48.05 C1.18 54.52 0.03 60.99 -1.11 67.46 C-2.22 73.70 -3.33 79.94 -4.43 86.17 C-4.86 88.56 -5.28 90.95 -5.71 93.33 C-6.30 96.66 -6.89 99.99 -7.48 103.32 C-7.75 104.81 -7.75 104.81 -8.02 106.34 C-8.18 107.24 -8.34 108.14 -8.50 109.07 C-8.64 109.86 -8.78 110.65 -8.93 111.46 C-9.25 113.11 -9.25 113.11 -9.23 114.25 C21.14 114.34 51.52 114.41 81.90 114.46 C85.49 114.46 89.07 114.47 92.66 114.47 C93.37 114.47 94.08 114.47 94.82 114.48 C106.38 114.49 117.95 114.52 129.51 114.56 C141.37 114.60 153.23 114.62 165.09 114.63 C171.75 114.63 178.42 114.65 185.08 114.68 C191.35 114.70 197.61 114.71 203.88 114.70 C206.19 114.71 208.49 114.71 210.80 114.73 C213.93 114.75 217.07 114.74 220.21 114.73 C221.59 114.75 221.59 114.75 222.99 114.77 C227.98 114.75 227.98 114.75 232.30 112.44 C234.42 109.28 234.97 106.04 235.59 102.36 C235.75 101.51 235.91 100.66 236.07 99.78 C236.43 97.78 236.79 95.78 237.14 93.78 C237.85 89.79 238.57 85.80 239.30 81.81 C240.76 73.73 242.20 65.65 243.62 57.57 C244.37 53.32 245.13 49.07 245.89 44.82 C246.48 41.51 247.06 38.20 247.64 34.89 C247.92 33.33 248.20 31.76 248.48 30.19 C248.87 28.01 249.25 25.82 249.63 23.64 C249.85 22.40 250.07 21.16 250.30 19.89 C250.81 15.89 250.98 12.28 250.76 8.25 C248.05 5.54 245.93 6.01 242.25 5.99 C241.33 6.00 240.40 6.01 239.45 6.01 C238.47 6.01 237.50 6.01 236.49 6.01 C233.19 6.00 229.90 6.01 226.60 6.03 C224.24 6.03 221.89 6.03 219.53 6.02 C213.12 6.02 206.71 6.04 200.30 6.05 C194.29 6.06 188.27 6.06 182.25 6.06 C170.34 6.07 158.42 6.08 146.50 6.10 C134.92 6.12 123.35 6.13 111.77 6.14 C111.05 6.14 110.34 6.14 109.61 6.14 C106.03 6.15 102.45 6.15 98.87 6.15 C69.17 6.17 39.47 6.21 9.76 6.25 Z" fill="${colors.bg}" transform="translate(79.23,35.74)"/>
-                    <path d="M0 0 C1.90 0.02 1.90 0.02 3.83 0.04 C5.74 0.05 5.74 0.05 7.68 0.06 C10.77 0.23 10.77 0.23 11.77 1.23 C11.57 8.60 10.26 15.92 8.96 23.17 C8.78 24.21 8.60 25.24 8.41 26.30 C7.82 29.67 7.22 33.05 6.62 36.42 C6.21 38.77 5.79 41.13 5.37 43.48 C4.50 48.40 3.62 53.32 2.74 58.23 C1.62 64.54 0.51 70.86 -0.59 77.17 C-1.45 82.03 -2.31 86.88 -3.18 91.73 C-3.60 94.06 -4.01 96.39 -4.41 98.72 C-4.98 101.96 -5.56 105.20 -6.15 108.44 C-6.31 109.41 -6.48 110.38 -6.65 111.37 C-6.81 112.25 -6.97 113.13 -7.14 114.03 C-7.28 114.80 -7.41 115.57 -7.55 116.35 C-8.22 118.23 -8.22 118.23 -11.22 120.23 C-14.57 120.42 -14.57 120.42 -18.41 120.35 C-19.68 120.33 -20.95 120.31 -22.26 120.30 C-23.24 120.27 -24.21 120.25 -25.22 120.23 C-26.12 117.26 -26.24 115.11 -25.73 112.06 C-25.60 111.24 -25.47 110.43 -25.34 109.59 C-25.19 108.75 -25.05 107.91 -24.91 107.04 C-23.91 100.98 -23.07 94.95 -22.42 88.84 C-21.13 77.27 -19.00 65.82 -16.96 54.36 C-16.28 50.54 -15.61 46.71 -14.94 42.89 C-14.50 40.41 -14.07 37.94 -13.63 35.46 C-13.33 33.78 -13.33 33.78 -13.03 32.07 C-12.00 26.29 -10.91 20.53 -9.75 14.77 C-9.53 13.66 -9.31 12.55 -9.08 11.41 C-6.10 0.43 -6.10 0.43 0 0 Z" fill="${colors.border}" transform="translate(78.22,35.76)"/>
-                    <path d="M0 0 C0.99 -0.00 1.98 -0.00 3.00 -0.00 C5.43 0.12 5.43 0.12 6.43 1.12 C6.25 8.82 5.00 16.42 3.61 23.98 C3.42 24.99 3.24 26.00 3.05 27.05 C2.46 30.34 1.85 33.64 1.25 36.94 C0.83 39.24 0.41 41.55 -0.00 43.86 C-0.88 48.67 -1.76 53.48 -2.64 58.29 C-3.77 64.47 -4.90 70.64 -6.01 76.82 C-6.88 81.57 -7.74 86.32 -8.62 91.08 C-9.03 93.35 -9.45 95.63 -9.86 97.91 C-10.43 101.08 -11.02 104.25 -11.60 107.42 C-11.77 108.37 -11.94 109.31 -12.11 110.28 C-12.28 111.14 -12.44 112.00 -12.60 112.89 C-12.74 113.64 -12.88 114.39 -13.02 115.16 C-13.56 117.12 -13.56 117.12 -15.56 120.12 C-18.49 120.55 -18.49 120.55 -22 120.56 C-23.15 120.58 -24.30 120.60 -25.49 120.62 C-28.56 120.12 -28.56 120.12 -30.26 118.41 C-31.86 115.58 -31.76 114.20 -31.35 111.00 C-31.17 109.54 -31.17 109.54 -30.99 108.06 C-30.35 103.68 -29.66 99.32 -28.87 94.97 C-28.70 94.02 -28.54 93.07 -28.36 92.10 C-27.81 89.00 -27.26 85.91 -26.70 82.82 C-26.51 81.76 -26.32 80.69 -26.12 79.60 C-25.11 73.98 -24.09 68.36 -23.07 62.75 C-22.01 56.96 -20.98 51.17 -19.96 45.38 C-19.16 40.91 -18.35 36.44 -17.53 31.97 C-17.14 29.84 -16.76 27.70 -16.39 25.57 C-15.86 22.58 -15.32 19.60 -14.76 16.62 C-14.61 15.75 -14.46 14.87 -14.31 13.96 C-13.23 8.33 -11.65 5.18 -7.56 1.12 C-4.93 -0.18 -2.92 -0.00 0 0 Z" fill="${colors.border}" transform="translate(60.56,35.87)"/>
                     <text x="195" y="100" fill="${colors.border}" font-family="Poppins, sans-serif" font-weight="900" font-size="65" font-style="italic" text-anchor="middle" dominant-baseline="middle">${formattedElo}</text>
                 </svg>
+                ${tooltipHTML}
             </div>
         `;
     }
@@ -1389,10 +1394,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="stepper-line-container">
                     <div class="stepper-line-background"></div>
                     <div class="stepper-line-progress"></div>
+                    <div class="stepper-line-hover"></div>
                 </div>
                 <div class="stepper-nodes"></div>
             </div>
         `;
+
+        // Initialize hover line
+        const hoverLine = section.querySelector('.stepper-line-hover');
+        if (hoverLine) {
+            hoverLine.style.left = `${playerProgressPercentage}%`;
+        }
 
         // Create level nodes
         const nodesContainer = section.querySelector('.stepper-nodes');
@@ -1400,6 +1412,18 @@ document.addEventListener('DOMContentLoaded', () => {
             const node = document.createElement('div');
             const isCompleted = range.level < safePlayerLevel;
             const isCurrent = range.level === safePlayerLevel;
+
+            // For levels above player's level, show ELO needed tooltip
+            let tooltipHTML = '';
+            if (playerElo !== null && !isNaN(playerElo) && range.level > safePlayerLevel) {
+                const eloNeeded = range.min - playerElo;
+                const winsNeeded = Math.ceil(eloNeeded / 25);
+                tooltipHTML = `
+                    <div class="level-tooltip">
+                        ${eloNeeded} ELO to Level ${range.level} (~${winsNeeded} Wins)
+                    </div>
+                `;
+            }
 
             node.className = `stepper-node ${isCurrent ? 'current' : ''}`;
             node.innerHTML = `
@@ -1411,7 +1435,31 @@ document.addEventListener('DOMContentLoaded', () => {
                     ${isCurrent ? '<svg class="node-border-circle" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5"/></svg>' : ''}
                 </div>
                 <div class="node-label">Lvl ${range.level}</div>
+                ${tooltipHTML}
             `;
+
+            // Hover Animation Logic
+            node.addEventListener('mouseenter', () => {
+                if (!hoverLine) return;
+
+                // Calculate target position (center of node)
+                // 10 nodes = 9 segments. Index 0 = 0%, Index 9 = 100%
+                const segmentWidth = 100 / 9;
+                const targetPercentage = index * segmentWidth;
+
+                // Only animate if target is ahead of current progress
+                if (targetPercentage > playerProgressPercentage) {
+                    const widthNeeded = targetPercentage - playerProgressPercentage;
+                    hoverLine.style.width = `${widthNeeded}%`;
+                    hoverLine.style.opacity = '1';
+                }
+            });
+
+            node.addEventListener('mouseleave', () => {
+                if (!hoverLine) return;
+                hoverLine.style.width = '0%';
+                hoverLine.style.opacity = '0';
+            });
 
             nodesContainer.appendChild(node);
 
@@ -2037,11 +2085,126 @@ document.addEventListener('DOMContentLoaded', () => {
                             <p class="stat-main">${hours}</p>
                         </div>
                     </div>
+                    <div class="stats-card account-sub-card">
+                        <h3 class="stats-card-title">${getTranslation('accountTotalMatches')}</h3>
+                        <div class="stats-card-centered-content">
+                            <p class="stat-main">${formatNumber(matches)}</p>
+                        </div>
+                    </div>
                 </div>
             `;
         }
 
-        container.innerHTML = `<div class="stats-row">
+        // --- Leetify Stats ---
+        const levelBenchmarks = {
+            "1": { "reaction_time": 580.5, "preaim": 9.2, "spray": 24.5, "ct_opening": 41.2, "t_opening": 38.5, "trade": 14.2 },
+            "2": { "reaction_time": 560.2, "preaim": 8.8, "spray": 26.1, "ct_opening": 42.8, "t_opening": 39.8, "trade": 15.1 },
+            "3": { "reaction_time": 540.8, "preaim": 8.4, "spray": 28.3, "ct_opening": 44.1, "t_opening": 41.2, "trade": 16.3 },
+            "4": { "reaction_time": 520.4, "preaim": 7.9, "spray": 30.2, "ct_opening": 45.9, "t_opening": 42.9, "trade": 17.2 },
+            "5": { "reaction_time": 500.1, "preaim": 7.4, "spray": 32.5, "ct_opening": 47.5, "t_opening": 44.5, "trade": 18.5 },
+            "6": { "reaction_time": 480.7, "preaim": 6.8, "spray": 34.1, "ct_opening": 49.2, "t_opening": 46.1, "trade": 19.3 },
+            "7": { "reaction_time": 460.3, "preaim": 6.2, "spray": 36.4, "ct_opening": 50.8, "t_opening": 47.8, "trade": 20.4 },
+            "8": { "reaction_time": 440.9, "preaim": 5.7, "spray": 38.2, "ct_opening": 52.1, "t_opening": 49.2, "trade": 21.5 },
+            "9": { "reaction_time": 420.5, "preaim": 5.1, "spray": 40.8, "ct_opening": 53.9, "t_opening": 50.9, "trade": 22.8 },
+            "10": { "reaction_time": 395.0, "preaim": 4.5, "spray": 43.5, "ct_opening": 55.5, "t_opening": 52.5, "trade": 24.2 }
+        };
+
+        const currentLevel = (profileData.games && profileData.games.cs2) ? profileData.games.cs2.skill_level : null;
+        const benchmark = levelBenchmarks[currentLevel] || levelBenchmarks["10"]; // Default to 10 if level unknown
+
+        const leetifyStats = profileData.leetify_stats || {};
+
+        function getComparisonHTML(value, benchmarkVal, type) {
+            if (!value || isNaN(value)) return '';
+            let isBetter = false;
+            if (type === 'reaction' || type === 'preaim') {
+                isBetter = value < benchmarkVal; // Lower is better
+            } else {
+                isBetter = value > benchmarkVal; // Higher is better
+            }
+            const arrow = isBetter ? '▲' : '▼';
+            const colorClass = isBetter ? 'better' : 'worse';
+            return `<div class="leetify-comparison ${colorClass}">
+                        <span class="leetify-arrow">${arrow}</span>
+                        <div class="leetify-comp-tooltip">Lvl ${currentLevel || 10} Avg: ${benchmarkVal}${type === 'reaction' ? 'ms' : (type === 'preaim' ? '°' : '%')}</div>
+                    </div>`;
+        }
+
+        const rtVal = leetifyStats.reaction_time_ms;
+        const paVal = leetifyStats.preaim;
+        const saVal = leetifyStats.spray_accuracy;
+        const coVal = leetifyStats.ct_opening_duel_win;
+        const toVal = leetifyStats.t_opening_duel_win;
+        const tkVal = leetifyStats.trade_kill_success;
+
+        const reactionTime = rtVal ? Math.round(rtVal) : 'N/A';
+        const preaim = paVal ? paVal.toFixed(1) + '°' : 'N/A';
+        const sprayAccuracy = saVal ? saVal.toFixed(1) + '%' : 'N/A';
+        const ctOpeningDuel = coVal ? coVal.toFixed(1) + '%' : 'N/A';
+        const tOpeningDuel = toVal ? toVal.toFixed(1) + '%' : 'N/A';
+        const tradeKill = tkVal ? tkVal.toFixed(1) + '%' : 'N/A';
+
+        // Hide both Leetify cards entirely if all stats are N/A
+        const allLeetifyNA = !rtVal && !paVal && !saVal && !coVal && !toVal && !tkVal;
+
+        const leetifyStatsHTML = allLeetifyNA ? '' : `
+            <div class="leetify-stats-row">
+                <div class="leetify-stats-card">
+                    <h3 class="stats-card-title">Aim & Mechanics</h3>
+                    <div class="leetify-stat-items">
+                        <div class="leetify-stat-item">
+                            <div class="leetify-value-wrapper">
+                                <span class="leetify-stat-value">${reactionTime}${reactionTime !== 'N/A' ? 'ms' : ''}</span>
+                                ${getComparisonHTML(rtVal, benchmark.reaction_time, 'reaction')}
+                            </div>
+                            <span class="leetify-stat-label">Reaction Time</span>
+                        </div>
+                        <div class="leetify-stat-item">
+                            <div class="leetify-value-wrapper">
+                                <span class="leetify-stat-value">${preaim}</span>
+                                ${getComparisonHTML(paVal, benchmark.preaim, 'preaim')}
+                            </div>
+                            <span class="leetify-stat-label">Pre-aim Angle</span>
+                        </div>
+                        <div class="leetify-stat-item">
+                            <div class="leetify-value-wrapper">
+                                <span class="leetify-stat-value">${sprayAccuracy}</span>
+                                ${getComparisonHTML(saVal, benchmark.spray, 'spray')}
+                            </div>
+                            <span class="leetify-stat-label">Spray</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="leetify-stats-card">
+                    <h3 class="stats-card-title">Aggression & Teamplay</h3>
+                    <div class="leetify-stat-items">
+                        <div class="leetify-stat-item">
+                            <div class="leetify-value-wrapper">
+                                <span class="leetify-stat-value">${ctOpeningDuel}</span>
+                                ${getComparisonHTML(coVal, benchmark.ct_opening, 'opening')}
+                            </div>
+                            <span class="leetify-stat-label">CT Opening Duel</span>
+                        </div>
+                        <div class="leetify-stat-item">
+                            <div class="leetify-value-wrapper">
+                                <span class="leetify-stat-value">${tOpeningDuel}</span>
+                                ${getComparisonHTML(toVal, benchmark.t_opening, 'opening')}
+                            </div>
+                            <span class="leetify-stat-label">T Opening Duel</span>
+                        </div>
+                        <div class="leetify-stat-item">
+                            <div class="leetify-value-wrapper">
+                                <span class="leetify-stat-value">${tradeKill}</span>
+                                ${getComparisonHTML(tkVal, benchmark.trade, 'trade')}
+                            </div>
+                            <span class="leetify-stat-label">Trade Kill</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        container.innerHTML = `${leetifyStatsHTML}<div class="stats-row">
             <div class="stats-card overall-stats-card">
                 <h3 class="stats-card-title">Loadout</h3>
                 
@@ -2074,12 +2237,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             </div>
 
-            ${accountColumnHTML}
-
             <div class="stats-card map-stats-card">
                 <h3 class="stats-card-title">${getTranslation('mostPlayedMaps')}</h3>
                 <div class="map-stats-list">${mapStatsHTML}</div>
             </div>
+
+            ${accountColumnHTML}
         </div>`;
         return container;
     }
@@ -2940,7 +3103,23 @@ document.addEventListener('DOMContentLoaded', () => {
             // headerInput.value = '';
 
             const urlMatch = nickname.match(/^https?:\/\/(www\.)?faceit\.com\/[a-zA-Z-]+\/players\/([a-zA-Z0-9-_]+)/);
-            const finalNickname = (urlMatch && urlMatch[2]) ? urlMatch[2] : nickname;
+            // Match Steam profile URL with numeric ID: steamcommunity.com/profiles/76561198...
+            const steamProfileMatch = nickname.match(/steamcommunity\.com\/profiles\/(\d+)/);
+            // Match Steam vanity URL: steamcommunity.com/id/vanityname
+            const steamVanityMatch = nickname.match(/steamcommunity\.com\/id\/([a-zA-Z0-9_-]+)/);
+
+            let finalNickname;
+            if (urlMatch && urlMatch[2]) {
+                finalNickname = urlMatch[2];
+            } else if (steamProfileMatch && steamProfileMatch[1]) {
+                // Pass the raw Steam64 ID — backend already handles this
+                finalNickname = steamProfileMatch[1];
+            } else if (steamVanityMatch && steamVanityMatch[1]) {
+                // Pass as a special identifier so backend knows to resolve vanity
+                finalNickname = 'steam_vanity:' + steamVanityMatch[1];
+            } else {
+                finalNickname = nickname;
+            }
             currentNickname = finalNickname;
 
             setupResultsView();

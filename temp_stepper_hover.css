@@ -1,0 +1,15 @@
+.stepper-line-hover {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.5);
+    /* Grey bar */
+    border-radius: 2px;
+    z-index: 2;
+    /* Above background, below progress? or above progress? User said "from where you are to the level you want to get to" implies it extends the progress bar. So same z-index or slightly different. Progress is z-index 1 (implicitly). Let's put it above background but we handle positioning so it looks like an extension. */
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+}

@@ -1,0 +1,82 @@
+{
+    "1": {
+        "reaction_time": 710.0,
+        "preaim": 12.5,
+        "spray": 24.0,
+        "ct_opening": 43.0,
+        "t_opening": 41.0,
+        "trade": 14.0
+    },
+    "2": {
+        "reaction_time": 680.0,
+        "preaim": 11.5,
+        "spray": 26.0,
+        "ct_opening": 44.0,
+        "t_opening": 42.0,
+        "trade": 15.0
+    },
+    "3": {
+        "reaction_time": 650.0,
+        "preaim": 10.5,
+        "spray": 28.0,
+        "ct_opening": 45.0,
+        "t_opening": 43.0,
+        "trade": 16.0
+    },
+    "4": {
+        "reaction_time": 620.0,
+        "preaim": 9.5,
+        "spray": 30.0,
+        "ct_opening": 46.0,
+        "t_opening": 44.0,
+        "trade": 17.0
+    },
+    "5": {
+        "reaction_time": 595.0,
+        "preaim": 8.5,
+        "spray": 32.0,
+        "ct_opening": 47.5,
+        "t_opening": 45.5,
+        "trade": 18.0
+    },
+    "6": {
+        "reaction_time": 570.0,
+        "preaim": 7.5,
+        "spray": 34.0,
+        "ct_opening": 49.0,
+        "t_opening": 47.0,
+        "trade": 19.5
+    },
+    "7": {
+        "reaction_time": 545.0,
+        "preaim": 6.8,
+        "spray": 36.0,
+        "ct_opening": 50.5,
+        "t_opening": 48.5,
+        "trade": 21.0
+    },
+    "8": {
+        "reaction_time": 525.0,
+        "preaim": 6.2,
+        "spray": 38.0,
+        "ct_opening": 52.0,
+        "t_opening": 50.0,
+        "trade": 22.5
+    },
+    "9": {
+        "reaction_time": 510.0,
+        "preaim": 5.7,
+        "spray": 40.0,
+        "ct_opening": 53.5,
+        "t_opening": 51.5,
+        "trade": 24.0
+    },
+    "10": {
+        "reaction_time": 495.0,
+        "preaim": 5.2,
+        "spray": 42.5,
+        "ct_opening": 55.5,
+        "t_opening": 53.5,
+        "trade": 25.5
+    }
+}
