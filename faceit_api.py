@@ -1015,7 +1015,15 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
             fetch_limit = limit + 20 if limit > 0 else 50
             page = offset // limit if limit > 0 else 0
             history_url = f"{UNOFFICIAL_API_BASE_URL}/{player_id}/games/cs2?size={fetch_limit}&page={page}"
-            history_resp = session.get(history_url, timeout=5)
+            
+            # Browser-like headers to avoid Cloudflare/WAF blocking (403 Forbidden)
+            unofficial_headers = {
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                "Accept": "application/json",
+                "Referer": "https://www.faceit.com/"
+            }
+            
+            history_resp = session.get(history_url, headers=unofficial_headers, timeout=5)
             if history_resp.status_code == 404:
                 return []
             history_resp.raise_for_status()

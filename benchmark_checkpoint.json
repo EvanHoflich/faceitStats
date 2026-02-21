@@ -1,0 +1,6160 @@
+{
+  "1": [
+    {
+      "reaction_time": 658.1986,
+      "preaim": 9.216,
+      "spray": 31.8387,
+      "ct_opening": 17.9486,
+      "t_opening": 30.8766,
+      "trade": 39.8675,
+      "steam_id": "76561198759376173"
+    },
+    {
+      "reaction_time": 627.5831,
+      "preaim": 9.9729,
+      "spray": 32.3104,
+      "ct_opening": 25.7475,
+      "t_opening": 33.3609,
+      "trade": 50.6204,
+      "steam_id": "76561199124110120"
+    },
+    {
+      "reaction_time": 759.1477,
+      "preaim": 15.0733,
+      "spray": 24.4682,
+      "ct_opening": 30.8212,
+      "t_opening": 30.2546,
+      "trade": 35.535,
+      "steam_id": "76561198152219414"
+    },
+    {
+      "reaction_time": 680.8821,
+      "preaim": 12.6481,
+      "spray": 30.4205,
+      "ct_opening": 35.5642,
+      "t_opening": 30.9971,
+      "trade": 31.1682,
+      "steam_id": "76561199591891579"
+    },
+    {
+      "reaction_time": 686.7289,
+      "preaim": 11.2514,
+      "spray": 34.113,
+      "ct_opening": 37.9711,
+      "t_opening": 30.5896,
+      "trade": 41.369,
+      "steam_id": "76561199473445113"
+    },
+    {
+      "reaction_time": 721.3344,
+      "preaim": 10.5787,
+      "spray": 24.5914,
+      "ct_opening": 40.8972,
+      "t_opening": 49.8458,
+      "trade": 31.5608,
+      "steam_id": "76561198028889050"
+    },
+    {
+      "reaction_time": 675.4738,
+      "preaim": 10.299,
+      "spray": 26.334,
+      "ct_opening": 47.4324,
+      "t_opening": 43.5303,
+      "trade": 36.644,
+      "steam_id": "76561199135389524"
+    },
+    {
+      "reaction_time": 689.1483,
+      "preaim": 13.2611,
+      "spray": 34.4934,
+      "ct_opening": 49.5723,
+      "t_opening": 26.5546,
+      "trade": 47.9108,
+      "steam_id": "76561198836682756"
+    }
+  ],
+  "2": [
+    {
+      "reaction_time": 681.9599,
+      "preaim": 12.0755,
+      "spray": 32.324,
+      "ct_opening": 37.9886,
+      "t_opening": 34.5618,
+      "trade": 45.138,
+      "steam_id": "76561198352661250"
+    },
+    {
+      "reaction_time": 589.2012,
+      "preaim": 11.1632,
+      "spray": 36.7459,
+      "ct_opening": 27.6243,
+      "t_opening": 30.1966,
+      "trade": 32.9978,
+      "steam_id": "76561199184523160"
+    },
+    {
+      "reaction_time": 649.0692,
+      "preaim": 10.9814,
+      "spray": 23.3611,
+      "ct_opening": 48.1454,
+      "t_opening": 48.9148,
+      "trade": 37.4953,
+      "steam_id": "76561198986446685"
+    },
+    {
+      "reaction_time": 640.0111,
+      "preaim": 11.5565,
+      "spray": 34.6377,
+      "ct_opening": 36.6826,
+      "t_opening": 39.1875,
+      "trade": 37.8996,
+      "steam_id": "76561199837792054"
+    },
+    {
+      "reaction_time": 826.5176,
+      "preaim": 9.9036,
+      "spray": 28.1731,
+      "ct_opening": 65.8824,
+      "t_opening": 48.2353,
+      "trade": 49.4464,
+      "steam_id": "76561199049076521"
+    },
+    {
+      "reaction_time": 631.7303,
+      "preaim": 12.105,
+      "spray": 38.855,
+      "ct_opening": 47.3688,
+      "t_opening": 46.4384,
+      "trade": 41.4958,
+      "steam_id": "76561199408747630"
+    },
+    {
+      "reaction_time": 666.8945,
+      "preaim": 13.0015,
+      "spray": 31.5528,
+      "ct_opening": 42.2132,
+      "t_opening": 26.8263,
+      "trade": 36.8672,
+      "steam_id": "76561198017610879"
+    },
+    {
+      "reaction_time": 693.7478,
+      "preaim": 12.5364,
+      "spray": 35.1191,
+      "ct_opening": 61.5395,
+      "t_opening": 35.1613,
+      "trade": 44.9109,
+      "steam_id": "76561198078583321"
+    },
+    {
+      "reaction_time": 681.0408,
+      "preaim": 10.8229,
+      "spray": 27.9922,
+      "ct_opening": 31.5712,
+      "t_opening": 28.4938,
+      "trade": 46.6051,
+      "steam_id": "76561198076747136"
+    },
+    {
+      "reaction_time": 690.3407,
+      "preaim": 14.1857,
+      "spray": 30.2847,
+      "ct_opening": 41.3095,
+      "t_opening": 40.8476,
+      "trade": 40.1842,
+      "steam_id": "76561198021818832"
+    },
+    {
+      "reaction_time": 661,
+      "preaim": 11.7801,
+      "spray": 31.8206,
+      "ct_opening": 49.1066,
+      "t_opening": 62.7004,
+      "trade": 47.4508,
+      "steam_id": "76561199046603524"
+    },
+    {
+      "reaction_time": 605.9557,
+      "preaim": 8.0019,
+      "spray": 31.5789,
+      "ct_opening": 33.425,
+      "t_opening": 25.1977,
+      "trade": 35.2156,
+      "steam_id": "76561198292174667"
+    },
+    {
+      "reaction_time": 608.2074,
+      "preaim": 8.9928,
+      "spray": 31.2197,
+      "ct_opening": 43.1819,
+      "t_opening": 40.5959,
+      "trade": 34.1724,
+      "steam_id": "76561199818728658"
+    },
+    {
+      "reaction_time": 677.2749,
+      "preaim": 9.4105,
+      "spray": 27.0631,
+      "ct_opening": 27.8922,
+      "t_opening": 13.4709,
+      "trade": 33.9534,
+      "steam_id": "76561198244880000"
+    },
+    {
+      "reaction_time": 651.7754,
+      "preaim": 9.5202,
+      "spray": 38.9812,
+      "ct_opening": 47.111,
+      "t_opening": 46.0474,
+      "trade": 42.1842,
+      "steam_id": "76561198231747884"
+    },
+    {
+      "reaction_time": 698.8626,
+      "preaim": 14.1547,
+      "spray": 32.6698,
+      "ct_opening": 31.4019,
+      "t_opening": 48.2843,
+      "trade": 40.9415,
+      "steam_id": "76561199548259376"
+    },
+    {
+      "reaction_time": 705.7063,
+      "preaim": 10.3146,
+      "spray": 28.341,
+      "ct_opening": 50.9525,
+      "t_opening": 35.1458,
+      "trade": 41.3674,
+      "steam_id": "76561199230036319"
+    },
+    {
+      "reaction_time": 718.9672,
+      "preaim": 10.5889,
+      "spray": 31.0199,
+      "ct_opening": 40.3279,
+      "t_opening": 15.6306,
+      "trade": 39.7727,
+      "steam_id": "76561199040946485"
+    },
+    {
+      "reaction_time": 674.2838,
+      "preaim": 14.2236,
+      "spray": 34.1758,
+      "ct_opening": 29.9505,
+      "t_opening": 34.6921,
+      "trade": 39.4965,
+      "steam_id": "76561199135379478"
+    },
+    {
+      "reaction_time": 722.8754,
+      "preaim": 10.4486,
+      "spray": 30.7574,
+      "ct_opening": 55.1957,
+      "t_opening": 40.7289,
+      "trade": 41.5826,
+      "steam_id": "76561198071116451"
+    },
+    {
+      "reaction_time": 627.1078,
+      "preaim": 9.5055,
+      "spray": 36.2677,
+      "ct_opening": 53.9612,
+      "t_opening": 45.5706,
+      "trade": 44.9084,
+      "steam_id": "76561198079629874"
+    },
+    {
+      "reaction_time": 717.5903,
+      "preaim": 10.5682,
+      "spray": 30.7489,
+      "ct_opening": 42.3821,
+      "t_opening": 23.227,
+      "trade": 38.9524,
+      "steam_id": "76561198119534673"
+    },
+    {
+      "reaction_time": 581.4134,
+      "preaim": 9.853,
+      "spray": 32.7021,
+      "ct_opening": 36.7755,
+      "t_opening": 41.4052,
+      "trade": 38.9318,
+      "steam_id": "76561198091670444"
+    },
+    {
+      "reaction_time": 627.2134,
+      "preaim": 12.9183,
+      "spray": 30.5913,
+      "ct_opening": 17.7113,
+      "t_opening": 42.0023,
+      "trade": 31.433,
+      "steam_id": "76561198826756374"
+    },
+    {
+      "reaction_time": 700.8528,
+      "preaim": 10.9065,
+      "spray": 27.9135,
+      "ct_opening": 35.0669,
+      "t_opening": 48.218,
+      "trade": 46.5457,
+      "steam_id": "76561198281867263"
+    },
+    {
+      "reaction_time": 761.1258,
+      "preaim": 10.8272,
+      "spray": 33.817,
+      "ct_opening": 46.7649,
+      "t_opening": 45.0784,
+      "trade": 40.4797,
+      "steam_id": "76561199204149157"
+    },
+    {
+      "reaction_time": 654.9161,
+      "preaim": 11.6314,
+      "spray": 30.4879,
+      "ct_opening": 36.4002,
+      "t_opening": 30.0969,
+      "trade": 39.4302,
+      "steam_id": "76561199655160199"
+    },
+    {
+      "reaction_time": 560.9791,
+      "preaim": 9.1543,
+      "spray": 29.585,
+      "ct_opening": 52.6979,
+      "t_opening": 34.3928,
+      "trade": 28.6457,
+      "steam_id": "76561198089376748"
+    },
+    {
+      "reaction_time": 632.0651,
+      "preaim": 12.3218,
+      "spray": 33.2304,
+      "ct_opening": 33.7946,
+      "t_opening": 46.2403,
+      "trade": 49.1704,
+      "steam_id": "76561198825296464"
+    },
+    {
+      "reaction_time": 688.1308,
+      "preaim": 12.3432,
+      "spray": 37.1508,
+      "ct_opening": 45.2404,
+      "t_opening": 24.8141,
+      "trade": 39.0543,
+      "steam_id": "76561199652798087"
+    },
+    {
+      "reaction_time": 697.8539,
+      "preaim": 11.9786,
+      "spray": 23.6563,
+      "ct_opening": 23.2456,
+      "t_opening": 31.403,
+      "trade": 34.2252,
+      "steam_id": "76561198054129265"
+    },
+    {
+      "reaction_time": 607.5705,
+      "preaim": 10.21,
+      "spray": 49.2417,
+      "ct_opening": 51.8001,
+      "t_opening": 50.3059,
+      "trade": 53.2327,
+      "steam_id": "76561198268243463"
+    },
+    {
+      "reaction_time": 551.6502,
+      "preaim": 10.6524,
+      "spray": 38.0204,
+      "ct_opening": 29.7701,
+      "t_opening": 44.7457,
+      "trade": 44.0559,
+      "steam_id": "76561198814557376"
+    },
+    {
+      "reaction_time": 665.3734,
+      "preaim": 12.4475,
+      "spray": 36.2526,
+      "ct_opening": 31.3048,
+      "t_opening": 10.9375,
+      "trade": 34.8047,
+      "steam_id": "76561198117144803"
+    },
+    {
+      "reaction_time": 670.0886,
+      "preaim": 9.5079,
+      "spray": 26.5238,
+      "ct_opening": 42.5451,
+      "t_opening": 47.5095,
+      "trade": 35.8036,
+      "steam_id": "76561198118693644"
+    }
+  ],
+  "3": [
+    {
+      "reaction_time": 656.0488,
+      "preaim": 13.1698,
+      "spray": 35.167,
+      "ct_opening": 29.3823,
+      "t_opening": 46.0009,
+      "trade": 37.2606,
+      "steam_id": "76561198435011597"
+    },
+    {
+      "reaction_time": 631.6133,
+      "preaim": 8.5278,
+      "spray": 29.3369,
+      "ct_opening": 43.2112,
+      "t_opening": 42.4891,
+      "trade": 35.634,
+      "steam_id": "76561198213926729"
+    },
+    {
+      "reaction_time": 651.0268,
+      "preaim": 12.1292,
+      "spray": 32.3197,
+      "ct_opening": 46.9716,
+      "t_opening": 33.1675,
+      "trade": 49.8805,
+      "steam_id": "76561198251924004"
+    },
+    {
+      "reaction_time": 642.9106,
+      "preaim": 10.6382,
+      "spray": 30.6899,
+      "ct_opening": 34.7382,
+      "t_opening": 29.117,
+      "trade": 40.4704,
+      "steam_id": "76561198302908026"
+    },
+    {
+      "reaction_time": 673.3771,
+      "preaim": 11.0978,
+      "spray": 34.7299,
+      "ct_opening": 52.8726,
+      "t_opening": 31.7833,
+      "trade": 45.6211,
+      "steam_id": "76561199546359065"
+    },
+    {
+      "reaction_time": 600.6447,
+      "preaim": 7.1279,
+      "spray": 35.9769,
+      "ct_opening": 60.1487,
+      "t_opening": 34.5322,
+      "trade": 44.4485,
+      "steam_id": "76561198444842718"
+    },
+    {
+      "reaction_time": 729.7741,
+      "preaim": 8.8458,
+      "spray": 33.8396,
+      "ct_opening": 51.96,
+      "t_opening": 38.0797,
+      "trade": 39.6489,
+      "steam_id": "76561198369748741"
+    },
+    {
+      "reaction_time": 649.2968,
+      "preaim": 10.5159,
+      "spray": 30.7197,
+      "ct_opening": 38.1751,
+      "t_opening": 28.0953,
+      "trade": 41.049,
+      "steam_id": "76561198849431510"
+    },
+    {
+      "reaction_time": 643.2787,
+      "preaim": 9.7906,
+      "spray": 38.0386,
+      "ct_opening": 40.2865,
+      "t_opening": 53.0892,
+      "trade": 48.9368,
+      "steam_id": "76561198944411033"
+    },
+    {
+      "reaction_time": 654.4587,
+      "preaim": 9.9902,
+      "spray": 31.3081,
+      "ct_opening": 44.0732,
+      "t_opening": 31.2565,
+      "trade": 38.7969,
+      "steam_id": "76561198077489063"
+    },
+    {
+      "reaction_time": 718.7348,
+      "preaim": 7.7075,
+      "spray": 31.881,
+      "ct_opening": 53.4953,
+      "t_opening": 48.761,
+      "trade": 41.8409,
+      "steam_id": "76561199532872651"
+    },
+    {
+      "reaction_time": 585.919,
+      "preaim": 7.8387,
+      "spray": 43.3724,
+      "ct_opening": 53.3414,
+      "t_opening": 37.2217,
+      "trade": 44.4823,
+      "steam_id": "76561198304904860"
+    },
+    {
+      "reaction_time": 629.6074,
+      "preaim": 11.0074,
+      "spray": 31.0264,
+      "ct_opening": 34.544,
+      "t_opening": 26.0282,
+      "trade": 36.4812,
+      "steam_id": "76561197995252609"
+    },
+    {
+      "reaction_time": 671.0194,
+      "preaim": 9.9305,
+      "spray": 35.7771,
+      "ct_opening": 51.4268,
+      "t_opening": 47.6276,
+      "trade": 47.6518,
+      "steam_id": "76561199579674551"
+    },
+    {
+      "reaction_time": 699.8419,
+      "preaim": 11.3539,
+      "spray": 37.313,
+      "ct_opening": 23.0449,
+      "t_opening": 25.2079,
+      "trade": 48.7004,
+      "steam_id": "76561198155188651"
+    },
+    {
+      "reaction_time": 597.0832,
+      "preaim": 11.0819,
+      "spray": 33.2992,
+      "ct_opening": 50.5035,
+      "t_opening": 53.7645,
+      "trade": 45.7173,
+      "steam_id": "76561199088463627"
+    },
+    {
+      "reaction_time": 678.191,
+      "preaim": 10.8263,
+      "spray": 37.8351,
+      "ct_opening": 57.8753,
+      "t_opening": 44.7161,
+      "trade": 60.994,
+      "steam_id": "76561199275496815"
+    },
+    {
+      "reaction_time": 619.1226,
+      "preaim": 9.4705,
+      "spray": 30.7838,
+      "ct_opening": 42.9271,
+      "t_opening": 40.9332,
+      "trade": 42.8506,
+      "steam_id": "76561199216700573"
+    },
+    {
+      "reaction_time": 671.4745,
+      "preaim": 9.9674,
+      "spray": 32.3901,
+      "ct_opening": 47.6698,
+      "t_opening": 47.4939,
+      "trade": 34.1853,
+      "steam_id": "76561198083998882"
+    },
+    {
+      "reaction_time": 698.1336,
+      "preaim": 11.1749,
+      "spray": 31.9682,
+      "ct_opening": 45.5479,
+      "t_opening": 42.203,
+      "trade": 43.1075,
+      "steam_id": "76561199819610459"
+    },
+    {
+      "reaction_time": 610.3379,
+      "preaim": 9.7907,
+      "spray": 31.5074,
+      "ct_opening": 35.2528,
+      "t_opening": 53.7614,
+      "trade": 39.0416,
+      "steam_id": "76561198116733890"
+    },
+    {
+      "reaction_time": 685.8826,
+      "preaim": 12.191,
+      "spray": 33.3467,
+      "ct_opening": 52.2652,
+      "t_opening": 48.3139,
+      "trade": 47.4599,
+      "steam_id": "76561199497735153"
+    },
+    {
+      "reaction_time": 625.2211,
+      "preaim": 10.9484,
+      "spray": 41.2217,
+      "ct_opening": 39.0535,
+      "t_opening": 36.7962,
+      "trade": 44.8174,
+      "steam_id": "76561199200812565"
+    },
+    {
+      "reaction_time": 682.309,
+      "preaim": 9.1327,
+      "spray": 33.4173,
+      "ct_opening": 49.956,
+      "t_opening": 30.4789,
+      "trade": 45.9006,
+      "steam_id": "76561198871808308"
+    },
+    {
+      "reaction_time": 765.1274,
+      "preaim": 12.3613,
+      "spray": 40.2934,
+      "ct_opening": 21.0698,
+      "t_opening": 47.3609,
+      "trade": 51.2103,
+      "steam_id": "76561199213585339"
+    },
+    {
+      "reaction_time": 733.9023,
+      "preaim": 10.5599,
+      "spray": 33.5619,
+      "ct_opening": 59.3781,
+      "t_opening": 41.5695,
+      "trade": 56.6074,
+      "steam_id": "76561199337565645"
+    },
+    {
+      "reaction_time": 654.4844,
+      "preaim": 10.0326,
+      "spray": 39.9894,
+      "ct_opening": 41.6662,
+      "t_opening": 40.2101,
+      "trade": 41.4816,
+      "steam_id": "76561198173974573"
+    },
+    {
+      "reaction_time": 603.0419,
+      "preaim": 10.7012,
+      "spray": 29.1347,
+      "ct_opening": 44.3933,
+      "t_opening": 38.2954,
+      "trade": 37.3419,
+      "steam_id": "76561198085950754"
+    },
+    {
+      "reaction_time": 635.705,
+      "preaim": 8.7829,
+      "spray": 29.5698,
+      "ct_opening": 50.7344,
+      "t_opening": 56.71,
+      "trade": 39.0509,
+      "steam_id": "76561199564661979"
+    },
+    {
+      "reaction_time": 745.1524,
+      "preaim": 8.8944,
+      "spray": 25.5988,
+      "ct_opening": 33.9174,
+      "t_opening": 33.6572,
+      "trade": 31.2184,
+      "steam_id": "76561198106514125"
+    },
+    {
+      "reaction_time": 742.1538,
+      "preaim": 9.3248,
+      "spray": 32.5228,
+      "ct_opening": 50.9503,
+      "t_opening": 38.0713,
+      "trade": 39.3066,
+      "steam_id": "76561198853415591"
+    },
+    {
+      "reaction_time": 654.3849,
+      "preaim": 13.2629,
+      "spray": 43.4503,
+      "ct_opening": 48.5886,
+      "t_opening": 44.4441,
+      "trade": 46.2162,
+      "steam_id": "76561199237651684"
+    },
+    {
+      "reaction_time": 686.1913,
+      "preaim": 10.8378,
+      "spray": 34.777,
+      "ct_opening": 60.8359,
+      "t_opening": 43.8811,
+      "trade": 47.4284,
+      "steam_id": "76561199520470733"
+    },
+    {
+      "reaction_time": 697.961,
+      "preaim": 10.6766,
+      "spray": 33.1942,
+      "ct_opening": 51.8148,
+      "t_opening": 45.2676,
+      "trade": 43.4288,
+      "steam_id": "76561198156395017"
+    },
+    {
+      "reaction_time": 633.2415,
+      "preaim": 9.3759,
+      "spray": 35.1157,
+      "ct_opening": 45.1647,
+      "t_opening": 36.4179,
+      "trade": 43.6669,
+      "steam_id": "76561198107602099"
+    },
+    {
+      "reaction_time": 640.5514,
+      "preaim": 10.1137,
+      "spray": 34.6011,
+      "ct_opening": 34.7167,
+      "t_opening": 37.3415,
+      "trade": 45.5823,
+      "steam_id": "76561199407717779"
+    },
+    {
+      "reaction_time": 679.0855,
+      "preaim": 11.011,
+      "spray": 43.0471,
+      "ct_opening": 46.0937,
+      "t_opening": 35.6687,
+      "trade": 38.6423,
+      "steam_id": "76561199087683228"
+    },
+    {
+      "reaction_time": 710.8601,
+      "preaim": 8.609,
+      "spray": 36.0726,
+      "ct_opening": 46.455,
+      "t_opening": 46.9009,
+      "trade": 50.3574,
+      "steam_id": "76561199404742716"
+    },
+    {
+      "reaction_time": 669.934,
+      "preaim": 10.1005,
+      "spray": 30.9991,
+      "ct_opening": 39.1482,
+      "t_opening": 43.2212,
+      "trade": 45.8845,
+      "steam_id": "76561197980350158"
+    },
+    {
+      "reaction_time": 575.504,
+      "preaim": 7.5761,
+      "spray": 34.412,
+      "ct_opening": 60.6015,
+      "t_opening": 26.7094,
+      "trade": 35.602,
+      "steam_id": "76561198906594928"
+    },
+    {
+      "reaction_time": 663.3282,
+      "preaim": 10.9784,
+      "spray": 33.422,
+      "ct_opening": 58.3263,
+      "t_opening": 35.0482,
+      "trade": 41.2638,
+      "steam_id": "76561198963609358"
+    },
+    {
+      "reaction_time": 638.2265,
+      "preaim": 14.044,
+      "spray": 33.2717,
+      "ct_opening": 31.5381,
+      "t_opening": 37.0621,
+      "trade": 46.8508,
+      "steam_id": "76561198753242049"
+    },
+    {
+      "reaction_time": 592.5477,
+      "preaim": 10.9206,
+      "spray": 37.3664,
+      "ct_opening": 46.6458,
+      "t_opening": 37.7719,
+      "trade": 42.6958,
+      "steam_id": "76561199466419682"
+    },
+    {
+      "reaction_time": 610.2329,
+      "preaim": 8.4973,
+      "spray": 32.7548,
+      "ct_opening": 53.0497,
+      "t_opening": 45.8542,
+      "trade": 36.7801,
+      "steam_id": "76561198032559579"
+    },
+    {
+      "reaction_time": 637.3443,
+      "preaim": 11.0023,
+      "spray": 39.8443,
+      "ct_opening": 57.7981,
+      "t_opening": 37.3028,
+      "trade": 54.384,
+      "steam_id": "76561199066361730"
+    },
+    {
+      "reaction_time": 620.2134,
+      "preaim": 9.9543,
+      "spray": 32.8452,
+      "ct_opening": 32.2186,
+      "t_opening": 30.5095,
+      "trade": 40.1369,
+      "steam_id": "76561198152894590"
+    },
+    {
+      "reaction_time": 622.3183,
+      "preaim": 10.1211,
+      "spray": 33.005,
+      "ct_opening": 44.615,
+      "t_opening": 52.9619,
+      "trade": 40.7737,
+      "steam_id": "76561198385476583"
+    },
+    {
+      "reaction_time": 647.4505,
+      "preaim": 11.0662,
+      "spray": 38.3143,
+      "ct_opening": 55.4181,
+      "t_opening": 35.0075,
+      "trade": 44.4016,
+      "steam_id": "76561198075661003"
+    }
+  ],
+  "4": [
+    {
+      "reaction_time": 597.593,
+      "preaim": 11.2787,
+      "spray": 37.8674,
+      "ct_opening": 53.9434,
+      "t_opening": 54.8105,
+      "trade": 46.1482,
+      "steam_id": "76561198112188259"
+    },
+    {
+      "reaction_time": 690.4304,
+      "preaim": 13.3299,
+      "spray": 41.4521,
+      "ct_opening": 46.4935,
+      "t_opening": 34.9279,
+      "trade": 47.4585,
+      "steam_id": "76561199043723634"
+    },
+    {
+      "reaction_time": 608.4527,
+      "preaim": 10.1401,
+      "spray": 39.2401,
+      "ct_opening": 56.2279,
+      "t_opening": 45.3068,
+      "trade": 47.1454,
+      "steam_id": "76561199019691849"
+    },
+    {
+      "reaction_time": 539.677,
+      "preaim": 7.5125,
+      "spray": 33.257,
+      "ct_opening": 48.018,
+      "t_opening": 41.1919,
+      "trade": 43.9356,
+      "steam_id": "76561199540057827"
+    },
+    {
+      "reaction_time": 622.2192,
+      "preaim": 9.4519,
+      "spray": 35.041,
+      "ct_opening": 57.1168,
+      "t_opening": 46.4406,
+      "trade": 42.8087,
+      "steam_id": "76561199210851191"
+    },
+    {
+      "reaction_time": 603.8333,
+      "preaim": 9.8612,
+      "spray": 32.3953,
+      "ct_opening": 59.5952,
+      "t_opening": 51.5475,
+      "trade": 33.5443,
+      "steam_id": "76561199151173469"
+    },
+    {
+      "reaction_time": 607.915,
+      "preaim": 10.2706,
+      "spray": 33.3215,
+      "ct_opening": 42.8389,
+      "t_opening": 36.0175,
+      "trade": 46.3991,
+      "steam_id": "76561198373739270"
+    },
+    {
+      "reaction_time": 603.4315,
+      "preaim": 9.4865,
+      "spray": 33.0337,
+      "ct_opening": 66.3476,
+      "t_opening": 38.9405,
+      "trade": 41.9495,
+      "steam_id": "76561198909094405"
+    },
+    {
+      "reaction_time": 642.7792,
+      "preaim": 8.2194,
+      "spray": 37.5693,
+      "ct_opening": 53.8002,
+      "t_opening": 40.1371,
+      "trade": 50.3271,
+      "steam_id": "76561198314743212"
+    },
+    {
+      "reaction_time": 634.2222,
+      "preaim": 9.1447,
+      "spray": 34.6667,
+      "ct_opening": 60.6771,
+      "t_opening": 50.5557,
+      "trade": 39.9977,
+      "steam_id": "76561198303858872"
+    },
+    {
+      "reaction_time": 653.5831,
+      "preaim": 7.5873,
+      "spray": 33.6799,
+      "ct_opening": 44.0731,
+      "t_opening": 37.0612,
+      "trade": 49.9089,
+      "steam_id": "76561198375054461"
+    },
+    {
+      "reaction_time": 536.7024,
+      "preaim": 8.5944,
+      "spray": 33.7402,
+      "ct_opening": 54.7558,
+      "t_opening": 51.2312,
+      "trade": 40.2853,
+      "steam_id": "76561198134665673"
+    },
+    {
+      "reaction_time": 581.9177,
+      "preaim": 9.5666,
+      "spray": 40.2813,
+      "ct_opening": 49.9209,
+      "t_opening": 47.7082,
+      "trade": 44.7593,
+      "steam_id": "76561198399380034"
+    },
+    {
+      "reaction_time": 645.0611,
+      "preaim": 9.2048,
+      "spray": 28.9504,
+      "ct_opening": 43.4859,
+      "t_opening": 33.8109,
+      "trade": 37.0281,
+      "steam_id": "76561198207287023"
+    },
+    {
+      "reaction_time": 685.9839,
+      "preaim": 9.1218,
+      "spray": 33.8618,
+      "ct_opening": 54.4411,
+      "t_opening": 49.2015,
+      "trade": 55.82,
+      "steam_id": "76561199013178028"
+    },
+    {
+      "reaction_time": 613.1034,
+      "preaim": 6.6413,
+      "spray": 31.8839,
+      "ct_opening": 49.1819,
+      "t_opening": 49.4924,
+      "trade": 43.997,
+      "steam_id": "76561199197600957"
+    },
+    {
+      "reaction_time": 696.5473,
+      "preaim": 10.1414,
+      "spray": 34.8674,
+      "ct_opening": 40.4356,
+      "t_opening": 27.8728,
+      "trade": 40.6971,
+      "steam_id": "76561198742144194"
+    },
+    {
+      "reaction_time": 540.401,
+      "preaim": 10.4412,
+      "spray": 44.3351,
+      "ct_opening": 48.5393,
+      "t_opening": 53.5635,
+      "trade": 51.8761,
+      "steam_id": "76561197962049291"
+    },
+    {
+      "reaction_time": 648.8669,
+      "preaim": 8.601,
+      "spray": 33.9956,
+      "ct_opening": 43.8266,
+      "t_opening": 51.693,
+      "trade": 48.7621,
+      "steam_id": "76561198408977947"
+    },
+    {
+      "reaction_time": 623.8424,
+      "preaim": 9.386,
+      "spray": 31.2468,
+      "ct_opening": 54.6729,
+      "t_opening": 51.4173,
+      "trade": 39.6206,
+      "steam_id": "76561199087838859"
+    },
+    {
+      "reaction_time": 664.8422,
+      "preaim": 10.8234,
+      "spray": 33.2578,
+      "ct_opening": 49.823,
+      "t_opening": 32.0755,
+      "trade": 46.0439,
+      "steam_id": "76561199649687848"
+    },
+    {
+      "reaction_time": 531.5381,
+      "preaim": 6.8291,
+      "spray": 37.1965,
+      "ct_opening": 63.9154,
+      "t_opening": 54.0797,
+      "trade": 39.1837,
+      "steam_id": "76561199075816164"
+    },
+    {
+      "reaction_time": 618.6794,
+      "preaim": 12.8595,
+      "spray": 32.6236,
+      "ct_opening": 26.9165,
+      "t_opening": 33.662,
+      "trade": 42.4775,
+      "steam_id": "76561199070968937"
+    },
+    {
+      "reaction_time": 671.0098,
+      "preaim": 9.7207,
+      "spray": 30.4471,
+      "ct_opening": 48.9889,
+      "t_opening": 37.41,
+      "trade": 43.7412,
+      "steam_id": "76561199356773372"
+    },
+    {
+      "reaction_time": 597.9907,
+      "preaim": 11.7769,
+      "spray": 45.0857,
+      "ct_opening": 31.4152,
+      "t_opening": 32.1928,
+      "trade": 39.7247,
+      "steam_id": "76561199124877700"
+    },
+    {
+      "reaction_time": 716.7526,
+      "preaim": 8.9425,
+      "spray": 33.9728,
+      "ct_opening": 35.2631,
+      "t_opening": 43.5585,
+      "trade": 37.5487,
+      "steam_id": "76561198796271020"
+    },
+    {
+      "reaction_time": 611.2893,
+      "preaim": 9.6965,
+      "spray": 25.8264,
+      "ct_opening": 46.9714,
+      "t_opening": 35.1555,
+      "trade": 42.912,
+      "steam_id": "76561198292639367"
+    },
+    {
+      "reaction_time": 675.1617,
+      "preaim": 11.3908,
+      "spray": 28.9771,
+      "ct_opening": 26.3255,
+      "t_opening": 34.4774,
+      "trade": 39.594,
+      "steam_id": "76561198996340897"
+    },
+    {
+      "reaction_time": 659.2714,
+      "preaim": 10.4201,
+      "spray": 34.8044,
+      "ct_opening": 25.8629,
+      "t_opening": 36.8153,
+      "trade": 49.0664,
+      "steam_id": "76561199119353208"
+    },
+    {
+      "reaction_time": 685.3271,
+      "preaim": 7.9538,
+      "spray": 30.3012,
+      "ct_opening": 33.4747,
+      "t_opening": 34.3444,
+      "trade": 49.7142,
+      "steam_id": "76561198357909221"
+    },
+    {
+      "reaction_time": 632.3918,
+      "preaim": 11.0611,
+      "spray": 43.4109,
+      "ct_opening": 36.343,
+      "t_opening": 36.0193,
+      "trade": 46.3842,
+      "steam_id": "76561199825891345"
+    },
+    {
+      "reaction_time": 663.354,
+      "preaim": 11.1142,
+      "spray": 24.228,
+      "ct_opening": 42.7793,
+      "t_opening": 35.2328,
+      "trade": 31.0748,
+      "steam_id": "76561198834751199"
+    },
+    {
+      "reaction_time": 612.2859,
+      "preaim": 10.4331,
+      "spray": 40.6459,
+      "ct_opening": 47.3219,
+      "t_opening": 41.7572,
+      "trade": 44.3419,
+      "steam_id": "76561199100031915"
+    },
+    {
+      "reaction_time": 712.2611,
+      "preaim": 8.8281,
+      "spray": 26.9821,
+      "ct_opening": 44.9949,
+      "t_opening": 39.8786,
+      "trade": 41.3381,
+      "steam_id": "76561198428049748"
+    },
+    {
+      "reaction_time": 626.26,
+      "preaim": 9.8639,
+      "spray": 35.0821,
+      "ct_opening": 46.3191,
+      "t_opening": 39.9145,
+      "trade": 41.1894,
+      "steam_id": "76561198047372871"
+    },
+    {
+      "reaction_time": 657.9881,
+      "preaim": 12.3011,
+      "spray": 37.3862,
+      "ct_opening": 57.7381,
+      "t_opening": 41.888,
+      "trade": 39.5135,
+      "steam_id": "76561198828986271"
+    },
+    {
+      "reaction_time": 599.7468,
+      "preaim": 9.4733,
+      "spray": 36.4179,
+      "ct_opening": 54.9953,
+      "t_opening": 38.5022,
+      "trade": 46.7484,
+      "steam_id": "76561198208524884"
+    },
+    {
+      "reaction_time": 620.4581,
+      "preaim": 10.0986,
+      "spray": 34.1292,
+      "ct_opening": 29.6982,
+      "t_opening": 29.2783,
+      "trade": 37.5165,
+      "steam_id": "76561198052786556"
+    },
+    {
+      "reaction_time": 677.4584,
+      "preaim": 12.1733,
+      "spray": 31.8094,
+      "ct_opening": 36.5485,
+      "t_opening": 33.1943,
+      "trade": 28.7631,
+      "steam_id": "76561199219014954"
+    },
+    {
+      "reaction_time": 756.085,
+      "preaim": 10.6859,
+      "spray": 34.2554,
+      "ct_opening": 23.3181,
+      "t_opening": 44.2121,
+      "trade": 45.7056,
+      "steam_id": "76561199202980344"
+    },
+    {
+      "reaction_time": 720.6037,
+      "preaim": 12.5703,
+      "spray": 37.8498,
+      "ct_opening": 59.6494,
+      "t_opening": 28.0035,
+      "trade": 48.5291,
+      "steam_id": "76561198035601541"
+    },
+    {
+      "reaction_time": 738.6759,
+      "preaim": 10.0485,
+      "spray": 39.6349,
+      "ct_opening": 47.1877,
+      "t_opening": 48.3059,
+      "trade": 47.6907,
+      "steam_id": "76561198047832060"
+    },
+    {
+      "reaction_time": 630.7188,
+      "preaim": 10.2823,
+      "spray": 40.4488,
+      "ct_opening": 36.4616,
+      "t_opening": 37.2196,
+      "trade": 51.2426,
+      "steam_id": "76561198971551759"
+    },
+    {
+      "reaction_time": 682.9663,
+      "preaim": 11.2601,
+      "spray": 33.8887,
+      "ct_opening": 59.6608,
+      "t_opening": 35.2884,
+      "trade": 42.7496,
+      "steam_id": "76561198411055694"
+    },
+    {
+      "reaction_time": 669.0568,
+      "preaim": 9.5806,
+      "spray": 29.0177,
+      "ct_opening": 59.0699,
+      "t_opening": 40.1354,
+      "trade": 44.8041,
+      "steam_id": "76561199489172430"
+    },
+    {
+      "reaction_time": 696.5634,
+      "preaim": 12.8548,
+      "spray": 43.4181,
+      "ct_opening": 42.7137,
+      "t_opening": 37.6206,
+      "trade": 43.9451,
+      "steam_id": "76561198906183723"
+    },
+    {
+      "reaction_time": 719.3524,
+      "preaim": 9.8305,
+      "spray": 28.6811,
+      "ct_opening": 16.7589,
+      "t_opening": 39.5453,
+      "trade": 39.5134,
+      "steam_id": "76561199132183216"
+    },
+    {
+      "reaction_time": 644.7013,
+      "preaim": 11.7926,
+      "spray": 31.5115,
+      "ct_opening": 26.3755,
+      "t_opening": 28.9328,
+      "trade": 44.6283,
+      "steam_id": "76561198814214954"
+    },
+    {
+      "reaction_time": 621.945,
+      "preaim": 10.7632,
+      "spray": 33.6891,
+      "ct_opening": 61.3167,
+      "t_opening": 39.4364,
+      "trade": 39.8798,
+      "steam_id": "76561199026199071"
+    },
+    {
+      "reaction_time": 610.7832,
+      "preaim": 9.9329,
+      "spray": 31.9087,
+      "ct_opening": 54.9686,
+      "t_opening": 61.4963,
+      "trade": 42.2806,
+      "steam_id": "76561199447342897"
+    },
+    {
+      "reaction_time": 643.5938,
+      "preaim": 8.8986,
+      "spray": 39.7523,
+      "ct_opening": 58.7978,
+      "t_opening": 59.885,
+      "trade": 46.9824,
+      "steam_id": "76561199269440366"
+    },
+    {
+      "reaction_time": 668.0402,
+      "preaim": 9.2679,
+      "spray": 31.4156,
+      "ct_opening": 50.1365,
+      "t_opening": 40.3658,
+      "trade": 36.9483,
+      "steam_id": "76561198021179592"
+    },
+    {
+      "reaction_time": 628.415,
+      "preaim": 7.4864,
+      "spray": 37.4632,
+      "ct_opening": 49.9998,
+      "t_opening": 33.6397,
+      "trade": 47.4932,
+      "steam_id": "76561198198406121"
+    },
+    {
+      "reaction_time": 667.9212,
+      "preaim": 9.9396,
+      "spray": 35.8992,
+      "ct_opening": 49.8356,
+      "t_opening": 68.2846,
+      "trade": 52.43,
+      "steam_id": "76561199231028663"
+    },
+    {
+      "reaction_time": 652.9253,
+      "preaim": 11.8673,
+      "spray": 36.0461,
+      "ct_opening": 45.9666,
+      "t_opening": 59.0466,
+      "trade": 54.6659,
+      "steam_id": "76561199236713905"
+    },
+    {
+      "reaction_time": 603.7066,
+      "preaim": 8.4877,
+      "spray": 31.1303,
+      "ct_opening": 33.9534,
+      "t_opening": 38.7157,
+      "trade": 35.8134,
+      "steam_id": "76561198284041654"
+    },
+    {
+      "reaction_time": 669.7991,
+      "preaim": 9.946,
+      "spray": 29.4839,
+      "ct_opening": 37.5179,
+      "t_opening": 40.0533,
+      "trade": 41.4658,
+      "steam_id": "76561199187662999"
+    },
+    {
+      "reaction_time": 752.1457,
+      "preaim": 10.4952,
+      "spray": 30.0683,
+      "ct_opening": 37.9606,
+      "t_opening": 43.7354,
+      "trade": 41.7422,
+      "steam_id": "76561199531714001"
+    },
+    {
+      "reaction_time": 682.729,
+      "preaim": 9.4764,
+      "spray": 27.3714,
+      "ct_opening": 49.6721,
+      "t_opening": 47.7836,
+      "trade": 49.98,
+      "steam_id": "76561198979219071"
+    },
+    {
+      "reaction_time": 722.9916,
+      "preaim": 12.6958,
+      "spray": 29.7503,
+      "ct_opening": 53.2965,
+      "t_opening": 39.9929,
+      "trade": 33.3114,
+      "steam_id": "76561199481856586"
+    },
+    {
+      "reaction_time": 549.4867,
+      "preaim": 7.3074,
+      "spray": 29.436,
+      "ct_opening": 48.4584,
+      "t_opening": 28.5026,
+      "trade": 40.0976,
+      "steam_id": "76561198276612244"
+    },
+    {
+      "reaction_time": 719.0469,
+      "preaim": 12.0048,
+      "spray": 27.3226,
+      "ct_opening": 33.1986,
+      "t_opening": 43.0745,
+      "trade": 46.3058,
+      "steam_id": "76561198258144720"
+    },
+    {
+      "reaction_time": 641.1601,
+      "preaim": 8.2674,
+      "spray": 34.5298,
+      "ct_opening": 40.3204,
+      "t_opening": 42.5815,
+      "trade": 50.6161,
+      "steam_id": "76561198866371369"
+    },
+    {
+      "reaction_time": 667.275,
+      "preaim": 10.119,
+      "spray": 39.1315,
+      "ct_opening": 28.3247,
+      "t_opening": 26.3216,
+      "trade": 46.3197,
+      "steam_id": "76561198990190854"
+    },
+    {
+      "reaction_time": 603.602,
+      "preaim": 9.3408,
+      "spray": 30.5826,
+      "ct_opening": 50.9835,
+      "t_opening": 38.0716,
+      "trade": 50.3785,
+      "steam_id": "76561199204261521"
+    },
+    {
+      "reaction_time": 603.7839,
+      "preaim": 9.584,
+      "spray": 33.3752,
+      "ct_opening": 50.1869,
+      "t_opening": 42.9729,
+      "trade": 43.0221,
+      "steam_id": "76561199205931913"
+    },
+    {
+      "reaction_time": 582.1426,
+      "preaim": 8.5087,
+      "spray": 37.5458,
+      "ct_opening": 38.3605,
+      "t_opening": 48.2378,
+      "trade": 42.2,
+      "steam_id": "76561198411162087"
+    },
+    {
+      "reaction_time": 587.9092,
+      "preaim": 9.9845,
+      "spray": 41.9267,
+      "ct_opening": 59.1776,
+      "t_opening": 46.0666,
+      "trade": 47.014,
+      "steam_id": "76561198831250409"
+    },
+    {
+      "reaction_time": 678.5626,
+      "preaim": 9.4988,
+      "spray": 33.7524,
+      "ct_opening": 46.6665,
+      "t_opening": 35.7991,
+      "trade": 35.5961,
+      "steam_id": "76561198017803832"
+    },
+    {
+      "reaction_time": 619.8828,
+      "preaim": 8.6197,
+      "spray": 37.5205,
+      "ct_opening": 55.4714,
+      "t_opening": 47.0306,
+      "trade": 44.0856,
+      "steam_id": "76561198293975690"
+    },
+    {
+      "reaction_time": 811.904,
+      "preaim": 12.3154,
+      "spray": 29.601,
+      "ct_opening": 19.3866,
+      "t_opening": 31.6669,
+      "trade": 41.643,
+      "steam_id": "76561198071293794"
+    },
+    {
+      "reaction_time": 632.5319,
+      "preaim": 9.4599,
+      "spray": 29.4687,
+      "ct_opening": 45.0964,
+      "t_opening": 46.954,
+      "trade": 45.0469,
+      "steam_id": "76561198162036367"
+    },
+    {
+      "reaction_time": 619.5106,
+      "preaim": 12.7453,
+      "spray": 43.4166,
+      "ct_opening": 65.7969,
+      "t_opening": 32.0148,
+      "trade": 50.7056,
+      "steam_id": "76561199351855428"
+    },
+    {
+      "reaction_time": 492.9016,
+      "preaim": 8.2865,
+      "spray": 32.2222,
+      "ct_opening": 57.6133,
+      "t_opening": 55.3022,
+      "trade": 45.0449,
+      "steam_id": "76561198101213224"
+    },
+    {
+      "reaction_time": 671.0016,
+      "preaim": 10.6841,
+      "spray": 28.5395,
+      "ct_opening": 58.2473,
+      "t_opening": 42.3304,
+      "trade": 37.4813,
+      "steam_id": "76561199113450848"
+    },
+    {
+      "reaction_time": 586.2653,
+      "preaim": 9.2447,
+      "spray": 27.6632,
+      "ct_opening": 39.636,
+      "t_opening": 33.1766,
+      "trade": 39.6564,
+      "steam_id": "76561199855930464"
+    },
+    {
+      "reaction_time": 669.8287,
+      "preaim": 10.559,
+      "spray": 41.4712,
+      "ct_opening": 43.3381,
+      "t_opening": 45.1325,
+      "trade": 49.0684,
+      "steam_id": "76561198098442377"
+    },
+    {
+      "reaction_time": 672.1667,
+      "preaim": 11.0133,
+      "spray": 40.1181,
+      "ct_opening": 55.4772,
+      "t_opening": 32.1085,
+      "trade": 51.0864,
+      "steam_id": "76561198864600058"
+    },
+    {
+      "reaction_time": 653.2652,
+      "preaim": 11.5587,
+      "spray": 34.5067,
+      "ct_opening": 33.4891,
+      "t_opening": 30.811,
+      "trade": 39.5086,
+      "steam_id": "76561199693280830"
+    },
+    {
+      "reaction_time": 665.7519,
+      "preaim": 12.174,
+      "spray": 28.1493,
+      "ct_opening": 32.894,
+      "t_opening": 23.7829,
+      "trade": 32.6547,
+      "steam_id": "76561198450994837"
+    },
+    {
+      "reaction_time": 623.2318,
+      "preaim": 10.2593,
+      "spray": 35.5814,
+      "ct_opening": 43.819,
+      "t_opening": 39.0172,
+      "trade": 32.1105,
+      "steam_id": "76561198187205554"
+    },
+    {
+      "reaction_time": 603.6562,
+      "preaim": 10.545,
+      "spray": 38.5227,
+      "ct_opening": 39.3526,
+      "t_opening": 31.0194,
+      "trade": 42.3795,
+      "steam_id": "76561198084129741"
+    },
+    {
+      "reaction_time": 698.5635,
+      "preaim": 9.1727,
+      "spray": 28.7914,
+      "ct_opening": 41.7563,
+      "t_opening": 29.4521,
+      "trade": 48.843,
+      "steam_id": "76561199194138149"
+    },
+    {
+      "reaction_time": 712.5684,
+      "preaim": 10.7105,
+      "spray": 32.608,
+      "ct_opening": 41.2686,
+      "t_opening": 33.02,
+      "trade": 39.9699,
+      "steam_id": "76561198298604672"
+    }
+  ],
+  "5": [
+    {
+      "reaction_time": 633.6924,
+      "preaim": 8.7868,
+      "spray": 29.3532,
+      "ct_opening": 45.1711,
+      "t_opening": 41.4735,
+      "trade": 41.1084,
+      "steam_id": "76561199746247304"
+    },
+    {
+      "reaction_time": 576.6399,
+      "preaim": 9.6864,
+      "spray": 31.471,
+      "ct_opening": 37.7544,
+      "t_opening": 35.3214,
+      "trade": 31.5883,
+      "steam_id": "76561199094003504"
+    },
+    {
+      "reaction_time": 713.5601,
+      "preaim": 12.0162,
+      "spray": 37.4185,
+      "ct_opening": 39.5216,
+      "t_opening": 46.7681,
+      "trade": 42.5771,
+      "steam_id": "76561197989698291"
+    },
+    {
+      "reaction_time": 656.2177,
+      "preaim": 9.6575,
+      "spray": 28.2355,
+      "ct_opening": 61.2981,
+      "t_opening": 32.5679,
+      "trade": 44.0019,
+      "steam_id": "76561199851794929"
+    },
+    {
+      "reaction_time": 549.74,
+      "preaim": 9.9528,
+      "spray": 32.2747,
+      "ct_opening": 42.8196,
+      "t_opening": 38.205,
+      "trade": 40.6113,
+      "steam_id": "76561199199692088"
+    },
+    {
+      "reaction_time": 610.3065,
+      "preaim": 10.7712,
+      "spray": 32.2958,
+      "ct_opening": 30.4856,
+      "t_opening": 17.4,
+      "trade": 55.1869,
+      "steam_id": "76561198206215608"
+    },
+    {
+      "reaction_time": 654.3092,
+      "preaim": 10.3978,
+      "spray": 31.9276,
+      "ct_opening": 43.5662,
+      "t_opening": 49.7644,
+      "trade": 42.5213,
+      "steam_id": "76561199276650641"
+    },
+    {
+      "reaction_time": 625.2322,
+      "preaim": 10.0661,
+      "spray": 28.3797,
+      "ct_opening": 45.8319,
+      "t_opening": 49.6296,
+      "trade": 36.4943,
+      "steam_id": "76561198042687619"
+    },
+    {
+      "reaction_time": 594.9628,
+      "preaim": 9.582,
+      "spray": 36.5891,
+      "ct_opening": 58.3076,
+      "t_opening": 52.02,
+      "trade": 55.1662,
+      "steam_id": "76561198832797107"
+    },
+    {
+      "reaction_time": 661.7785,
+      "preaim": 9.422,
+      "spray": 28.4758,
+      "ct_opening": 40.5483,
+      "t_opening": 47.814,
+      "trade": 31.6899,
+      "steam_id": "76561199498502861"
+    },
+    {
+      "reaction_time": 634.9081,
+      "preaim": 9.215,
+      "spray": 29.0737,
+      "ct_opening": 49.2868,
+      "t_opening": 51.8751,
+      "trade": 43.2629,
+      "steam_id": "76561198031835693"
+    },
+    {
+      "reaction_time": 653.9783,
+      "preaim": 9.8991,
+      "spray": 32.7082,
+      "ct_opening": 46.0699,
+      "t_opening": 46.3586,
+      "trade": 53.7607,
+      "steam_id": "76561198136232499"
+    },
+    {
+      "reaction_time": 572.3643,
+      "preaim": 10.1192,
+      "spray": 28.1423,
+      "ct_opening": 52.7133,
+      "t_opening": 45.8735,
+      "trade": 30.4567,
+      "steam_id": "76561199083809170"
+    },
+    {
+      "reaction_time": 626.1817,
+      "preaim": 10.3583,
+      "spray": 39.7597,
+      "ct_opening": 40.5678,
+      "t_opening": 36.7604,
+      "trade": 53.587,
+      "steam_id": "76561198102964593"
+    },
+    {
+      "reaction_time": 673.2718,
+      "preaim": 8.074,
+      "spray": 40.145,
+      "ct_opening": 36.2773,
+      "t_opening": 39.168,
+      "trade": 58.7974,
+      "steam_id": "76561198771494443"
+    },
+    {
+      "reaction_time": 604.0743,
+      "preaim": 10.9322,
+      "spray": 39.9518,
+      "ct_opening": 49.2112,
+      "t_opening": 37.5031,
+      "trade": 41.2758,
+      "steam_id": "76561198940195061"
+    },
+    {
+      "reaction_time": 645.7915,
+      "preaim": 8.8054,
+      "spray": 28.4268,
+      "ct_opening": 38.2799,
+      "t_opening": 26.3273,
+      "trade": 35.473,
+      "steam_id": "76561199200712859"
+    },
+    {
+      "reaction_time": 714.527,
+      "preaim": 11.2425,
+      "spray": 37.3653,
+      "ct_opening": 49.3256,
+      "t_opening": 40.1039,
+      "trade": 45.5196,
+      "steam_id": "76561198274357599"
+    },
+    {
+      "reaction_time": 656.0991,
+      "preaim": 10.5935,
+      "spray": 36.8357,
+      "ct_opening": 54.2878,
+      "t_opening": 51.1131,
+      "trade": 45.8027,
+      "steam_id": "76561198837762790"
+    },
+    {
+      "reaction_time": 638.4825,
+      "preaim": 8.9929,
+      "spray": 39.9819,
+      "ct_opening": 35.5184,
+      "t_opening": 43.3271,
+      "trade": 43.9076,
+      "steam_id": "76561199137993524"
+    },
+    {
+      "reaction_time": 656.5375,
+      "preaim": 10.495,
+      "spray": 37.8446,
+      "ct_opening": 58.6455,
+      "t_opening": 34.913,
+      "trade": 47.3523,
+      "steam_id": "76561199222711529"
+    },
+    {
+      "reaction_time": 708.1669,
+      "preaim": 12.8084,
+      "spray": 28.995,
+      "ct_opening": 39.9676,
+      "t_opening": 41.0763,
+      "trade": 36.3092,
+      "steam_id": "76561198294962126"
+    },
+    {
+      "reaction_time": 662.855,
+      "preaim": 11.3539,
+      "spray": 31.8736,
+      "ct_opening": 22.6689,
+      "t_opening": 36.9068,
+      "trade": 49.45,
+      "steam_id": "76561198020673171"
+    },
+    {
+      "reaction_time": 567.696,
+      "preaim": 9.3192,
+      "spray": 33.8542,
+      "ct_opening": 44.1689,
+      "t_opening": 41.9954,
+      "trade": 48.1729,
+      "steam_id": "76561198173099098"
+    },
+    {
+      "reaction_time": 607.9361,
+      "preaim": 9.5359,
+      "spray": 35.0535,
+      "ct_opening": 49.2317,
+      "t_opening": 34.4991,
+      "trade": 44.6806,
+      "steam_id": "76561199257178955"
+    },
+    {
+      "reaction_time": 574.9473,
+      "preaim": 10.1053,
+      "spray": 39.6611,
+      "ct_opening": 52.7058,
+      "t_opening": 44.3772,
+      "trade": 51.4126,
+      "steam_id": "76561198214260333"
+    },
+    {
+      "reaction_time": 630.4073,
+      "preaim": 14.0657,
+      "spray": 37.9485,
+      "ct_opening": 45.1157,
+      "t_opening": 51.0023,
+      "trade": 38.1907,
+      "steam_id": "76561198977360873"
+    },
+    {
+      "reaction_time": 673.3241,
+      "preaim": 9.9544,
+      "spray": 37.9507,
+      "ct_opening": 33.6846,
+      "t_opening": 60.8727,
+      "trade": 45.2944,
+      "steam_id": "76561198090928465"
+    },
+    {
+      "reaction_time": 692.8485,
+      "preaim": 10.6993,
+      "spray": 33.2391,
+      "ct_opening": 45.7574,
+      "t_opening": 34.4014,
+      "trade": 42.9999,
+      "steam_id": "76561198137955723"
+    },
+    {
+      "reaction_time": 629.7161,
+      "preaim": 10.7024,
+      "spray": 41.7805,
+      "ct_opening": 33.9117,
+      "t_opening": 28.8255,
+      "trade": 42.3968,
+      "steam_id": "76561198071215197"
+    },
+    {
+      "reaction_time": 635.8676,
+      "preaim": 8.4496,
+      "spray": 28.9307,
+      "ct_opening": 49.9143,
+      "t_opening": 36.7179,
+      "trade": 35.0069,
+      "steam_id": "76561199209372469"
+    },
+    {
+      "reaction_time": 580.6997,
+      "preaim": 9.4722,
+      "spray": 41.2371,
+      "ct_opening": 44.6748,
+      "t_opening": 35.9304,
+      "trade": 53.3391,
+      "steam_id": "76561198344732805"
+    },
+    {
+      "reaction_time": 600.6908,
+      "preaim": 8.9737,
+      "spray": 36.5099,
+      "ct_opening": 51.5256,
+      "t_opening": 44.0978,
+      "trade": 51.408,
+      "steam_id": "76561198310584757"
+    },
+    {
+      "reaction_time": 671.0639,
+      "preaim": 11.335,
+      "spray": 31.6531,
+      "ct_opening": 26.2235,
+      "t_opening": 49.6318,
+      "trade": 44.1806,
+      "steam_id": "76561199777931319"
+    },
+    {
+      "reaction_time": 627.3451,
+      "preaim": 12.3159,
+      "spray": 37.4247,
+      "ct_opening": 38.5077,
+      "t_opening": 54.5654,
+      "trade": 47.6501,
+      "steam_id": "76561198433683146"
+    },
+    {
+      "reaction_time": 590.5936,
+      "preaim": 9.7926,
+      "spray": 30.5419,
+      "ct_opening": 55.3675,
+      "t_opening": 31.379,
+      "trade": 35.183,
+      "steam_id": "76561199196652359"
+    },
+    {
+      "reaction_time": 669.1988,
+      "preaim": 11.275,
+      "spray": 26.0225,
+      "ct_opening": 41.8945,
+      "t_opening": 44.6217,
+      "trade": 45.899,
+      "steam_id": "76561199239442533"
+    },
+    {
+      "reaction_time": 702.913,
+      "preaim": 11.3317,
+      "spray": 38.6358,
+      "ct_opening": 52.2416,
+      "t_opening": 44.5081,
+      "trade": 50.0739,
+      "steam_id": "76561198961538773"
+    },
+    {
+      "reaction_time": 591.9254,
+      "preaim": 9.3068,
+      "spray": 35.9962,
+      "ct_opening": 54.7408,
+      "t_opening": 49.8176,
+      "trade": 50.6541,
+      "steam_id": "76561198396552328"
+    },
+    {
+      "reaction_time": 598.4433,
+      "preaim": 9.8362,
+      "spray": 33.6272,
+      "ct_opening": 45.5984,
+      "t_opening": 43.0241,
+      "trade": 37.8114,
+      "steam_id": "76561199158479235"
+    },
+    {
+      "reaction_time": 676.5654,
+      "preaim": 10.8672,
+      "spray": 33.8365,
+      "ct_opening": 45.3606,
+      "t_opening": 43.2201,
+      "trade": 42.3895,
+      "steam_id": "76561198182121326"
+    },
+    {
+      "reaction_time": 552.3833,
+      "preaim": 10.2106,
+      "spray": 40.3321,
+      "ct_opening": 46.8715,
+      "t_opening": 48.7385,
+      "trade": 41.2759,
+      "steam_id": "76561198400248756"
+    },
+    {
+      "reaction_time": 660.1489,
+      "preaim": 9.3374,
+      "spray": 29.1029,
+      "ct_opening": 50.0684,
+      "t_opening": 53.0023,
+      "trade": 50.331,
+      "steam_id": "76561199043316650"
+    },
+    {
+      "reaction_time": 629.3981,
+      "preaim": 11.4248,
+      "spray": 32.4652,
+      "ct_opening": 52.5476,
+      "t_opening": 38.2689,
+      "trade": 41.1008,
+      "steam_id": "76561199505170151"
+    },
+    {
+      "reaction_time": 678.6152,
+      "preaim": 11.1559,
+      "spray": 34.1799,
+      "ct_opening": 27.9271,
+      "t_opening": 46.9947,
+      "trade": 45.6249,
+      "steam_id": "76561198202330722"
+    },
+    {
+      "reaction_time": 603.2325,
+      "preaim": 10.2106,
+      "spray": 35.1517,
+      "ct_opening": 54.0569,
+      "t_opening": 41.7605,
+      "trade": 43.2932,
+      "steam_id": "76561198328854942"
+    },
+    {
+      "reaction_time": 570.7008,
+      "preaim": 10.0739,
+      "spray": 41.4364,
+      "ct_opening": 52.6332,
+      "t_opening": 47.1217,
+      "trade": 39.4643,
+      "steam_id": "76561199016441621"
+    },
+    {
+      "reaction_time": 674.7531,
+      "preaim": 9.6123,
+      "spray": 30.8336,
+      "ct_opening": 35.8592,
+      "t_opening": 41.755,
+      "trade": 42.632,
+      "steam_id": "76561199855799910"
+    },
+    {
+      "reaction_time": 618.997,
+      "preaim": 11.2302,
+      "spray": 31.7876,
+      "ct_opening": 56.0735,
+      "t_opening": 41.9693,
+      "trade": 39.3189,
+      "steam_id": "76561198120718755"
+    },
+    {
+      "reaction_time": 615.1065,
+      "preaim": 9.4759,
+      "spray": 31.9055,
+      "ct_opening": 53.4957,
+      "t_opening": 51.2725,
+      "trade": 41.5524,
+      "steam_id": "76561198453976232"
+    },
+    {
+      "reaction_time": 704.5033,
+      "preaim": 10.527,
+      "spray": 33.5835,
+      "ct_opening": 38.4457,
+      "t_opening": 40.3739,
+      "trade": 43.9668,
+      "steam_id": "76561199413625239"
+    },
+    {
+      "reaction_time": 644.2022,
+      "preaim": 9.653,
+      "spray": 31.5235,
+      "ct_opening": 29.2993,
+      "t_opening": 35.7276,
+      "trade": 47.1269,
+      "steam_id": "76561198842468777"
+    },
+    {
+      "reaction_time": 670.9253,
+      "preaim": 13.1783,
+      "spray": 31.354,
+      "ct_opening": 31.3997,
+      "t_opening": 29.3675,
+      "trade": 32.1831,
+      "steam_id": "76561197977438295"
+    },
+    {
+      "reaction_time": 576.406,
+      "preaim": 10.6995,
+      "spray": 34.1243,
+      "ct_opening": 45.9644,
+      "t_opening": 54.6525,
+      "trade": 47.7245,
+      "steam_id": "76561197986130500"
+    },
+    {
+      "reaction_time": 566.4557,
+      "preaim": 11.7964,
+      "spray": 35.3234,
+      "ct_opening": 25.3661,
+      "t_opening": 32.5139,
+      "trade": 35.2471,
+      "steam_id": "76561198988951704"
+    },
+    {
+      "reaction_time": 631.0416,
+      "preaim": 9.8432,
+      "spray": 31.5134,
+      "ct_opening": 48.5391,
+      "t_opening": 36.6399,
+      "trade": 46.5863,
+      "steam_id": "76561199799583173"
+    },
+    {
+      "reaction_time": 686.3523,
+      "preaim": 7.3262,
+      "spray": 32.3076,
+      "ct_opening": 43.1884,
+      "t_opening": 55.3157,
+      "trade": 38.0867,
+      "steam_id": "76561198223343456"
+    },
+    {
+      "reaction_time": 626.2208,
+      "preaim": 9.8569,
+      "spray": 34.0409,
+      "ct_opening": 42.3943,
+      "t_opening": 46.9028,
+      "trade": 43.3144,
+      "steam_id": "76561199021881838"
+    },
+    {
+      "reaction_time": 616.3187,
+      "preaim": 12.0679,
+      "spray": 40.7355,
+      "ct_opening": 52.3578,
+      "t_opening": 49.3091,
+      "trade": 57.6379,
+      "steam_id": "76561197995800307"
+    },
+    {
+      "reaction_time": 627.612,
+      "preaim": 9.7097,
+      "spray": 32.2151,
+      "ct_opening": 40.1609,
+      "t_opening": 40.8612,
+      "trade": 39.4279,
+      "steam_id": "76561198314764871"
+    },
+    {
+      "reaction_time": 574.6144,
+      "preaim": 9.3063,
+      "spray": 36.1048,
+      "ct_opening": 49.5998,
+      "t_opening": 38.064,
+      "trade": 47.8743,
+      "steam_id": "76561199613946334"
+    },
+    {
+      "reaction_time": 645.8842,
+      "preaim": 10.3936,
+      "spray": 34.7116,
+      "ct_opening": 42.35,
+      "t_opening": 37.788,
+      "trade": 39.8633,
+      "steam_id": "76561199249671364"
+    },
+    {
+      "reaction_time": 618.6013,
+      "preaim": 8.8624,
+      "spray": 36.9117,
+      "ct_opening": 37.283,
+      "t_opening": 28.1409,
+      "trade": 35.5819,
+      "steam_id": "76561197998739861"
+    }
+  ],
+  "6": [
+    {
+      "reaction_time": 656.1349,
+      "preaim": 9.3906,
+      "spray": 26.1468,
+      "ct_opening": 48.2249,
+      "t_opening": 29.4971,
+      "trade": 49.1971,
+      "steam_id": "76561198180254447"
+    },
+    {
+      "reaction_time": 652.0824,
+      "preaim": 10.1761,
+      "spray": 35.26,
+      "ct_opening": 54.3238,
+      "t_opening": 54.6612,
+      "trade": 50.8887,
+      "steam_id": "76561199001522443"
+    },
+    {
+      "reaction_time": 634.2175,
+      "preaim": 9.0982,
+      "spray": 41.7628,
+      "ct_opening": 55.5464,
+      "t_opening": 34.375,
+      "trade": 35.3976,
+      "steam_id": "76561198162853370"
+    },
+    {
+      "reaction_time": 628.9902,
+      "preaim": 10.9102,
+      "spray": 37.718,
+      "ct_opening": 49.084,
+      "t_opening": 37.3968,
+      "trade": 46.5907,
+      "steam_id": "76561199525746245"
+    },
+    {
+      "reaction_time": 637.4683,
+      "preaim": 9.2069,
+      "spray": 37.8012,
+      "ct_opening": 62.6211,
+      "t_opening": 43.5913,
+      "trade": 49.2767,
+      "steam_id": "76561198163336683"
+    },
+    {
+      "reaction_time": 710.0071,
+      "preaim": 10.7057,
+      "spray": 43.0272,
+      "ct_opening": 47.8165,
+      "t_opening": 54.6892,
+      "trade": 51.4145,
+      "steam_id": "76561198429417055"
+    },
+    {
+      "reaction_time": 640.1967,
+      "preaim": 11.6037,
+      "spray": 28.8424,
+      "ct_opening": 49.4833,
+      "t_opening": 36.6113,
+      "trade": 40.3678,
+      "steam_id": "76561198434623306"
+    },
+    {
+      "reaction_time": 636.3859,
+      "preaim": 10.0526,
+      "spray": 38.0743,
+      "ct_opening": 47.3966,
+      "t_opening": 46.0134,
+      "trade": 55.4314,
+      "steam_id": "76561197962766016"
+    },
+    {
+      "reaction_time": 560.3718,
+      "preaim": 10.6768,
+      "spray": 40.9063,
+      "ct_opening": 37.7797,
+      "t_opening": 39.7935,
+      "trade": 40.2593,
+      "steam_id": "76561198151326976"
+    },
+    {
+      "reaction_time": 591.4487,
+      "preaim": 9.5736,
+      "spray": 41.432,
+      "ct_opening": 47.0354,
+      "t_opening": 39.3581,
+      "trade": 40.8124,
+      "steam_id": "76561198972760440"
+    },
+    {
+      "reaction_time": 682.1091,
+      "preaim": 12.9178,
+      "spray": 38.0986,
+      "ct_opening": 45.036,
+      "t_opening": 50.2031,
+      "trade": 44.3577,
+      "steam_id": "76561198287868683"
+    },
+    {
+      "reaction_time": 601.7974,
+      "preaim": 8.5833,
+      "spray": 39.3663,
+      "ct_opening": 48.5009,
+      "t_opening": 51.1767,
+      "trade": 41.628,
+      "steam_id": "76561198068085798"
+    },
+    {
+      "reaction_time": 639.7092,
+      "preaim": 10.1683,
+      "spray": 32.5647,
+      "ct_opening": 48.3153,
+      "t_opening": 55.9258,
+      "trade": 34.751,
+      "steam_id": "76561198200061333"
+    },
+    {
+      "reaction_time": 665.7771,
+      "preaim": 10.5471,
+      "spray": 35.584,
+      "ct_opening": 66.2183,
+      "t_opening": 44.8805,
+      "trade": 38.5908,
+      "steam_id": "76561198072264360"
+    },
+    {
+      "reaction_time": 606.2144,
+      "preaim": 9.8001,
+      "spray": 34.5104,
+      "ct_opening": 38.1629,
+      "t_opening": 51.0276,
+      "trade": 43.3629,
+      "steam_id": "76561199849342703"
+    },
+    {
+      "reaction_time": 590.1643,
+      "preaim": 11.4148,
+      "spray": 34.4937,
+      "ct_opening": 42.5062,
+      "t_opening": 43.4733,
+      "trade": 36.378,
+      "steam_id": "76561198280867516"
+    },
+    {
+      "reaction_time": 617.3142,
+      "preaim": 9.3351,
+      "spray": 29.8362,
+      "ct_opening": 52.9618,
+      "t_opening": 42.4048,
+      "trade": 33.9253,
+      "steam_id": "76561198106189169"
+    },
+    {
+      "reaction_time": 613.1603,
+      "preaim": 11.1913,
+      "spray": 38.2736,
+      "ct_opening": 57.7293,
+      "t_opening": 33.3095,
+      "trade": 48.6701,
+      "steam_id": "76561198065836062"
+    },
+    {
+      "reaction_time": 556.4647,
+      "preaim": 10.924,
+      "spray": 33.5695,
+      "ct_opening": 56.7505,
+      "t_opening": 32.0145,
+      "trade": 49.1152,
+      "steam_id": "76561198119210835"
+    },
+    {
+      "reaction_time": 637.527,
+      "preaim": 8.1683,
+      "spray": 38.3517,
+      "ct_opening": 41.6846,
+      "t_opening": 33.0662,
+      "trade": 45.4575,
+      "steam_id": "76561199635051322"
+    },
+    {
+      "reaction_time": 700.6449,
+      "preaim": 10.241,
+      "spray": 27.1728,
+      "ct_opening": 48.6138,
+      "t_opening": 42.7798,
+      "trade": 38.5026,
+      "steam_id": "76561199551810562"
+    },
+    {
+      "reaction_time": 595.5444,
+      "preaim": 9.9324,
+      "spray": 34.1424,
+      "ct_opening": 43.762,
+      "t_opening": 55.7817,
+      "trade": 45.9089,
+      "steam_id": "76561198965032384"
+    },
+    {
+      "reaction_time": 707.8627,
+      "preaim": 12.1904,
+      "spray": 33.8948,
+      "ct_opening": 38.4876,
+      "t_opening": 44.113,
+      "trade": 48.1561,
+      "steam_id": "76561198869368792"
+    },
+    {
+      "reaction_time": 609.6167,
+      "preaim": 11.418,
+      "spray": 35.6851,
+      "ct_opening": 45.8123,
+      "t_opening": 50.5676,
+      "trade": 39.8425,
+      "steam_id": "76561198027193144"
+    },
+    {
+      "reaction_time": 569.8395,
+      "preaim": 10.361,
+      "spray": 35.0352,
+      "ct_opening": 46.2357,
+      "t_opening": 38.2394,
+      "trade": 37.5637,
+      "steam_id": "76561199104575435"
+    },
+    {
+      "reaction_time": 656.9937,
+      "preaim": 8.3554,
+      "spray": 34.0634,
+      "ct_opening": 54.1505,
+      "t_opening": 46.7854,
+      "trade": 44.8582,
+      "steam_id": "76561199067402510"
+    },
+    {
+      "reaction_time": 643.2842,
+      "preaim": 10.8036,
+      "spray": 36.4185,
+      "ct_opening": 44.306,
+      "t_opening": 36.3797,
+      "trade": 42.0728,
+      "steam_id": "76561198180374827"
+    },
+    {
+      "reaction_time": 569.6973,
+      "preaim": 10.7882,
+      "spray": 27.9806,
+      "ct_opening": 31.0953,
+      "t_opening": 45.3506,
+      "trade": 42.984,
+      "steam_id": "76561198048896446"
+    },
+    {
+      "reaction_time": 635.1074,
+      "preaim": 9.4171,
+      "spray": 28.8295,
+      "ct_opening": 61.8986,
+      "t_opening": 20.6713,
+      "trade": 44.2119,
+      "steam_id": "76561198324646456"
+    },
+    {
+      "reaction_time": 687.4369,
+      "preaim": 9.2664,
+      "spray": 28.5114,
+      "ct_opening": 44.8813,
+      "t_opening": 50.372,
+      "trade": 41.4723,
+      "steam_id": "76561198395036786"
+    },
+    {
+      "reaction_time": 630.7082,
+      "preaim": 10.8699,
+      "spray": 31.3694,
+      "ct_opening": 39.7744,
+      "t_opening": 53.1561,
+      "trade": 41.1493,
+      "steam_id": "76561198107703478"
+    },
+    {
+      "reaction_time": 654.774,
+      "preaim": 13.3294,
+      "spray": 30.9602,
+      "ct_opening": 32.7993,
+      "t_opening": 45.9919,
+      "trade": 35.1587,
+      "steam_id": "76561197993547381"
+    },
+    {
+      "reaction_time": 627.9764,
+      "preaim": 10.3371,
+      "spray": 35.2071,
+      "ct_opening": 45.7716,
+      "t_opening": 45.2422,
+      "trade": 51.889,
+      "steam_id": "76561198284514875"
+    },
+    {
+      "reaction_time": 646.2405,
+      "preaim": 9.76,
+      "spray": 29.1071,
+      "ct_opening": 26.4041,
+      "t_opening": 23.2577,
+      "trade": 40.8048,
+      "steam_id": "76561199075558807"
+    },
+    {
+      "reaction_time": 683.4343,
+      "preaim": 11.8996,
+      "spray": 38.7684,
+      "ct_opening": 52.7516,
+      "t_opening": 51.445,
+      "trade": 50.4258,
+      "steam_id": "76561199053128805"
+    },
+    {
+      "reaction_time": 653.07,
+      "preaim": 8.7627,
+      "spray": 31.8489,
+      "ct_opening": 56.5686,
+      "t_opening": 57.8193,
+      "trade": 47.8093,
+      "steam_id": "76561199202215359"
+    },
+    {
+      "reaction_time": 597.5488,
+      "preaim": 8.4568,
+      "spray": 33.5239,
+      "ct_opening": 50.9658,
+      "t_opening": 42.7068,
+      "trade": 45.0684,
+      "steam_id": "76561199591981387"
+    },
+    {
+      "reaction_time": 691.3267,
+      "preaim": 11.01,
+      "spray": 39.7516,
+      "ct_opening": 40.1689,
+      "t_opening": 27.4591,
+      "trade": 53.3025,
+      "steam_id": "76561198132117133"
+    },
+    {
+      "reaction_time": 603.687,
+      "preaim": 10.4432,
+      "spray": 37.4157,
+      "ct_opening": 51.9858,
+      "t_opening": 37.4047,
+      "trade": 42.494,
+      "steam_id": "76561198074467427"
+    },
+    {
+      "reaction_time": 593.7145,
+      "preaim": 9.0706,
+      "spray": 33.9132,
+      "ct_opening": 44.106,
+      "t_opening": 39.7728,
+      "trade": 44.9936,
+      "steam_id": "76561199011550746"
+    },
+    {
+      "reaction_time": 574.5107,
+      "preaim": 11.3987,
+      "spray": 32.6146,
+      "ct_opening": 44.5085,
+      "t_opening": 49.2584,
+      "trade": 37.1222,
+      "steam_id": "76561197981105105"
+    },
+    {
+      "reaction_time": 627.5874,
+      "preaim": 12.2091,
+      "spray": 33.2172,
+      "ct_opening": 42.8217,
+      "t_opening": 45.4519,
+      "trade": 40.2623,
+      "steam_id": "76561199522921942"
+    },
+    {
+      "reaction_time": 533.9769,
+      "preaim": 7.0914,
+      "spray": 32.2978,
+      "ct_opening": 66.2881,
+      "t_opening": 54.7913,
+      "trade": 57.2484,
+      "steam_id": "76561197970599194"
+    },
+    {
+      "reaction_time": 678.7398,
+      "preaim": 11.4818,
+      "spray": 31.0371,
+      "ct_opening": 49.763,
+      "t_opening": 30.7009,
+      "trade": 37.1622,
+      "steam_id": "76561198013376196"
+    }
+  ],
+  "7": [
+    {
+      "reaction_time": 626.8574,
+      "preaim": 10.4627,
+      "spray": 37.533,
+      "ct_opening": 49.8436,
+      "t_opening": 30.7679,
+      "trade": 39.9522,
+      "steam_id": "76561198038553138"
+    },
+    {
+      "reaction_time": 589.9095,
+      "preaim": 10.6455,
+      "spray": 34.8274,
+      "ct_opening": 58.2288,
+      "t_opening": 42.2554,
+      "trade": 44.8854,
+      "steam_id": "76561198871193603"
+    },
+    {
+      "reaction_time": 592.6326,
+      "preaim": 9.1068,
+      "spray": 34.6003,
+      "ct_opening": 38.5225,
+      "t_opening": 37.1275,
+      "trade": 37.0492,
+      "steam_id": "76561197979088329"
+    },
+    {
+      "reaction_time": 593.8397,
+      "preaim": 10.9034,
+      "spray": 39.054,
+      "ct_opening": 50.2666,
+      "t_opening": 58.1084,
+      "trade": 52.5439,
+      "steam_id": "76561198285893558"
+    },
+    {
+      "reaction_time": 752.3135,
+      "preaim": 12.2651,
+      "spray": 34.0766,
+      "ct_opening": 46.57,
+      "t_opening": 51.497,
+      "trade": 53.8284,
+      "steam_id": "76561199272069057"
+    },
+    {
+      "reaction_time": 584.4943,
+      "preaim": 8.9918,
+      "spray": 36.3217,
+      "ct_opening": 62.3566,
+      "t_opening": 50.447,
+      "trade": 49.7931,
+      "steam_id": "76561198862614877"
+    },
+    {
+      "reaction_time": 642.9553,
+      "preaim": 10.7918,
+      "spray": 34.7499,
+      "ct_opening": 40.6354,
+      "t_opening": 39.3346,
+      "trade": 44.3622,
+      "steam_id": "76561197996916830"
+    },
+    {
+      "reaction_time": 613.8033,
+      "preaim": 10.421,
+      "spray": 37.9457,
+      "ct_opening": 54.8477,
+      "t_opening": 41.9677,
+      "trade": 43.5911,
+      "steam_id": "76561198847908737"
+    },
+    {
+      "reaction_time": 659.2775,
+      "preaim": 10.0928,
+      "spray": 37.2418,
+      "ct_opening": 54.5247,
+      "t_opening": 49.6236,
+      "trade": 41.8453,
+      "steam_id": "76561198159834693"
+    },
+    {
+      "reaction_time": 626.9154,
+      "preaim": 8.9748,
+      "spray": 40.2457,
+      "ct_opening": 67.694,
+      "t_opening": 48.4607,
+      "trade": 43.1532,
+      "steam_id": "76561198109731363"
+    },
+    {
+      "reaction_time": 646.5293,
+      "preaim": 9.4551,
+      "spray": 36.409,
+      "ct_opening": 36.5106,
+      "t_opening": 48.0563,
+      "trade": 52.3826,
+      "steam_id": "76561198827008632"
+    },
+    {
+      "reaction_time": 634.5048,
+      "preaim": 10.5501,
+      "spray": 34.6192,
+      "ct_opening": 45.6915,
+      "t_opening": 44.0597,
+      "trade": 38.003,
+      "steam_id": "76561198119727087"
+    },
+    {
+      "reaction_time": 598.3193,
+      "preaim": 8.085,
+      "spray": 29.1398,
+      "ct_opening": 62.3028,
+      "t_opening": 46.0189,
+      "trade": 37.6433,
+      "steam_id": "76561198423959735"
+    },
+    {
+      "reaction_time": 608.3904,
+      "preaim": 11.0977,
+      "spray": 32.0745,
+      "ct_opening": 65.0074,
+      "t_opening": 45.6919,
+      "trade": 37.0795,
+      "steam_id": "76561197981538664"
+    },
+    {
+      "reaction_time": 723.8715,
+      "preaim": 11.6729,
+      "spray": 31.5793,
+      "ct_opening": 47.7716,
+      "t_opening": 33.697,
+      "trade": 51.9395,
+      "steam_id": "76561198299867551"
+    },
+    {
+      "reaction_time": 597.595,
+      "preaim": 8.2744,
+      "spray": 32.3156,
+      "ct_opening": 51.2271,
+      "t_opening": 33.3398,
+      "trade": 48.3758,
+      "steam_id": "76561198339033111"
+    },
+    {
+      "reaction_time": 550.8514,
+      "preaim": 7.9366,
+      "spray": 34.8755,
+      "ct_opening": 55.4323,
+      "t_opening": 34.8937,
+      "trade": 44.641,
+      "steam_id": "76561198137308618"
+    },
+    {
+      "reaction_time": 703.7549,
+      "preaim": 11.3598,
+      "spray": 40.681,
+      "ct_opening": 39.9238,
+      "t_opening": 28.2679,
+      "trade": 60.1851,
+      "steam_id": "76561198162711273"
+    },
+    {
+      "reaction_time": 605.8607,
+      "preaim": 8.3256,
+      "spray": 37.4586,
+      "ct_opening": 42.187,
+      "t_opening": 49.1182,
+      "trade": 41.914,
+      "steam_id": "76561198387991188"
+    },
+    {
+      "reaction_time": 677.5182,
+      "preaim": 11.568,
+      "spray": 34.9395,
+      "ct_opening": 39.8054,
+      "t_opening": 45.3771,
+      "trade": 42.7476,
+      "steam_id": "76561198051664065"
+    },
+    {
+      "reaction_time": 583.1209,
+      "preaim": 8.7292,
+      "spray": 32.3177,
+      "ct_opening": 26.3209,
+      "t_opening": 41.8424,
+      "trade": 43.6828,
+      "steam_id": "76561198446416902"
+    },
+    {
+      "reaction_time": 582.0922,
+      "preaim": 9.8262,
+      "spray": 33.6446,
+      "ct_opening": 47.344,
+      "t_opening": 45.6338,
+      "trade": 41.4667,
+      "steam_id": "76561197989623545"
+    },
+    {
+      "reaction_time": 577.3328,
+      "preaim": 11.8603,
+      "spray": 37.1067,
+      "ct_opening": 42.3345,
+      "t_opening": 39.8177,
+      "trade": 39.348,
+      "steam_id": "76561198994679517"
+    },
+    {
+      "reaction_time": 611.4003,
+      "preaim": 8.3586,
+      "spray": 36.2761,
+      "ct_opening": 60.0524,
+      "t_opening": 31.2766,
+      "trade": 43.4824,
+      "steam_id": "76561198281617458"
+    },
+    {
+      "reaction_time": 660.211,
+      "preaim": 10.4897,
+      "spray": 33.3373,
+      "ct_opening": 63.0679,
+      "t_opening": 46.6865,
+      "trade": 47.6857,
+      "steam_id": "76561198797604550"
+    },
+    {
+      "reaction_time": 557.9149,
+      "preaim": 10.5189,
+      "spray": 37.937,
+      "ct_opening": 54.9698,
+      "t_opening": 48.0158,
+      "trade": 37.4471,
+      "steam_id": "76561197960323211"
+    },
+    {
+      "reaction_time": 681.3696,
+      "preaim": 8.0939,
+      "spray": 36.0698,
+      "ct_opening": 55.9391,
+      "t_opening": 34.5335,
+      "trade": 57.0622,
+      "steam_id": "76561198980614426"
+    },
+    {
+      "reaction_time": 621.7191,
+      "preaim": 9.9037,
+      "spray": 39.4169,
+      "ct_opening": 48.2822,
+      "t_opening": 39.8443,
+      "trade": 48.0277,
+      "steam_id": "76561198081178849"
+    },
+    {
+      "reaction_time": 627.0578,
+      "preaim": 12.6441,
+      "spray": 39.2925,
+      "ct_opening": 60.6206,
+      "t_opening": 42.4481,
+      "trade": 44.5226,
+      "steam_id": "76561198008283591"
+    },
+    {
+      "reaction_time": 601.2755,
+      "preaim": 11.1514,
+      "spray": 31.9064,
+      "ct_opening": 43.8164,
+      "t_opening": 44.7188,
+      "trade": 48.5772,
+      "steam_id": "76561198037331690"
+    },
+    {
+      "reaction_time": 665.0809,
+      "preaim": 11.426,
+      "spray": 28.5626,
+      "ct_opening": 33.7411,
+      "t_opening": 24.8567,
+      "trade": 33.7487,
+      "steam_id": "76561198032039589"
+    },
+    {
+      "reaction_time": 664.5712,
+      "preaim": 10.7562,
+      "spray": 37.5362,
+      "ct_opening": 57.2125,
+      "t_opening": 31.548,
+      "trade": 45.473,
+      "steam_id": "76561198132688045"
+    },
+    {
+      "reaction_time": 664.4622,
+      "preaim": 7.1207,
+      "spray": 35.9429,
+      "ct_opening": 57.4144,
+      "t_opening": 44.0916,
+      "trade": 49.2877,
+      "steam_id": "76561199240906739"
+    },
+    {
+      "reaction_time": 609.5416,
+      "preaim": 10.1577,
+      "spray": 38.488,
+      "ct_opening": 54.1799,
+      "t_opening": 37.4674,
+      "trade": 43.2177,
+      "steam_id": "76561198263783083"
+    },
+    {
+      "reaction_time": 702.2053,
+      "preaim": 9.6247,
+      "spray": 33.4703,
+      "ct_opening": 52.9997,
+      "t_opening": 51.2948,
+      "trade": 42.1006,
+      "steam_id": "76561198216783485"
+    },
+    {
+      "reaction_time": 592.2594,
+      "preaim": 8.645,
+      "spray": 31.668,
+      "ct_opening": 60.6106,
+      "t_opening": 52.66,
+      "trade": 45.1847,
+      "steam_id": "76561198106705141"
+    },
+    {
+      "reaction_time": 579.8102,
+      "preaim": 9.6147,
+      "spray": 36.2195,
+      "ct_opening": 63.2303,
+      "t_opening": 59.5489,
+      "trade": 62.9166,
+      "steam_id": "76561198434435857"
+    },
+    {
+      "reaction_time": 629.2618,
+      "preaim": 10.3213,
+      "spray": 33.7249,
+      "ct_opening": 25.2494,
+      "t_opening": 53.9704,
+      "trade": 42.5184,
+      "steam_id": "76561199407661892"
+    },
+    {
+      "reaction_time": 586.0052,
+      "preaim": 10.9071,
+      "spray": 38.2638,
+      "ct_opening": 50.6052,
+      "t_opening": 39.1395,
+      "trade": 47.9336,
+      "steam_id": "76561198025819397"
+    },
+    {
+      "reaction_time": 702.8937,
+      "preaim": 10.4632,
+      "spray": 32.7008,
+      "ct_opening": 48.4019,
+      "t_opening": 49.1114,
+      "trade": 33.8814,
+      "steam_id": "76561198139641528"
+    },
+    {
+      "reaction_time": 608.9436,
+      "preaim": 12.8895,
+      "spray": 38.9661,
+      "ct_opening": 50.7259,
+      "t_opening": 31.9917,
+      "trade": 53.4284,
+      "steam_id": "76561198391343206"
+    },
+    {
+      "reaction_time": 637.4048,
+      "preaim": 11.7805,
+      "spray": 36.865,
+      "ct_opening": 77.381,
+      "t_opening": 63.4902,
+      "trade": 92.4588,
+      "steam_id": "76561199175310152"
+    },
+    {
+      "reaction_time": 667.3892,
+      "preaim": 11.5718,
+      "spray": 41.1861,
+      "ct_opening": 44.369,
+      "t_opening": 47.8339,
+      "trade": 49.0803,
+      "steam_id": "76561197986511301"
+    },
+    {
+      "reaction_time": 560.8259,
+      "preaim": 9.5127,
+      "spray": 29.5952,
+      "ct_opening": 42.6915,
+      "t_opening": 39.9054,
+      "trade": 37.3174,
+      "steam_id": "76561198796488529"
+    },
+    {
+      "reaction_time": 658.0131,
+      "preaim": 9.0195,
+      "spray": 32.3545,
+      "ct_opening": 43.669,
+      "t_opening": 50.8291,
+      "trade": 48.1757,
+      "steam_id": "76561198846062730"
+    },
+    {
+      "reaction_time": 662.2188,
+      "preaim": 10.3198,
+      "spray": 29.915,
+      "ct_opening": 53.8055,
+      "t_opening": 48.5414,
+      "trade": 41.5583,
+      "steam_id": "76561198066534776"
+    },
+    {
+      "reaction_time": 624.9187,
+      "preaim": 9.0682,
+      "spray": 35.5298,
+      "ct_opening": 47.2971,
+      "t_opening": 46.9981,
+      "trade": 40.512,
+      "steam_id": "76561198064623330"
+    },
+    {
+      "reaction_time": 641.6016,
+      "preaim": 10.9051,
+      "spray": 37.6023,
+      "ct_opening": 52.7661,
+      "t_opening": 36.2015,
+      "trade": 43.7822,
+      "steam_id": "76561198018094436"
+    },
+    {
+      "reaction_time": 658.8996,
+      "preaim": 11.6235,
+      "spray": 33.5507,
+      "ct_opening": 43.5032,
+      "t_opening": 38.188,
+      "trade": 40.0772,
+      "steam_id": "76561198418348778"
+    },
+    {
+      "reaction_time": 603.2294,
+      "preaim": 11.4154,
+      "spray": 38.6501,
+      "ct_opening": 57.8332,
+      "t_opening": 48.7276,
+      "trade": 46.6467,
+      "steam_id": "76561198120281937"
+    },
+    {
+      "reaction_time": 659.7572,
+      "preaim": 9.6302,
+      "spray": 30.9539,
+      "ct_opening": 58.6009,
+      "t_opening": 43.4123,
+      "trade": 42.5174,
+      "steam_id": "76561197960842911"
+    },
+    {
+      "reaction_time": 590.0415,
+      "preaim": 9.1841,
+      "spray": 38.7056,
+      "ct_opening": 54.3221,
+      "t_opening": 34.7766,
+      "trade": 50.4154,
+      "steam_id": "76561198248884388"
+    },
+    {
+      "reaction_time": 583.3296,
+      "preaim": 10.2173,
+      "spray": 29.3909,
+      "ct_opening": 33.789,
+      "t_opening": 44.2789,
+      "trade": 45.6583,
+      "steam_id": "76561199029441505"
+    },
+    {
+      "reaction_time": 615.9128,
+      "preaim": 10.1394,
+      "spray": 24.6989,
+      "ct_opening": 31.3788,
+      "t_opening": 31.0089,
+      "trade": 48.5364,
+      "steam_id": "76561198885812721"
+    },
+    {
+      "reaction_time": 598.1367,
+      "preaim": 7.8253,
+      "spray": 34.9875,
+      "ct_opening": 61.1441,
+      "t_opening": 44.1958,
+      "trade": 46.4367,
+      "steam_id": "76561198076885715"
+    },
+    {
+      "reaction_time": 617.313,
+      "preaim": 11.2473,
+      "spray": 30.3897,
+      "ct_opening": 49.8162,
+      "t_opening": 40.5506,
+      "trade": 41.9716,
+      "steam_id": "76561197978589666"
+    },
+    {
+      "reaction_time": 631.0282,
+      "preaim": 9.8636,
+      "spray": 30.2331,
+      "ct_opening": 38.6156,
+      "t_opening": 27.8213,
+      "trade": 43.1335,
+      "steam_id": "76561198024145049"
+    },
+    {
+      "reaction_time": 558.9597,
+      "preaim": 9.7943,
+      "spray": 26.7406,
+      "ct_opening": 40.9829,
+      "t_opening": 40.0289,
+      "trade": 41.9191,
+      "steam_id": "76561198112646508"
+    },
+    {
+      "reaction_time": 577.8692,
+      "preaim": 8.1899,
+      "spray": 29.983,
+      "ct_opening": 59.5067,
+      "t_opening": 56.8739,
+      "trade": 40.7718,
+      "steam_id": "76561198240553964"
+    },
+    {
+      "reaction_time": 613.2902,
+      "preaim": 10.3501,
+      "spray": 34.6952,
+      "ct_opening": 39.7159,
+      "t_opening": 41.5084,
+      "trade": 46.5896,
+      "steam_id": "76561199261993541"
+    },
+    {
+      "reaction_time": 650.0016,
+      "preaim": 9.214,
+      "spray": 30.1614,
+      "ct_opening": 53.6261,
+      "t_opening": 49.0198,
+      "trade": 45.3733,
+      "steam_id": "76561199565011698"
+    },
+    {
+      "reaction_time": 659.4349,
+      "preaim": 10.4066,
+      "spray": 35.0515,
+      "ct_opening": 55.6415,
+      "t_opening": 61.9719,
+      "trade": 53.7221,
+      "steam_id": "76561199386214089"
+    },
+    {
+      "reaction_time": 629.1832,
+      "preaim": 9.6299,
+      "spray": 38.4456,
+      "ct_opening": 50.7676,
+      "t_opening": 54.2748,
+      "trade": 49.9215,
+      "steam_id": "76561198207954573"
+    },
+    {
+      "reaction_time": 611.0404,
+      "preaim": 9.0552,
+      "spray": 37.5312,
+      "ct_opening": 52.5001,
+      "t_opening": 42.1173,
+      "trade": 48.4991,
+      "steam_id": "76561198194953077"
+    },
+    {
+      "reaction_time": 575.4082,
+      "preaim": 9.7846,
+      "spray": 37.5292,
+      "ct_opening": 47.1872,
+      "t_opening": 37.4411,
+      "trade": 41.3363,
+      "steam_id": "76561198073747157"
+    },
+    {
+      "reaction_time": 628.222,
+      "preaim": 9.4359,
+      "spray": 36.9211,
+      "ct_opening": 37.8085,
+      "t_opening": 22.6849,
+      "trade": 49.1296,
+      "steam_id": "76561198074217434"
+    },
+    {
+      "reaction_time": 637.7351,
+      "preaim": 11.1815,
+      "spray": 34.9946,
+      "ct_opening": 46.2482,
+      "t_opening": 36.0641,
+      "trade": 43.684,
+      "steam_id": "76561198404616150"
+    },
+    {
+      "reaction_time": 622.0658,
+      "preaim": 8.713,
+      "spray": 38.8027,
+      "ct_opening": 50.23,
+      "t_opening": 46.4521,
+      "trade": 54.1851,
+      "steam_id": "76561198138791174"
+    },
+    {
+      "reaction_time": 604.4434,
+      "preaim": 10.8225,
+      "spray": 33.6009,
+      "ct_opening": 38.0261,
+      "t_opening": 52.9071,
+      "trade": 42.0121,
+      "steam_id": "76561198173865583"
+    },
+    {
+      "reaction_time": 678.3121,
+      "preaim": 10.4245,
+      "spray": 34.2509,
+      "ct_opening": 76.4662,
+      "t_opening": 53.7583,
+      "trade": 47.2993,
+      "steam_id": "76561199834034738"
+    },
+    {
+      "reaction_time": 726.4572,
+      "preaim": 9.1617,
+      "spray": 28.0374,
+      "ct_opening": 43.5071,
+      "t_opening": 41.1301,
+      "trade": 36.1416,
+      "steam_id": "76561198356727501"
+    },
+    {
+      "reaction_time": 647.98,
+      "preaim": 10.6192,
+      "spray": 41.7328,
+      "ct_opening": 40.4359,
+      "t_opening": 41.7027,
+      "trade": 44.0683,
+      "steam_id": "76561198437787130"
+    },
+    {
+      "reaction_time": 656.8251,
+      "preaim": 9.9449,
+      "spray": 39.9671,
+      "ct_opening": 50.8086,
+      "t_opening": 40.2617,
+      "trade": 49.1309,
+      "steam_id": "76561198877718372"
+    },
+    {
+      "reaction_time": 692.0523,
+      "preaim": 9.7055,
+      "spray": 35.7359,
+      "ct_opening": 56.21,
+      "t_opening": 24.1466,
+      "trade": 37.8621,
+      "steam_id": "76561198053651545"
+    },
+    {
+      "reaction_time": 676.9831,
+      "preaim": 10.5661,
+      "spray": 35.9952,
+      "ct_opening": 59.7947,
+      "t_opening": 44.0706,
+      "trade": 43.8637,
+      "steam_id": "76561198060232756"
+    },
+    {
+      "reaction_time": 523.2628,
+      "preaim": 7.8769,
+      "spray": 33.7504,
+      "ct_opening": 60.501,
+      "t_opening": 50.3375,
+      "trade": 47.4693,
+      "steam_id": "76561198979430575"
+    },
+    {
+      "reaction_time": 614.2905,
+      "preaim": 10.1526,
+      "spray": 39.1596,
+      "ct_opening": 48.3353,
+      "t_opening": 40.8319,
+      "trade": 45.1379,
+      "steam_id": "76561198025016780"
+    },
+    {
+      "reaction_time": 624.6565,
+      "preaim": 12.1842,
+      "spray": 35.7969,
+      "ct_opening": 52.3072,
+      "t_opening": 42.9367,
+      "trade": 46.5283,
+      "steam_id": "76561198122091077"
+    },
+    {
+      "reaction_time": 666.7343,
+      "preaim": 11.5448,
+      "spray": 37.7687,
+      "ct_opening": 61.6878,
+      "t_opening": 25.2541,
+      "trade": 46.5234,
+      "steam_id": "76561198079550895"
+    },
+    {
+      "reaction_time": 569.3244,
+      "preaim": 10.7502,
+      "spray": 28.7559,
+      "ct_opening": 52.1798,
+      "t_opening": 38.2273,
+      "trade": 43.7736,
+      "steam_id": "76561198339979190"
+    },
+    {
+      "reaction_time": 583.9627,
+      "preaim": 8.8303,
+      "spray": 34.3225,
+      "ct_opening": 58.9389,
+      "t_opening": 44.0006,
+      "trade": 46.1951,
+      "steam_id": "76561198159996676"
+    },
+    {
+      "reaction_time": 649.0379,
+      "preaim": 10.6309,
+      "spray": 32.9549,
+      "ct_opening": 31.7069,
+      "t_opening": 33.4693,
+      "trade": 42.7017,
+      "steam_id": "76561197963571330"
+    },
+    {
+      "reaction_time": 618.0304,
+      "preaim": 10.0373,
+      "spray": 29.9959,
+      "ct_opening": 45.6063,
+      "t_opening": 35.7506,
+      "trade": 38.9143,
+      "steam_id": "76561198165449263"
+    },
+    {
+      "reaction_time": 620.0992,
+      "preaim": 10.1748,
+      "spray": 37.866,
+      "ct_opening": 42.0448,
+      "t_opening": 50.8349,
+      "trade": 53.9655,
+      "steam_id": "76561198166881998"
+    },
+    {
+      "reaction_time": 657.945,
+      "preaim": 7.9057,
+      "spray": 32.153,
+      "ct_opening": 41.4668,
+      "t_opening": 46.6,
+      "trade": 40.4144,
+      "steam_id": "76561198853878226"
+    },
+    {
+      "reaction_time": 599.0549,
+      "preaim": 8.8347,
+      "spray": 35.3109,
+      "ct_opening": 51.4035,
+      "t_opening": 44.9055,
+      "trade": 49.2829,
+      "steam_id": "76561198159765695"
+    },
+    {
+      "reaction_time": 590.9449,
+      "preaim": 10.5297,
+      "spray": 32.5823,
+      "ct_opening": 46.2334,
+      "t_opening": 44.9265,
+      "trade": 48.3382,
+      "steam_id": "76561198435104935"
+    },
+    {
+      "reaction_time": 610.3261,
+      "preaim": 8.4699,
+      "spray": 41.2743,
+      "ct_opening": 58.5486,
+      "t_opening": 46.6499,
+      "trade": 42.7773,
+      "steam_id": "76561198250481370"
+    },
+    {
+      "reaction_time": 615.4469,
+      "preaim": 7.8881,
+      "spray": 31.0108,
+      "ct_opening": 51.7802,
+      "t_opening": 41.2574,
+      "trade": 50.9441,
+      "steam_id": "76561199179467229"
+    },
+    {
+      "reaction_time": 645.106,
+      "preaim": 10.1053,
+      "spray": 37.3371,
+      "ct_opening": 46.4341,
+      "t_opening": 35.742,
+      "trade": 48.7029,
+      "steam_id": "76561198053265118"
+    },
+    {
+      "reaction_time": 604,
+      "preaim": 7.9957,
+      "spray": 34.0139,
+      "ct_opening": 34.8596,
+      "t_opening": 41.8923,
+      "trade": 49.6399,
+      "steam_id": "76561198117898690"
+    },
+    {
+      "reaction_time": 667.1318,
+      "preaim": 11.4598,
+      "spray": 31.2295,
+      "ct_opening": 59.6014,
+      "t_opening": 29.555,
+      "trade": 39.3173,
+      "steam_id": "76561198084334494"
+    },
+    {
+      "reaction_time": 642.7454,
+      "preaim": 7.8785,
+      "spray": 41.3371,
+      "ct_opening": 41.2688,
+      "t_opening": 51.658,
+      "trade": 42.3306,
+      "steam_id": "76561198158135307"
+    },
+    {
+      "reaction_time": 614.7618,
+      "preaim": 13.1103,
+      "spray": 38.7673,
+      "ct_opening": 45.2193,
+      "t_opening": 59.323,
+      "trade": 53.6952,
+      "steam_id": "76561198392915927"
+    },
+    {
+      "reaction_time": 625.9934,
+      "preaim": 8.8486,
+      "spray": 32.0245,
+      "ct_opening": 43.5673,
+      "t_opening": 49.2415,
+      "trade": 42.1786,
+      "steam_id": "76561198140747784"
+    },
+    {
+      "reaction_time": 611.5734,
+      "preaim": 9.03,
+      "spray": 33.7468,
+      "ct_opening": 64.7387,
+      "t_opening": 52.6509,
+      "trade": 52.7043,
+      "steam_id": "76561198035396760"
+    },
+    {
+      "reaction_time": 670.9643,
+      "preaim": 11.0768,
+      "spray": 34.2943,
+      "ct_opening": 53.2709,
+      "t_opening": 50.3657,
+      "trade": 47.0776,
+      "steam_id": "76561198439539898"
+    },
+    {
+      "reaction_time": 610.9351,
+      "preaim": 9.7399,
+      "spray": 39.0027,
+      "ct_opening": 52.8123,
+      "t_opening": 41.1923,
+      "trade": 46.4506,
+      "steam_id": "76561198078062312"
+    },
+    {
+      "reaction_time": 568.1502,
+      "preaim": 10.7919,
+      "spray": 33.9126,
+      "ct_opening": 48.2083,
+      "t_opening": 44.1314,
+      "trade": 48.2515,
+      "steam_id": "76561198010850583"
+    },
+    {
+      "reaction_time": 669.0213,
+      "preaim": 10.9143,
+      "spray": 33.0873,
+      "ct_opening": 55.1372,
+      "t_opening": 46.9764,
+      "trade": 37.7439,
+      "steam_id": "76561197991369830"
+    }
+  ],
+  "8": [
+    {
+      "reaction_time": 587.5306,
+      "preaim": 11.0302,
+      "spray": 37.1067,
+      "ct_opening": 66.8983,
+      "t_opening": 43.1393,
+      "trade": 45.383,
+      "steam_id": "76561198213459287"
+    },
+    {
+      "reaction_time": 691.4631,
+      "preaim": 8.0373,
+      "spray": 36.4063,
+      "ct_opening": 41.9152,
+      "t_opening": 27.0014,
+      "trade": 39.9146,
+      "steam_id": "76561198074494034"
+    },
+    {
+      "reaction_time": 610.822,
+      "preaim": 9.7206,
+      "spray": 35.4583,
+      "ct_opening": 48.4733,
+      "t_opening": 47.5404,
+      "trade": 35.0166,
+      "steam_id": "76561199143998095"
+    },
+    {
+      "reaction_time": 522.8029,
+      "preaim": 8.2206,
+      "spray": 45.3488,
+      "ct_opening": 59.3009,
+      "t_opening": 56.852,
+      "trade": 47.1459,
+      "steam_id": "76561198074396674"
+    },
+    {
+      "reaction_time": 593.8923,
+      "preaim": 8.7691,
+      "spray": 35.6151,
+      "ct_opening": 69.7279,
+      "t_opening": 63.4939,
+      "trade": 44.5374,
+      "steam_id": "76561198084349683"
+    },
+    {
+      "reaction_time": 581.6806,
+      "preaim": 9.3296,
+      "spray": 38.0883,
+      "ct_opening": 53.0168,
+      "t_opening": 43.8601,
+      "trade": 44.5696,
+      "steam_id": "76561198225385600"
+    },
+    {
+      "reaction_time": 636.8929,
+      "preaim": 8.5039,
+      "spray": 31.0173,
+      "ct_opening": 33.3332,
+      "t_opening": 33.9565,
+      "trade": 38.159,
+      "steam_id": "76561198307273570"
+    },
+    {
+      "reaction_time": 570.0372,
+      "preaim": 9.1508,
+      "spray": 34.4831,
+      "ct_opening": 47.1621,
+      "t_opening": 47.5231,
+      "trade": 47.7967,
+      "steam_id": "76561197976827566"
+    },
+    {
+      "reaction_time": 604.8107,
+      "preaim": 9.6316,
+      "spray": 36.4173,
+      "ct_opening": 50.8227,
+      "t_opening": 49.5038,
+      "trade": 38.1216,
+      "steam_id": "76561198020121731"
+    },
+    {
+      "reaction_time": 663.0833,
+      "preaim": 8.7373,
+      "spray": 38.8034,
+      "ct_opening": 56.2195,
+      "t_opening": 28.4145,
+      "trade": 44.0954,
+      "steam_id": "76561198029335782"
+    },
+    {
+      "reaction_time": 654.8408,
+      "preaim": 9.4101,
+      "spray": 32.4065,
+      "ct_opening": 42.2138,
+      "t_opening": 49.2954,
+      "trade": 37.9453,
+      "steam_id": "76561198858140106"
+    },
+    {
+      "reaction_time": 610.4293,
+      "preaim": 10.4754,
+      "spray": 33.5784,
+      "ct_opening": 44.793,
+      "t_opening": 41.0119,
+      "trade": 46.165,
+      "steam_id": "76561198086176115"
+    },
+    {
+      "reaction_time": 602.0781,
+      "preaim": 11.73,
+      "spray": 36.7341,
+      "ct_opening": 38.1874,
+      "t_opening": 23.4954,
+      "trade": 50.7392,
+      "steam_id": "76561198012841411"
+    },
+    {
+      "reaction_time": 606.5539,
+      "preaim": 6.6175,
+      "spray": 40.2345,
+      "ct_opening": 57.3571,
+      "t_opening": 46.3783,
+      "trade": 47.1795,
+      "steam_id": "76561198872981745"
+    },
+    {
+      "reaction_time": 680.1969,
+      "preaim": 10.0332,
+      "spray": 32.2644,
+      "ct_opening": 48.5093,
+      "t_opening": 50.4003,
+      "trade": 35.2145,
+      "steam_id": "76561198002309603"
+    },
+    {
+      "reaction_time": 645.2627,
+      "preaim": 11.5461,
+      "spray": 31.4219,
+      "ct_opening": 60.5483,
+      "t_opening": 46.6718,
+      "trade": 41.2907,
+      "steam_id": "76561198130147481"
+    },
+    {
+      "reaction_time": 622.696,
+      "preaim": 11.0301,
+      "spray": 43.1691,
+      "ct_opening": 44.3623,
+      "t_opening": 43.9352,
+      "trade": 43.0409,
+      "steam_id": "76561198173709201"
+    },
+    {
+      "reaction_time": 578.0198,
+      "preaim": 10.4295,
+      "spray": 32.2132,
+      "ct_opening": 54.2879,
+      "t_opening": 46.9746,
+      "trade": 48.9506,
+      "steam_id": "76561197989063417"
+    },
+    {
+      "reaction_time": 606.919,
+      "preaim": 11.5938,
+      "spray": 35.2114,
+      "ct_opening": 54.0151,
+      "t_opening": 50.5105,
+      "trade": 51.8717,
+      "steam_id": "76561198421015378"
+    },
+    {
+      "reaction_time": 687.39,
+      "preaim": 11.2014,
+      "spray": 35.4221,
+      "ct_opening": 62.3922,
+      "t_opening": 41.0215,
+      "trade": 41.6038,
+      "steam_id": "76561198134340857"
+    },
+    {
+      "reaction_time": 599.8271,
+      "preaim": 10.6574,
+      "spray": 39.031,
+      "ct_opening": 65.8568,
+      "t_opening": 42.6456,
+      "trade": 46.8299,
+      "steam_id": "76561198159099173"
+    },
+    {
+      "reaction_time": 579.8769,
+      "preaim": 9.473,
+      "spray": 41.8268,
+      "ct_opening": 48.6964,
+      "t_opening": 64.0598,
+      "trade": 60.6237,
+      "steam_id": "76561198800854921"
+    },
+    {
+      "reaction_time": 652.598,
+      "preaim": 8.5128,
+      "spray": 27.9539,
+      "ct_opening": 42.704,
+      "t_opening": 35.7523,
+      "trade": 42.3346,
+      "steam_id": "76561198802094501"
+    },
+    {
+      "reaction_time": 665.2838,
+      "preaim": 11.7136,
+      "spray": 33.9933,
+      "ct_opening": 57.2545,
+      "t_opening": 46.8133,
+      "trade": 44.7462,
+      "steam_id": "76561198141232959"
+    },
+    {
+      "reaction_time": 612.6687,
+      "preaim": 9.6998,
+      "spray": 37.3528,
+      "ct_opening": 47.9385,
+      "t_opening": 46.4632,
+      "trade": 40.5382,
+      "steam_id": "76561198892258845"
+    },
+    {
+      "reaction_time": 627.5726,
+      "preaim": 10.9862,
+      "spray": 39.1127,
+      "ct_opening": 19.2903,
+      "t_opening": 31.9006,
+      "trade": 51.11,
+      "steam_id": "76561199063105193"
+    },
+    {
+      "reaction_time": 615.8119,
+      "preaim": 9.7357,
+      "spray": 36.7762,
+      "ct_opening": 57.7978,
+      "t_opening": 50.8227,
+      "trade": 48.2317,
+      "steam_id": "76561198244239206"
+    },
+    {
+      "reaction_time": 590.0617,
+      "preaim": 10.9143,
+      "spray": 35.4231,
+      "ct_opening": 45.8182,
+      "t_opening": 39.531,
+      "trade": 34.8649,
+      "steam_id": "76561199349018725"
+    },
+    {
+      "reaction_time": 625.3011,
+      "preaim": 11.6406,
+      "spray": 33.8835,
+      "ct_opening": 42.15,
+      "t_opening": 57.0683,
+      "trade": 44.6893,
+      "steam_id": "76561197999877430"
+    },
+    {
+      "reaction_time": 679.5484,
+      "preaim": 12.0101,
+      "spray": 33.5776,
+      "ct_opening": 57.8578,
+      "t_opening": 38.4403,
+      "trade": 39.7959,
+      "steam_id": "76561198798590234"
+    },
+    {
+      "reaction_time": 629.2418,
+      "preaim": 10.3045,
+      "spray": 33.5636,
+      "ct_opening": 48.0069,
+      "t_opening": 29.2243,
+      "trade": 52.5864,
+      "steam_id": "76561197972015679"
+    },
+    {
+      "reaction_time": 685.5971,
+      "preaim": 9.8557,
+      "spray": 30.6847,
+      "ct_opening": 37.6123,
+      "t_opening": 32.4957,
+      "trade": 41.516,
+      "steam_id": "76561198279572626"
+    },
+    {
+      "reaction_time": 620.0919,
+      "preaim": 10.5032,
+      "spray": 31.3136,
+      "ct_opening": 55.7255,
+      "t_opening": 45.5578,
+      "trade": 52.6577,
+      "steam_id": "76561199109403831"
+    },
+    {
+      "reaction_time": 594.2068,
+      "preaim": 9.3562,
+      "spray": 35.2756,
+      "ct_opening": 48.8962,
+      "t_opening": 33.1232,
+      "trade": 37.0016,
+      "steam_id": "76561199379686552"
+    },
+    {
+      "reaction_time": 665.8754,
+      "preaim": 9.2383,
+      "spray": 34.3175,
+      "ct_opening": 52.527,
+      "t_opening": 46.947,
+      "trade": 49.9217,
+      "steam_id": "76561198891230757"
+    },
+    {
+      "reaction_time": 567.4427,
+      "preaim": 7.7147,
+      "spray": 37.0201,
+      "ct_opening": 50.2766,
+      "t_opening": 50.8848,
+      "trade": 49.1755,
+      "steam_id": "76561198352755365"
+    },
+    {
+      "reaction_time": 643.8901,
+      "preaim": 10.5335,
+      "spray": 31.1582,
+      "ct_opening": 42.0997,
+      "t_opening": 37.0443,
+      "trade": 51.1584,
+      "steam_id": "76561198350606302"
+    },
+    {
+      "reaction_time": 564.5865,
+      "preaim": 9.0884,
+      "spray": 34.2997,
+      "ct_opening": 54.1126,
+      "t_opening": 52.9706,
+      "trade": 45.7394,
+      "steam_id": "76561198133513331"
+    },
+    {
+      "reaction_time": 683.5729,
+      "preaim": 8.9038,
+      "spray": 39.3744,
+      "ct_opening": 21.2977,
+      "t_opening": 43.3961,
+      "trade": 34.8024,
+      "steam_id": "76561198867035429"
+    },
+    {
+      "reaction_time": 611.5896,
+      "preaim": 11.5365,
+      "spray": 39.0524,
+      "ct_opening": 60.3489,
+      "t_opening": 44.0879,
+      "trade": 50.4516,
+      "steam_id": "76561198054542448"
+    },
+    {
+      "reaction_time": 526.017,
+      "preaim": 8.3613,
+      "spray": 36.1788,
+      "ct_opening": 61.3574,
+      "t_opening": 65.4308,
+      "trade": 37.3571,
+      "steam_id": "76561199013132733"
+    },
+    {
+      "reaction_time": 664.8655,
+      "preaim": 9.222,
+      "spray": 35.0273,
+      "ct_opening": 60.8563,
+      "t_opening": 50.8336,
+      "trade": 40.6422,
+      "steam_id": "76561198981474016"
+    },
+    {
+      "reaction_time": 558.4036,
+      "preaim": 11.0505,
+      "spray": 42.1088,
+      "ct_opening": 59.6021,
+      "t_opening": 45.1173,
+      "trade": 51.1294,
+      "steam_id": "76561198084659423"
+    },
+    {
+      "reaction_time": 613.2855,
+      "preaim": 10.6154,
+      "spray": 41.3722,
+      "ct_opening": 42.3057,
+      "t_opening": 37.9767,
+      "trade": 57.6279,
+      "steam_id": "76561198138009689"
+    },
+    {
+      "reaction_time": 596.3433,
+      "preaim": 8.7832,
+      "spray": 35.1928,
+      "ct_opening": 62.0427,
+      "t_opening": 63.0322,
+      "trade": 45.6294,
+      "steam_id": "76561198010322457"
+    },
+    {
+      "reaction_time": 576.4407,
+      "preaim": 9.2258,
+      "spray": 31.0141,
+      "ct_opening": 67.192,
+      "t_opening": 57.4917,
+      "trade": 51.6206,
+      "steam_id": "76561198123099767"
+    },
+    {
+      "reaction_time": 594.3428,
+      "preaim": 8.7645,
+      "spray": 32.4248,
+      "ct_opening": 43.7314,
+      "t_opening": 48.857,
+      "trade": 42.3284,
+      "steam_id": "76561199084478214"
+    },
+    {
+      "reaction_time": 660.6537,
+      "preaim": 10.8717,
+      "spray": 36.6884,
+      "ct_opening": 39.1303,
+      "t_opening": 44.8371,
+      "trade": 45.3311,
+      "steam_id": "76561198797289165"
+    },
+    {
+      "reaction_time": 623.7512,
+      "preaim": 10.6369,
+      "spray": 34.0399,
+      "ct_opening": 46.8387,
+      "t_opening": 45.0572,
+      "trade": 51.0291,
+      "steam_id": "76561198000588895"
+    },
+    {
+      "reaction_time": 624.9675,
+      "preaim": 9.8851,
+      "spray": 30.455,
+      "ct_opening": 46.1579,
+      "t_opening": 32.3184,
+      "trade": 48.4659,
+      "steam_id": "76561198398203977"
+    },
+    {
+      "reaction_time": 648.6101,
+      "preaim": 10.2064,
+      "spray": 35.1649,
+      "ct_opening": 36.4626,
+      "t_opening": 30.059,
+      "trade": 37.2291,
+      "steam_id": "76561198271407888"
+    },
+    {
+      "reaction_time": 611.6319,
+      "preaim": 11.4029,
+      "spray": 31.1104,
+      "ct_opening": 53.5979,
+      "t_opening": 50.4042,
+      "trade": 41.5407,
+      "steam_id": "76561198033293408"
+    },
+    {
+      "reaction_time": 634.1599,
+      "preaim": 10.4366,
+      "spray": 41.0033,
+      "ct_opening": 53.9843,
+      "t_opening": 50.4967,
+      "trade": 48.022,
+      "steam_id": "76561199130535510"
+    },
+    {
+      "reaction_time": 687.3716,
+      "preaim": 11.8214,
+      "spray": 34.1589,
+      "ct_opening": 47.8531,
+      "t_opening": 29.8931,
+      "trade": 42.3477,
+      "steam_id": "76561198423523889"
+    },
+    {
+      "reaction_time": 628.8648,
+      "preaim": 10.4183,
+      "spray": 34.9156,
+      "ct_opening": 52.2434,
+      "t_opening": 42.5489,
+      "trade": 43.5269,
+      "steam_id": "76561197988555381"
+    },
+    {
+      "reaction_time": 631.6271,
+      "preaim": 11.2882,
+      "spray": 32.2389,
+      "ct_opening": 49.4841,
+      "t_opening": 44.2379,
+      "trade": 47.5583,
+      "steam_id": "76561198941845926"
+    },
+    {
+      "reaction_time": 650.707,
+      "preaim": 9.7559,
+      "spray": 34.9345,
+      "ct_opening": 47.1875,
+      "t_opening": 59.4668,
+      "trade": 44.7164,
+      "steam_id": "76561198111643759"
+    },
+    {
+      "reaction_time": 598.0015,
+      "preaim": 12.823,
+      "spray": 35.0887,
+      "ct_opening": 39.2273,
+      "t_opening": 34.7124,
+      "trade": 41.3552,
+      "steam_id": "76561197964107814"
+    },
+    {
+      "reaction_time": 629.2787,
+      "preaim": 9.5207,
+      "spray": 41.4459,
+      "ct_opening": 45.8737,
+      "t_opening": 51.2289,
+      "trade": 62.7918,
+      "steam_id": "76561198037030210"
+    },
+    {
+      "reaction_time": 602.145,
+      "preaim": 9.6311,
+      "spray": 39.2829,
+      "ct_opening": 60.2389,
+      "t_opening": 52.9003,
+      "trade": 46.6046,
+      "steam_id": "76561198862197138"
+    },
+    {
+      "reaction_time": 640.2055,
+      "preaim": 13.6742,
+      "spray": 30.4309,
+      "ct_opening": 49.3242,
+      "t_opening": 37.5172,
+      "trade": 38.2649,
+      "steam_id": "76561198797012632"
+    },
+    {
+      "reaction_time": 652.6802,
+      "preaim": 10.7495,
+      "spray": 35.6949,
+      "ct_opening": 41.3764,
+      "t_opening": 47.0952,
+      "trade": 48.4506,
+      "steam_id": "76561199262015030"
+    },
+    {
+      "reaction_time": 616.7785,
+      "preaim": 8.7405,
+      "spray": 26.5329,
+      "ct_opening": 50.4762,
+      "t_opening": 51.4329,
+      "trade": 35.6469,
+      "steam_id": "76561198274646577"
+    },
+    {
+      "reaction_time": 645.3083,
+      "preaim": 9.9904,
+      "spray": 34.4346,
+      "ct_opening": 43.5383,
+      "t_opening": 27.7846,
+      "trade": 47.4728,
+      "steam_id": "76561198013946858"
+    },
+    {
+      "reaction_time": 624.4672,
+      "preaim": 10.4597,
+      "spray": 35.4607,
+      "ct_opening": 38.5124,
+      "t_opening": 44.1734,
+      "trade": 49.5898,
+      "steam_id": "76561198401840197"
+    },
+    {
+      "reaction_time": 554.195,
+      "preaim": 9.3869,
+      "spray": 42.6721,
+      "ct_opening": 47.2475,
+      "t_opening": 49.7753,
+      "trade": 52.1507,
+      "steam_id": "76561198309661875"
+    },
+    {
+      "reaction_time": 587.1437,
+      "preaim": 11.6624,
+      "spray": 31.948,
+      "ct_opening": 52.5492,
+      "t_opening": 44.4992,
+      "trade": 54.1463,
+      "steam_id": "76561199290560265"
+    },
+    {
+      "reaction_time": 575.2129,
+      "preaim": 11.7408,
+      "spray": 36.1764,
+      "ct_opening": 45.8859,
+      "t_opening": 32.2814,
+      "trade": 49.5023,
+      "steam_id": "76561198258944077"
+    },
+    {
+      "reaction_time": 557.2055,
+      "preaim": 11.3886,
+      "spray": 37.1193,
+      "ct_opening": 36.0856,
+      "t_opening": 40.586,
+      "trade": 52.8116,
+      "steam_id": "76561198039229385"
+    },
+    {
+      "reaction_time": 549.9953,
+      "preaim": 8.4994,
+      "spray": 32.9363,
+      "ct_opening": 49.7623,
+      "t_opening": 49.2322,
+      "trade": 47.128,
+      "steam_id": "76561198193764534"
+    },
+    {
+      "reaction_time": 638.9329,
+      "preaim": 8.2971,
+      "spray": 33.7735,
+      "ct_opening": 45.0668,
+      "t_opening": 46.0335,
+      "trade": 36.5035,
+      "steam_id": "76561199089053144"
+    },
+    {
+      "reaction_time": 608.6056,
+      "preaim": 9.2375,
+      "spray": 33.5799,
+      "ct_opening": 45.0772,
+      "t_opening": 40.4759,
+      "trade": 45.7894,
+      "steam_id": "76561197984890935"
+    },
+    {
+      "reaction_time": 648.9102,
+      "preaim": 10.8546,
+      "spray": 35.3684,
+      "ct_opening": 50.9084,
+      "t_opening": 38.1435,
+      "trade": 44.3898,
+      "steam_id": "76561198159551896"
+    },
+    {
+      "reaction_time": 634.1683,
+      "preaim": 9.4969,
+      "spray": 33.7781,
+      "ct_opening": 57.158,
+      "t_opening": 48.1785,
+      "trade": 53.2838,
+      "steam_id": "76561199049472644"
+    },
+    {
+      "reaction_time": 566.0525,
+      "preaim": 8.6083,
+      "spray": 32.2034,
+      "ct_opening": 50.1951,
+      "t_opening": 39.9727,
+      "trade": 39.9739,
+      "steam_id": "76561197999479531"
+    },
+    {
+      "reaction_time": 649.9465,
+      "preaim": 11.6666,
+      "spray": 35.6379,
+      "ct_opening": 37.3004,
+      "t_opening": 41.9807,
+      "trade": 47.5464,
+      "steam_id": "76561198011914539"
+    },
+    {
+      "reaction_time": 643.5442,
+      "preaim": 10.6004,
+      "spray": 34.0254,
+      "ct_opening": 46.8497,
+      "t_opening": 49.6826,
+      "trade": 44.8205,
+      "steam_id": "76561198989105625"
+    },
+    {
+      "reaction_time": 676.4656,
+      "preaim": 9.8403,
+      "spray": 38.4213,
+      "ct_opening": 67.4642,
+      "t_opening": 40.1334,
+      "trade": 48.843,
+      "steam_id": "76561198128044713"
+    },
+    {
+      "reaction_time": 639.0947,
+      "preaim": 12.0002,
+      "spray": 40.7349,
+      "ct_opening": 31.8126,
+      "t_opening": 44.9481,
+      "trade": 36.5315,
+      "steam_id": "76561198040286400"
+    },
+    {
+      "reaction_time": 695.2869,
+      "preaim": 10.2799,
+      "spray": 30.2783,
+      "ct_opening": 45.5574,
+      "t_opening": 46.1034,
+      "trade": 50.5357,
+      "steam_id": "76561198276536595"
+    },
+    {
+      "reaction_time": 641.8872,
+      "preaim": 10.6864,
+      "spray": 30.4262,
+      "ct_opening": 35.5343,
+      "t_opening": 37.6112,
+      "trade": 45.9923,
+      "steam_id": "76561198117833186"
+    },
+    {
+      "reaction_time": 661.9079,
+      "preaim": 10.562,
+      "spray": 28.9389,
+      "ct_opening": 56.1715,
+      "t_opening": 26.1141,
+      "trade": 47.1771,
+      "steam_id": "76561198278202747"
+    },
+    {
+      "reaction_time": 587.4817,
+      "preaim": 8.3503,
+      "spray": 37.5226,
+      "ct_opening": 54.5501,
+      "t_opening": 56.1572,
+      "trade": 46.9655,
+      "steam_id": "76561198071552444"
+    },
+    {
+      "reaction_time": 591.4775,
+      "preaim": 10.2356,
+      "spray": 32.3717,
+      "ct_opening": 60.8226,
+      "t_opening": 56.5434,
+      "trade": 56.1823,
+      "steam_id": "76561198313871424"
+    },
+    {
+      "reaction_time": 688.5084,
+      "preaim": 10.5196,
+      "spray": 36.6879,
+      "ct_opening": 48.6197,
+      "t_opening": 55.3085,
+      "trade": 41.9052,
+      "steam_id": "76561198083624931"
+    },
+    {
+      "reaction_time": 632.9356,
+      "preaim": 7.9513,
+      "spray": 37.2182,
+      "ct_opening": 54.5112,
+      "t_opening": 49.1766,
+      "trade": 40.8592,
+      "steam_id": "76561197972728560"
+    },
+    {
+      "reaction_time": 578.7295,
+      "preaim": 9.6295,
+      "spray": 36.2818,
+      "ct_opening": 54.334,
+      "t_opening": 54.1858,
+      "trade": 53.7891,
+      "steam_id": "76561198050841257"
+    },
+    {
+      "reaction_time": 589.5464,
+      "preaim": 9.1389,
+      "spray": 41.5772,
+      "ct_opening": 52.4745,
+      "t_opening": 35.5384,
+      "trade": 58.5424,
+      "steam_id": "76561198068503832"
+    },
+    {
+      "reaction_time": 657.3005,
+      "preaim": 9.3598,
+      "spray": 30.606,
+      "ct_opening": 46.5726,
+      "t_opening": 43.9555,
+      "trade": 45.7387,
+      "steam_id": "76561198851641921"
+    },
+    {
+      "reaction_time": 619.4204,
+      "preaim": 9.8137,
+      "spray": 33.0128,
+      "ct_opening": 51.901,
+      "t_opening": 47.1324,
+      "trade": 46.444,
+      "steam_id": "76561198058851903"
+    },
+    {
+      "reaction_time": 701.1768,
+      "preaim": 10.1974,
+      "spray": 30.7468,
+      "ct_opening": 52.4634,
+      "t_opening": 42.5477,
+      "trade": 49.8209,
+      "steam_id": "76561198837921473"
+    },
+    {
+      "reaction_time": 630.8352,
+      "preaim": 10.2342,
+      "spray": 35.7001,
+      "ct_opening": 61.1953,
+      "t_opening": 38.9769,
+      "trade": 37.0124,
+      "steam_id": "76561198419384653"
+    },
+    {
+      "reaction_time": 591.2079,
+      "preaim": 8.0021,
+      "spray": 36.1941,
+      "ct_opening": 58.4746,
+      "t_opening": 44.8254,
+      "trade": 50.5419,
+      "steam_id": "76561198118397486"
+    },
+    {
+      "reaction_time": 588.653,
+      "preaim": 9.0888,
+      "spray": 34.63,
+      "ct_opening": 33.5324,
+      "t_opening": 41.65,
+      "trade": 44.9764,
+      "steam_id": "76561199050814133"
+    },
+    {
+      "reaction_time": 665.6896,
+      "preaim": 10.2438,
+      "spray": 40.9498,
+      "ct_opening": 60.7194,
+      "t_opening": 44.9879,
+      "trade": 53.4426,
+      "steam_id": "76561198065316037"
+    },
+    {
+      "reaction_time": 560.519,
+      "preaim": 8.9368,
+      "spray": 35.9693,
+      "ct_opening": 45.794,
+      "t_opening": 54.5507,
+      "trade": 45.2624,
+      "steam_id": "76561198056672524"
+    },
+    {
+      "reaction_time": 603.6687,
+      "preaim": 9.8476,
+      "spray": 36.3227,
+      "ct_opening": 62.3456,
+      "t_opening": 50.5447,
+      "trade": 49.1286,
+      "steam_id": "76561198978364348"
+    },
+    {
+      "reaction_time": 577.4056,
+      "preaim": 11.7282,
+      "spray": 35.8876,
+      "ct_opening": 51.4601,
+      "t_opening": 44.0682,
+      "trade": 50.5711,
+      "steam_id": "76561199339665886"
+    },
+    {
+      "reaction_time": 628.1886,
+      "preaim": 10.6779,
+      "spray": 43.2228,
+      "ct_opening": 42.5572,
+      "t_opening": 41.3189,
+      "trade": 42.481,
+      "steam_id": "76561198014767520"
+    },
+    {
+      "reaction_time": 657.5589,
+      "preaim": 11.2301,
+      "spray": 32.3158,
+      "ct_opening": 39.1235,
+      "t_opening": 45.2413,
+      "trade": 39.9992,
+      "steam_id": "76561198830903685"
+    }
+  ],
+  "9": [
+    {
+      "reaction_time": 610.0878,
+      "preaim": 9.0956,
+      "spray": 34.1027,
+      "ct_opening": 67.4151,
+      "t_opening": 47.0434,
+      "trade": 51.6811,
+      "steam_id": "76561198205568072"
+    },
+    {
+      "reaction_time": 606.487,
+      "preaim": 9.608,
+      "spray": 38.353,
+      "ct_opening": 55.0293,
+      "t_opening": 34.8616,
+      "trade": 47.9792,
+      "steam_id": "76561198983485844"
+    },
+    {
+      "reaction_time": 603.1871,
+      "preaim": 11.3308,
+      "spray": 42.6818,
+      "ct_opening": 68.5482,
+      "t_opening": 48.8981,
+      "trade": 53.3431,
+      "steam_id": "76561198916422794"
+    },
+    {
+      "reaction_time": 588.5161,
+      "preaim": 9.099,
+      "spray": 38.5226,
+      "ct_opening": 53.4834,
+      "t_opening": 61.3543,
+      "trade": 61.281,
+      "steam_id": "76561198134321496"
+    },
+    {
+      "reaction_time": 612.484,
+      "preaim": 8.6954,
+      "spray": 35.8228,
+      "ct_opening": 48.8942,
+      "t_opening": 42.97,
+      "trade": 51.3599,
+      "steam_id": "76561198146136065"
+    },
+    {
+      "reaction_time": 562.0339,
+      "preaim": 7.0784,
+      "spray": 35.8876,
+      "ct_opening": 57.9619,
+      "t_opening": 39.6499,
+      "trade": 43.3514,
+      "steam_id": "76561198228940580"
+    },
+    {
+      "reaction_time": 613.3673,
+      "preaim": 10.378,
+      "spray": 37.1488,
+      "ct_opening": 49.8643,
+      "t_opening": 42.6698,
+      "trade": 45.7261,
+      "steam_id": "76561198167575294"
+    },
+    {
+      "reaction_time": 599.2712,
+      "preaim": 9.2432,
+      "spray": 39.5987,
+      "ct_opening": 45.0653,
+      "t_opening": 55.7444,
+      "trade": 49.2726,
+      "steam_id": "76561197995476278"
+    },
+    {
+      "reaction_time": 488.375,
+      "preaim": 8.0151,
+      "spray": 42.7284,
+      "ct_opening": 62.5836,
+      "t_opening": 49.0274,
+      "trade": 41.0052,
+      "steam_id": "76561198001607141"
+    },
+    {
+      "reaction_time": 611.5935,
+      "preaim": 7.7435,
+      "spray": 34.6396,
+      "ct_opening": 64.8375,
+      "t_opening": 53.6285,
+      "trade": 48.9695,
+      "steam_id": "76561198435414601"
+    },
+    {
+      "reaction_time": 619.1606,
+      "preaim": 10.4897,
+      "spray": 33.6857,
+      "ct_opening": 59.8559,
+      "t_opening": 45.599,
+      "trade": 40.1712,
+      "steam_id": "76561199497720359"
+    },
+    {
+      "reaction_time": 613.2616,
+      "preaim": 9.507,
+      "spray": 36.3092,
+      "ct_opening": 40.3719,
+      "t_opening": 37.4212,
+      "trade": 47.0197,
+      "steam_id": "76561198412594338"
+    },
+    {
+      "reaction_time": 586.0473,
+      "preaim": 15.2915,
+      "spray": 41.7512,
+      "ct_opening": 51.7459,
+      "t_opening": 35.8756,
+      "trade": 50.7678,
+      "steam_id": "76561198023529956"
+    },
+    {
+      "reaction_time": 635.0382,
+      "preaim": 8.884,
+      "spray": 31.7208,
+      "ct_opening": 51.7118,
+      "t_opening": 33.132,
+      "trade": 43.5381,
+      "steam_id": "76561198888066058"
+    },
+    {
+      "reaction_time": 591.7624,
+      "preaim": 10.1734,
+      "spray": 36.5842,
+      "ct_opening": 44.9664,
+      "t_opening": 46.9369,
+      "trade": 39.0955,
+      "steam_id": "76561198258904177"
+    },
+    {
+      "reaction_time": 602.219,
+      "preaim": 9.053,
+      "spray": 34.3332,
+      "ct_opening": 36.4286,
+      "t_opening": 48.3855,
+      "trade": 51.334,
+      "steam_id": "76561198166044815"
+    },
+    {
+      "reaction_time": 637.6442,
+      "preaim": 9.0739,
+      "spray": 38.8807,
+      "ct_opening": 51.2356,
+      "t_opening": 46.0916,
+      "trade": 53.2973,
+      "steam_id": "76561199084968710"
+    },
+    {
+      "reaction_time": 639.7875,
+      "preaim": 9.6688,
+      "spray": 39.6428,
+      "ct_opening": 43.174,
+      "t_opening": 54.5181,
+      "trade": 48.5726,
+      "steam_id": "76561198079186316"
+    },
+    {
+      "reaction_time": 616.2471,
+      "preaim": 8.9691,
+      "spray": 37.1334,
+      "ct_opening": 48.3966,
+      "t_opening": 37.9462,
+      "trade": 55.2771,
+      "steam_id": "76561198303562926"
+    },
+    {
+      "reaction_time": 596.0967,
+      "preaim": 9.7396,
+      "spray": 34.2281,
+      "ct_opening": 53.6279,
+      "t_opening": 44.2656,
+      "trade": 47.6323,
+      "steam_id": "76561198398037918"
+    },
+    {
+      "reaction_time": 661.8315,
+      "preaim": 10.4324,
+      "spray": 35.2539,
+      "ct_opening": 55.5212,
+      "t_opening": 44.315,
+      "trade": 41.7762,
+      "steam_id": "76561198245529988"
+    },
+    {
+      "reaction_time": 672.4273,
+      "preaim": 11.2657,
+      "spray": 38.1423,
+      "ct_opening": 59.7676,
+      "t_opening": 53.5033,
+      "trade": 51.3453,
+      "steam_id": "76561198258273699"
+    },
+    {
+      "reaction_time": 557.0675,
+      "preaim": 8.6518,
+      "spray": 36.0437,
+      "ct_opening": 66.1455,
+      "t_opening": 51.6102,
+      "trade": 54.7069,
+      "steam_id": "76561199119803704"
+    },
+    {
+      "reaction_time": 615.8773,
+      "preaim": 8.117,
+      "spray": 36.6399,
+      "ct_opening": 52.9563,
+      "t_opening": 33.0359,
+      "trade": 40.2488,
+      "steam_id": "76561199000095256"
+    },
+    {
+      "reaction_time": 611.9956,
+      "preaim": 10.5185,
+      "spray": 33.3299,
+      "ct_opening": 47.0052,
+      "t_opening": 44.624,
+      "trade": 42.1593,
+      "steam_id": "76561198089600332"
+    },
+    {
+      "reaction_time": 615.1141,
+      "preaim": 9.1337,
+      "spray": 36.1158,
+      "ct_opening": 68.4896,
+      "t_opening": 47.6316,
+      "trade": 55.9096,
+      "steam_id": "76561198004248897"
+    },
+    {
+      "reaction_time": 581.1793,
+      "preaim": 9.93,
+      "spray": 34.7574,
+      "ct_opening": 59.6708,
+      "t_opening": 51.001,
+      "trade": 49.1016,
+      "steam_id": "76561198253775653"
+    },
+    {
+      "reaction_time": 580.6914,
+      "preaim": 8.3174,
+      "spray": 37.1588,
+      "ct_opening": 48.5411,
+      "t_opening": 49.8996,
+      "trade": 53.4557,
+      "steam_id": "76561199028751624"
+    },
+    {
+      "reaction_time": 621.6048,
+      "preaim": 8.7965,
+      "spray": 39.0109,
+      "ct_opening": 45.6024,
+      "t_opening": 59.6322,
+      "trade": 46.154,
+      "steam_id": "76561198037910663"
+    },
+    {
+      "reaction_time": 519.5545,
+      "preaim": 8.656,
+      "spray": 35.706,
+      "ct_opening": 64.3437,
+      "t_opening": 40.8101,
+      "trade": 45.9301,
+      "steam_id": "76561198041561362"
+    },
+    {
+      "reaction_time": 583.8953,
+      "preaim": 10.2284,
+      "spray": 35.0068,
+      "ct_opening": 72.6598,
+      "t_opening": 49.1746,
+      "trade": 37.5298,
+      "steam_id": "76561198815140836"
+    },
+    {
+      "reaction_time": 584.1494,
+      "preaim": 9.3399,
+      "spray": 34.3761,
+      "ct_opening": 49.9186,
+      "t_opening": 37.8652,
+      "trade": 44.872,
+      "steam_id": "76561199121496042"
+    },
+    {
+      "reaction_time": 609.8675,
+      "preaim": 8.5362,
+      "spray": 33.6593,
+      "ct_opening": 39.1376,
+      "t_opening": 34.5252,
+      "trade": 40.6769,
+      "steam_id": "76561198013747641"
+    },
+    {
+      "reaction_time": 609.8279,
+      "preaim": 9.2097,
+      "spray": 36.3688,
+      "ct_opening": 45.2319,
+      "t_opening": 34.8147,
+      "trade": 37.8691,
+      "steam_id": "76561198072898947"
+    },
+    {
+      "reaction_time": 583.8453,
+      "preaim": 9.2951,
+      "spray": 38.5957,
+      "ct_opening": 57.9753,
+      "t_opening": 52.736,
+      "trade": 46.9358,
+      "steam_id": "76561199100480496"
+    },
+    {
+      "reaction_time": 615.1718,
+      "preaim": 8.7964,
+      "spray": 38.0111,
+      "ct_opening": 58.4287,
+      "t_opening": 50.6758,
+      "trade": 38.8496,
+      "steam_id": "76561198038768335"
+    },
+    {
+      "reaction_time": 639.0403,
+      "preaim": 8.5673,
+      "spray": 41.3113,
+      "ct_opening": 55.8767,
+      "t_opening": 58.0532,
+      "trade": 47.4364,
+      "steam_id": "76561198278478831"
+    },
+    {
+      "reaction_time": 630.3565,
+      "preaim": 13.8499,
+      "spray": 38.1277,
+      "ct_opening": 56.7557,
+      "t_opening": 47.6506,
+      "trade": 60.0326,
+      "steam_id": "76561198000112286"
+    },
+    {
+      "reaction_time": 621.1705,
+      "preaim": 11.3732,
+      "spray": 41.2194,
+      "ct_opening": 42.4513,
+      "t_opening": 44.0749,
+      "trade": 49.4742,
+      "steam_id": "76561198196842999"
+    },
+    {
+      "reaction_time": 592.7159,
+      "preaim": 8.5107,
+      "spray": 40.3003,
+      "ct_opening": 61.9623,
+      "t_opening": 54.2409,
+      "trade": 49.8291,
+      "steam_id": "76561197976147385"
+    },
+    {
+      "reaction_time": 501.9068,
+      "preaim": 11.3259,
+      "spray": 34.7689,
+      "ct_opening": 51.276,
+      "t_opening": 37.7728,
+      "trade": 43.9224,
+      "steam_id": "76561197996098111"
+    },
+    {
+      "reaction_time": 537.4952,
+      "preaim": 9.4845,
+      "spray": 29.4746,
+      "ct_opening": 38.1397,
+      "t_opening": 43.3116,
+      "trade": 37.5632,
+      "steam_id": "76561199038116272"
+    },
+    {
+      "reaction_time": 631.5057,
+      "preaim": 9.7229,
+      "spray": 32.7962,
+      "ct_opening": 32.9033,
+      "t_opening": 29.4272,
+      "trade": 43.2985,
+      "steam_id": "76561199018275457"
+    },
+    {
+      "reaction_time": 584.1703,
+      "preaim": 10.5345,
+      "spray": 34.1095,
+      "ct_opening": 54.7642,
+      "t_opening": 46.5216,
+      "trade": 43.1003,
+      "steam_id": "76561198130205275"
+    },
+    {
+      "reaction_time": 584.5312,
+      "preaim": 12.2657,
+      "spray": 32.981,
+      "ct_opening": 47.3467,
+      "t_opening": 31.7625,
+      "trade": 43.9192,
+      "steam_id": "76561198025894978"
+    },
+    {
+      "reaction_time": 620.1653,
+      "preaim": 9.5121,
+      "spray": 38.9777,
+      "ct_opening": 39.0907,
+      "t_opening": 48.0169,
+      "trade": 50.7638,
+      "steam_id": "76561198038288413"
+    },
+    {
+      "reaction_time": 601.1807,
+      "preaim": 7.6199,
+      "spray": 35.7739,
+      "ct_opening": 48.94,
+      "t_opening": 50.7053,
+      "trade": 45.3238,
+      "steam_id": "76561198089084790"
+    },
+    {
+      "reaction_time": 602.6478,
+      "preaim": 10.7503,
+      "spray": 30.3482,
+      "ct_opening": 50.0536,
+      "t_opening": 32.6596,
+      "trade": 40.3241,
+      "steam_id": "76561198813256780"
+    },
+    {
+      "reaction_time": 585.9283,
+      "preaim": 9.3002,
+      "spray": 41.2522,
+      "ct_opening": 47.9782,
+      "t_opening": 34.5045,
+      "trade": 48.0211,
+      "steam_id": "76561198260158101"
+    },
+    {
+      "reaction_time": 621.6707,
+      "preaim": 9.7561,
+      "spray": 36.255,
+      "ct_opening": 46.2906,
+      "t_opening": 43.5191,
+      "trade": 44.9879,
+      "steam_id": "76561199020408618"
+    },
+    {
+      "reaction_time": 657.5394,
+      "preaim": 12.0243,
+      "spray": 40.1523,
+      "ct_opening": 58.4886,
+      "t_opening": 53.4916,
+      "trade": 54.5354,
+      "steam_id": "76561198980296152"
+    },
+    {
+      "reaction_time": 654.7855,
+      "preaim": 9.1693,
+      "spray": 37.2499,
+      "ct_opening": 42.4423,
+      "t_opening": 39.285,
+      "trade": 54.0471,
+      "steam_id": "76561198364278102"
+    },
+    {
+      "reaction_time": 594.5268,
+      "preaim": 9.6419,
+      "spray": 32.9325,
+      "ct_opening": 46.7723,
+      "t_opening": 39.7144,
+      "trade": 47.7954,
+      "steam_id": "76561198099542753"
+    },
+    {
+      "reaction_time": 611.0426,
+      "preaim": 12.2058,
+      "spray": 43.6733,
+      "ct_opening": 56.1135,
+      "t_opening": 32.9781,
+      "trade": 55.649,
+      "steam_id": "76561197969507447"
+    },
+    {
+      "reaction_time": 579.5662,
+      "preaim": 8.8635,
+      "spray": 38.8439,
+      "ct_opening": 48.8989,
+      "t_opening": 46.4539,
+      "trade": 42.6786,
+      "steam_id": "76561198133386342"
+    },
+    {
+      "reaction_time": 682.7296,
+      "preaim": 10.4712,
+      "spray": 25.6162,
+      "ct_opening": 42.8694,
+      "t_opening": 34.2074,
+      "trade": 37.285,
+      "steam_id": "76561199043612712"
+    },
+    {
+      "reaction_time": 659.3486,
+      "preaim": 8.6855,
+      "spray": 32.8647,
+      "ct_opening": 43.9769,
+      "t_opening": 47.5283,
+      "trade": 38.5938,
+      "steam_id": "76561198150110080"
+    },
+    {
+      "reaction_time": 646.5292,
+      "preaim": 9.3741,
+      "spray": 33.5985,
+      "ct_opening": 38.6548,
+      "t_opening": 35.6896,
+      "trade": 41.2109,
+      "steam_id": "76561199061969891"
+    },
+    {
+      "reaction_time": 555.3847,
+      "preaim": 8.2342,
+      "spray": 41.1892,
+      "ct_opening": 60.8926,
+      "t_opening": 54.2891,
+      "trade": 41.3998,
+      "steam_id": "76561198310675879"
+    },
+    {
+      "reaction_time": 570.3284,
+      "preaim": 10.5186,
+      "spray": 41.7796,
+      "ct_opening": 45.5834,
+      "t_opening": 49.6397,
+      "trade": 55.9148,
+      "steam_id": "76561199013688812"
+    },
+    {
+      "reaction_time": 622.6204,
+      "preaim": 9.6152,
+      "spray": 37.532,
+      "ct_opening": 50.4481,
+      "t_opening": 31.7278,
+      "trade": 52.4965,
+      "steam_id": "76561198344410615"
+    },
+    {
+      "reaction_time": 576.4548,
+      "preaim": 9.5053,
+      "spray": 33.7656,
+      "ct_opening": 45.0122,
+      "t_opening": 51.9353,
+      "trade": 40.0983,
+      "steam_id": "76561198151276797"
+    },
+    {
+      "reaction_time": 674.1617,
+      "preaim": 11.0314,
+      "spray": 35.6919,
+      "ct_opening": 47.805,
+      "t_opening": 51.554,
+      "trade": 52.3456,
+      "steam_id": "76561199395509627"
+    },
+    {
+      "reaction_time": 663.1441,
+      "preaim": 9.2561,
+      "spray": 41.1921,
+      "ct_opening": 62.2251,
+      "t_opening": 47.4248,
+      "trade": 52.3278,
+      "steam_id": "76561198402191483"
+    },
+    {
+      "reaction_time": 612.5319,
+      "preaim": 9.9731,
+      "spray": 33.8939,
+      "ct_opening": 67.96,
+      "t_opening": 45.9488,
+      "trade": 50.9921,
+      "steam_id": "76561198198658518"
+    },
+    {
+      "reaction_time": 598.6562,
+      "preaim": 9.2511,
+      "spray": 40.9817,
+      "ct_opening": 66.1141,
+      "t_opening": 57.2719,
+      "trade": 52.7503,
+      "steam_id": "76561198115142922"
+    },
+    {
+      "reaction_time": 620.3793,
+      "preaim": 11.1349,
+      "spray": 31.0836,
+      "ct_opening": 45.3941,
+      "t_opening": 41.076,
+      "trade": 57.9801,
+      "steam_id": "76561198437470529"
+    },
+    {
+      "reaction_time": 645.7823,
+      "preaim": 8.8246,
+      "spray": 31.226,
+      "ct_opening": 59.9972,
+      "t_opening": 55.1171,
+      "trade": 49.7314,
+      "steam_id": "76561198416637922"
+    },
+    {
+      "reaction_time": 629.9718,
+      "preaim": 9.2336,
+      "spray": 39.1123,
+      "ct_opening": 51.0353,
+      "t_opening": 53.0407,
+      "trade": 38.6173,
+      "steam_id": "76561198047265837"
+    },
+    {
+      "reaction_time": 538.2648,
+      "preaim": 8.5061,
+      "spray": 33.5787,
+      "ct_opening": 32.0015,
+      "t_opening": 45.104,
+      "trade": 40.0029,
+      "steam_id": "76561198241310650"
+    },
+    {
+      "reaction_time": 686.2973,
+      "preaim": 12.6841,
+      "spray": 32.1269,
+      "ct_opening": 39.1059,
+      "t_opening": 41.87,
+      "trade": 36.9742,
+      "steam_id": "76561198930367376"
+    },
+    {
+      "reaction_time": 563.7718,
+      "preaim": 10.2794,
+      "spray": 43.51,
+      "ct_opening": 55.0917,
+      "t_opening": 46.8314,
+      "trade": 46.5377,
+      "steam_id": "76561197988138904"
+    },
+    {
+      "reaction_time": 578.0864,
+      "preaim": 10.6113,
+      "spray": 36.6762,
+      "ct_opening": 63.3172,
+      "t_opening": 43.1315,
+      "trade": 44.2495,
+      "steam_id": "76561198334934974"
+    },
+    {
+      "reaction_time": 613.3736,
+      "preaim": 8.6903,
+      "spray": 38.7845,
+      "ct_opening": 62.0081,
+      "t_opening": 41.8022,
+      "trade": 44.7179,
+      "steam_id": "76561198816617568"
+    },
+    {
+      "reaction_time": 627.529,
+      "preaim": 10.7684,
+      "spray": 31.645,
+      "ct_opening": 39.9162,
+      "t_opening": 33.6733,
+      "trade": 46.1484,
+      "steam_id": "76561197966974744"
+    },
+    {
+      "reaction_time": 625.3267,
+      "preaim": 7.9732,
+      "spray": 40.165,
+      "ct_opening": 55.5176,
+      "t_opening": 44.5163,
+      "trade": 44.7085,
+      "steam_id": "76561199162340923"
+    },
+    {
+      "reaction_time": 623.7397,
+      "preaim": 10.2727,
+      "spray": 40.7994,
+      "ct_opening": 50.0959,
+      "t_opening": 41.4843,
+      "trade": 43.1777,
+      "steam_id": "76561199828176368"
+    },
+    {
+      "reaction_time": 635.022,
+      "preaim": 10.869,
+      "spray": 39.5793,
+      "ct_opening": 42.7572,
+      "t_opening": 46.8137,
+      "trade": 58.7221,
+      "steam_id": "76561198134518439"
+    },
+    {
+      "reaction_time": 616.0857,
+      "preaim": 11.6488,
+      "spray": 34.8994,
+      "ct_opening": 43.2493,
+      "t_opening": 41.3619,
+      "trade": 52.3299,
+      "steam_id": "76561198077662922"
+    },
+    {
+      "reaction_time": 615.9419,
+      "preaim": 10.1726,
+      "spray": 31.3913,
+      "ct_opening": 50.433,
+      "t_opening": 37.9489,
+      "trade": 41.369,
+      "steam_id": "76561198044336117"
+    },
+    {
+      "reaction_time": 602.1328,
+      "preaim": 9.2874,
+      "spray": 34.9357,
+      "ct_opening": 67.1586,
+      "t_opening": 44.7432,
+      "trade": 41.0342,
+      "steam_id": "76561198391972444"
+    },
+    {
+      "reaction_time": 591.2244,
+      "preaim": 8.0311,
+      "spray": 39.749,
+      "ct_opening": 69.8475,
+      "t_opening": 49.412,
+      "trade": 57.2908,
+      "steam_id": "76561198173243355"
+    },
+    {
+      "reaction_time": 590.5131,
+      "preaim": 9.125,
+      "spray": 35.6221,
+      "ct_opening": 60.9341,
+      "t_opening": 50.0801,
+      "trade": 51.8199,
+      "steam_id": "76561198186744694"
+    },
+    {
+      "reaction_time": 550.7746,
+      "preaim": 8.3931,
+      "spray": 34.9108,
+      "ct_opening": 48.5456,
+      "t_opening": 38.9844,
+      "trade": 47.9505,
+      "steam_id": "76561198040565811"
+    },
+    {
+      "reaction_time": 618.3376,
+      "preaim": 9.5138,
+      "spray": 29.8066,
+      "ct_opening": 36.199,
+      "t_opening": 26.9256,
+      "trade": 56.4141,
+      "steam_id": "76561198880074476"
+    },
+    {
+      "reaction_time": 627.2459,
+      "preaim": 9.7556,
+      "spray": 33.9359,
+      "ct_opening": 41.6516,
+      "t_opening": 50.9442,
+      "trade": 38.0992,
+      "steam_id": "76561198299770185"
+    },
+    {
+      "reaction_time": 641.5901,
+      "preaim": 8.6387,
+      "spray": 35.8435,
+      "ct_opening": 52.2836,
+      "t_opening": 44.1202,
+      "trade": 48.4277,
+      "steam_id": "76561198071595521"
+    },
+    {
+      "reaction_time": 643.2098,
+      "preaim": 10.59,
+      "spray": 38.8118,
+      "ct_opening": 40.0139,
+      "t_opening": 43.0298,
+      "trade": 53.11,
+      "steam_id": "76561198263036174"
+    },
+    {
+      "reaction_time": 568.2848,
+      "preaim": 8.1801,
+      "spray": 35.8061,
+      "ct_opening": 55.1647,
+      "t_opening": 25.2698,
+      "trade": 49.0465,
+      "steam_id": "76561199208428015"
+    },
+    {
+      "reaction_time": 555.1471,
+      "preaim": 8.1129,
+      "spray": 33.5869,
+      "ct_opening": 48.5696,
+      "t_opening": 45.2271,
+      "trade": 49.6191,
+      "steam_id": "76561198118776632"
+    },
+    {
+      "reaction_time": 625.7565,
+      "preaim": 9.5331,
+      "spray": 32.9066,
+      "ct_opening": 63.4878,
+      "t_opening": 53.5837,
+      "trade": 43.9587,
+      "steam_id": "76561199529643084"
+    },
+    {
+      "reaction_time": 639.6805,
+      "preaim": 9.6213,
+      "spray": 34.8275,
+      "ct_opening": 70.2485,
+      "t_opening": 53.3281,
+      "trade": 45.0141,
+      "steam_id": "76561198980751440"
+    },
+    {
+      "reaction_time": 580.7184,
+      "preaim": 10.9348,
+      "spray": 39.3426,
+      "ct_opening": 64.1219,
+      "t_opening": 38.6392,
+      "trade": 51.6245,
+      "steam_id": "76561198080739294"
+    },
+    {
+      "reaction_time": 590.9305,
+      "preaim": 8.94,
+      "spray": 36.0532,
+      "ct_opening": 46.8599,
+      "t_opening": 50.5985,
+      "trade": 47.3367,
+      "steam_id": "76561198395299413"
+    },
+    {
+      "reaction_time": 596.876,
+      "preaim": 10.26,
+      "spray": 31.5403,
+      "ct_opening": 50.7275,
+      "t_opening": 53.5129,
+      "trade": 36.3191,
+      "steam_id": "76561198328642407"
+    },
+    {
+      "reaction_time": 633.612,
+      "preaim": 10.6452,
+      "spray": 39.7253,
+      "ct_opening": 58.4768,
+      "t_opening": 54.23,
+      "trade": 47.5929,
+      "steam_id": "76561198380714472"
+    },
+    {
+      "reaction_time": 603.346,
+      "preaim": 7.9207,
+      "spray": 30.9301,
+      "ct_opening": 59.7905,
+      "t_opening": 46.5253,
+      "trade": 47.1709,
+      "steam_id": "76561197994751815"
+    },
+    {
+      "reaction_time": 681.5296,
+      "preaim": 11.2141,
+      "spray": 36.4244,
+      "ct_opening": 59.5512,
+      "t_opening": 35.5325,
+      "trade": 41.5552,
+      "steam_id": "76561199586258234"
+    },
+    {
+      "reaction_time": 658.5934,
+      "preaim": 11.1457,
+      "spray": 33.0921,
+      "ct_opening": 31.0831,
+      "t_opening": 35.912,
+      "trade": 39.1183,
+      "steam_id": "76561199199858830"
+    },
+    {
+      "reaction_time": 623.9422,
+      "preaim": 12.0476,
+      "spray": 30.7795,
+      "ct_opening": 54.6065,
+      "t_opening": 48.7297,
+      "trade": 43.3791,
+      "steam_id": "76561199104049777"
+    }
+  ],
+  "10": [
+    {
+      "reaction_time": 486.4329,
+      "preaim": 7.9748,
+      "spray": 49.3941,
+      "ct_opening": 65.6879,
+      "t_opening": 48.6141,
+      "trade": 43.4266,
+      "steam_id": "76561199079856901"
+    },
+    {
+      "reaction_time": 519.4107,
+      "preaim": 9.3644,
+      "spray": 42.8042,
+      "ct_opening": 44.2925,
+      "t_opening": 53.7226,
+      "trade": 49.5195,
+      "steam_id": "76561198409543515"
+    },
+    {
+      "reaction_time": 492.6603,
+      "preaim": 8.3312,
+      "spray": 40.8358,
+      "ct_opening": 62.5892,
+      "t_opening": 62.569,
+      "trade": 57.3907,
+      "steam_id": "76561199032006224"
+    },
+    {
+      "reaction_time": 523.4879,
+      "preaim": 11.0541,
+      "spray": 38.5673,
+      "ct_opening": 53.2507,
+      "t_opening": 47.9325,
+      "trade": 44.8854,
+      "steam_id": "76561198141272052"
+    },
+    {
+      "reaction_time": 586.9885,
+      "preaim": 10.002,
+      "spray": 35.662,
+      "ct_opening": 33.9439,
+      "t_opening": 36.0593,
+      "trade": 50.8966,
+      "steam_id": "76561198826649491"
+    },
+    {
+      "reaction_time": 512.2424,
+      "preaim": 7.6573,
+      "spray": 38.3974,
+      "ct_opening": 56.4463,
+      "t_opening": 50.7524,
+      "trade": 48.2894,
+      "steam_id": "76561198842458256"
+    },
+    {
+      "reaction_time": 497.2405,
+      "preaim": 10.2493,
+      "spray": 38.7438,
+      "ct_opening": 55.6304,
+      "t_opening": 37.8151,
+      "trade": 54.2798,
+      "steam_id": "76561198026724513"
+    },
+    {
+      "reaction_time": 487.8941,
+      "preaim": 9.4403,
+      "spray": 44.4716,
+      "ct_opening": 70.5782,
+      "t_opening": 44.7611,
+      "trade": 55.9024,
+      "steam_id": "76561198386265483"
+    },
+    {
+      "reaction_time": 497.78,
+      "preaim": 9.7611,
+      "spray": 42.5043,
+      "ct_opening": 58.3686,
+      "t_opening": 50.4503,
+      "trade": 49.5419,
+      "steam_id": "76561198362964332"
+    },
+    {
+      "reaction_time": 489.5494,
+      "preaim": 7.1667,
+      "spray": 47.4246,
+      "ct_opening": 55.5743,
+      "t_opening": 34.4405,
+      "trade": 56.1524,
+      "steam_id": "76561198890491804"
+    },
+    {
+      "reaction_time": 510.0446,
+      "preaim": 6.9076,
+      "spray": 41.2489,
+      "ct_opening": 73.217,
+      "t_opening": 59.2243,
+      "trade": 54.3771,
+      "steam_id": "76561198074762801"
+    },
+    {
+      "reaction_time": 499.0279,
+      "preaim": 8.9441,
+      "spray": 39.7096,
+      "ct_opening": 62.6318,
+      "t_opening": 28.3716,
+      "trade": 47.2729,
+      "steam_id": "76561198410750263"
+    },
+    {
+      "reaction_time": 553.1806,
+      "preaim": 8.896,
+      "spray": 39.7516,
+      "ct_opening": 61.6741,
+      "t_opening": 50.7211,
+      "trade": 52.413,
+      "steam_id": "76561198841463828"
+    },
+    {
+      "reaction_time": 458.6908,
+      "preaim": 7.2372,
+      "spray": 40.1753,
+      "ct_opening": 74.4285,
+      "t_opening": 60.7893,
+      "trade": 51.8911,
+      "steam_id": "76561198012460259"
+    },
+    {
+      "reaction_time": 551.0797,
+      "preaim": 9.8498,
+      "spray": 45.0235,
+      "ct_opening": 46.7393,
+      "t_opening": 34.2367,
+      "trade": 48.941,
+      "steam_id": "76561198383300866"
+    },
+    {
+      "reaction_time": 467.6207,
+      "preaim": 7.7479,
+      "spray": 51.8056,
+      "ct_opening": 58.1599,
+      "t_opening": 39.6659,
+      "trade": 40.1771,
+      "steam_id": "76561199167176654"
+    },
+    {
+      "reaction_time": 469.0068,
+      "preaim": 6.0794,
+      "spray": 44.4137,
+      "ct_opening": 61.7089,
+      "t_opening": 44.0916,
+      "trade": 46.6439,
+      "steam_id": "76561198098071693"
+    },
+    {
+      "reaction_time": 502.763,
+      "preaim": 9.995,
+      "spray": 41.7622,
+      "ct_opening": 41.2257,
+      "t_opening": 51.765,
+      "trade": 46.7156,
+      "steam_id": "76561198372023214"
+    },
+    {
+      "reaction_time": 520.6324,
+      "preaim": 8.8202,
+      "spray": 40.3019,
+      "ct_opening": 56.0108,
+      "t_opening": 39.495,
+      "trade": 42.9651,
+      "steam_id": "76561198068002993"
+    },
+    {
+      "reaction_time": 486.3997,
+      "preaim": 10.2151,
+      "spray": 41.1098,
+      "ct_opening": 57.8966,
+      "t_opening": 41.8474,
+      "trade": 46.0133,
+      "steam_id": "76561198976881234"
+    },
+    {
+      "reaction_time": 512.0666,
+      "preaim": 9.3273,
+      "spray": 41.0907,
+      "ct_opening": 63.5444,
+      "t_opening": 48.8071,
+      "trade": 52.3652,
+      "steam_id": "76561198884121016"
+    },
+    {
+      "reaction_time": 531.4509,
+      "preaim": 9.1606,
+      "spray": 36.6697,
+      "ct_opening": 55.0244,
+      "t_opening": 56.0044,
+      "trade": 49.019,
+      "steam_id": "76561198001587935"
+    },
+    {
+      "reaction_time": 532.0563,
+      "preaim": 9.5336,
+      "spray": 36.3007,
+      "ct_opening": 55.0595,
+      "t_opening": 37.6222,
+      "trade": 48.0594,
+      "steam_id": "76561198860321247"
+    },
+    {
+      "reaction_time": 523.6547,
+      "preaim": 9.378,
+      "spray": 40.5895,
+      "ct_opening": 54.8759,
+      "t_opening": 54.1464,
+      "trade": 51.1853,
+      "steam_id": "76561198053126645"
+    },
+    {
+      "reaction_time": 494.8969,
+      "preaim": 8.1817,
+      "spray": 36.48,
+      "ct_opening": 70.6768,
+      "t_opening": 48.0086,
+      "trade": 41.2331,
+      "steam_id": "76561198028522662"
+    },
+    {
+      "reaction_time": 496.0088,
+      "preaim": 10.6718,
+      "spray": 39.7605,
+      "ct_opening": 57.5254,
+      "t_opening": 45.4289,
+      "trade": 46.8001,
+      "steam_id": "76561198382173659"
+    },
+    {
+      "reaction_time": 511.6989,
+      "preaim": 10.0507,
+      "spray": 38.3874,
+      "ct_opening": 47.2823,
+      "t_opening": 37.6178,
+      "trade": 50.6691,
+      "steam_id": "76561199059559714"
+    },
+    {
+      "reaction_time": 538.3722,
+      "preaim": 8.698,
+      "spray": 43.5565,
+      "ct_opening": 57.7322,
+      "t_opening": 45.2914,
+      "trade": 55.9823,
+      "steam_id": "76561198006920295"
+    },
+    {
+      "reaction_time": 529.0113,
+      "preaim": 9.5875,
+      "spray": 39.4609,
+      "ct_opening": 48.3602,
+      "t_opening": 34.6369,
+      "trade": 43.3428,
+      "steam_id": "76561197972819559"
+    },
+    {
+      "reaction_time": 499.2186,
+      "preaim": 9.4001,
+      "spray": 41.3041,
+      "ct_opening": 52.3739,
+      "t_opening": 48.4121,
+      "trade": 62.4349,
+      "steam_id": "76561198803479269"
+    },
+    {
+      "reaction_time": 528.4079,
+      "preaim": 9.6657,
+      "spray": 44.0525,
+      "ct_opening": 46.4828,
+      "t_opening": 41.9584,
+      "trade": 51.7375,
+      "steam_id": "76561198231549032"
+    },
+    {
+      "reaction_time": 591.1535,
+      "preaim": 9.5179,
+      "spray": 40.3979,
+      "ct_opening": 53.5025,
+      "t_opening": 54.7612,
+      "trade": 46.9442,
+      "steam_id": "76561199168842398"
+    },
+    {
+      "reaction_time": 486.8637,
+      "preaim": 8.1028,
+      "spray": 40.8661,
+      "ct_opening": 55.1453,
+      "t_opening": 48.0462,
+      "trade": 48.8328,
+      "steam_id": "76561199095171343"
+    },
+    {
+      "reaction_time": 558.8966,
+      "preaim": 9.3715,
+      "spray": 41.7483,
+      "ct_opening": 65.9773,
+      "t_opening": 42.9026,
+      "trade": 51.3655,
+      "steam_id": "76561199175852960"
+    },
+    {
+      "reaction_time": 487.5699,
+      "preaim": 9.3808,
+      "spray": 39.6713,
+      "ct_opening": 57.9062,
+      "t_opening": 47.2361,
+      "trade": 59.0568,
+      "steam_id": "76561198343056868"
+    },
+    {
+      "reaction_time": 567.0823,
+      "preaim": 9.4072,
+      "spray": 45.2686,
+      "ct_opening": 55.1067,
+      "t_opening": 32.6931,
+      "trade": 32.8345,
+      "steam_id": "76561198803032451"
+    },
+    {
+      "reaction_time": 514.9728,
+      "preaim": 9.6575,
+      "spray": 43.5309,
+      "ct_opening": 36.6111,
+      "t_opening": 41.0773,
+      "trade": 47.5687,
+      "steam_id": "76561198147750283"
+    },
+    {
+      "reaction_time": 579.9668,
+      "preaim": 10.641,
+      "spray": 39.0464,
+      "ct_opening": 63.8753,
+      "t_opening": 53.8384,
+      "trade": 49.2833,
+      "steam_id": "76561198866138350"
+    },
+    {
+      "reaction_time": 512.657,
+      "preaim": 9.8751,
+      "spray": 37.6599,
+      "ct_opening": 46.5697,
+      "t_opening": 23.3821,
+      "trade": 51.3836,
+      "steam_id": "76561199058267210"
+    },
+    {
+      "reaction_time": 502.6366,
+      "preaim": 10.5076,
+      "spray": 40.3571,
+      "ct_opening": 57.0215,
+      "t_opening": 54.0746,
+      "trade": 61.4058,
+      "steam_id": "76561198193739570"
+    },
+    {
+      "reaction_time": 479.9131,
+      "preaim": 9.5796,
+      "spray": 41.7775,
+      "ct_opening": 44.705,
+      "t_opening": 45.5462,
+      "trade": 46.1454,
+      "steam_id": "76561198237043662"
+    },
+    {
+      "reaction_time": 535.7055,
+      "preaim": 9.7094,
+      "spray": 38.886,
+      "ct_opening": 48.7148,
+      "t_opening": 47.2428,
+      "trade": 51.5289,
+      "steam_id": "76561199440982027"
+    },
+    {
+      "reaction_time": 472.2542,
+      "preaim": 6.7898,
+      "spray": 38.4448,
+      "ct_opening": 60.7331,
+      "t_opening": 50.913,
+      "trade": 48.1577,
+      "steam_id": "76561199063068840"
+    },
+    {
+      "reaction_time": 617.0585,
+      "preaim": 10.4431,
+      "spray": 43.405,
+      "ct_opening": 53.769,
+      "t_opening": 43.9351,
+      "trade": 46.7097,
+      "steam_id": "76561198060916227"
+    },
+    {
+      "reaction_time": 500.9502,
+      "preaim": 9.3752,
+      "spray": 40.8497,
+      "ct_opening": 53.3156,
+      "t_opening": 33.2464,
+      "trade": 55.6123,
+      "steam_id": "76561198851067539"
+    },
+    {
+      "reaction_time": 512.9936,
+      "preaim": 7.847,
+      "spray": 45.251,
+      "ct_opening": 57.1253,
+      "t_opening": 59.8601,
+      "trade": 47.5584,
+      "steam_id": "76561198077802866"
+    },
+    {
+      "reaction_time": 455.8792,
+      "preaim": 6.1627,
+      "spray": 36.0124,
+      "ct_opening": 70.1083,
+      "t_opening": 52.0754,
+      "trade": 58.7325,
+      "steam_id": "76561198350221098"
+    },
+    {
+      "reaction_time": 492.8308,
+      "preaim": 7.7195,
+      "spray": 47.6695,
+      "ct_opening": 50.5998,
+      "t_opening": 38.4249,
+      "trade": 47.5612,
+      "steam_id": "76561198065294895"
+    },
+    {
+      "reaction_time": 488.0901,
+      "preaim": 8.9394,
+      "spray": 33.6996,
+      "ct_opening": 56.8569,
+      "t_opening": 26.9497,
+      "trade": 41.32,
+      "steam_id": "76561199100725838"
+    },
+    {
+      "reaction_time": 552.1177,
+      "preaim": 8.9702,
+      "spray": 37.7585,
+      "ct_opening": 52.028,
+      "t_opening": 42.211,
+      "trade": 44.7035,
+      "steam_id": "76561198964042711"
+    },
+    {
+      "reaction_time": 598.8139,
+      "preaim": 9.5819,
+      "spray": 39.0395,
+      "ct_opening": 47.0825,
+      "t_opening": 37.1787,
+      "trade": 47.2294,
+      "steam_id": "76561197992268482"
+    },
+    {
+      "reaction_time": 504.4867,
+      "preaim": 8.5206,
+      "spray": 39.3791,
+      "ct_opening": 53.6286,
+      "t_opening": 32.3605,
+      "trade": 55.6178,
+      "steam_id": "76561198009341865"
+    },
+    {
+      "reaction_time": 489.7694,
+      "preaim": 8.7034,
+      "spray": 41.243,
+      "ct_opening": 62.0158,
+      "t_opening": 39.1648,
+      "trade": 51.2701,
+      "steam_id": "76561198855375325"
+    },
+    {
+      "reaction_time": 527.9491,
+      "preaim": 8.1846,
+      "spray": 47.3068,
+      "ct_opening": 56.5083,
+      "t_opening": 37.8484,
+      "trade": 55.0357,
+      "steam_id": "76561198171689321"
+    },
+    {
+      "reaction_time": 523.9971,
+      "preaim": 11.2411,
+      "spray": 40.1649,
+      "ct_opening": 62.2541,
+      "t_opening": 43.372,
+      "trade": 54.0093,
+      "steam_id": "76561198242772376"
+    },
+    {
+      "reaction_time": 497.0275,
+      "preaim": 7.5725,
+      "spray": 41.1914,
+      "ct_opening": 69.2921,
+      "t_opening": 48.9279,
+      "trade": 42.8255,
+      "steam_id": "76561198799340122"
+    },
+    {
+      "reaction_time": 522.6621,
+      "preaim": 8.5044,
+      "spray": 43.001,
+      "ct_opening": 52.575,
+      "t_opening": 50.577,
+      "trade": 52.1375,
+      "steam_id": "76561197996678278"
+    },
+    {
+      "reaction_time": 551.6417,
+      "preaim": 10.0069,
+      "spray": 36.1855,
+      "ct_opening": 52.5754,
+      "t_opening": 46.1242,
+      "trade": 49.5011,
+      "steam_id": "76561199243961328"
+    },
+    {
+      "reaction_time": 484.8625,
+      "preaim": 7.1758,
+      "spray": 33.6824,
+      "ct_opening": 54.3825,
+      "t_opening": 53.3902,
+      "trade": 48.8729,
+      "steam_id": "76561198370086461"
+    },
+    {
+      "reaction_time": 548.3525,
+      "preaim": 10.8485,
+      "spray": 41.5006,
+      "ct_opening": 59.9214,
+      "t_opening": 39.7542,
+      "trade": 48.9155,
+      "steam_id": "76561198129799489"
+    },
+    {
+      "reaction_time": 566.9904,
+      "preaim": 11.1173,
+      "spray": 36.9829,
+      "ct_opening": 51.8884,
+      "t_opening": 54.6561,
+      "trade": 48.8362,
+      "steam_id": "76561199074345785"
+    },
+    {
+      "reaction_time": 550.7689,
+      "preaim": 8.7607,
+      "spray": 42.0386,
+      "ct_opening": 56.8228,
+      "t_opening": 55.8474,
+      "trade": 52.7067,
+      "steam_id": "76561198201921879"
+    },
+    {
+      "reaction_time": 525.5298,
+      "preaim": 10.0775,
+      "spray": 42.1448,
+      "ct_opening": 61.4047,
+      "t_opening": 59.0671,
+      "trade": 42.0221,
+      "steam_id": "76561197991432466"
+    },
+    {
+      "reaction_time": 493.4985,
+      "preaim": 10.1296,
+      "spray": 40.8557,
+      "ct_opening": 54.1228,
+      "t_opening": 44.645,
+      "trade": 51.8557,
+      "steam_id": "76561198212208204"
+    },
+    {
+      "reaction_time": 553.4405,
+      "preaim": 8.6063,
+      "spray": 38.4263,
+      "ct_opening": 48.1683,
+      "t_opening": 42.9602,
+      "trade": 53.3995,
+      "steam_id": "76561198239621484"
+    },
+    {
+      "reaction_time": 475.423,
+      "preaim": 8.4185,
+      "spray": 44.3357,
+      "ct_opening": 53.493,
+      "t_opening": 39.5353,
+      "trade": 44.9817,
+      "steam_id": "76561198310561479"
+    },
+    {
+      "reaction_time": 596.3455,
+      "preaim": 9.3901,
+      "spray": 38.7839,
+      "ct_opening": 68.3971,
+      "t_opening": 57.5715,
+      "trade": 49.3317,
+      "steam_id": "76561198160323596"
+    },
+    {
+      "reaction_time": 592.8624,
+      "preaim": 9.3425,
+      "spray": 42.388,
+      "ct_opening": 66.998,
+      "t_opening": 35.8354,
+      "trade": 57.3708,
+      "steam_id": "76561198304115519"
+    },
+    {
+      "reaction_time": 542.6475,
+      "preaim": 7.1548,
+      "spray": 43.3665,
+      "ct_opening": 55.1991,
+      "t_opening": 43.7644,
+      "trade": 54.9841,
+      "steam_id": "76561198065448360"
+    },
+    {
+      "reaction_time": 469.4829,
+      "preaim": 7.1127,
+      "spray": 47.616,
+      "ct_opening": 57.7699,
+      "t_opening": 42.8961,
+      "trade": 42.836,
+      "steam_id": "76561198138327415"
+    },
+    {
+      "reaction_time": 525.2986,
+      "preaim": 9.8501,
+      "spray": 34.3487,
+      "ct_opening": 50.4276,
+      "t_opening": 44.9307,
+      "trade": 44.5499,
+      "steam_id": "76561198975070027"
+    },
+    {
+      "reaction_time": 505.37,
+      "preaim": 9.6378,
+      "spray": 41.9635,
+      "ct_opening": 55.1084,
+      "t_opening": 31.4831,
+      "trade": 47.6513,
+      "steam_id": "76561198031908632"
+    },
+    {
+      "reaction_time": 474.9123,
+      "preaim": 10.1434,
+      "spray": 41.1495,
+      "ct_opening": 39.2543,
+      "t_opening": 47.766,
+      "trade": 50.6287,
+      "steam_id": "76561198184955555"
+    },
+    {
+      "reaction_time": 590.9235,
+      "preaim": 10.7791,
+      "spray": 38.5339,
+      "ct_opening": 51.2537,
+      "t_opening": 40.4964,
+      "trade": 53.155,
+      "steam_id": "76561198308941038"
+    },
+    {
+      "reaction_time": 485.7219,
+      "preaim": 9.505,
+      "spray": 37.6301,
+      "ct_opening": 40.0579,
+      "t_opening": 29.7599,
+      "trade": 55.6566,
+      "steam_id": "76561198248745402"
+    },
+    {
+      "reaction_time": 537.6319,
+      "preaim": 9.1486,
+      "spray": 34.5184,
+      "ct_opening": 48.8489,
+      "t_opening": 43.6762,
+      "trade": 51.9675,
+      "steam_id": "76561198377549717"
+    },
+    {
+      "reaction_time": 545.2655,
+      "preaim": 7.7188,
+      "spray": 43.5506,
+      "ct_opening": 64.3215,
+      "t_opening": 39.8383,
+      "trade": 55.13,
+      "steam_id": "76561197980122997"
+    },
+    {
+      "reaction_time": 514.4306,
+      "preaim": 9.6566,
+      "spray": 42.08,
+      "ct_opening": 60.1778,
+      "t_opening": 33.5212,
+      "trade": 43.0313,
+      "steam_id": "76561199237946991"
+    },
+    {
+      "reaction_time": 519.0048,
+      "preaim": 9.0666,
+      "spray": 38.9073,
+      "ct_opening": 53.3921,
+      "t_opening": 54.9421,
+      "trade": 38.8917,
+      "steam_id": "76561198048626572"
+    },
+    {
+      "reaction_time": 528.2538,
+      "preaim": 9.4731,
+      "spray": 41.3639,
+      "ct_opening": 57.29,
+      "t_opening": 47.388,
+      "trade": 44.2154,
+      "steam_id": "76561198065606574"
+    },
+    {
+      "reaction_time": 483.0243,
+      "preaim": 9.7096,
+      "spray": 37.358,
+      "ct_opening": 57.7876,
+      "t_opening": 36.9153,
+      "trade": 48.3747,
+      "steam_id": "76561198022365638"
+    },
+    {
+      "reaction_time": 564.4023,
+      "preaim": 9.7903,
+      "spray": 38.5528,
+      "ct_opening": 63.773,
+      "t_opening": 45.0222,
+      "trade": 48.3626,
+      "steam_id": "76561198209510325"
+    },
+    {
+      "reaction_time": 544.4356,
+      "preaim": 8.4735,
+      "spray": 44.6214,
+      "ct_opening": 56.5085,
+      "t_opening": 54.7164,
+      "trade": 53.822,
+      "steam_id": "76561198293974689"
+    },
+    {
+      "reaction_time": 533.8411,
+      "preaim": 9.1024,
+      "spray": 40.9864,
+      "ct_opening": 57.9531,
+      "t_opening": 30.7039,
+      "trade": 52.9352,
+      "steam_id": "76561198819796522"
+    },
+    {
+      "reaction_time": 553.3383,
+      "preaim": 10.8475,
+      "spray": 42.1716,
+      "ct_opening": 44.8574,
+      "t_opening": 34.3433,
+      "trade": 62.5095,
+      "steam_id": "76561198197951546"
+    },
+    {
+      "reaction_time": 494.2315,
+      "preaim": 8.7543,
+      "spray": 43.1904,
+      "ct_opening": 58.7023,
+      "t_opening": 37.733,
+      "trade": 55.066,
+      "steam_id": "76561198812175823"
+    },
+    {
+      "reaction_time": 544.868,
+      "preaim": 10.2715,
+      "spray": 36.5751,
+      "ct_opening": 45.0351,
+      "t_opening": 46.1079,
+      "trade": 45.6221,
+      "steam_id": "76561198170578957"
+    },
+    {
+      "reaction_time": 529.3396,
+      "preaim": 10.7862,
+      "spray": 40.4158,
+      "ct_opening": 62.4663,
+      "t_opening": 32.811,
+      "trade": 50.9089,
+      "steam_id": "76561198005107817"
+    },
+    {
+      "reaction_time": 517.3372,
+      "preaim": 9.7719,
+      "spray": 40.0196,
+      "ct_opening": 58.6494,
+      "t_opening": 40.027,
+      "trade": 47.8013,
+      "steam_id": "76561198991278425"
+    },
+    {
+      "reaction_time": 527.6385,
+      "preaim": 10.255,
+      "spray": 39.2893,
+      "ct_opening": 47.4512,
+      "t_opening": 39.5261,
+      "trade": 51.9238,
+      "steam_id": "76561199021962584"
+    },
+    {
+      "reaction_time": 512.3626,
+      "preaim": 9.4298,
+      "spray": 42.9545,
+      "ct_opening": 67.308,
+      "t_opening": 37.232,
+      "trade": 46.8437,
+      "steam_id": "76561199042219738"
+    },
+    {
+      "reaction_time": 541.3494,
+      "preaim": 11.0566,
+      "spray": 34.6033,
+      "ct_opening": 42.6956,
+      "t_opening": 33.5924,
+      "trade": 37.6049,
+      "steam_id": "76561198095744377"
+    },
+    {
+      "reaction_time": 584.7213,
+      "preaim": 9.1962,
+      "spray": 42.7661,
+      "ct_opening": 36.5343,
+      "t_opening": 46.181,
+      "trade": 49.7131,
+      "steam_id": "76561199106413316"
+    },
+    {
+      "reaction_time": 487.6735,
+      "preaim": 8.1279,
+      "spray": 33.3802,
+      "ct_opening": 46.598,
+      "t_opening": 31.787,
+      "trade": 48.9296,
+      "steam_id": "76561198217764976"
+    },
+    {
+      "reaction_time": 518.328,
+      "preaim": 10.2953,
+      "spray": 35.3964,
+      "ct_opening": 46.3721,
+      "t_opening": 32.6367,
+      "trade": 43.676,
+      "steam_id": "76561199181675499"
+    },
+    {
+      "reaction_time": 527.9019,
+      "preaim": 9.2711,
+      "spray": 38.7817,
+      "ct_opening": 54.1617,
+      "t_opening": 50.4882,
+      "trade": 55.6031,
+      "steam_id": "76561198974494129"
+    },
+    {
+      "reaction_time": 503.6285,
+      "preaim": 7.5501,
+      "spray": 38.8367,
+      "ct_opening": 58.4435,
+      "t_opening": 44.3836,
+      "trade": 45.2579,
+      "steam_id": "76561198951467648"
+    },
+    {
+      "reaction_time": 505.7716,
+      "preaim": 10.3975,
+      "spray": 43.2509,
+      "ct_opening": 57.3562,
+      "t_opening": 46.4406,
+      "trade": 50.2364,
+      "steam_id": "76561197995817501"
+    },
+    {
+      "reaction_time": 433.1434,
+      "preaim": 7.0371,
+      "spray": 52.173,
+      "ct_opening": 71.0601,
+      "t_opening": 26.4035,
+      "trade": 48.3452,
+      "steam_id": "76561198355739212"
+    },
+    {
+      "reaction_time": 572.9649,
+      "preaim": 8.7939,
+      "spray": 37.1018,
+      "ct_opening": 74.1784,
+      "t_opening": 42.7964,
+      "trade": 53.5486,
+      "steam_id": "76561198119075865"
+    }
+  ]
+}

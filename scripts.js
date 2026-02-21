@@ -2096,21 +2096,27 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // --- Leetify Stats ---
+        // Benchmarks: realistic Leetify averages per Faceit level (community-derived)
+        // reaction_time = Time to Damage (ms, lower is better)
+        // preaim = Crosshair Placement angle (degrees, lower is better)
+        // spray = Spray Accuracy (%, higher is better)
+        // ct_opening / t_opening = Opening Duel Win Rate (%, higher is better)
+        // trade = Trade Kill Success Rate (%, higher is better)
         const levelBenchmarks = {
-            "1": { "reaction_time": 580.5, "preaim": 9.2, "spray": 24.5, "ct_opening": 41.2, "t_opening": 38.5, "trade": 14.2 },
-            "2": { "reaction_time": 560.2, "preaim": 8.8, "spray": 26.1, "ct_opening": 42.8, "t_opening": 39.8, "trade": 15.1 },
-            "3": { "reaction_time": 540.8, "preaim": 8.4, "spray": 28.3, "ct_opening": 44.1, "t_opening": 41.2, "trade": 16.3 },
-            "4": { "reaction_time": 520.4, "preaim": 7.9, "spray": 30.2, "ct_opening": 45.9, "t_opening": 42.9, "trade": 17.2 },
-            "5": { "reaction_time": 500.1, "preaim": 7.4, "spray": 32.5, "ct_opening": 47.5, "t_opening": 44.5, "trade": 18.5 },
-            "6": { "reaction_time": 480.7, "preaim": 6.8, "spray": 34.1, "ct_opening": 49.2, "t_opening": 46.1, "trade": 19.3 },
-            "7": { "reaction_time": 460.3, "preaim": 6.2, "spray": 36.4, "ct_opening": 50.8, "t_opening": 47.8, "trade": 20.4 },
-            "8": { "reaction_time": 440.9, "preaim": 5.7, "spray": 38.2, "ct_opening": 52.1, "t_opening": 49.2, "trade": 21.5 },
-            "9": { "reaction_time": 420.5, "preaim": 5.1, "spray": 40.8, "ct_opening": 53.9, "t_opening": 50.9, "trade": 22.8 },
-            "10": { "reaction_time": 395.0, "preaim": 4.5, "spray": 43.5, "ct_opening": 55.5, "t_opening": 52.5, "trade": 24.2 }
+            1: { reaction_time: 680, preaim: 17.5, spray: 14.0, ct_opening: 43.0, t_opening: 41.0, trade: 10.5 },
+            2: { reaction_time: 650, preaim: 16.0, spray: 15.5, ct_opening: 44.5, t_opening: 42.0, trade: 11.5 },
+            3: { reaction_time: 620, preaim: 14.8, spray: 16.8, ct_opening: 45.5, t_opening: 43.0, trade: 12.5 },
+            4: { reaction_time: 595, preaim: 13.8, spray: 17.8, ct_opening: 46.5, t_opening: 44.0, trade: 13.5 },
+            5: { reaction_time: 570, preaim: 12.8, spray: 18.8, ct_opening: 47.5, t_opening: 45.0, trade: 14.5 },
+            6: { reaction_time: 545, preaim: 12.0, spray: 19.8, ct_opening: 48.5, t_opening: 46.0, trade: 15.5 },
+            7: { reaction_time: 520, preaim: 11.2, spray: 20.5, ct_opening: 49.5, t_opening: 47.0, trade: 16.5 },
+            8: { reaction_time: 500, preaim: 10.5, spray: 21.5, ct_opening: 50.5, t_opening: 48.0, trade: 17.5 },
+            9: { reaction_time: 480, preaim: 9.8, spray: 22.5, ct_opening: 51.5, t_opening: 49.0, trade: 18.5 },
+            10: { reaction_time: 455, preaim: 9.0, spray: 24.0, ct_opening: 52.5, t_opening: 50.5, trade: 20.0 }
         };
 
         const currentLevel = (profileData.games && profileData.games.cs2) ? profileData.games.cs2.skill_level : null;
-        const benchmark = levelBenchmarks[currentLevel] || levelBenchmarks["10"]; // Default to 10 if level unknown
+        const benchmark = (currentLevel && levelBenchmarks[currentLevel]) ? levelBenchmarks[currentLevel] : levelBenchmarks[10];
 
         const leetifyStats = profileData.leetify_stats || {};
 

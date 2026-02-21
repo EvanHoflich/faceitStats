@@ -2550,7 +2550,8 @@ html.light-mode .mm-ranks-title {
 .level-stepper {
     position: relative;
     width: 100%;
-    padding: 0 20px 0;
+    padding: 0px 20px 0px;
+    margin-top: -6px;
     margin-bottom: 0px;
 }
 
@@ -2573,8 +2574,8 @@ html.light-mode .mm-ranks-title {
     /* Slightly thicker for visibility */
     left: 30px;
     right: 30px;
-    top: 14px;
-    /* Centered in the 5px+12px area roughly */
+    top: 10px;
+    /* Vertically centered relative to icons (icons moved up by margin, line top 10 relative to stepper) */
     z-index: 1;
     background: transparent;
     border-radius: 2px;
@@ -6130,13 +6131,14 @@ html.light-mode .summary-stat-icon {
 /* Mobile scaling for level progression */
 @media (max-width: 600px) {
     .level-stepper {
-        padding: 5px 10px 0;
+        padding: 0px 10px 0px;
+        margin-top: -6px;
     }
 
     .stepper-line-container {
         left: 20px;
         right: 20px;
-        top: 17px;
+        top: 10px;
     }
 
     /* Fix: Refresh button jump on hover in mobile */
@@ -6374,6 +6376,7 @@ html.light-mode .summary-stat-icon {
     border-style: solid;
     border-color: rgba(20, 22, 30, 0.95) transparent transparent transparent;
 }
+
 .stepper-line-hover {
     display: block;
     position: absolute;
