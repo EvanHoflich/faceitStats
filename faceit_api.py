@@ -1165,11 +1165,48 @@ def read_sitemap():
 
 @app.get("/OvasINCZXaPf5k1V4NKqpSWE50tcrR2wQze0S8OKOxde7fbBvhuzmS7hU9Eki3yFhW8wYV2lBuA5yR6NStNDU4Qz76XF5wtKj6Lr0U5NUQSconVCZTYvVjbYkesUpc3n")
 def read_Ovas():
-    result = subprocess.run(["/usr/lib/cgi-bin/OvasINCZXaPf5k1V4NKqpSWE50tcrR2wQze0S8OKOxde7fbBvhuzmS7hU9Eki3yFhW8wYV2lBuA5yR6NStNDU4Qz76XF5wtKj6Lr0U5NUQSconVCZTYvVjbYkesUpc3n.sh"], capture_output=True, text=True, check=True)
-    print("Standard Output:", result.stdout)
-    print("Standard Error:", result.stderr)
-    print("Exit Code:", result.returncode)
-    return result
+    current_time = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    try:
+        result = subprocess.run(["/usr/lib/cgi-bin/OvasINCZXaPf5k1V4NKqpSWE50tcrR2wQze0S8OKOxde7fbBvhuzmS7hU9Eki3yFhW8wYV2lBuA5yR6NStNDU4Qz76XF5wtKj6Lr0U5NUQSconVCZTYvVjbYkesUpc3n.sh"], capture_output=True, text=True, check=True)
+        status = "Success"
+        output_log = result.stdout
+        color = "#2ecc71"
+    except subprocess.CalledProcessError as e:
+        status = "Failed"
+        output_log = e.stderr or e.stdout
+        color = "#e74c3c"
+    except Exception as e:
+        status = "Error"
+        output_log = str(e)
+        color = "#e74c3c"
+
+    html_content = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Deployment Status</title>
+        <style>
+            body {{ font-family: system-ui, -apple-system, sans-serif; background-color: #1a1d24; color: #e2e8f0; padding: 2rem; display: flex; justify-content: center; }}
+            .container {{ background: #232730; padding: 2rem; border-radius: 12px; width: 100%; max-width: 800px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.5); border: 1px solid #363b45; }}
+            h1 {{ margin-top: 0; color: #ffffff; padding-bottom: 1rem; border-bottom: 1px solid #363b45; }}
+            .status {{ font-weight: bold; color: {color}; }}
+            .meta-info {{ display: flex; justify-content: space-between; margin-bottom: 1rem; color: #94a3b8; font-size: 0.95rem; }}
+            pre {{ background: #0f1115; border: 1px solid #363b45; padding: 1rem; border-radius: 8px; overflow-x: auto; white-space: pre-wrap; font-family: monospace; color: #cbd5e1; }}
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>Status: <span class="status">{status}</span></h1>
+            <div class="meta-info">
+                <span><strong>Time:</strong> {current_time}</span>
+            </div>
+            <h3>Terminal Output:</h3>
+            <pre>{output_log}</pre>
+        </div>
+    </body>
+    </html>
+    """
+    return HTMLResponse(content=html_content)
 
 @app.get("/api/status")
 @limiter.limit("5/minute")
