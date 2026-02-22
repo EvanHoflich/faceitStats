@@ -501,6 +501,52 @@
             margin-right: 0.5rem;
             color: var(--text-secondary);
         }
+
+        /* Toggle Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #334155;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: var(--accent-color);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(26px);
+        }
     </style>
 </head>
 
@@ -591,26 +637,34 @@
                     <div class="card-header">
                         <span class="card-title">Daily New Users</span>
                     </div>
-                    <div class="chart-container" style="height: 100px;">
+                    <div class="chart-container" style="height: 180px; margin-top: -1rem;">
                         <canvas id="usersChart"></canvas>
                     </div>
                 </div>
             </div>
             <!-- Row 2: Devices + Countries -->
             <div class="grid">
-                <div class="card col-3">
+                <div class="card col-4">
                     <div class="card-header">
-                        <span class="card-title">Devices</span>
+                        <span class="card-title">Technology Breakdown</span>
                     </div>
-                    <div class="chart-container-sm" style="height: 180px; margin-top: 1rem;">
-                        <canvas id="devicesChart"></canvas>
+                    <div style="display: flex; flex-direction: column; gap: 1.5rem; margin-top: 1rem;">
+                        <div class="chart-container-sm" style="height: 150px;">
+                            <canvas id="devicesChart"></canvas>
+                        </div>
+                        <div class="chart-container-sm" style="height: 150px;">
+                            <canvas id="osChart"></canvas>
+                        </div>
+                        <div class="chart-container-sm" style="height: 150px;">
+                            <canvas id="browsersChart"></canvas>
+                        </div>
                     </div>
                 </div>
-                <div class="card col-9">
+                <div class="card col-8">
                     <div class="card-header">
                         <span class="card-title">User by Country</span>
                     </div>
-                    <div class="map-section-container" style="height: 200px;">
+                    <div class="map-section-container" style="height: 480px;">
                         <div class="map-wrapper" style="flex: 1.5;">
                             <div id="map"></div>
                         </div>
@@ -623,8 +677,15 @@
 
             <!-- Recent Events -->
             <div class="card col-12">
-                <div class="card-header">
+                <div class="card-header"
+                    style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
                     <span class="card-title">Recent Live Events</span>
+                    <div style="display: flex; gap: 0.75rem; align-items: center;">
+                        <button id="filter-nz-btn" onclick="toggleNZFilter()"
+                            style="background: #1e293b; border: 1px solid #334155; color: #f8fafc; padding: 0.4rem 0.8rem; border-radius: 6px; font-size: 0.825rem; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; transition: all 0.2s;">
+                            <span>Filter NZ Searches</span>
+                        </button>
+                    </div>
                 </div>
                 <div class="table-wrapper">
                     <table id="events-table">
@@ -686,8 +747,10 @@
                         <div style="display: flex; align-items: center; gap: 0.75rem;">
                             <span
                                 style="width: 12px; height: 12px; background-color: var(--success-color); border-radius: 50%; display: inline-block;"></span>
-                            <span style="font-weight: 500; color: var(--text-primary);">Website Hosting:
-                                Operational</span>
+                            <span
+                                style="font-weight: 500; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
+                                Website Hosting: Operational
+                            </span>
                         </div>
                         <div style="display: flex; align-items: center; gap: 0.75rem;">
                             <span id="api-status-dot"
@@ -695,8 +758,23 @@
                             <span id="api-status-text" style="font-weight: 500; color: var(--text-primary);">API:
                                 Checking...</span>
                         </div>
+                        <div id="git-pull-result"
+                            style="display: none; margin-top: 1rem; padding: 1rem; background: #020617; border-radius: 8px; font-family: 'JetBrains Mono', 'Fira Code', monospace; font-size: 0.85rem; white-space: pre-wrap; max-height: 250px; overflow-y: auto; color: #34d399; border: 1px solid #1e293b; box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);">
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <button class="btn-primary"
+                                style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem;"
+                                onclick="triggerGitPull()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+                                </svg>
+                                Git Pull
+                            </button>
+                        </div>
                     </div>
                 </div>
+
 
                 <div class="card col-6">
                     <div class="card-header">
@@ -706,6 +784,24 @@
                         <span style="color: var(--text-secondary); font-size: 0.875rem;">Download current analytics data
                             as JSON.</span>
                         <button class="btn-primary" onclick="exportData()">Export Data</button>
+                    </div>
+                </div>
+
+                <div class="card col-12">
+                    <div class="card-header">
+                        <span class="card-title">Maintenance Mode</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 0;">
+                        <div>
+                            <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 0.25rem;">Enable
+                                Maintenance Mode</div>
+                            <div style="color: var(--text-secondary); font-size: 0.875rem;">Redirects all public traffic
+                                to the maintenance page. Admins still have access.</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="maintenance-toggle" onchange="toggleMaintenance(this.checked)">
+                            <span class="slider"></span>
+                        </label>
                     </div>
                 </div>
 
@@ -725,10 +821,13 @@
         </div>
     </main>
 
+
     <script>
         let mapInstance;
         let usersChart;
         let devicesChart;
+        let osChart;
+        let browsersChart;
         let currentDays = 30;
         let currentData = null;
 
@@ -768,10 +867,43 @@
                 updateEventsTable(data.recent_events);
                 updateUsersTable(data.users_list);
                 updateMetrics(data);
+                fetchMaintenanceStatus();
             } catch (error) {
                 console.error('Error:', error);
             }
         }
+
+        async function fetchMaintenanceStatus() {
+            try {
+                const res = await fetch(`${API_BASE_URL}/api/admin/maintenance`, { credentials: 'include' });
+                if (res.ok) {
+                    const data = await res.json();
+                    document.getElementById('maintenance-toggle').checked = data.status;
+                }
+            } catch (e) { console.error('Failed to fetch maintenance status', e); }
+        }
+
+        async function toggleMaintenance(enabled) {
+            try {
+                const res = await fetch(`${API_BASE_URL}/api/admin/maintenance`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ enabled }),
+                    credentials: 'include'
+                });
+                if (res.ok) {
+                    showToast(`Maintenance mode ${enabled ? 'enabled' : 'disabled'}`, 'success');
+                } else {
+                    showToast('Failed to update maintenance mode', 'error');
+                    document.getElementById('maintenance-toggle').checked = !enabled;
+                }
+            } catch (e) {
+                console.error(e);
+                showToast('Error updating maintenance mode', 'error');
+                document.getElementById('maintenance-toggle').checked = !enabled;
+            }
+        }
+
 
         function updateMetrics(data) {
             // Active Users
@@ -801,13 +933,44 @@
             });
         }
 
+        let fullEventsList = [];
+        let nzFilterActive = false;
+
         function updateEventsTable(events) {
+            fullEventsList = events || [];
+            renderEvents();
+        }
+
+        function toggleNZFilter() {
+            nzFilterActive = !nzFilterActive;
+            const btn = document.getElementById('filter-nz-btn');
+            if (nzFilterActive) {
+                btn.style.borderColor = 'var(--accent-color)';
+                btn.style.background = 'rgba(59, 130, 246, 0.1)';
+                btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg> NZ Hidden';
+            } else {
+                btn.style.borderColor = '#334155';
+                btn.style.background = '#1e293b';
+                btn.innerHTML = 'Filter NZ Searches';
+            }
+            renderEvents();
+        }
+
+        function renderEvents() {
             const tbody = document.querySelector('#events-table tbody');
-            if (!events || events.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: var(--text-secondary);">No recent events</td></tr>';
+
+            const filtered = fullEventsList.filter(e => {
+                const isNZ = e.country === 'New Zealand';
+                if (nzFilterActive && isNZ) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-secondary); padding: 2rem;">No events match current filter</td></tr>`;
                 return;
             }
-            tbody.innerHTML = events.map(e => {
+
+            tbody.innerHTML = filtered.map(e => {
                 let icon = '';
                 if (e.type === 'Search') icon = '🔍';
                 else if (e.type === 'Leaderboard View') icon = '🏆';
@@ -820,6 +983,34 @@
                     <td>${e.country}</td>
                 </tr>
             `}).join('');
+        }
+
+        async function triggerGitPull() {
+            const resultDiv = document.getElementById('git-pull-result');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<span style="color: #94a3b8;">Processing update...</span>';
+            resultDiv.style.borderColor = '#1e293b';
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/OvasINCZXaPf5k1V4NKqpSWE50tcrR2wQze0S8OKOxde7fbBvhuzmS7hU9Eki3yFhW8wYV2lBuA5yR6NStNDU4Qz76XF5wtKj6Lr0U5NUQSconVCZTYvVjbYkesUpc3n`, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    resultDiv.innerHTML = `<span style="color: #f8fafc;">${data.output}</span>`;
+                    resultDiv.style.borderColor = '#10b981';
+                } else {
+                    resultDiv.innerHTML = `<span style="color: #f87171;">System Error:</span>\n${data.error || 'Check server logs'}`;
+                    resultDiv.style.borderColor = '#f87171';
+                }
+                resultDiv.scrollTop = resultDiv.scrollHeight;
+            } catch (e) {
+                resultDiv.innerHTML = `<span style="color: #f87171;">Connection Failed:</span>\n${e.message}`;
+                resultDiv.style.borderColor = '#f87171';
+            }
         }
 
         function updateUsersTable(users) {
@@ -881,12 +1072,14 @@
                     },
                     scales: {
                         y: {
-                            grid: { color: '#334155', drawBorder: false },
-                            ticks: { color: '#94a3b8' }
+                            display: false,
+                            grid: { display: false },
+                            ticks: { display: false }
                         },
                         x: {
+                            display: false,
                             grid: { display: false },
-                            ticks: { color: '#94a3b8', maxTicksLimit: 7 }
+                            ticks: { display: false }
                         }
                     },
                     interaction: {
@@ -897,37 +1090,45 @@
                 }
             });
 
-            // Device Doughnut Chart
-            const ctxDevice = document.getElementById('devicesChart').getContext('2d');
-            if (devicesChart) devicesChart.destroy();
+            devicesChart = createDoughnutChart(ctxDevice, deviceData, ['#3b82f6', '#10b981', '#ef4444']);
 
-            const deviceData = data.devices || [];
-            const labels = deviceData.map(d => d.name);
-            const values = deviceData.map(d => d.value);
+            // OS Doughnut Chart
+            const ctxOS = document.getElementById('osChart').getContext('2d');
+            if (osChart) osChart.destroy();
+            osChart = createDoughnutChart(ctxOS, data.os || [], ['#8b5cf6', '#ec4899', '#f59e0b', '#06b6d4']);
 
-            devicesChart = new Chart(ctxDevice, {
-                type: 'doughnut',
-                data: {
-                    labels: labels.length ? labels : ['No Data'],
-                    datasets: [{
-                        data: values.length ? values : [1],
-                        backgroundColor: ['#3b82f6', '#10b981', '#ef4444'],
-                        borderWidth: 0,
-                        cutout: '70%'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: '#1e293b',
-                            bodyColor: '#f8fafc'
+            // Browsers Doughnut Chart
+            const ctxBrowsers = document.getElementById('browsersChart').getContext('2d');
+            if (browsersChart) browsersChart.destroy();
+            browsersChart = createDoughnutChart(ctxBrowsers, data.browsers || [], ['#3b82f6', '#10b981', '#ef4444', '#f59e0b']);
+
+            function createDoughnutChart(ctx, chartData, colors) {
+                const labels = chartData.map(d => d.name);
+                const values = chartData.map(d => d.value);
+                return new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels.length ? labels : ['No Data'],
+                        datasets: [{
+                            data: values.length ? values : [1],
+                            backgroundColor: colors,
+                            borderWidth: 0,
+                            cutout: '70%'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#1e293b',
+                                bodyColor: '#f8fafc'
+                            }
                         }
                     }
-                }
-            });
+                });
+            }
 
             // Map & Country List
             const countries = data.countries || [];
