@@ -205,7 +205,8 @@ def get_browser_from_ua(user_agent: str) -> str:
 
 def is_maintenance_mode() -> bool:
     try:
-        conn = sqlite3.connect(ANALYTICS_DB_PATH)
+        # Use a timeout to avoid hangs if DB is locked
+        conn = sqlite3.connect(ANALYTICS_DB_PATH, timeout=2)
         c = conn.cursor()
         c.execute("SELECT value FROM settings WHERE key = 'maintenance_mode'")
         row = c.fetchone()
@@ -337,11 +338,12 @@ async def secret_git_pull(user: bool = Depends(get_current_user_cookie)):
         result = subprocess.run(["git", "reset", "--hard", "origin/main"], capture_output=True, text=True, cwd=BASE_DIR)
         
         # Calculate NZT Time
-        nz_tz = pytz.timezone('Pacific/Auckland')
-        nzt_now = datetime.now(nz_tz).strftime('%Y-%m-%d %H:%M:%S NZT')
+        # Use fixed offset for NZT (UTC+13) to avoid pytz dependency
+        nz_tz = timezone(timedelta(hours=13))
+        now_nz = datetime.now(nz_tz).strftime('%Y-%m-%d %H:%M:%S NZT')
         
         # Refined output format: Date/Time (NZT) + Status
-        output = f"{nzt_now}\n\nGit fetch successful\nGit reset successful"
+        output = f"{now_nz}\n\nGit fetch successful\nGit reset successful"
         
         return {
             "status": "success" if result.returncode == 0 else "error",
@@ -1282,8 +1284,15 @@ def read_dashboard(request: Request, admin_session: Optional[str] = Cookie(None)
      return FileResponse(os.path.join(BASE_DIR, 'dashboard.html'))
 
 @app.get("/index.html")
-def read_index():
-    return RedirectResponse(url="/")
+def read_index(admin_session: Optional[str] = Cookie(None)):
+    # Check admin bypass for maintenance
+    expected_token = get_admin_hash()
+    is_admin = admin_session and secrets.compare_digest(admin_session, expected_token)
+    
+    if is_maintenance_mode() and not is_admin:
+        return FileResponse(os.path.join(BASE_DIR, 'maintenance.html'))
+        
+    return FileResponse(os.path.join(BASE_DIR, 'index.html'))
 
 @app.get("/styles.css")
 def read_styles():
@@ -1750,25 +1759,27 @@ async def track_visit(request: Request, background_tasks: BackgroundTasks, respo
     os_name = get_os_from_ua(user_agent)
     browser_name = get_browser_from_ua(user_agent)
         
-    # Country detection (Mock for now, or use header if available via CDN/Proxy)
-    country = request.headers.get("CF-IPCountry")
-    if not country or country == "Unknown":
-        country = get_country_from_ip(ip)
-    
     # Insert into DB
-    def log_visit():
+    def log_visit(ip_val, user_id_val, ua_val):
         try:
-            conn = sqlite3.connect(ANALYTICS_DB_PATH)
+            # Country detection inside background task
+            # Check headers first if passed through proxy/CDN
+            country = request.headers.get("CF-IPCountry", "Unknown")
+            if country == "Unknown":
+                country = get_country_from_ip(ip_val)
+
+            # Re-detect other UA stuff in background if needed, but we already have them
+            conn = sqlite3.connect(ANALYTICS_DB_PATH, timeout=10) # 10s timeout for background
             c = conn.cursor()
             # Schema: timestamp, ip_hash, country, device, user_id, os, browser
             c.execute("INSERT INTO visits (timestamp, ip_hash, country, device, user_id, os, browser) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                      (timestamp, ip_hash, country, device, user_id, os_name, browser_name))
+                      (timestamp, ip_hash, country, device, user_id_val, os_name, browser_name))
             conn.commit()
             conn.close()
         except Exception as e:
             print(f"Error logging visit: {e}")
 
-    background_tasks.add_task(log_visit)
+    background_tasks.add_task(log_visit, ip, user_id, user_agent)
     return {"status": "ok", "user_id": user_id}
 
 @app.get("/api/analytics/stats")
