@@ -347,21 +347,31 @@
     </div>
 
     <footer>
-        <p data-i18n="footerDisclaimer">FaceitStats.gg is not affiliated with FACEIT or Valve.</p>
-        <p data-i18n-html="footerSource">
-            Data provided by the official
-            <a href="https://developers.faceit.com/" target="_blank" rel="noopener noreferrer">FACEIT API</a> and <a
-                href="https://leetify.com/" target="_blank" rel="noopener noreferrer">Leetify</a>.
-        </p>
-        <div class="language-selector-container">
-            <label for="language-selector-toggle" data-i18n="languageSelectorLabel">Language:</label>
-            <div id="language-selector" class="language-selector">
-                <div class="lang-selected" id="lang-selected">
-                </div>
-                <div class="lang-options" id="lang-options">
+        <div class="footer-main-row">
+            <div class="footer-left">
+                <p data-i18n="footerDisclaimer">FaceitStats.gg is not affiliated with FACEIT or Valve.</p>
+                <p data-i18n-html="footerSource">
+                    Data provided by the official
+                    <a href="https://developers.faceit.com/" target="_blank" rel="noopener noreferrer">FACEIT API</a>
+                    and <a href="https://leetify.com/" target="_blank" rel="noopener noreferrer">Leetify</a>.
+                </p>
+            </div>
+            <div class="footer-right">
+                <div class="language-selector-container">
+                    <label for="language-selector-toggle" data-i18n="languageSelectorLabel">Language:</label>
+                    <div id="language-selector" class="language-selector">
+                        <div class="lang-selected" id="lang-selected">
+                        </div>
+                        <div class="lang-options" id="lang-options">
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
+        <hr class="footer-divider">
+        <p class="footer-tagline" data-i18n-html="footerTagline">Built with love by <a
+                href="https://steamcommunity.com/id/nicecanadianbacon" target="_blank" rel="noopener noreferrer">CB</a>
+            for the CS2 competitive community.</p>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>

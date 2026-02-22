@@ -116,6 +116,16 @@ body.loading>*:not(#preloader) {
     opacity: 0;
 }
 
+/* Force footer to be completely hidden during loading to prevent flashes from overriding rules */
+body.loading footer {
+    display: none !important;
+}
+
+/* Also absolutely hide the footer when the player search specific loading spinner is active */
+body.player-search-active:has(#player-output > .spinner-wrapper:only-child) footer {
+    display: none !important;
+}
+
 /* Default: hide header search box on home page top navbar (desktop) */
 @media (min-width: 1025px) {
 
@@ -682,16 +692,17 @@ html.light-mode .theme-toggle img {
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    /* Default back to top alignment */
     padding-top: 0;
-    /* Removed padding-top */
     padding-bottom: 0;
-    /* Removed padding-bottom */
     margin-top: -1rem;
-    /* Pull up slightly to reduce container padding effect */
     width: 100%;
     min-height: 0;
     box-sizing: border-box;
+}
+
+/* Pull homepage content much further up the screen to match reference */
+body:not(.results-shown):not(.leaderboard-active) .initial-view-container {
+    margin-top: -16vh;
 }
 
 body.search-failure .initial-view-container {
@@ -1596,6 +1607,47 @@ html.light-mode .featured-players a:hover {
     margin-top: 0.25rem;
 }
 
+/* Sequential Fade-In Animation for Player Results */
+@keyframes resultFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#player-output>* {
+    opacity: 0;
+    /* Start hidden */
+    animation: resultFadeIn 0.5s ease forwards;
+}
+
+#player-output>*:nth-child(1) {
+    animation-delay: 0.1s;
+}
+
+#player-output>*:nth-child(2) {
+    animation-delay: 0.3s;
+}
+
+#player-output>*:nth-child(3) {
+    animation-delay: 0.5s;
+}
+
+#player-output>*:nth-child(4) {
+    animation-delay: 0.7s;
+}
+
+#player-output>*:nth-child(5) {
+    animation-delay: 0.9s;
+}
+
+/* End Sequential Fade-In */
+
 .match-history-section {
     margin-top: 1.25rem;
 }
@@ -2192,6 +2244,10 @@ html.light-mode .stat-icon {
     gap: 8px;
     z-index: 5;
     margin-left: 12px;
+    opacity: 0;
+    animation: resultFadeIn 0.5s ease forwards;
+    animation-delay: 0.5s;
+    /* Fades in after progression graph */
 }
 
 
@@ -2550,8 +2606,8 @@ html.light-mode .mm-ranks-title {
 .level-stepper {
     position: relative;
     width: 100%;
-    padding: 0px 20px 0px;
-    margin-top: -6px;
+    padding: 0px 20px 2px;
+    margin-top: -14px;
     margin-bottom: 0px;
 }
 
@@ -3972,19 +4028,22 @@ html.light-mode #header-region-container .region-selector-container {
 
 footer {
     width: 100%;
-    padding: 0.25rem 0.1rem 0.4rem 0.1rem;
-    /* Reduced to a subtle gap to restore vertical centering above */
-    text-align: center;
+    padding: 0.6rem 2rem;
     color: var(--text-color-subtle);
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     z-index: 1;
     position: relative;
-    margin-top: 0.2rem;
-    /* Nudged up further */
-    margin-bottom: 0px;
-    max-width: 1400px;
-    margin-left: auto;
-    margin-right: auto;
+    margin-top: 1rem;
+    margin-bottom: 0;
+    background: var(--card-background);
+    border-top: 1px solid var(--border-color-alt);
+}
+
+body.player-search-active footer {
+    opacity: 0;
+    animation: resultFadeIn 0.5s ease forwards;
+    animation-delay: 1.1s;
+    /* Appeared exactly after the last child in the player output */
 }
 
 footer a {
@@ -3993,8 +4052,83 @@ footer a {
     font-weight: 600;
 }
 
+.footer-main-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4rem;
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.footer-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.footer-left p {
+    margin: 0;
+    text-align: left;
+    line-height: 1.4;
+}
+
+.footer-right {
+    flex-shrink: 0;
+}
+
+body:not(.results-shown):not(.leaderboard-active) footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    opacity: 1;
+    background: transparent;
+    border-top: none;
+    padding-bottom: 0.5rem;
+}
+
+body:not(.results-shown):not(.leaderboard-active) .footer-main-row {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+body:not(.results-shown):not(.leaderboard-active) .footer-left {
+    align-items: center;
+}
+
+body:not(.results-shown):not(.leaderboard-active) .footer-left p {
+    text-align: center;
+}
+
+body:not(.results-shown):not(.leaderboard-active) .footer-divider {
+    display: none;
+    /* Hide divider on homepage */
+}
+
+body:not(.results-shown):not(.leaderboard-active) .footer-tagline {
+    display: none;
+    /* Hide tagline on homepage */
+}
+
+.footer-divider {
+    border: none;
+    border-top: 1px solid var(--border-color-alt);
+    margin: 0.5rem 0 0.35rem 0;
+}
+
+.footer-tagline {
+    text-align: center;
+    margin: 0;
+    font-size: 0.7rem;
+    color: var(--text-color-subtle);
+    opacity: 0.6;
+}
+
 .language-selector-container {
-    margin-top: 1rem;
+    margin-top: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -5715,12 +5849,21 @@ html.light-mode .summary-stat-icon {
 
     /* 2. Make the footer a flexible container */
     footer {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
+        padding: 1rem 1.25rem;
+    }
+
+    .footer-main-row {
+        flex-direction: column;
         align-items: center;
-        gap: 0.75rem 1.5rem;
-        /* 0.75rem vertical, 1.5rem horizontal */
+        gap: 1rem;
+    }
+
+    .footer-left {
+        align-items: center;
+    }
+
+    .footer-left p {
+        text-align: center;
     }
 
     /* 3. Reset margins on ALL direct children (p, div, etc) */
@@ -5728,14 +5871,7 @@ html.light-mode .summary-stat-icon {
         margin: 0;
     }
 
-    /* 4. Force paragraphs to new lines */
-    footer>p {
-        flex-basis: 100%;
-        /* Force to new line */
-        text-align: center;
-    }
-
-    /* 5. Style the API container (it's a direct child) */
+    /* 4. Style the API container (it's a direct child) */
     footer>#api-status-container {
         position: relative;
         bottom: auto;
@@ -6131,8 +6267,8 @@ html.light-mode .summary-stat-icon {
 /* Mobile scaling for level progression */
 @media (max-width: 600px) {
     .level-stepper {
-        padding: 0px 10px 0px;
-        margin-top: -6px;
+        padding: 0px 10px 2px;
+        margin-top: -14px;
     }
 
     .stepper-line-container {

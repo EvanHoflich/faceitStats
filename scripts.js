@@ -52,6 +52,9 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('[data-i18n-html]').forEach(el => {
             el.innerHTML = getTranslation(el.dataset.i18nHtml);
         });
+        // Re-inject dynamic footer year after translations overwrite innerHTML
+        const footerYearSpan = document.querySelector('.footer-year');
+        if (footerYearSpan) footerYearSpan.textContent = new Date().getFullYear();
         document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
             el.placeholder = getTranslation(el.dataset.i18nPlaceholder);
         });
@@ -2103,19 +2106,19 @@ document.addEventListener('DOMContentLoaded', () => {
         // ct_opening / t_opening = Opening Duel Win Rate (%, higher is better)
         // trade = Trade Kill Success Rate (%, higher is better)
         const levelBenchmarks = {
-            1: { reaction_time: 680, preaim: 17.5, spray: 14.0, ct_opening: 43.0, t_opening: 41.0, trade: 10.5 },
-            2: { reaction_time: 650, preaim: 16.0, spray: 15.5, ct_opening: 44.5, t_opening: 42.0, trade: 11.5 },
-            3: { reaction_time: 620, preaim: 14.8, spray: 16.8, ct_opening: 45.5, t_opening: 43.0, trade: 12.5 },
-            4: { reaction_time: 595, preaim: 13.8, spray: 17.8, ct_opening: 46.5, t_opening: 44.0, trade: 13.5 },
-            5: { reaction_time: 570, preaim: 12.8, spray: 18.8, ct_opening: 47.5, t_opening: 45.0, trade: 14.5 },
-            6: { reaction_time: 545, preaim: 12.0, spray: 19.8, ct_opening: 48.5, t_opening: 46.0, trade: 15.5 },
-            7: { reaction_time: 520, preaim: 11.2, spray: 20.5, ct_opening: 49.5, t_opening: 47.0, trade: 16.5 },
-            8: { reaction_time: 500, preaim: 10.5, spray: 21.5, ct_opening: 50.5, t_opening: 48.0, trade: 17.5 },
-            9: { reaction_time: 480, preaim: 9.8, spray: 22.5, ct_opening: 51.5, t_opening: 49.0, trade: 18.5 },
-            10: { reaction_time: 455, preaim: 9.0, spray: 24.0, ct_opening: 52.5, t_opening: 50.5, trade: 20.0 }
+            1: { reaction_time: 687.3, preaim: 11.54, spray: 29.8, ct_opening: 35.7, t_opening: 34.5, trade: 39.3 },
+            2: { reaction_time: 663.4, preaim: 11.16, spray: 32.4, ct_opening: 40.8, t_opening: 37.4, trade: 40.3 },
+            3: { reaction_time: 657.6, preaim: 10.27, spray: 34.5, ct_opening: 45.7, t_opening: 40.0, trade: 43.4 },
+            4: { reaction_time: 644.8, preaim: 10.05, spray: 34.2, ct_opening: 45.7, t_opening: 40.7, trade: 43.5 },
+            5: { reaction_time: 632.4, preaim: 10.26, spray: 34.2, ct_opening: 44.2, t_opening: 42.1, trade: 43.7 },
+            6: { reaction_time: 630.2, preaim: 10.3, spray: 34.5, ct_opening: 47.8, t_opening: 42.9, trade: 43.8 },
+            7: { reaction_time: 626.7, preaim: 10.02, spray: 34.9, ct_opening: 50.0, t_opening: 43.1, trade: 45.8 },
+            8: { reaction_time: 620.9, preaim: 10.06, spray: 35.4, ct_opening: 49.6, t_opening: 44.6, trade: 45.8 },
+            9: { reaction_time: 608.1, preaim: 9.74, spray: 36.2, ct_opening: 52.1, t_opening: 44.7, trade: 47.0 },
+            10: { reaction_time: 520.4, preaim: 9.16, spray: 40.7, ct_opening: 55.7, t_opening: 43.6, trade: 49.6 }
         };
 
-        const currentLevel = (profileData.games && profileData.games.cs2) ? profileData.games.cs2.skill_level : null;
+        const currentLevel = profileData.cs2_level || null;
         const benchmark = (currentLevel && levelBenchmarks[currentLevel]) ? levelBenchmarks[currentLevel] : levelBenchmarks[10];
 
         const leetifyStats = profileData.leetify_stats || {};
@@ -3444,6 +3447,54 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // Footer scroll-reveal + status icon dock behavior
+    // Icons are fixed (don't move with scroll) until the footer's language row
+    // reaches them, then they become absolute (scroll with content).
+    function handleFooterVisibility() {
+        const footer = document.querySelector('footer');
+        if (!footer) return;
+        const scrollBottom = window.innerHeight + window.scrollY;
+        const docHeight = document.documentElement.scrollHeight;
+        const isAtBottom = docHeight - scrollBottom < 150;
+
+        if (isAtBottom) {
+            footer.classList.add('footer-visible');
+        } else {
+            footer.classList.remove('footer-visible');
+        }
+
+        const apiStatus = document.getElementById('api-status-container');
+        if (!apiStatus) return;
+
+        const langContainer = footer.querySelector('.language-selector-container');
+        if (!langContainer) return;
+
+        const langRect = langContainer.getBoundingClientRect();
+        const langCenterY = langRect.top + langRect.height / 2;
+
+        // Where the icons normally sit (fixed bottom: 1.5rem)
+        const fixedBottomPx = 24; // 1.5rem
+        const statusHeight = apiStatus.offsetHeight;
+        const fixedCenterY = window.innerHeight - fixedBottomPx - statusHeight / 2;
+
+        // If the language row has scrolled up to (or past) where the icons sit
+        if (langCenterY <= fixedCenterY) {
+            // Switch to absolute — peg to the language row's position in the document
+            const langDocY = langRect.top + window.scrollY + langRect.height / 2;
+            apiStatus.style.position = 'absolute';
+            apiStatus.style.bottom = 'auto';
+            apiStatus.style.top = (langDocY - statusHeight / 2) + 'px';
+            apiStatus.style.right = '1.5rem';
+        } else {
+            // Stay fixed at bottom-right
+            apiStatus.style.position = 'fixed';
+            apiStatus.style.top = 'auto';
+            apiStatus.style.bottom = '1.5rem';
+            apiStatus.style.right = '1.5rem';
+        }
+    }
+    window.addEventListener('scroll', handleFooterVisibility, { passive: true });
+
     function setupEventListeners() {
         setupLanguageSelector();
         const initialLang = getInitialLanguage();
@@ -3739,6 +3790,10 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.classList.remove('results-shown', 'player-search-active', 'leaderboard-active');
     }
     // -------------------------------
+
+    // Set dynamic footer year
+    const footerYearEl = document.querySelector('.footer-year');
+    if (footerYearEl) footerYearEl.textContent = new Date().getFullYear();
 
     // Use a small timeout to ensure theme logic has fully executed before fading out preloader
     setTimeout(() => {
