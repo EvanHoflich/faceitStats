@@ -1251,15 +1251,12 @@ def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit:
 def read_root(response: Response, admin_session: Optional[str] = Cookie(None)):
     response.headers["X-Robots-Tag"] = "index, follow"
     
-    # Check if admin and redirect to dashboard
+    # Check if admin
     expected_token = get_admin_hash()
     is_admin = admin_session and secrets.compare_digest(admin_session, expected_token)
     
-    if is_admin:
-        return RedirectResponse(url="/dashboard")
-
-    # Check Maintenance Mode
-    if is_maintenance_mode():
+    # Check Maintenance Mode (Admin bypass)
+    if is_maintenance_mode() and not is_admin:
         return FileResponse(os.path.join(BASE_DIR, 'maintenance.html'))
             
     return FileResponse(os.path.join(BASE_DIR, 'index.html'))
