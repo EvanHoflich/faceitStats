@@ -1,0 +1,827 @@
+INFO:     Will watch for changes in these directories: ['/Users/evanhoflich/Desktop/FaceitStatsGithub']
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [21510] using StatReload
+INFO:     Started server process [21561]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:54045 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54090 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54133 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54176 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54238 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54281 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54323 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54420 - "GET /?player=sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54420 - "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54420 - "GET /styles.css?v=17 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54421 - "GET /static/dark.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54421 - "GET /static/level10.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54420 - "GET /static/flags/ee.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54422 - "GET /static/crosshair.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54423 - "GET /static/headshot.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54424 - "GET /static/trophy2.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54425 - "GET /static/gloves/sports_gloves/sports_gloves_amphibious.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54423 - "GET /static/knives/karambit/karambit_doppler.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54421 - "GET /languages.js?v=13 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54422 - "GET /scripts.js?v=17 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54515 - "POST /api/analytics/visit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54516 - "GET /static/sun.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54516 - "GET /static/faceit.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54515 - "GET /static/refresh.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54517 - "GET /static/level1.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54518 - "GET /static/level2.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54519 - "GET /static/level3.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54516 - "GET /static/level4.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54518 - "GET /static/level6.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54519 - "GET /static/level7.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54517 - "GET /static/level5.svg HTTP/1.1" 200 OK
+DEBUG: Checking Loadout for: 76561198081484775
+INFO:     127.0.0.1:54518 - "GET /static/level8.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54516 - "GET /static/flags/ru.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54517 - "GET /static/level9.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54519 - "GET /static/flags/gb.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54519 - "GET /static/flags/pl.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54517 - "GET /static/flags/cz.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54516 - "GET /static/flags/de.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54518 - "GET /static/flags/fr.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54519 - "GET /static/user.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54518 - "GET /static/flags/tr.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54517 - "GET /static/maps/icons/unknown_icon.webp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54516 - "GET /static/maps/unknown.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54518 - "GET /static/flags/un.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54519 - "GET /static/steam.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54517 - "GET /static/globe.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54516 - "GET /static/fire.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54518 - "GET /static/level0.svg HTTP/1.1" 200 OK
+DEBUG: Inventory fetch error for 76561198081484775: HTTPSConnectionPool(host='steamcommunity.com', port=443): Read timed out. (read timeout=2)
+INFO:     127.0.0.1:54515 - "GET /api/player/details/sh1ro HTTP/1.1" 200 OK
+Search Logging Error: table searches has 6 columns but 5 values were supplied
+INFO:     127.0.0.1:54515 - "GET /static/maps/icons/ancient_icon.webp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54518 - "GET /static/maps/ancient.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54516 - "GET /static/flags/jp.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54517 - "GET /static/maps/icons/mirage_icon.webp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54519 - "GET /static/maps/mirage.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54515 - "GET /static/maps/icons/anubis_icon.webp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54515 - "GET /static/maps/icons/dust2_icon.webp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54519 - "GET /static/ranks/gold_nova_1.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54518 - "GET /static/ranks/gold_nova_3.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54519 - "GET /static/maps/dust2.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54517 - "GET /static/knives/knife_default.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54515 - "GET /static/gloves/gloves_default.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54518 - "GET /static/maps/icons/nuke_icon.webp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54520 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54515 - "GET /static/crosshairFavicon.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54520 - "GET /api/matches/1-0bd85a0d-ab3c-49ef-8f68-1d359bea3e1f/scoreboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54520 - "GET /api/matches/1-72942ff8-4ce2-4841-9e86-e84eb8717895/scoreboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54520 - "GET /api/matches/1-ad7fb557-5794-41f7-8cca-b898085e1b6b/scoreboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54520 - "GET /api/matches/1-66164de2-49d7-45f5-8c81-6d86d6328837/scoreboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54520 - "GET /api/matches/1-c4829f7d-9a9a-4573-a5f9-6ee8e43ff541/scoreboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54598 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54598 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54644 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54689 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54735 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54776 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54818 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54860 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54902 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54902 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54983 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54983 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54983 - "GET /api/status HTTP/1.1" 200 OK
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:55068 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:55146 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55111 - "GET /api/status HTTP/1.1" 200 OK
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:55146 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:55160 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:55245 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:55294 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:55343 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:55387 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:55429 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:55478 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:55526 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:55575 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55575 - "GET /api/status HTTP/1.1" 200 OK
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:55575 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55662 - "GET /api/status HTTP/1.1" 200 OK
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:55667 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:55716 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:55765 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:55814 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:55862 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:55909 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:55957 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:56006 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56105 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56170 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56239 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56279 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56312 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56373 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56384 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56462 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56552 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56602 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56655 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56705 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56752 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56798 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56856 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56906 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56955 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56991 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57018 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57058 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57058 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57120 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57171 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57217 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57265 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57307 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57354 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57397 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57441 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57494 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57543 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57543 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57543 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57660 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57668 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57719 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57823 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57881 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57924 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57984 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58033 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58079 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58130 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58196 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58196 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58196 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58278 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58278 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58332 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58379 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58423 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58467 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58522 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58569 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58614 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58673 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58718 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58765 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58765 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58765 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58861 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58861 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58920 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58974 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59029 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59079 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59120 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59171 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59229 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59276 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59333 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59377 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59377 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59432 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59495 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59507 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59552 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59610 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59655 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59698 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59738 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59783 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59832 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59883 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59929 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59976 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59999 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59999 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60063 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60063 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60114 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60155 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60205 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60256 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60306 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60361 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60422 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60475 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60516 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60573 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60573 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60573 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60665 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60673 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60724 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60777 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60831 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60873 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60920 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60969 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61031 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61095 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61142 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61183 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61216 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61216 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61286 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61286 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:61329 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61329 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61424 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61489 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61548 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61603 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61651 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61705 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61776 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61847 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61881 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61881 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61964 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61968 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62031 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62097 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62145 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62194 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62242 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62289 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62340 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62385 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62443 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62486 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62486 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62530 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62577 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62578 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62630 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62696 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62742 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62786 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62844 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62888 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62941 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62989 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63037 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63093 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63117 - "GET /api/status HTTP/1.1" 200 OK
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:63140 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63178 - "GET /api/status HTTP/1.1" 200 OK
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:63183 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:63231 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:63273 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+Failed to fetch history for 168530f8-107a-4e0a-b641-655d2f1594de after 3 attempts.
+INFO:     127.0.0.1:63318 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63387 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63441 - "GET /api/player/latest_match/sh1ro HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63617 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63617 - "GET /styles.css?v=17 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63617 - "GET /static/tree.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63617 - "GET /languages.js?v=13 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63618 - "GET /scripts.js?v=17 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63618 - "POST /api/analytics/visit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63618 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63618 - "POST /api/analytics/visit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63618 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63618 - "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:64104 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64601 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65090 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49188 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49703 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50203 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50867 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51375 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51874 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52461 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52997 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53521 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53938 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53938 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53938 - "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:53938 - "GET /styles.css?v=17 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53943 - "GET /static/dark.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53938 - "GET /static/level10.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53943 - "GET /static/crosshair.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53945 - "GET /static/headshot.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53946 - "GET /static/trophy2.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53944 - "GET /static/flags/ee.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53947 - "GET /static/gloves/sports_gloves/sports_gloves_amphibious.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53938 - "GET /static/knives/karambit/karambit_doppler.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53943 - "GET /languages.js?v=13 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53944 - "GET /scripts.js?v=17 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53944 - "POST /api/analytics/visit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53947 - "GET /static/maps/unknown.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53943 - "GET /static/sun.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53946 - "GET /static/maps/icons/unknown_icon.webp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53945 - "GET /static/flags/un.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53938 - "GET /static/user.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53947 - "GET /static/refresh.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53945 - "GET /static/faceit.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53943 - "GET /static/fire.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53946 - "GET /static/globe.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53938 - "GET /static/steam.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53945 - "GET /static/level1.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53947 - "GET /static/level4.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53938 - "GET /static/level0.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53943 - "GET /static/level2.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53946 - "GET /static/level3.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53945 - "GET /static/level8.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53947 - "GET /static/level7.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53938 - "GET /static/level5.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53943 - "GET /static/level6.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53943 - "GET /static/flags/ru.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53945 - "GET /static/flags/de.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53946 - "GET /static/flags/pl.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53938 - "GET /static/level9.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53947 - "GET /static/flags/gb.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53943 - "GET /static/flags/fr.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53945 - "GET /static/flags/tr.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53938 - "GET /static/flags/cz.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53944 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53944 - "GET /static/crosshairFavicon.png HTTP/1.1" 200 OK
+DEBUG: Checking Loadout for: 76561197978835160
+DEBUG: Steam inventory success for 76561197978835160. Items found: 512
+DEBUG: Parsed inventory for 512 items. Knives: 6, Gloves: 4
+DEBUG: Selected Knife: Karambit | Gamma Doppler (Factory New)
+DEBUG: Selected Gloves: Sport Gloves | Amphibious (Minimal Wear)
+INFO:     127.0.0.1:53996 - "GET /api/player/details/flameZ- HTTP/1.1" 200 OK
+Search Logging Error: table searches has 6 columns but 5 values were supplied
+INFO:     127.0.0.1:53996 - "GET /static/maps/mirage.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54011 - "GET /static/flags/il.png HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:53996 - "GET /static/ranks/master_gaurdian_1.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54011 - "GET /static/ranks/silver_elite_master.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54012 - "GET /static/ranks/premier_unranked.svg HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:54013 - "GET /static/maps/icons/inferno_icon.webp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54011 - "GET /static/maps/nuke.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53996 - "GET /static/knives/karambit/karambit_gamma_doppler.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54011 - "GET /api/matches/1-1bed9f63-7de6-49c0-a4ab-d9f0a76c246b/scoreboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54011 - "GET /api/matches/1-9837a6d2-79ec-45d7-bb2f-08b56878fc56/scoreboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54011 - "GET /api/matches/1-e5ad4b7f-bc5d-4393-bff6-b766da18aea0/scoreboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54011 - "GET /api/matches/1-7b48735c-22fd-4fb8-b50b-12fef342f805/scoreboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54011 - "GET /api/matches/1-61fa8593-5fdf-476a-a78a-d3c1e4fd3142/scoreboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54011 - "GET /api/player/latest_match/flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54098 - "GET /api/player/latest_match/flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54139 - "GET /api/player/latest_match/flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54469 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54978 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55484 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55874 - "GET /api/player/latest_match/flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55874 - "GET /?player=flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55874 - "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55874 - "GET /static/dark.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55881 - "GET /styles.css?v=17 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55881 - "GET /static/level10.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55874 - "GET /static/flags/ee.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55883 - "GET /static/headshot.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55882 - "GET /static/crosshair.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55884 - "GET /static/trophy2.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55885 - "GET /static/gloves/sports_gloves/sports_gloves_amphibious.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55881 - "GET /static/knives/karambit/karambit_doppler.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55883 - "GET /languages.js?v=13 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55882 - "GET /scripts.js?v=17 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55882 - "POST /api/analytics/visit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55883 - "GET /static/sun.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55885 - "GET /static/level2.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55874 - "GET /static/level3.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55883 - "GET /static/refresh.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55884 - "GET /static/faceit.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55882 - "GET /static/level1.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55885 - "GET /static/level4.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55883 - "GET /static/level6.svg HTTP/1.1" 200 OK
+DEBUG: Checking Loadout for: 76561197978835160
+INFO:     127.0.0.1:55884 - "GET /static/level5.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55882 - "GET /static/level7.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55885 - "GET /static/level8.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55883 - "GET /static/flags/ru.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55882 - "GET /static/level9.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55884 - "GET /static/flags/gb.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55885 - "GET /static/flags/pl.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55883 - "GET /static/flags/de.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55884 - "GET /static/flags/cz.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55882 - "GET /static/flags/fr.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55885 - "GET /static/flags/tr.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55883 - "GET /static/user.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55882 - "GET /static/maps/unknown.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55884 - "GET /static/maps/icons/unknown_icon.webp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55883 - "GET /static/fire.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55882 - "GET /static/steam.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55884 - "GET /static/flags/un.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55885 - "GET /static/globe.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55883 - "GET /static/level0.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55883 - "GET /static/crosshairFavicon.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55881 - "GET /api/status HTTP/1.1" 200 OK
+DEBUG: Steam inventory success for 76561197978835160. Items found: 512
+DEBUG: Parsed inventory for 512 items. Knives: 6, Gloves: 4
+DEBUG: Selected Knife: Karambit | Gamma Doppler (Factory New)
+DEBUG: Selected Gloves: Sport Gloves | Amphibious (Minimal Wear)
+INFO:     127.0.0.1:55874 - "GET /api/player/details/flameZ- HTTP/1.1" 200 OK
+Search Logging Error: table searches has 6 columns but 5 values were supplied
+INFO:     127.0.0.1:55874 - "GET /api/matches/1-1bed9f63-7de6-49c0-a4ab-d9f0a76c246b/scoreboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55874 - "GET /api/matches/1-9837a6d2-79ec-45d7-bb2f-08b56878fc56/scoreboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55874 - "GET /api/matches/1-e5ad4b7f-bc5d-4393-bff6-b766da18aea0/scoreboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55874 - "GET /api/matches/1-7b48735c-22fd-4fb8-b50b-12fef342f805/scoreboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55874 - "GET /api/matches/1-61fa8593-5fdf-476a-a78a-d3c1e4fd3142/scoreboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55938 - "GET /api/player/latest_match/flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55979 - "GET /api/player/latest_match/flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56404 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56830 - "GET /styles.css?v=17 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56830 - "POST /api/analytics/visit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56830 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56922 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57424 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57923 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58446 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58954 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59602 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59601 - "GET /api/player/latest_match/flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59601 - "GET /?player=flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59601 - "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59601 - "GET /styles.css?v=17 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59602 - "GET /static/dark.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59609 - "GET /static/crosshair.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59602 - "GET /static/flags/ee.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59601 - "GET /static/level10.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59611 - "GET /static/headshot.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59612 - "GET /static/trophy2.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59610 - "GET /static/gloves/sports_gloves/sports_gloves_amphibious.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59609 - "GET /languages.js?v=13 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59602 - "GET /static/knives/karambit/karambit_doppler.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59601 - "GET /scripts.js?v=17 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59601 - "POST /api/analytics/visit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59602 - "GET /static/sun.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59612 - "GET /static/level2.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59609 - "GET /static/level3.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59602 - "GET /static/refresh.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59610 - "GET /static/level4.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59601 - "GET /static/faceit.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59611 - "GET /static/level1.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59601 - "GET /static/level5.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59609 - "GET /static/level8.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59611 - "GET /static/level6.svg HTTP/1.1" 200 OK
+DEBUG: Checking Loadout for: 76561197978835160
+INFO:     127.0.0.1:59610 - "GET /static/level7.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59611 - "GET /static/flags/gb.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59610 - "GET /static/flags/ru.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59601 - "GET /static/level9.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59609 - "GET /static/flags/pl.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59611 - "GET /static/flags/cz.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59610 - "GET /static/flags/fr.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59601 - "GET /static/flags/tr.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59609 - "GET /static/flags/de.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59610 - "GET /static/user.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59611 - "GET /static/flags/un.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59609 - "GET /static/maps/icons/unknown_icon.webp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59601 - "GET /static/maps/unknown.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59609 - "GET /static/globe.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59611 - "GET /static/steam.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59610 - "GET /static/level0.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59601 - "GET /static/fire.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59612 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59612 - "GET /static/crosshairFavicon.png HTTP/1.1" 200 OK
+DEBUG: Steam inventory success for 76561197978835160. Items found: 512
+DEBUG: Parsed inventory for 512 items. Knives: 6, Gloves: 4
+DEBUG: Selected Knife: Karambit | Gamma Doppler (Factory New)
+DEBUG: Selected Gloves: Sport Gloves | Amphibious (Minimal Wear)
+INFO:     127.0.0.1:59602 - "GET /api/player/details/flameZ- HTTP/1.1" 200 OK
+Search Logging Error: table searches has 6 columns but 5 values were supplied
+INFO:     127.0.0.1:59602 - "GET /api/matches/1-1bed9f63-7de6-49c0-a4ab-d9f0a76c246b/scoreboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59602 - "GET /api/matches/1-9837a6d2-79ec-45d7-bb2f-08b56878fc56/scoreboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59602 - "GET /api/matches/1-e5ad4b7f-bc5d-4393-bff6-b766da18aea0/scoreboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59602 - "GET /api/matches/1-7b48735c-22fd-4fb8-b50b-12fef342f805/scoreboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59602 - "GET /api/matches/1-61fa8593-5fdf-476a-a78a-d3c1e4fd3142/scoreboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59658 - "GET /api/player/latest_match/flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59699 - "GET /api/player/latest_match/flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59744 - "GET /api/player/latest_match/flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60132 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60629 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60810 - "GET /api/player/latest_match/flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60810 - "GET /?player=flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60810 - "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:60810 - "GET /styles.css?v=17 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60816 - "GET /static/dark.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60816 - "GET /static/flags/ee.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60810 - "GET /static/level10.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60821 - "GET /static/crosshair.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60822 - "GET /static/headshot.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60823 - "GET /static/trophy2.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60824 - "GET /static/gloves/sports_gloves/sports_gloves_amphibious.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60821 - "GET /static/knives/karambit/karambit_doppler.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60823 - "GET /languages.js?v=13 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60822 - "GET /scripts.js?v=17 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60822 - "POST /api/analytics/visit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60823 - "GET /static/sun.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60816 - "GET /static/level1.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60822 - "GET /static/faceit.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60823 - "GET /static/refresh.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60810 - "GET /static/level3.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60816 - "GET /static/level4.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60822 - "GET /static/level2.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60810 - "GET /static/level5.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60823 - "GET /static/level6.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60810 - "GET /static/level8.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60822 - "GET /static/level9.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60823 - "GET /static/level7.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60816 - "GET /static/flags/gb.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60822 - "GET /static/flags/ru.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60816 - "GET /static/flags/pl.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60822 - "GET /static/flags/de.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60810 - "GET /static/flags/cz.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60823 - "GET /static/flags/fr.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60816 - "GET /static/maps/icons/unknown_icon.webp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60822 - "GET /static/flags/tr.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60823 - "GET /static/user.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60810 - "GET /static/maps/unknown.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60816 - "GET /static/fire.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60810 - "GET /static/globe.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60823 - "GET /static/steam.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60822 - "GET /static/flags/un.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60810 - "GET /static/level0.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60824 - "GET /api/player/details/flameZ- HTTP/1.1" 200 OK
+Search Logging Error: table searches has 6 columns but 5 values were supplied
+INFO:     127.0.0.1:60824 - "GET /static/maps/icons/anubis_icon.webp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60810 - "GET /static/maps/icons/mirage_icon.webp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60816 - "GET /static/maps/mirage.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60823 - "GET /static/flags/il.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60822 - "GET /static/maps/icons/dust2_icon.webp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60816 - "GET /static/ranks/premier_unranked.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60824 - "GET /static/maps/icons/nuke_icon.webp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60823 - "GET /static/maps/icons/inferno_icon.webp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60810 - "GET /static/ranks/master_gaurdian_1.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60822 - "GET /static/ranks/gold_nova_1.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60823 - "GET /static/ranks/silver_elite_master.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60823 - "GET /static/crosshairFavicon.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60821 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60821 - "GET /api/matches/1-1bed9f63-7de6-49c0-a4ab-d9f0a76c246b/scoreboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60821 - "GET /api/matches/1-9837a6d2-79ec-45d7-bb2f-08b56878fc56/scoreboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60821 - "GET /api/matches/1-e5ad4b7f-bc5d-4393-bff6-b766da18aea0/scoreboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60821 - "GET /api/matches/1-7b48735c-22fd-4fb8-b50b-12fef342f805/scoreboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60821 - "GET /api/matches/1-61fa8593-5fdf-476a-a78a-d3c1e4fd3142/scoreboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60865 - "GET /api/player/latest_match/flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60908 - "GET /api/player/latest_match/flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60953 - "GET /api/player/latest_match/flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61006 - "GET /api/player/latest_match/flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61065 - "GET /api/player/latest_match/flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61107 - "GET /api/player/latest_match/flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61152 - "GET /api/player/latest_match/flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61193 - "GET /api/player/latest_match/flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61240 - "GET /api/player/latest_match/flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61283 - "GET /api/player/latest_match/flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61327 - "GET /api/player/latest_match/flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61364 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61364 - "GET /api/player/latest_match/flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61409 - "GET /api/player/latest_match/flameZ- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61952 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62472 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63122 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63637 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64138 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64764 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65263 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49378 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49878 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50379 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50894 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51392 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51892 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52398 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52904 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53407 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53901 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54404 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54902 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55406 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55908 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56410 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56910 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57407 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57915 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58418 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58911 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59409 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59907 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60412 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60912 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61418 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61924 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62423 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62927 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63437 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63936 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64431 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64927 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65430 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49548 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50051 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50561 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51063 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51562 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52062 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52570 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53065 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53583 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54095 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54590 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55096 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55591 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56092 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56594 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57095 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57595 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58094 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58585 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59095 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59596 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60096 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60601 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61114 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61621 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62118 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62629 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63137 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63637 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64140 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64646 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65145 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49264 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49762 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50266 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50780 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51286 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51783 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52284 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52794 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53295 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53801 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54310 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54806 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55320 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55817 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56333 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56832 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57332 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57841 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58345 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58844 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59355 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59862 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60367 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60868 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61371 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61872 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62368 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62868 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63370 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63884 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64380 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64887 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65387 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49504 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50003 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50506 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51015 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51518 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52010 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52528 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53025 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53528 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54035 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54537 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55043 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55543 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56040 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56545 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57040 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57541 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58040 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58545 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59050 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59545 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60050 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60545 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61046 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61549 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62043 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62543 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63044 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63553 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64061 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64557 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65060 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49174 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49679 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50179 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50683 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51193 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51689 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52197 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52715 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53217 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53719 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54226 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54722 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55229 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55726 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56223 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56721 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57228 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57730 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58231 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58730 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59229 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59728 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60233 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60729 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61231 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61728 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62231 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62735 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63233 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63744 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64241 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64745 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65246 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49376 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49886 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50382 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50885 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51396 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51893 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52402 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52902 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53405 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53920 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54428 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54932 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55437 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55938 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56446 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56948 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57448 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57948 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58446 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58951 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59447 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59955 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60448 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60947 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61448 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61948 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62449 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62950 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63458 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63972 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64469 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64976 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65474 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49583 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50089 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50589 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51103 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51603 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52103 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52616 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53120 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53621 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54127 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54625 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55128 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55634 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56141 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [21561]
+INFO:     Stopping reloader process [21510]

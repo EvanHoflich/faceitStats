@@ -77,7 +77,7 @@ body {
     /* Removed large padding-top to restore original layout feel */
 }
 
-body:not(.results-shown) {
+body:not(.results-shown):not(.leaderboard-active) {
     overflow: hidden;
     height: 100vh;
 }
@@ -95,7 +95,7 @@ body:not(.results-shown) {
     justify-content: center;
     z-index: 1000;
     opacity: 1;
-    transition: opacity 0.5s ease;
+    transition: opacity 0.3s ease;
 }
 
 #preloader .button-spinner {
@@ -308,7 +308,7 @@ body.player-search-active:has(#player-output > .spinner-wrapper:only-child) foot
     width: 100%;
     margin: 0;
     background: transparent;
-    transition: padding 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: padding 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -327,11 +327,18 @@ body.player-search-active:has(#player-output > .spinner-wrapper:only-child) foot
     background: transparent;
     border-radius: 0;
     border: 1px solid transparent;
-    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-    pointer-events: auto;
-    position: relative;
-    gap: 1.5rem;
     min-height: 56px;
+    pointer-events: auto;
+    transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+        padding 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+        background-color 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+        border-radius 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+        border-color 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+        box-shadow 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+        gap 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+        backdrop-filter 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+        -webkit-backdrop-filter 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+        min-height 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 #main-header.scrolled {
@@ -343,8 +350,8 @@ body.player-search-active:has(#player-output > .spinner-wrapper:only-child) foot
     /* Snugger width for better symmetry */
     max-width: 95%;
     background: rgba(26, 29, 36, 0.7) !important;
-    backdrop-filter: blur(25px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(25px) saturate(180%) !important;
+    backdrop-filter: blur(16px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
     border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 100px;
     padding: 0.35rem 1.25rem;
@@ -353,15 +360,14 @@ body.player-search-active:has(#player-output > .spinner-wrapper:only-child) foot
     gap: 1rem;
     /* Consistent gap between items */
     justify-content: center;
-    transform: translateZ(0);
-    min-height: unset;
+    min-height: 44px;
     /* Allow padding to define height for symmetry */
 }
 
 html.light-mode #main-header.scrolled .header-inner {
     background: rgba(255, 255, 255, 0.8) !important;
-    backdrop-filter: blur(12px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
+    backdrop-filter: blur(10px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(10px) saturate(180%) !important;
 }
 
 
@@ -373,7 +379,8 @@ html.light-mode #main-header.scrolled .header-inner {
     flex: 1 1 0%;
     /* Symmetrical growth box */
     min-width: 0;
-    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: flex 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+        gap 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .header-title-link {
@@ -382,7 +389,9 @@ html.light-mode #main-header.scrolled .header-inner {
     text-decoration: none;
     gap: 0.5rem;
     position: relative;
-    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: opacity 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+        transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+        width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
     width: auto;
 }
 
@@ -394,9 +403,14 @@ html.light-mode #main-header.scrolled .header-inner {
     background-clip: text;
     -webkit-text-fill-color: transparent;
     letter-spacing: -0.02em;
-    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: opacity 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+        transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+        max-width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+        margin 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
     white-space: nowrap;
     opacity: 1;
+    max-width: 300px;
+    overflow: hidden;
     display: inline-block;
     /* Ensure it stays in flow for width calculation */
 }
@@ -414,20 +428,15 @@ html.light-mode #main-header.scrolled .header-inner {
 
 #main-header.scrolled .logo-full {
     opacity: 0;
-    transform: translateX(-5px);
+    max-width: 0;
+    margin-right: 0;
+    transform: translateX(-15px);
     /* Subtler shift */
     pointer-events: none;
-    position: absolute;
     visibility: hidden;
-    /* Ensure it doesn't interfere */
+    /* Removed position absolute to keep in flow but taking no space */
 }
 
-/* Ensure logo-full doesn't overflow small screens on home page */
-@media (max-width: 500px) {
-    .logo-full {
-        font-size: 1.35rem;
-    }
-}
 
 .logo-short {
     position: absolute;
@@ -440,7 +449,8 @@ html.light-mode #main-header.scrolled .header-inner {
     -webkit-text-fill-color: transparent;
     opacity: 0;
     transform: scale(0.8) translateX(30px);
-    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: opacity 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+        transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
     white-space: nowrap;
     pointer-events: none;
 }
@@ -458,7 +468,7 @@ html.light-mode #main-header.scrolled .header-inner {
     background: rgba(255, 255, 255, 0.2);
     opacity: 0;
     margin-right: 0;
-    transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
     pointer-events: none;
 }
 
@@ -471,7 +481,7 @@ html.light-mode #main-header.scrolled .header-inner {
 .header-tree-icon {
     width: 28px;
     height: 28px;
-    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 #main-header.scrolled .header-tree-icon {
@@ -483,7 +493,7 @@ html.light-mode #main-header.scrolled .header-inner {
     justify-content: center;
     flex: 0 0 auto;
     gap: 0.5rem;
-    transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 #main-header.scrolled #header-tabs-container {
@@ -533,11 +543,11 @@ html.light-mode #main-header.scrolled .header-inner {
     gap: 2rem;
     flex: 1 1 0%;
     justify-content: flex-end;
-    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 #header-search-box {
-    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     width: 320px;
     background: rgba(255, 255, 255, 0.1) !important;
     backdrop-filter: blur(12px) !important;
@@ -596,19 +606,85 @@ html.light-mode #header-search-box {
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, transform 0.2s ease;
     position: fixed;
-    right: 2rem;
-    top: 1.25rem;
-    z-index: 2002;
-    opacity: 1;
-}
-
-#main-header.scrolled .theme-toggle {
+    left: 1.5rem;
+    bottom: 1.5rem;
+    z-index: 5000;
     opacity: 1;
     visibility: visible;
-    pointer-events: auto;
-    /* Remains fixed at right: 2rem, top: 1.25rem */
+}
+
+/* Theme toggle positioning - Mobile always bottom-right, Desktop index top-right, Desktop results bottom-right (offset for API status) */
+@media (max-width: 1100px) {
+
+    /* Mobile/Tablet: Always bottom-right as API status moves to footer */
+    /* Mobile/Tablet: Align with footer elements on the left */
+    .theme-toggle {
+        top: auto;
+        bottom: 1.5rem;
+        left: 1.5rem;
+        right: auto;
+        background: var(--card-background) !important;
+        border: 1px solid var(--header-border) !important;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
+        width: 44px !important;
+        height: 44px !important;
+        backdrop-filter: blur(10px) !important;
+        -webkit-backdrop-filter: blur(10px) !important;
+        z-index: 2002 !important;
+    }
+}
+
+/* Desktop Results: Move back to bottom right but offset slightly to the left of API status indicators */
+body.results-shown .theme-toggle,
+body.leaderboard-active .theme-toggle {
+    top: auto;
+    bottom: 1.5rem;
+    left: 1.5rem;
+    right: auto;
+    background: var(--card-background) !important;
+    border: 1px solid var(--header-border) !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
+    width: 44px !important;
+    height: 44px !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+}
+
+@media (max-width: 1100px) {
+
+    /* On mobile/smaller screens, ensure it stays on the left */
+    body.results-shown .theme-toggle,
+    body.leaderboard-active .theme-toggle {
+        left: 1.5rem;
+        right: auto;
+    }
+}
+
+/* Theme toggle visibility when scrolled or in results */
+body.results-shown .theme-toggle,
+body.leaderboard-active .theme-toggle,
+.theme-toggle.scrolled {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+}
+
+/* Remove box when snapped to footer */
+.theme-toggle.is-snapped {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    padding: 0 !important;
+}
+
+.theme-toggle.is-snapped img {
+    width: 22px !important;
+    height: 22px !important;
+    filter: none !important;
 }
 
 /* Ensure clickability even if header has pointer-events: none */
@@ -670,7 +746,8 @@ html.light-mode .theme-toggle img {
     justify-content: center;
     /* Center content vertically on landing */
     flex-grow: 1;
-    padding: 2rem;
+    padding: 2rem 2rem 0 2rem;
+    /* Removed bottom padding so footer is more flush */
     text-align: center;
     width: 100%;
     max-width: 1400px;
@@ -743,7 +820,8 @@ body.results-shown.player-search-active .initial-view-container {
 body.results-shown.search-centered-mode .initial-view-container {
     justify-content: center;
     padding-top: 0;
-    padding-bottom: 5rem;
+    padding-bottom: 2rem;
+    /* Reduced from 5rem to keep footer close */
     min-height: calc(100vh - 80px);
 }
 
@@ -1623,27 +1701,27 @@ html.light-mode .featured-players a:hover {
 #player-output>* {
     opacity: 0;
     /* Start hidden */
-    animation: resultFadeIn 0.5s ease forwards;
+    animation: resultFadeIn 0.2s ease-out forwards;
 }
 
 #player-output>*:nth-child(1) {
-    animation-delay: 0.1s;
+    animation-delay: 0.02s;
 }
 
 #player-output>*:nth-child(2) {
-    animation-delay: 0.3s;
+    animation-delay: 0.06s;
 }
 
 #player-output>*:nth-child(3) {
-    animation-delay: 0.5s;
+    animation-delay: 0.1s;
 }
 
 #player-output>*:nth-child(4) {
-    animation-delay: 0.7s;
+    animation-delay: 0.14s;
 }
 
 #player-output>*:nth-child(5) {
-    animation-delay: 0.9s;
+    animation-delay: 0.18s;
 }
 
 /* End Sequential Fade-In */
@@ -2242,12 +2320,21 @@ html.light-mode .stat-icon {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    z-index: 5;
+    z-index: 100;
     margin-left: 12px;
     opacity: 0;
+    pointer-events: auto !important;
     animation: resultFadeIn 0.5s ease forwards;
     animation-delay: 0.5s;
     /* Fades in after progression graph */
+}
+
+@media (max-width: 1050px) {
+
+    .mm-ranks-ribbon-container,
+    .mm-ranks-ribbon {
+        display: none !important;
+    }
 }
 
 
@@ -2283,8 +2370,16 @@ html.light-mode .stat-icon {
     min-width: 80px;
     width: fit-content;
     white-space: nowrap;
-    pointer-events: none;
-    /* Disable hover interaction as requested */
+    pointer-events: auto !important;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.2s, box-shadow 0.2s;
+    cursor: pointer !important;
+}
+
+.ribbon-tag:hover {
+    transform: translateX(8px);
+    background: rgba(45, 55, 72, 0.85);
+    box-shadow: 8px 8px 20px rgba(0, 0, 0, 0.5);
+    z-index: 10;
 }
 
 /* Light mode overrides for MM Ranks */
@@ -2584,7 +2679,7 @@ html.light-mode .mm-ranks-title {
     border-radius: 12px;
     text-align: left;
     opacity: 0;
-    transition: opacity 0.6s ease, background-color 0.3s ease;
+    transition: opacity 0.4s ease, background-color 0.3s ease;
     margin-top: 0.4rem;
 }
 
@@ -2649,22 +2744,47 @@ html.light-mode .mm-ranks-title {
     border-radius: 2px;
 }
 
-/* Progress fill (green) */
 .stepper-line-progress {
-    display: block;
     position: absolute;
-    top: 0;
+    height: 4px;
+    /* Slightly thicker */
+    top: 50%;
+    transform: translateY(-50%);
     left: 0;
     width: 0%;
-    /* Start at 0 */
-    height: 100%;
     background: #10b981;
-    border-radius: 2px;
-    border-radius: 2px;
-    transition: width 2s linear;
-    /* Sped up from 4s */
-    box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
-    /* Glow */
+    z-index: 2;
+    transition: width 2.5s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: 0.4s;
+    border-radius: 100px;
+    background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+}
+
+.stepper-line-progress::after {
+    content: '';
+    position: absolute;
+    right: -2px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px;
+    height: 6px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 15px #fff, 0 0 30px #10b981;
+    z-index: 5;
+}
+
+.stepper-line-background {
+    position: absolute;
+    height: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    left: 0;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    z-index: 1;
 }
 
 /* Hide unused arrow elements */
@@ -2830,6 +2950,14 @@ html.light-mode .mm-ranks-title {
     .level-tooltip {
         display: none !important;
     }
+
+    /* Slightly narrower so refresh icon doesn't hit edge - reduced more to clear sides */
+    .progress-section {
+        width: calc(100% - 30px) !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        box-sizing: border-box !important;
+    }
 }
 
 .node-circle {
@@ -2837,63 +2965,55 @@ html.light-mode .mm-ranks-title {
     height: 24px;
     border-radius: 50%;
     background: var(--card-background);
-    /* Solid background to cover line behind */
     border: none;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 0;
-    transition: all 0.3s ease;
-    box-shadow: none;
+    transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.1), background-color 0.3s;
     position: relative;
     z-index: 10;
+    transform-style: preserve-3d;
+    perspective: 400px;
 }
 
-/* Check mark overlay */
+/* Check mark overlay (The 'back' of the flip) */
 .node-check-mark {
     position: absolute;
     width: 16px;
     height: 16px;
     color: white;
     opacity: 0;
-    transform: scale(0.5);
     z-index: 12;
     stroke-dasharray: 24;
     stroke-dashoffset: 24;
+    backface-visibility: hidden;
+    transform: rotateY(180deg);
 }
 
-/* Completed state - green fill */
+.node-circle img {
+    width: 18px;
+    height: 18px;
+    backface-visibility: hidden;
+    transition: transform 0.4s;
+}
+
+/* Completed state - the actual flip */
 .stepper-node.completed .node-circle {
+    transform: rotateY(180deg);
     background: #10b981;
-    animation: scaleIn 0.4s ease-out forwards;
 }
 
-@keyframes scaleIn {
-    0% {
-        transform: scale(0);
-    }
-
-    80% {
-        transform: scale(1.1);
-    }
-
-    100% {
-        transform: scale(1);
-    }
-}
-
-.stepper-node.completed .node-circle img {
-    opacity: 0;
-    /* Hide the level number/icon when completed */
-    transform: scale(0.5);
-    transition: all 0.2s ease;
-}
-
+/* Ensure checkmark is visible after flip */
 .stepper-node.completed .node-check-mark {
     opacity: 1;
-    transform: scale(1);
-    transition: opacity 0.2s ease, transform 0.2s ease;
-    animation: drawCheck 0.4s ease-out 0.2s forwards;
+    animation: drawCheck 0.4s ease-out 0.4s forwards;
+}
+
+/* Hide front image during flip */
+.stepper-node.completed .node-circle img {
+    opacity: 0;
+    pointer-events: none;
 }
 
 @keyframes drawCheck {
@@ -2914,16 +3034,21 @@ html.light-mode .mm-ranks-title {
 
 /* Animate the glow in sync with the border */
 .stepper-node.current.animated .node-circle {
-    animation: glowIn 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    animation: currentPulse 2s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
+}
+
+@keyframes currentPulse {
+    0% { box-shadow: 0 0 5px rgba(255, 255, 255, 0.05); }
+    100% { box-shadow: 0 0 15px rgba(16, 185, 129, 0.3); }
 }
 
 /* SVG circle border overlay */
 .node-border-circle {
     position: absolute;
-    top: -4px;
-    left: -4px;
-    width: 32px;
-    height: 32px;
+    top: -2px;
+    left: -2px;
+    width: 28px;
+    height: 28px;
     pointer-events: none;
     transform: rotate(180deg);
     z-index: 25;
@@ -2932,11 +3057,11 @@ html.light-mode .mm-ranks-title {
 .node-border-circle circle {
     fill: none;
     stroke: var(--border-color-strong);
-    stroke-width: 3;
+    stroke-width: 2;
     stroke-linecap: round;
-    stroke-dasharray: 91.1;
-    /* 2 * PI * 14.5 (radius) */
-    stroke-dashoffset: 91.1;
+    stroke-dasharray: 81.7;
+    /* 2 * PI * 13 (radius) */
+    stroke-dashoffset: 81.7;
 }
 
 /* Animate the stroke to draw around the circle */
@@ -4031,12 +4156,14 @@ footer {
     padding: 0.6rem 2rem;
     color: var(--text-color-subtle);
     font-size: 0.75rem;
-    z-index: 1;
+    z-index: 10;
     position: relative;
     margin-top: 1rem;
-    margin-bottom: 0;
+    margin-bottom: 0 !important;
     background: var(--card-background);
     border-top: 1px solid var(--border-color-alt);
+    flex-shrink: 0;
+    /* Ensures it doesn't shrink and remains at the bottom */
 }
 
 body.player-search-active footer {
@@ -4600,8 +4727,8 @@ body:not(.results-shown):not(.leaderboard-active) .footer-tagline {
 
 .map-list-matches {
     font-size: 0.75rem;
-    font-weight: 500;
-    text-align: right;
+    font-weight: 700;
+    text-align: left;
     white-space: nowrap;
     color: var(--text-color-subtle);
 }
@@ -4651,7 +4778,7 @@ html.light-mode .summary-stat-icon {
     }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1160px) {
 
     #main-header,
     body.results-shown #main-header,
@@ -4670,24 +4797,28 @@ html.light-mode .summary-stat-icon {
         z-index: 2100 !important;
     }
 
-    /* Home page specific: Center the logo when not searched or scrolled */
+    /* Home page specific: Keep the logo left-aligned when not searched or scrolled */
     #main-header:not(.scrolled):not(.results-shown) .header-inner {
-        justify-content: center !important;
+        justify-content: flex-start !important;
         padding-left: 1rem !important;
         padding-right: 1rem !important;
+        /* Restore symmetrical padding for good measure */
     }
 
     #main-header:not(.scrolled):not(.results-shown) .header-left {
         flex: 0 0 auto !important;
-        justify-content: center !important;
+        justify-content: flex-start !important;
     }
 
     #main-header:not(.scrolled):not(.results-shown) .header-right-controls {
         position: absolute !important;
-        right: 0.75rem !important;
+        right: 1rem !important;
+        /* Exactly mirrors the 1rem left padding of the logo */
+        /* Adjusted closer to the edge */
         top: 50% !important;
         transform: translateY(-50%) !important;
         display: flex !important;
+        justify-content: flex-end !important;
     }
 
     #main-header:not(.scrolled):not(.results-shown) #header-search-box {
@@ -4695,7 +4826,35 @@ html.light-mode .summary-stat-icon {
         visibility: visible !important;
         opacity: 1 !important;
         pointer-events: auto !important;
+        width: 44px !important;
+        /* Start as just an icon on mobile homepage top-navbar */
+        overflow: hidden;
+        margin: 0 !important;
+        /* OVERRIDE THE DESKTOP 2REM MARGIN! */
+        transition: width 0.3s ease;
+        padding: 0.25rem !important;
+        justify-content: center;
     }
+
+    /* Keep the search icon button focused on the right */
+    #main-header:not(.scrolled):not(.results-shown) #header-fetch-btn {
+        min-width: 36px !important;
+        height: 36px !important;
+        padding: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    #main-header:not(.scrolled):not(.results-shown) #header-search-box input {
+        width: 0;
+        opacity: 0;
+        padding: 0;
+        pointer-events: none;
+        transition: width 0.3s ease, opacity 0.3s ease;
+    }
+
+    /* If it ever gets focused or user types? Actually just keeping it as an icon for now as requested */
 
     /* The main navbar row - ALWAYS TOP */
     #main-header .header-inner {
@@ -4745,9 +4904,11 @@ html.light-mode .summary-stat-icon {
         flex-direction: row !important;
         justify-content: space-between !important;
         align-items: center !important;
-        padding: 0.35rem 0.2rem !important;
+        padding: 0.35rem 0 0.35rem 0.5rem !important;
+        /* Removed right padding, as absolute search element uses padding edge as 0 point */
         width: 100% !important;
-        max-width: 100% !important;
+        max-width: 100vw !important;
+        margin: 0 !important;
         background: transparent !important;
         border: none !important;
         position: relative !important;
@@ -4781,41 +4942,39 @@ html.light-mode .summary-stat-icon {
         position: relative;
     }
 
-    /* Left-align tabs closer to the logo */
+    /* Center tabs relative to the header so they align with the stats container */
     body.results-shown #header-tabs-container,
     #main-header.scrolled #header-tabs-container {
-        flex: 1 !important;
+        position: absolute !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
         display: flex !important;
-        justify-content: flex-start !important;
+        justify-content: center !important;
         align-items: center;
         gap: 0 !important;
-        /* Minimal gap between buttons */
-        margin-left: 0.1rem !important;
-        /* Pull closer to logo */
-        transform: none !important;
-        overflow: hidden;
+        margin-left: 0 !important;
+        padding-right: 0 !important;
+        z-index: 10 !important;
     }
 
-    /* Fixed font size and tight padding for mobile results */
-    body.results-shown #header-tabs-container .tab-button,
-    body.results-shown #main-header.scrolled #header-tabs-container .tab-button {
-        padding: 0.4rem 0.2rem !important;
-        /* Even tighter padding */
-        font-size: 0.78rem !important;
-        /* Slightly smaller to fit */
-        white-space: nowrap;
-        border-bottom: none;
-    }
+
 
     /* Circular search bar on the far right */
     body.results-shown .header-right-controls,
     #main-header.scrolled .header-right-controls {
-        flex: 0 0 44px !important;
-        /* Absolute minimum to push to edge */
-        display: flex;
-        justify-content: flex-end;
-        align-items: center;
-        padding-right: 0;
+        position: absolute !important;
+        right: -0.2rem !important;
+        /* Slight negative offset to overlap border with right curvature of the screen */
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        margin-left: 0 !important;
+        display: flex !important;
+        justify-content: flex-end !important;
+        align-items: center !important;
+        padding-right: 0 !important;
+        z-index: 20 !important;
+        width: 36px !important;
+        height: 36px !important;
     }
 
     body.results-shown #header-search-box,
@@ -4852,8 +5011,7 @@ html.light-mode .summary-stat-icon {
         align-items: center;
     }
 
-    /* Hide theme toggle and redundant elements */
-    body.results-shown .theme-toggle,
+    /* Hide redundant elements */
     body.results-shown .header-divider {
         display: none !important;
     }
@@ -4867,32 +5025,43 @@ html.light-mode .summary-stat-icon {
 
 @media (max-width: 800px) {
 
-    /* Only switch to FS.gg when results are shown or header is scrolled */
-    body.results-shown .logo-full,
-    #main-header.scrolled .logo-full {
+    /* Transition to FS.gg at 800px globally */
+    .logo-full {
         opacity: 0 !important;
-        transform: translateX(-30px) !important;
+        transform: translateX(-15px) !important;
         pointer-events: none !important;
         position: absolute !important;
+        visibility: hidden !important;
     }
 
-    body.results-shown .logo-short,
-    #main-header.scrolled .logo-short {
+    .logo-short {
         opacity: 1 !important;
         transform: scale(1) translateX(0) !important;
         pointer-events: auto !important;
         position: relative !important;
+        visibility: visible !important;
     }
 
-    /* Adjust header title link width when FS.gg is shown */
-    body.results-shown .header-title-link,
-    #main-header.scrolled .header-title-link {
+    /* Keep header title link width consistent */
+    .header-title-link {
         width: auto !important;
     }
 }
 
+@media (max-width: 550px) {
+
+    /* Fixed font size and tight padding for mobile results (pushed down from larger screens) */
+    body.results-shown #header-tabs-container .tab-button,
+    #main-header.scrolled #header-tabs-container .tab-button {
+        padding: 0.4rem 0.2rem !important;
+        font-size: 0.78rem !important;
+        white-space: nowrap;
+        border-bottom: none;
+    }
+}
 
 @media (max-width: 900px) {
+
     .leaderboard-podium {
         display: none;
     }
@@ -5855,7 +6024,8 @@ html.light-mode .summary-stat-icon {
     .footer-main-row {
         flex-direction: column;
         align-items: center;
-        gap: 1rem;
+        /* Centered on mobile */
+        gap: 1.25rem;
     }
 
     .footer-left {
@@ -5866,19 +6036,65 @@ html.light-mode .summary-stat-icon {
         text-align: center;
     }
 
+    .footer-right {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        /* Squished from 1.5rem */
+        width: 100%;
+    }
+
     /* 3. Reset margins on ALL direct children (p, div, etc) */
     footer>* {
         margin: 0;
     }
 
-    /* 4. Style the API container (it's a direct child) */
-    footer>#api-status-container {
+    /* 4. Style the API container (now inside .footer-right on mobile) */
+    .footer-right>#api-status-container {
         position: relative;
         bottom: auto;
         right: auto;
         z-index: auto;
         display: flex;
-        gap: 1.25rem;
+        flex-direction: row;
+        justify-content: center;
+        gap: 0.75rem;
+        /* Squished from 1.25rem */
+        margin-top: 5px;
+        /* Slight alignment fix */
+    }
+
+    .status-item {
+        flex-direction: row;
+        /* STATUS DOT NEXT TO TEXT */
+        gap: 0.35rem;
+        /* Squished from 0.5rem */
+        align-items: center;
+    }
+
+    .status-tooltip {
+        left: 0;
+        right: auto;
+    }
+
+    /* Reset Theme Toggle when moved into footer on mobile */
+    .footer-left>.theme-toggle {
+        position: relative !important;
+        bottom: auto !important;
+        left: auto !important;
+        right: auto !important;
+        margin-bottom: 0.5rem;
+        box-shadow: none !important;
+        background: transparent !important;
+        border: none !important;
+        width: auto !important;
+        height: auto !important;
+        padding: 0 !important;
+        justify-content: flex-start !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
     }
 }
 

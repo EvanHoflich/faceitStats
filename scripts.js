@@ -657,74 +657,76 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('scroll', () => {
         const header = document.getElementById('main-header');
         const isLeaderboardActive = document.body.classList.contains('leaderboard-active');
+        const isScrolled = window.scrollY > 0;
 
-        if (window.scrollY > 0) {
-            // Cancel any transitioning-out animation if user scrolls back down
+        if (isScrolled && !wasScrolled) {
+            // Initial transition to scrolled state
+            header.classList.add('scrolled');
             if (isTransitioningOut) {
                 isTransitioningOut = false;
                 header.classList.remove('transitioning-out');
             }
-
-            header.classList.add('scrolled');
             wasScrolled = true;
 
-            // On leaderboard page, move region selector to navbar
+            // On leaderboard page, handle region selector cloning once
             if (isLeaderboardActive) {
-                // Ensure the class is added immediately
                 header.classList.add('leaderboard-scrolled');
-
-                const regionSelector = document.getElementById('region-selector');
-                const headerRegionContainer = document.getElementById('header-region-container');
-
-                if (regionSelector && headerRegionContainer && !headerRegionContainer.querySelector('.region-selector-container')) {
-                    // Clone the region selector into the header
-                    const clone = regionSelector.cloneNode(true);
-                    clone.id = 'region-selector-header'; // Prevent duplicate ID
-                    headerRegionContainer.appendChild(clone);
-
-                    // Add event listeners to the cloned buttons
-                    clone.querySelectorAll('.region-selector-btn').forEach(btn => {
-                        btn.addEventListener('click', () => {
-                            handleRegionClick(btn.dataset.region);
-
-                            // Manually update clone active state since handleRegionClick targets original ID
-                            clone.querySelectorAll('.region-selector-btn').forEach(b => b.classList.remove('active'));
-                            btn.classList.add('active');
-
-                            const indicator = clone.querySelector('.region-active-indicator');
-                            if (indicator) {
-                                indicator.style.width = `${btn.offsetWidth}px`;
-                                indicator.style.left = `${btn.offsetLeft}px`;
-                            }
-                        });
-                    });
-
-                    // Fix indicator position for clone after layout is complete
-                    requestAnimationFrame(() => {
-                        requestAnimationFrame(() => {
-                            const indicator = clone.querySelector('.region-active-indicator');
-                            const activeBtn = clone.querySelector('.region-selector-btn.active');
-                            if (indicator && activeBtn) {
-                                indicator.style.width = `${activeBtn.offsetWidth}px`;
-                                indicator.style.left = `${activeBtn.offsetLeft}px`;
-                            }
-                        });
-                    });
-                }
-            } else {
-                header.classList.remove('leaderboard-scrolled');
+                setupHeaderRegionSelector();
             }
-        } else if (wasScrolled && window.scrollY <= 0) {
-            header.classList.remove('scrolled', 'leaderboard-scrolled', 'transitioning-out');
+        } else if (!isScrolled && wasScrolled) {
+            // Transition back to top
+            header.classList.remove('scrolled', 'leaderboard-scrolled');
+            header.classList.add('transitioning-out');
+            isTransitioningOut = true;
             wasScrolled = false;
 
-            // Clear the header region container when scrolled back up
+            // Remove the transitioning class after the CSS transition finishes
+            setTimeout(() => {
+                header.classList.remove('transitioning-out');
+                isTransitioningOut = false;
+            }, 350);
+
             const headerRegionContainer = document.getElementById('header-region-container');
             if (headerRegionContainer) {
                 headerRegionContainer.innerHTML = '';
             }
         }
-    });
+    }, { passive: true });
+
+    function setupHeaderRegionSelector() {
+        const regionSelector = document.getElementById('region-selector');
+        const headerRegionContainer = document.getElementById('header-region-container');
+
+        if (regionSelector && headerRegionContainer && !headerRegionContainer.querySelector('.region-selector-container')) {
+            const clone = regionSelector.cloneNode(true);
+            clone.id = 'region-selector-header';
+            headerRegionContainer.appendChild(clone);
+
+            clone.querySelectorAll('.region-selector-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    handleRegionClick(btn.dataset.region);
+                    clone.querySelectorAll('.region-selector-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    updateRegionIndicator(clone, btn);
+                });
+            });
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    const activeBtn = clone.querySelector('.region-selector-btn.active');
+                    if (activeBtn) updateRegionIndicator(clone, activeBtn);
+                });
+            });
+        }
+    }
+
+    function updateRegionIndicator(container, activeBtn) {
+        const indicator = container.querySelector('.region-active-indicator');
+        if (indicator && activeBtn) {
+            indicator.style.width = `${activeBtn.offsetWidth}px`;
+            indicator.style.left = `${activeBtn.offsetLeft}px`;
+        }
+    }
 
     function setupResultsView() {
         if (resultsAreVisible) return;
@@ -1435,7 +1437,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <svg class="node-check-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="20 6 9 17 4 12"></polyline>
                     </svg>
-                    ${isCurrent ? '<svg class="node-border-circle" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5"/></svg>' : ''}
+                    ${isCurrent ? '<svg class="node-border-circle" viewBox="0 0 28 28"><circle cx="14" cy="14" r="13"/></svg>' : ''}
                 </div>
                 <div class="node-label">Lvl ${range.level}</div>
                 ${tooltipHTML}
@@ -1468,47 +1470,51 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Note: We no longer create individual "line-segment" divs between nodes. 
             // We use the continuous .stepper-line-progress bar instead.
-
-            // Animation Logic for Nodes
-            if (isCompleted) {
-                // Calculate delay. Total animation is 2.5s.
-                // We want to trigger when the line passes.
-                // Line goes 0 -> playerProgressPercentage.
-                // Node pos is (index / 9) * 100.
-                const nodePos = (index / 9) * 100;
-
-                // If it's the first level (index 0), complete it immediately
-                if (index === 0) {
-                    node.classList.add('completed');
-                } else {
-                    // Avoid division by zero
-                    const finalPos = Math.max(playerProgressPercentage, 1);
-
-                    const relativePos = nodePos / finalPos;
-                    // Map relative position to time (2500ms total duration)
-                    // CSS transition is cubic-bezier(0.4, 0, 0.2, 1).
-                    // We approximate the delay to sync with the bar passing.
-                    // Reduced multiplier to 1800ms to ensure ticks don't lag behind the fast start of the line.
-                    const delay = relativePos * 2000;
-
-                    setTimeout(() => {
-                        node.classList.add('completed');
-                    }, delay);
-                }
-            }
-
-            // Trigger border animation on current level when progress bar reaches it
-            if (isCurrent) {
-                const nodePos = (index / 9) * 100;
-                const finalPos = Math.max(playerProgressPercentage, 1);
-                const relativePos = nodePos / finalPos;
-                const delay = relativePos * 2000;
-
-                setTimeout(() => {
-                    node.classList.add('animated');
-                }, delay);
-            }
         });
+
+        const nodeElements = Array.from(section.querySelectorAll('.stepper-node'));
+        const nodePositions = nodeElements.map((_, i) => (i / 9) * 100);
+
+        function monitorProgressSync() {
+            const progressLine = section.querySelector('.stepper-line-progress');
+            const container = section.querySelector('.stepper-line-container');
+            if (!progressLine || !container) return;
+
+            const currentWidthPx = parseFloat(window.getComputedStyle(progressLine).width);
+            const containerWidthPx = parseFloat(window.getComputedStyle(container).width);
+            const currentPercentage = (currentWidthPx / containerWidthPx) * 100;
+
+            let allSynced = true;
+
+            nodeElements.forEach((node, i) => {
+                const nodePos = nodePositions[i];
+                const isCompleted = eloRanges[i].level < safePlayerLevel;
+                const isCurrent = eloRanges[i].level === safePlayerLevel;
+
+                if (isCompleted && !node.classList.contains('completed')) {
+                    // Check if line has reached the node's visual bound
+                    const threshold = nodePos - 1.5; // Slightly before center to account for icon width
+                    if (i === 0 || currentPercentage >= threshold) {
+                        node.classList.add('completed');
+                    } else {
+                        allSynced = false;
+                    }
+                }
+
+                if (isCurrent && !node.classList.contains('animated')) {
+                    const threshold = nodePos - 1.5;
+                    if (currentPercentage >= threshold) {
+                        node.classList.add('animated');
+                    } else {
+                        allSynced = false;
+                    }
+                }
+            });
+
+            if (!allSynced || currentPercentage < playerProgressPercentage - 0.1) {
+                requestAnimationFrame(monitorProgressSync);
+            }
+        }
 
         // Trigger animation
         setTimeout(() => {
@@ -1516,6 +1522,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const progressLine = section.querySelector('.stepper-line-progress');
             if (progressLine) {
                 progressLine.style.width = `${playerProgressPercentage}%`;
+                setTimeout(monitorProgressSync, 50); // Start monitoring immediately once animation starts
             }
         }, 100);
 
@@ -2213,7 +2220,13 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
         `;
 
-        container.innerHTML = `${leetifyStatsHTML}<div class="stats-row">
+        const topSection = document.createElement('div');
+        topSection.className = 'stats-grid-container stats-grid-top';
+        topSection.innerHTML = leetifyStatsHTML;
+
+        const bottomSection = document.createElement('div');
+        bottomSection.className = 'stats-grid-container stats-grid-bottom';
+        bottomSection.innerHTML = `<div class="stats-row">
             <div class="stats-card overall-stats-card">
                 <h3 class="stats-card-title">Loadout</h3>
                 
@@ -2253,7 +2266,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             ${accountColumnHTML}
         </div>`;
-        return container;
+
+        return { topSection, bottomSection };
     }
 
     function formatRelativeDate(timestamp) {
@@ -3078,8 +3092,13 @@ document.addEventListener('DOMContentLoaded', () => {
         // This ensures the main card and chart appear instantly
         setTimeout(() => {
             requestAnimationFrame(() => {
-                const newStatsContent = renderNewStats(profile, stats, map_stats, match_history, map_elo_changes, loadout);
-                playerOutput.insertBefore(newStatsContent, eloChartSection);
+                const { topSection, bottomSection } = renderNewStats(profile, stats, map_stats, match_history, map_elo_changes, loadout);
+
+                // Insert Aim & Mechanics / Aggression & Teamplay BEFORE the elo chart
+                playerOutput.insertBefore(topSection, eloChartSection);
+
+                // Insert Loadout / Maps / Account AFTER the elo chart
+                playerOutput.insertBefore(bottomSection, eloChartSection.nextSibling);
 
                 const matchHistoryPlaceholder = document.createElement('div');
                 matchHistoryPlaceholder.id = 'match-history-placeholder';
@@ -3259,11 +3278,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 newUrl.searchParams.set('player', saneNickname);
                 window.history.pushState({ path: newUrl.toString() }, '', newUrl.toString());
 
-                await awaitImages([
+                // Preload images in background without blocking render to avoid potential 10s hangs
+                awaitImages([
                     profile.avatar,
                     `static/level${profile.cs2_level || 0}.svg`,
                     `static/flags/${profile.country ? profile.country.toLowerCase() : 'un'}.png`,
-                    // Only preload top 3 recent match maps instead of all matches for faster load
                     ...match_history.slice(0, 3).flatMap(match => match.details?.mapName ? [`static/maps/${match.details.mapName.replace('de_', '').toLowerCase()}.png`, `static/maps/icons/${match.details.mapName.replace('de_', '').toLowerCase()}_icon.webp`] : []),
                     ...map_stats.slice(0, 3).map(map => `static/maps/icons/${map.name.toLowerCase()}_icon.webp`)
                 ]);
@@ -3302,6 +3321,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     console.groupCollapsed("Backend Timings (Raspberry Pi Breakdown)");
                     console.log(`Get Player ID:    ${data.timings["1_GetPlayerID"].toFixed(0)} ms`);
                     console.log(`All Steam/FACEIT: ${data.timings["2_Parallel_APIs"].toFixed(0)} ms`);
+                    if (data.timings.BREAKDOWN) {
+                        console.groupCollapsed("  ↳ Parallel Breakdown (Detailed)");
+                        Object.entries(data.timings.BREAKDOWN)
+                            .sort(([, a], [, b]) => b - a)
+                            .forEach(([key, value]) => {
+                                console.log(`      ${key.padEnd(12)}: ${value.toFixed(0)} ms`);
+                            });
+                        console.groupEnd();
+                    }
                     console.log(`Account Check:    ${data.timings["3_AccountCheck"].toFixed(0)} ms`);
                     console.log(`Final Processing: ${data.timings["4_Processing"].toFixed(0)} ms`);
                     console.log(`---------------------------------`);
@@ -3433,16 +3461,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function handleApiStatusPosition() {
         const apiStatusContainer = document.getElementById('api-status-container');
+        const themeToggle = document.querySelector('.theme-toggle');
         const footerElement = document.querySelector('footer');
-        if (!apiStatusContainer || !footerElement) return;
+        if (!footerElement) return;
 
         if (window.innerWidth <= 1100) {
-            if (apiStatusContainer.parentElement !== footerElement) {
-                footerElement.appendChild(apiStatusContainer);
+            // Move API Status to Footer Right
+            const footerRight = footerElement.querySelector('.footer-right');
+            if (apiStatusContainer && footerRight && apiStatusContainer.parentElement !== footerRight) {
+                footerRight.appendChild(apiStatusContainer);
+            }
+
+            // Move Theme Toggle to Footer Left
+            const footerLeft = footerElement.querySelector('.footer-left');
+            if (themeToggle && footerLeft && themeToggle.parentElement !== footerLeft) {
+                // Insert at the beginning of footer-left to be "to the left" of the disclaimer
+                footerLeft.insertBefore(themeToggle, footerLeft.firstChild);
             }
         } else {
-            if (apiStatusContainer.parentElement !== document.body) {
+            // Move both back to body for fixed positioning on Desktop
+            if (apiStatusContainer && apiStatusContainer.parentElement !== document.body) {
                 document.body.appendChild(apiStatusContainer);
+            }
+            if (themeToggle && themeToggle.parentElement !== document.body) {
+                document.body.appendChild(themeToggle);
             }
         }
     }
@@ -3452,7 +3494,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // reaches them, then they become absolute (scroll with content).
     function handleFooterVisibility() {
         const footer = document.querySelector('footer');
-        if (!footer) return;
+        if (!footer || window.innerWidth <= 1100) return;
         const scrollBottom = window.innerHeight + window.scrollY;
         const docHeight = document.documentElement.scrollHeight;
         const isAtBottom = docHeight - scrollBottom < 150;
@@ -3464,33 +3506,60 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const apiStatus = document.getElementById('api-status-container');
-        if (!apiStatus) return;
+        const themeToggle = document.getElementById('header-theme-toggle');
+        if (!apiStatus || !themeToggle) return;
 
         const langContainer = footer.querySelector('.language-selector-container');
-        if (!langContainer) return;
+        const footerLeft = footer.querySelector('.footer-left');
+        if (!langContainer || !footerLeft) return;
 
+        // Both are in the same flex row with center alignment, 
+        // but we'll use the language container as the primary Y pivot.
         const langRect = langContainer.getBoundingClientRect();
         const langCenterY = langRect.top + langRect.height / 2;
 
-        // Where the icons normally sit (fixed bottom: 1.5rem)
         const fixedBottomPx = 24; // 1.5rem
-        const statusHeight = apiStatus.offsetHeight;
-        const fixedCenterY = window.innerHeight - fixedBottomPx - statusHeight / 2;
 
-        // If the language row has scrolled up to (or past) where the icons sit
-        if (langCenterY <= fixedCenterY) {
-            // Switch to absolute — peg to the language row's position in the document
+        // Handle API Status (Right)
+        const statusHeight = apiStatus.offsetHeight;
+        const fixedStatusY = window.innerHeight - fixedBottomPx - statusHeight / 2;
+
+        if (langCenterY <= fixedStatusY) {
             const langDocY = langRect.top + window.scrollY + langRect.height / 2;
             apiStatus.style.position = 'absolute';
+            apiStatus.style.left = 'auto'; // Clear left
+            apiStatus.style.right = '1.5rem';
             apiStatus.style.bottom = 'auto';
             apiStatus.style.top = (langDocY - statusHeight / 2) + 'px';
-            apiStatus.style.right = '1.5rem';
         } else {
-            // Stay fixed at bottom-right
             apiStatus.style.position = 'fixed';
-            apiStatus.style.top = 'auto';
-            apiStatus.style.bottom = '1.5rem';
+            apiStatus.style.left = 'auto';
             apiStatus.style.right = '1.5rem';
+            apiStatus.style.bottom = '1.5rem';
+            apiStatus.style.top = 'auto';
+        }
+
+        // Handle Theme Toggle (Left)
+        const themeHeight = themeToggle.offsetHeight;
+        const fixedThemeY = window.innerHeight - fixedBottomPx - themeHeight / 2;
+        const footerLeftRect = footerLeft.getBoundingClientRect();
+        const footerLeftCenterY = footerLeftRect.top + footerLeftRect.height / 2;
+
+        if (footerLeftCenterY <= fixedThemeY) {
+            const footerLeftDocY = footerLeftRect.top + window.scrollY + footerLeftRect.height / 2;
+            themeToggle.style.position = 'absolute';
+            themeToggle.style.right = 'auto'; // Force clear right
+            themeToggle.style.left = '1.5rem';
+            themeToggle.style.bottom = 'auto';
+            themeToggle.style.top = (footerLeftDocY - themeHeight / 2) + 'px';
+            themeToggle.classList.add('is-snapped');
+        } else {
+            themeToggle.style.position = 'fixed';
+            themeToggle.style.right = 'auto';
+            themeToggle.style.left = '1.5rem';
+            themeToggle.style.bottom = '1.5rem';
+            themeToggle.style.top = 'auto';
+            themeToggle.classList.remove('is-snapped');
         }
     }
     window.addEventListener('scroll', handleFooterVisibility, { passive: true });
@@ -3799,4 +3868,11 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
         document.body.classList.remove('loading');
     }, 50);
+
+    // Final safety fallback
+    requestAnimationFrame(() => {
+        if (document.body.classList.contains('loading')) {
+            document.body.classList.remove('loading');
+        }
+    });
 });

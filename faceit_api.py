@@ -5,6 +5,14 @@ import time
 import subprocess
 import concurrent.futures
 import urllib3
+import urllib3.util.connection as urllib3_cn
+import socket
+
+def allowed_gai_family():
+    return socket.AF_INET
+
+urllib3_cn.allowed_gai_family = allowed_gai_family
+
 import numpy as np
 from dotenv import load_dotenv
 from datetime import datetime, timezone, timedelta
@@ -670,14 +678,10 @@ def get_steam_cs2_hours(steam_id: str) -> Optional[int]:
         except Exception:
             return None
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
-        future_recent = executor.submit(get_recently_played)
-        future_owned = executor.submit(get_owned_games)
-        
-        recent_hours = future_recent.result()
-        if recent_hours is not None:
-            return recent_hours
-        return future_owned.result()
+    recent_hours = get_recently_played()
+    if recent_hours is not None:
+        return recent_hours
+    return get_owned_games()
 
 
 @cached(steam_level_cache)

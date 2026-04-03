@@ -1,0 +1,17 @@
+Getting basic info...
+Testing for player_id: d3de50b6-c0fb-4d93-a304-0bdf7749ea5d, steam_id: 76561197991272318
+stats: 322.44 ms
+rank: 375.84 ms
+history: 414.07 ms
+steam_sum: 366.39 ms
+steam_ban: 306.16 ms
+cs2_hours: 254.28 ms
+steam_lvl: 10.00 ms
+faceit_ban: 279.41 ms
+DEBUG: Checking Loadout for: 76561197991272318
+DEBUG: Steam inventory success for 76561197991272318. Items found: 63
+DEBUG: Parsed inventory for 63 items. Knives: 8, Gloves: 5
+DEBUG: Selected Knife: Karambit | Gamma Doppler (Factory New)
+DEBUG: Selected Gloves: Sport Gloves | Vice (Minimal Wear)
+loadout: 410.36 ms
+leetify: 943.25 ms
