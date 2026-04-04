@@ -5,6 +5,8 @@ import time
 import subprocess
 import concurrent.futures
 import urllib3
+import urllib3.util.connection as urllib3_cn
+import socket
 import threading
 
 # Force IPv4 to avoid slow DNS resolver issues common on Raspberry Pi
@@ -1611,25 +1613,6 @@ def get_player_details(nickname: str, request: Request, background_tasks: Backgr
         raise HTTPException(status_code=500, detail=f"Internal Server Error: {str(e)}")
 
 
-# --- Startup Warmup --- 
-# This prevents the 10-20s "cold boot" lag by pre-warming DNS and connection pool
-def warmup_backend():
-    time.sleep(2) # Wait for app to initialize
-    targets = [
-        f"{BASE_URL}/games?offset=0&limit=1", # Faceit
-        "https://api.steampowered.com/",       # Steam
-        "https://api-public.cs-prod.leetify.com/api/ping", # Leetify
-        f"{UNOFFICIAL_API_BASE_URL}/warmup",    # Faceit Unofficial
-        "http://ip-api.com/json/1.1.1.1?fields=country" # IP-API
-    ]
-    for url in targets:
-        try:
-            session.get(url, headers=HEADERS, timeout=5)
-        except:
-            pass
-
-# Run warmup in background so as not to block app start
-threading.Thread(target=warmup_backend, daemon=True).start()
 
 
 @app.get("/api/matches/{match_id}/scoreboard")
@@ -1975,3 +1958,24 @@ class EventRequest(BaseModel):
 async def log_custom_event(event: EventRequest, request: Request, background_tasks: BackgroundTasks):
     track_event(event.type, event.details, request, background_tasks)
     return {"status": "ok"}
+
+
+# --- Startup Warmup --- 
+# This prevents the 10-20s "cold boot" lag by pre-warming DNS and connection pool
+def warmup_backend():
+    time.sleep(2) # Wait for app to initialize
+    targets = [
+        f"{BASE_URL}/games?offset=0&limit=1", # Faceit
+        "https://api.steampowered.com/",       # Steam
+        "https://api-public.cs-prod.leetify.com/api/ping", # Leetify
+        f"{UNOFFICIAL_API_BASE_URL}/warmup",    # Faceit Unofficial
+        "http://ip-api.com/json/1.1.1.1?fields=country" # IP-API
+    ]
+    for url in targets:
+        try:
+            session.get(url, headers=HEADERS, timeout=5)
+        except:
+            pass
+
+# Run warmup in background so as not to block app start
+threading.Thread(target=warmup_backend, daemon=True).start()
