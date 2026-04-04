@@ -5,9 +5,9 @@ import time
 import subprocess
 import concurrent.futures
 import urllib3
-import urllib3.util.connection as urllib3_cn
-import socket
+import threading
 
+# Force IPv4 to avoid slow DNS resolver issues common on Raspberry Pi
 def allowed_gai_family():
     return socket.AF_INET
 
@@ -122,10 +122,36 @@ ANALYTICS_DB_PATH = os.path.join(BASE_DIR, "analytics.db")
 active_users: Dict[str, float] = {} # ip_hash -> timestamp
 all_leaderboards = {} # Global cache for leaderboards
 
+# --- GLOBAL SESSION (For all API calls) ---
+# Defined early so helper functions can use it
+session = requests.Session()
+retry_strategy = Retry(
+    total=3,
+    backoff_factor=0.1,
+    status_forcelist=[429, 500, 502, 503, 504],
+    allowed_methods=["HEAD", "GET", "OPTIONS"]
+)
+adapter = requests.adapters.HTTPAdapter(pool_connections=40, pool_maxsize=40, max_retries=retry_strategy)
+session.mount('https://', adapter)
+session.mount('http://', adapter)
+
+def get_db_connection(timeout=5):
+    """Returns a SQLite connection with WAL mode enabled for Pi performance."""
+    conn = sqlite3.connect(ANALYTICS_DB_PATH, timeout=timeout)
+    conn.execute("PRAGMA journal_mode=WAL;")
+    conn.execute("PRAGMA synchronous=NORMAL;")
+    return conn
+
 def init_db():
-    conn = sqlite3.connect(ANALYTICS_DB_PATH)
+    conn = get_db_connection()
     c = conn.cursor()
     # Analytics tables
+    c.execute('''CREATE TABLE IF NOT EXISTS vists (timestamp TEXT, ip_hash TEXT, country TEXT, device TEXT, user_id TEXT, os TEXT, browser TEXT)''')
+    # Backward compatibility for typo in table name if it already exists, otherwise use visits
+    try:
+        c.execute("ALTER TABLE vists RENAME TO visits")
+    except:
+        pass
     c.execute('''CREATE TABLE IF NOT EXISTS visits (timestamp TEXT, ip_hash TEXT, country TEXT, device TEXT, user_id TEXT, os TEXT, browser TEXT)''')
     c.execute('''CREATE TABLE IF NOT EXISTS events (timestamp TEXT, type TEXT, details TEXT, ip_hash TEXT, client_ip TEXT, user_id TEXT, device TEXT, country TEXT)''')
     c.execute('''CREATE TABLE IF NOT EXISTS searches (timestamp TEXT, client_ip TEXT, ip_hash TEXT, query TEXT, user_id TEXT, country TEXT)''')
@@ -137,7 +163,7 @@ def init_db():
     conn.close()
 
 def migrate_db():
-    conn = sqlite3.connect(ANALYTICS_DB_PATH)
+    conn = get_db_connection()
     c = conn.cursor()
     try:
         # Add columns selectively
@@ -178,7 +204,8 @@ def get_country_from_ip(ip: str) -> str:
     if ip in ("127.0.0.1", "localhost", "::1"):
         return "Local (Dev)"
     try:
-        response = requests.get(f"http://ip-api.com/json/{ip}?fields=country", timeout=2)
+        # Use common status headers to avoid blocking
+        response = session.get(f"http://ip-api.com/json/{ip}?fields=country", headers=STATUS_HEADERS, timeout=2)
         if response.status_code == 200:
             return response.json().get("country", "Unknown")
     except:
@@ -214,7 +241,7 @@ def get_browser_from_ua(user_agent: str) -> str:
 def is_maintenance_mode() -> bool:
     try:
         # Use a timeout to avoid hangs if DB is locked
-        conn = sqlite3.connect(ANALYTICS_DB_PATH, timeout=2)
+        conn = get_db_connection(timeout=2)
         c = conn.cursor()
         c.execute("SELECT value FROM settings WHERE key = 'maintenance_mode'")
         row = c.fetchone()
@@ -225,7 +252,7 @@ def is_maintenance_mode() -> bool:
 
 def get_excluded_ips() -> list:
     try:
-        conn = sqlite3.connect(ANALYTICS_DB_PATH)
+        conn = get_db_connection()
         c = conn.cursor()
         c.execute("SELECT value FROM settings WHERE key = 'excluded_ips'")
         row = c.fetchone()
@@ -238,7 +265,7 @@ def get_excluded_ips() -> list:
 
 def save_excluded_ips(ips: list):
     try:
-        conn = sqlite3.connect(ANALYTICS_DB_PATH)
+        conn = get_db_connection()
         c = conn.cursor()
         c.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('excluded_ips', ?)", (','.join(ips),))
         conn.commit()
@@ -295,7 +322,7 @@ class MaintenanceToggleRequest(BaseModel):
 
 @app.post("/api/admin/maintenance")
 async def toggle_maintenance_mode(data: MaintenanceToggleRequest, user: bool = Depends(get_current_user_cookie)):
-    conn = sqlite3.connect(ANALYTICS_DB_PATH)
+    conn = get_db_connection()
     c = conn.cursor()
     c.execute("UPDATE settings SET value = ? WHERE key = 'maintenance_mode'", (str(data.enabled).lower(),))
     conn.commit()
@@ -328,7 +355,7 @@ async def remove_excluded_ip_api(data: ExcludedIPRequest, user: bool = Depends(g
 
 @app.post("/api/analytics/reset")
 async def reset_analytics(user: bool = Depends(get_current_user_cookie)):
-    conn = sqlite3.connect(ANALYTICS_DB_PATH)
+    conn = get_db_connection()
     c = conn.cursor()
     c.execute("DELETE FROM visits")
     c.execute("DELETE FROM searches")
@@ -364,7 +391,7 @@ async def secret_git_pull(user: bool = Depends(get_current_user_cookie)):
 def log_event_background(event_type: str, details: str, ip_hash: str, client_ip: str, user_id: Optional[str] = None, device: str = "desktop"):
     try:
         country = get_country_from_ip(client_ip)
-        conn = sqlite3.connect(ANALYTICS_DB_PATH)
+        conn = get_db_connection()
         c = conn.cursor()
         timestamp = datetime.now(timezone.utc).isoformat()
         # Check if device column exists (handle old schema if migration didn't run yet, though it should have)
@@ -419,7 +446,7 @@ def track_search(query: str, request: Request, background_tasks: BackgroundTasks
         def _log(client_ip, ip_hash, query, user_id):
             try:
                 country = get_country_from_ip(client_ip)
-                conn = sqlite3.connect(ANALYTICS_DB_PATH)
+                conn = get_db_connection()
                 c = conn.cursor()
                 timestamp = datetime.now(timezone.utc).isoformat()
                 c.execute("INSERT INTO searches VALUES (?, ?, ?, ?, ?)", (timestamp, query, ip_hash, country, user_id))
@@ -440,18 +467,6 @@ def clean_active_users():
         del active_users[ip]
 
 
-
-# --- GLOBAL SESSION (For Faceit/Steam API calls only) ---
-session = requests.Session()
-retry_strategy = Retry(
-    total=3,
-    backoff_factor=0.1,
-    status_forcelist=[429, 500, 502, 503, 504],
-    allowed_methods=["HEAD", "GET", "OPTIONS"]
-)
-adapter = requests.adapters.HTTPAdapter(pool_connections=20, pool_maxsize=20, max_retries=retry_strategy)
-session.mount('https://', adapter)
-session.mount('http://', adapter)
 
 # --- Caches ---
 match_cache = TTLCache(maxsize=2048, ttl=43200)
@@ -1431,7 +1446,8 @@ def get_api_status(request: Request):
             return {"status": "error"}
 
     urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
+    # Increased pooling for Pi 5 to handle multiple parallel requests without waiting for socket slots
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
         future_faceit = executor.submit(check_faceit_status)
         future_steam = executor.submit(check_steam_status)
         return {"faceit": future_faceit.result(), "steam": future_steam.result()}
@@ -1593,6 +1609,27 @@ def get_player_details(nickname: str, request: Request, background_tasks: Backgr
         traceback.print_exc()
         print(f"CRITICAL ERROR: {e}")
         raise HTTPException(status_code=500, detail=f"Internal Server Error: {str(e)}")
+
+
+# --- Startup Warmup --- 
+# This prevents the 10-20s "cold boot" lag by pre-warming DNS and connection pool
+def warmup_backend():
+    time.sleep(2) # Wait for app to initialize
+    targets = [
+        f"{BASE_URL}/games?offset=0&limit=1", # Faceit
+        "https://api.steampowered.com/",       # Steam
+        "https://api-public.cs-prod.leetify.com/api/ping", # Leetify
+        f"{UNOFFICIAL_API_BASE_URL}/warmup",    # Faceit Unofficial
+        "http://ip-api.com/json/1.1.1.1?fields=country" # IP-API
+    ]
+    for url in targets:
+        try:
+            session.get(url, headers=HEADERS, timeout=5)
+        except:
+            pass
+
+# Run warmup in background so as not to block app start
+threading.Thread(target=warmup_backend, daemon=True).start()
 
 
 @app.get("/api/matches/{match_id}/scoreboard")
@@ -1770,7 +1807,7 @@ async def track_visit(request: Request, background_tasks: BackgroundTasks, respo
                 country = get_country_from_ip(ip_val)
 
             # Re-detect other UA stuff in background if needed, but we already have them
-            conn = sqlite3.connect(ANALYTICS_DB_PATH, timeout=10) # 10s timeout for background
+            conn = get_db_connection(timeout=10) # 10s timeout for background
             c = conn.cursor()
             # Schema: timestamp, ip_hash, country, device, user_id, os, browser
             c.execute("INSERT INTO visits (timestamp, ip_hash, country, device, user_id, os, browser) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -1788,7 +1825,7 @@ async def analytics_stats(days: int = 30, user: bool = Depends(get_current_user_
     clean_active_users()
     active_count = len(active_users)
 
-    conn = sqlite3.connect(ANALYTICS_DB_PATH)
+    conn = get_db_connection()
     c = conn.cursor()
     
     # Calculate date cutoff (0 = All Time)
