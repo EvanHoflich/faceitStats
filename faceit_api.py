@@ -5,17 +5,17 @@ import time
 import subprocess
 import concurrent.futures
 import urllib3
+import threading
+
+import numpy as np
 import urllib3.util.connection as urllib3_cn
 import socket
-import threading
 
 # Force IPv4 to avoid slow DNS resolver issues common on Raspberry Pi
 def allowed_gai_family():
     return socket.AF_INET
 
 urllib3_cn.allowed_gai_family = allowed_gai_family
-
-import numpy as np
 from dotenv import load_dotenv
 from datetime import datetime, timezone, timedelta
 from cachetools import TTLCache, cached
@@ -138,11 +138,30 @@ session.mount('https://', adapter)
 session.mount('http://', adapter)
 
 def get_db_connection(timeout=5):
-    """Returns a SQLite connection with WAL mode enabled for Pi performance."""
-    conn = sqlite3.connect(ANALYTICS_DB_PATH, timeout=timeout)
-    conn.execute("PRAGMA journal_mode=WAL;")
-    conn.execute("PRAGMA synchronous=NORMAL;")
-    return conn
+    """Returns a SQLite connection without WAL to ensure no deadlocks on Pi."""
+    return sqlite3.connect(ANALYTICS_DB_PATH, timeout=timeout)
+
+MAINTENANCE_CACHE = {"value": False, "last_check": 0}
+
+def is_maintenance_mode() -> bool:
+    """Checks maintenance mode with in-memory caching to avoid slamming DB."""
+    global MAINTENANCE_CACHE
+    now = time.time()
+    # Cache for 60 seconds
+    if now - MAINTENANCE_CACHE["last_check"] < 60:
+        return MAINTENANCE_CACHE["value"]
+        
+    try:
+        conn = get_db_connection(timeout=2)
+        c = conn.cursor()
+        c.execute("SELECT value FROM settings WHERE key = 'maintenance_mode'")
+        row = c.fetchone()
+        conn.close()
+        val = row[0].lower() == 'true' if row else False
+        MAINTENANCE_CACHE = {"value": val, "last_check": now}
+        return val
+    except:
+        return MAINTENANCE_CACHE["value"] # Return stale if error
 
 def init_db():
     conn = get_db_connection()
@@ -196,8 +215,11 @@ def migrate_db():
     finally:
         conn.close()
 
+print(f"[{datetime.now()}] Initializing DB...")
 init_db()
+print(f"[{datetime.now()}] Migrating DB...")
 migrate_db()
+print(f"[{datetime.now()}] Startup Checks Complete.")
 
 def get_ip_hash(ip: str) -> str:
     return hashlib.sha256(ip.encode()).hexdigest()[:16]
@@ -324,11 +346,14 @@ class MaintenanceToggleRequest(BaseModel):
 
 @app.post("/api/admin/maintenance")
 async def toggle_maintenance_mode(data: MaintenanceToggleRequest, user: bool = Depends(get_current_user_cookie)):
+    global MAINTENANCE_CACHE
     conn = get_db_connection()
     c = conn.cursor()
     c.execute("UPDATE settings SET value = ? WHERE key = 'maintenance_mode'", (str(data.enabled).lower(),))
     conn.commit()
     conn.close()
+    # Invalidate cache
+    MAINTENANCE_CACHE["last_check"] = 0
     return {"status": "ok", "enabled": data.enabled}
 
 @app.get("/api/admin/excluded_ips")
@@ -1963,19 +1988,26 @@ async def log_custom_event(event: EventRequest, request: Request, background_tas
 # --- Startup Warmup --- 
 # This prevents the 10-20s "cold boot" lag by pre-warming DNS and connection pool
 def warmup_backend():
-    time.sleep(2) # Wait for app to initialize
+    print(f"[{datetime.now()}] Warmup: Starting in 5s...")
+    time.sleep(5) # Wait for app to be fully ready
     targets = [
-        f"{BASE_URL}/games?offset=0&limit=1", # Faceit
-        "https://api.steampowered.com/",       # Steam
-        "https://api-public.cs-prod.leetify.com/api/ping", # Leetify
-        f"{UNOFFICIAL_API_BASE_URL}/warmup",    # Faceit Unofficial
-        "http://ip-api.com/json/1.1.1.1?fields=country" # IP-API
+        (f"{BASE_URL}/games?offset=0&limit=1", "Faceit"),
+        ("https://api.steampowered.com/", "Steam"),
+        ("https://api-public.cs-prod.leetify.com/api/ping", "Leetify"),
+        ("http://ip-api.com/json/1.1.1.1?fields=country", "IP-API")
     ]
-    for url in targets:
+    for url, label in targets:
         try:
+            t_w_start = time.perf_counter()
             session.get(url, headers=HEADERS, timeout=5)
-        except:
-            pass
+            t_w_end = time.perf_counter()
+            print(f"[{datetime.now()}] Warmup: {label} success ({(t_w_end - t_w_start)*1000:.0f}ms)")
+        except Exception as e:
+            print(f"[{datetime.now()}] Warmup: {label} failed ({str(e)})")
 
-# Run warmup in background so as not to block app start
-threading.Thread(target=warmup_backend, daemon=True).start()
+# Run warmup slightly delayed and in background
+def start_warmup():
+    time.sleep(10) # 10s delay to let app establish itself
+    warmup_backend()
+
+threading.Thread(target=start_warmup, daemon=True).start()
