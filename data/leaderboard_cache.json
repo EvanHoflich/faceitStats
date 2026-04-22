@@ -1,4 +1,119 @@
 {
-  "All": [],
-  "last_updated": "2026-04-22T16:30:02.885688+00:00"
+  "EU": [
+    {
+      "player_id": "c9b23007-8bd8-49f3-9875-8ece28ee1902",
+      "nickname": "Ambalito0_0",
+      "country": "ru",
+      "position": 1,
+      "faceit_elo": 2023,
+      "game_skill_level": 10,
+      "avatar": "https://distribution.faceit-cdn.net/images/3f1b709a-4a3d-46a4-a6f7-2a28bfa2c474.jpg",
+      "original_region_position": 1,
+      "region_code": "EU"
+    },
+    {
+      "player_id": "d0ccc54f-f3dd-466b-b2b0-688898947d05",
+      "nickname": "M1sty666",
+      "country": "se",
+      "position": 2,
+      "faceit_elo": 1944,
+      "game_skill_level": 9,
+      "avatar": "https://distribution.faceit-cdn.net/images/97421751-e20f-45ac-87ed-c6a0f3208224.jpg",
+      "original_region_position": 2,
+      "region_code": "EU"
+    },
+    {
+      "player_id": "22742e7c-f124-4510-8bf7-9e2c582f885d",
+      "nickname": "BettySefa1",
+      "country": "ro",
+      "position": 3,
+      "faceit_elo": 1038,
+      "game_skill_level": 4,
+      "avatar": "https://distribution.faceit-cdn.net/images/4088ea50-421f-4584-bd02-b2534eeecb69.jpg",
+      "original_region_position": 3,
+      "region_code": "EU"
+    },
+    {
+      "player_id": "9a756e98-fb31-45b0-9c1e-274f5be1fc2a",
+      "nickname": "AyAnOkOjI_77",
+      "country": "ua",
+      "position": 4,
+      "faceit_elo": 642,
+      "game_skill_level": 2,
+      "avatar": "",
+      "original_region_position": 4,
+      "region_code": "EU"
+    }
+  ],
+  "SEA": [
+    {
+      "player_id": "603f94ce-b8ce-4ebd-9ef3-ff60d03e6045",
+      "nickname": "txo",
+      "country": "es",
+      "position": 1,
+      "faceit_elo": 2302,
+      "game_skill_level": 10,
+      "avatar": "https://distribution.faceit-cdn.net/images/fccacd1c-7be5-46e4-a933-eccd8ce74547.jpg",
+      "original_region_position": 1,
+      "region_code": "SEA"
+    }
+  ],
+  "All": [
+    {
+      "player_id": "603f94ce-b8ce-4ebd-9ef3-ff60d03e6045",
+      "nickname": "txo",
+      "country": "es",
+      "position": 1,
+      "faceit_elo": 2302,
+      "game_skill_level": 10,
+      "avatar": "https://distribution.faceit-cdn.net/images/fccacd1c-7be5-46e4-a933-eccd8ce74547.jpg",
+      "original_region_position": 1,
+      "region_code": "SEA"
+    },
+    {
+      "player_id": "c9b23007-8bd8-49f3-9875-8ece28ee1902",
+      "nickname": "Ambalito0_0",
+      "country": "ru",
+      "position": 2,
+      "faceit_elo": 2023,
+      "game_skill_level": 10,
+      "avatar": "https://distribution.faceit-cdn.net/images/3f1b709a-4a3d-46a4-a6f7-2a28bfa2c474.jpg",
+      "original_region_position": 1,
+      "region_code": "EU"
+    },
+    {
+      "player_id": "d0ccc54f-f3dd-466b-b2b0-688898947d05",
+      "nickname": "M1sty666",
+      "country": "se",
+      "position": 3,
+      "faceit_elo": 1944,
+      "game_skill_level": 9,
+      "avatar": "https://distribution.faceit-cdn.net/images/97421751-e20f-45ac-87ed-c6a0f3208224.jpg",
+      "original_region_position": 2,
+      "region_code": "EU"
+    },
+    {
+      "player_id": "22742e7c-f124-4510-8bf7-9e2c582f885d",
+      "nickname": "BettySefa1",
+      "country": "ro",
+      "position": 4,
+      "faceit_elo": 1038,
+      "game_skill_level": 4,
+      "avatar": "https://distribution.faceit-cdn.net/images/4088ea50-421f-4584-bd02-b2534eeecb69.jpg",
+      "original_region_position": 3,
+      "region_code": "EU"
+    },
+    {
+      "player_id": "9a756e98-fb31-45b0-9c1e-274f5be1fc2a",
+      "nickname": "AyAnOkOjI_77",
+      "country": "ua",
+      "position": 5,
+      "faceit_elo": 642,
+      "game_skill_level": 2,
+      "avatar": "",
+      "original_region_position": 4,
+      "region_code": "EU"
+    }
+  ],
+  "last_updated": "2026-04-22T17:00:04.447523+00:00"
 }
