@@ -2905,7 +2905,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return ribbonHTML;
     }
 
-    function renderPlayerStats(data) {
+    async function renderPlayerStats(data) {
         const { profile, stats, map_stats, match_history, map_elo_changes, account_check, loadout } = data;
 
         // Start polling for new matches
@@ -2924,6 +2924,10 @@ document.addEventListener('DOMContentLoaded', () => {
             playerOutput.querySelectorAll(':scope > *:not(.player-header-container)').forEach(el => el.remove());
         } else {
             playerOutput.innerHTML = '';
+            // Ensure the DOM clearance is processed before we start adding new elements
+            // to guarantee the entrance animations trigger cleanly.
+            await new Promise(resolve => requestAnimationFrame(resolve));
+            
             const saneNickname = sanitizeHTML(profile.nickname);
             headerInput.placeholder = saneNickname;
 
@@ -3326,7 +3330,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 headerInput.value = '';
 
                 lastPlayerPageViewTime = Date.now();
-                renderPlayerStats(data);
+                await renderPlayerStats(data);
 
                 t4_rendered = performance.now();
                 const renderTime = (t4_rendered - t3_images);

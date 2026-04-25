@@ -4,7 +4,8 @@ module.exports = {
     "./index.html",
     "./dashboard.html",
     "./login.html",
-    "./src/**/*.js"
+    "./src/**/*.js",
+    "./scripts.js"
   ],
   darkMode: "class",
   theme: {
