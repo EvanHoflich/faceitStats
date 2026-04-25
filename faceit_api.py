@@ -105,7 +105,7 @@ if not STEAM_API_KEY:
 BASE_URL = "https://open.faceit.com/data/v4"
 UNOFFICIAL_API_BASE_URL = "https://api.faceit.com/stats/v1/stats/time/users"
 HEADERS = {"Authorization": f"Bearer {FACEIT_API_KEY}"}
-API_TIMEOUT = 10
+API_TIMEOUT = 5
 STATUS_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
 }
@@ -138,8 +138,18 @@ session.mount('https://', adapter)
 session.mount('http://', adapter)
 
 def get_db_connection(timeout=5):
-    """Returns a SQLite connection without WAL to ensure no deadlocks on Pi."""
-    return sqlite3.connect(ANALYTICS_DB_PATH, timeout=timeout)
+    """Returns a SQLite connection with WAL mode enabled for better performance on Pi."""
+    conn = sqlite3.connect(ANALYTICS_DB_PATH, timeout=timeout)
+    try:
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA synchronous=NORMAL")
+    except:
+        pass # Fallback if PRAGMA fails
+    return conn
+
+# Shared executor to avoid the heavy cost of creating new threads on every request
+# 16 workers is a good balance for Pi 4/5 (Mostly I/O bound)
+executor = concurrent.futures.ThreadPoolExecutor(max_workers=16)
 
 MAINTENANCE_CACHE = {"value": False, "last_check": 0}
 
@@ -476,7 +486,9 @@ def track_search(query: str, request: Request, background_tasks: BackgroundTasks
                 conn = get_db_connection()
                 c = conn.cursor()
                 timestamp = datetime.now(timezone.utc).isoformat()
-                c.execute("INSERT INTO searches VALUES (?, ?, ?, ?, ?)", (timestamp, query, ip_hash, country, user_id))
+                # Corrected column count (6 columns in schema)
+                c.execute("INSERT INTO searches (timestamp, client_ip, ip_hash, query, user_id, country) VALUES (?, ?, ?, ?, ?, ?)", 
+                          (timestamp, client_ip, ip_hash, query, user_id, country))
                 conn.commit()
                 conn.close()
             except Exception as e:
@@ -497,17 +509,17 @@ def clean_active_users():
 
 # --- Caches ---
 match_cache = TTLCache(maxsize=2048, ttl=43200)
-player_stats_cache = TTLCache(maxsize=512, ttl=300)
-player_rank_cache = TTLCache(maxsize=512, ttl=300)
-player_id_cache = TTLCache(maxsize=512, ttl=3600)
-player_basic_info_cache = TTLCache(maxsize=1024, ttl=1800)
-steam_status_cache = TTLCache(maxsize=512, ttl=60)
-steam_bans_cache = TTLCache(maxsize=512, ttl=3600)
-steam_cs2_hours_cache = TTLCache(maxsize=512, ttl=1800)
-steam_level_cache = TTLCache(maxsize=512, ttl=1800)
-faceit_ban_cache = TTLCache(maxsize=512, ttl=3600)
-player_details_cache = TTLCache(maxsize=100, ttl=180)
-inventory_cache = TTLCache(maxsize=512, ttl=300)  # 5 Minutes TTL
+player_stats_cache = TTLCache(maxsize=512, ttl=900)
+player_rank_cache = TTLCache(maxsize=512, ttl=900)
+player_id_cache = TTLCache(maxsize=512, ttl=7200)
+player_basic_info_cache = TTLCache(maxsize=1024, ttl=3600)
+steam_status_cache = TTLCache(maxsize=512, ttl=120)
+steam_bans_cache = TTLCache(maxsize=512, ttl=7200)
+steam_cs2_hours_cache = TTLCache(maxsize=512, ttl=3600)
+steam_level_cache = TTLCache(maxsize=512, ttl=3600)
+faceit_ban_cache = TTLCache(maxsize=512, ttl=7200)
+player_details_cache = TTLCache(maxsize=200, ttl=600)
+inventory_cache = TTLCache(maxsize=512, ttl=1800)  # 30 Minutes TTL
 
 BENCHMARKS = {
     1: {"kd": 0.72, "hs": 39}, 2: {"kd": 0.84, "hs": 42}, 3: {"kd": 0.91, "hs": 44},
@@ -517,32 +529,34 @@ BENCHMARKS = {
 }
 
 leaderboard_file_cache = TTLCache(maxsize=1, ttl=300)
-
+leaderboard_lookup_cache = TTLCache(maxsize=1, ttl=300)
 
 @cached(leaderboard_file_cache)
 def get_leaderboard_data_from_disk():
-    if not os.path.exists(CACHE_FILENAME):
-        return {}
     try:
-        with open(CACHE_FILENAME, 'r', encoding='utf-8') as f:
-            return json.load(f)
-    except Exception:
-        return {}
+        if os.path.exists(CACHE_FILENAME):
+            with open(CACHE_FILENAME, 'r') as f:
+                return json.load(f)
+    except Exception as e:
+        print(f"Error reading cache from disk: {e}")
+    return {}
 
-
-# --- Helper Functions ---
-
-def find_player_in_cache(nickname: str) -> Optional[Dict]:
-    cache_data = get_leaderboard_data_from_disk()
-    if not cache_data:
-        return None
-    search_nickname = nickname.lower()
-    for region_data in cache_data.values():
+@cached(leaderboard_lookup_cache)
+def get_leaderboard_lookup():
+    """Returns a dictionary for O(1) player lookup from the leaderboard cache."""
+    data = get_leaderboard_data_from_disk()
+    lookup = {}
+    for region_data in data.values():
         if isinstance(region_data, list):
             for player in region_data:
-                if player.get('nickname', '').lower() == search_nickname:
-                    return {"global_rank": player.get("position"), "region": player.get("region_code")}
-    return None
+                nick = player.get('nickname', '').lower()
+                if nick:
+                    lookup[nick] = {"global_rank": player.get("position"), "region": player.get("region_code")}
+    return lookup
+
+def find_player_in_cache(nickname: str) -> Optional[Dict]:
+    lookup = get_leaderboard_lookup()
+    return lookup.get(nickname.lower())
 
 
 @cached(player_id_cache)
@@ -745,53 +759,39 @@ def get_steam_level(steam_id: str) -> Optional[int]:
 def get_player_loadout(steam_id: str) -> Dict[str, str]:
     """
     Fetches a user's CS2 Knife and Gloves.
-    USES A FRESH LOCAL SESSION PER REQUEST TO AVOID RATE LIMITS.
+    Uses the global pooled session for performance.
     """
     if not steam_id:
         return {"knife": "Default Knife", "gloves": "Default Gloves"}
 
     steam_id = str(steam_id).strip()
 
-    # KEY FIX: Create a new session instance just for this request
-    local_session = requests.Session()
-
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-        "Accept-Language": "en-US,en;q=0.5",
-        "Accept-Encoding": "gzip, deflate, br",
+        "Accept": "application/json",
         "Referer": f"https://steamcommunity.com/profiles/{steam_id}/inventory/",
-        "Connection": "keep-alive",
-        "Upgrade-Insecure-Requests": "1"
     }
 
-    url_primary = f"https://steamcommunity.com/inventory/{steam_id}/730/2?l=english&count=1000&_t={int(time.time())}"
-    url_backup = f"https://steamcommunity.com/profiles/{steam_id}/inventory/json/730/2?_t={int(time.time())}"
-
-    print(f"DEBUG: Checking Loadout for: {steam_id}")
+    # Steam Community Inventory API
+    url_primary = f"https://steamcommunity.com/inventory/{steam_id}/730/2?l=english&count=500"
+    url_backup = f"https://steamcommunity.com/profiles/{steam_id}/inventory/json/730/2"
 
     try:
-        # Attempt 1: Standard API
-        response = local_session.get(url_primary, headers=headers, timeout=2)
+        # Attempt 1: Standard API (pooled session)
+        response = session.get(url_primary, headers=headers, timeout=3)
+
+        if response.status_code == 200:
+            return _parse_inventory_exact(response.json())
+        
+        # Attempt 2: Backup JSON Endpoint
+        headers["Referer"] = f"https://steamcommunity.com/profiles/{steam_id}"
+        response = session.get(url_backup, headers=headers, timeout=3)
 
         if response.status_code == 200:
             data = response.json()
-            print(f"DEBUG: Steam inventory success for {steam_id}. Items found: {len(data.get('descriptions', []))}")
+            if 'rgDescriptions' in data:
+                data['descriptions'] = list(data['rgDescriptions'].values())
             return _parse_inventory_exact(data)
-        else:
-            print(f"DEBUG: Steam inventory failed (Status {response.status_code}) for {steam_id}")
-            # Attempt 2: Backup JSON Endpoint
-            headers["Referer"] = f"https://steamcommunity.com/profiles/{steam_id}"
-            response = local_session.get(url_backup, headers=headers, timeout=2)
-
-            if response.status_code == 200:
-                data = response.json()
-                if 'rgDescriptions' in data:
-                    data['descriptions'] = list(data['rgDescriptions'].values())
-                print(f"DEBUG: Steam backup success for {steam_id}. Items found: {len(data.get('descriptions', []))}")
-                return _parse_inventory_exact(data)
-            else:
-                print(f"DEBUG: Steam backup failed (Status {response.status_code}) for {steam_id}")
 
     except Exception as e:
         print(f"DEBUG: Inventory fetch error for {steam_id}: {e}")
@@ -1183,112 +1183,85 @@ def _get_global_rank(player_id: str) -> Optional[int]:
 
 
 def _get_player_match_history_unofficial(player_id: str, offset: int = 0, limit: int = 10) -> List[Dict]:
-    max_retries = 3
-    for attempt in range(max_retries):
-        try:
-            # Increase fetch limit buffer to have a better chance of finding a baseline Elo match
-            # If we need 10/50 matches, fetch 20/70 to find baselines for the oldest matches in the set
-            fetch_limit = limit + 20 if limit > 0 else 50
-            page = offset // limit if limit > 0 else 0
-            history_url = f"{UNOFFICIAL_API_BASE_URL}/{player_id}/games/cs2?size={fetch_limit}&page={page}"
-            
-            # Browser-like headers to avoid Cloudflare/WAF blocking (403 Forbidden)
-            unofficial_headers = {
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-                "Accept": "application/json",
-                "Referer": "https://www.faceit.com/"
-            }
-            
-            history_resp = session.get(history_url, headers=unofficial_headers, timeout=5)
-            if history_resp.status_code == 404:
-                return []
-            history_resp.raise_for_status()
-            raw_matches = history_resp.json()
-            if not raw_matches:
-                return []
-            processed_matches = []
-            
-            # We fetched one extra to calculate Elo change for the last item
-            # But we only want to return 'limit' items
-            count = 0
-            
-            for i, match in enumerate(raw_matches):
-                if limit > 0 and count >= limit:
-                    break
-                
-                try:
-                    # Skip matches that are still processing (missing map info)
-                    if not match.get("i1"):
-                        continue
-
-                    elo = match.get("elo")
-                    elo_change = None
-                    # Calculate Elo change by comparing with the next match
-                    if elo is not None:
-                        # Search for the next match with a valid Elo to calculate the difference
-                        for j in range(i + 1, len(raw_matches)):
-                            next_match_elo_val = raw_matches[j].get("elo")
-                            if next_match_elo_val:
-                                try:
-                                    elo_change = int(elo) - int(next_match_elo_val)
-                                    break
-                                except (ValueError, TypeError):
-                                    continue
-                    # Determine result based on Elo change
-                    if elo_change is not None:
-                        if elo_change > 0:
-                            result = "Win"
-                        elif elo_change < 0:
-                            result = "Loss"
-                        else:
-                            result = "Win" 
-                    else:
-                        # Fallback: Determine result from Team ID and Winner Team ID (i2)
-                        player_team_id = match.get("teamId")
-                        winner_team_id = match.get("i2")
-                        if player_team_id and winner_team_id:
-                            if player_team_id == winner_team_id:
-                                result = "Win"
-                            else:
-                                result = "Loss"
-                        else:
-                            result = "Unknown"
-                    
-                    # Map standard Faceit stats (CS2 Unofficial API)
-                    # i6: Kills, i7: Assists, i8: Deaths, c2: K/D, c4: HS%
-                    stats_details = {
-                        "mapName": match.get("i1", "Unknown Map"),
-                        "kills": match.get("i6", "0"),
-                        "assists": match.get("i7", "0"),
-                        "deaths": match.get("i8", "0"),
-                        "K/D Ratio": match.get("c2", "0"),
-                        "Headshots %": match.get("c4", "0"),
-                        "Kills": match.get("i6", "0"), # Keep capitalized for backward compat if needed
-                        "Result": match.get("i18", "0") 
-                    }
-                    
-                    processed_matches.append({
-                        "matchId": match.get("matchId"),
-                        "result": result,
-                        "date": match.get("date"),
-                        "elo": elo,
-                        "eloChange": elo_change,
-                        "details": stats_details
-                    })
-                    count += 1
-                except Exception:
-                    continue
-                
-            return processed_matches
-        except requests.exceptions.RequestException:
-            if attempt == max_retries - 1:
-                print(f"Failed to fetch history for {player_id} after {max_retries} attempts.")
-                return []
-            time.sleep(0.3)
-        except Exception as e:
-            print(f"Error parsing history for {player_id}: {e}")
+    """Fetches match history from the unofficial API with optimized timeouts and no manual retries."""
+    try:
+        # We fetch extra to calculate Elo change
+        fetch_limit = limit + 20 if limit > 0 else 50
+        page = offset // limit if limit > 0 else 0
+        history_url = f"{UNOFFICIAL_API_BASE_URL}/{player_id}/games/cs2?size={fetch_limit}&page={page}"
+        
+        unofficial_headers = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            "Accept": "application/json",
+            "Referer": "https://www.faceit.com/"
+        }
+        
+        # Reduced timeout to 3s. Session retry strategy handles network blips.
+        history_resp = session.get(history_url, headers=unofficial_headers, timeout=3)
+        if history_resp.status_code == 404:
             return []
-    return []
+        history_resp.raise_for_status()
+        raw_matches = history_resp.json()
+        if not raw_matches:
+            return []
+        
+        processed_matches = []
+        count = 0
+        
+        for i, match in enumerate(raw_matches):
+            if limit > 0 and count >= limit:
+                break
+            
+            try:
+                if not match.get("i1"):
+                    continue
+
+                elo = match.get("elo")
+                elo_change = None
+                if elo is not None:
+                    for j in range(i + 1, len(raw_matches)):
+                        next_match_elo_val = raw_matches[j].get("elo")
+                        if next_match_elo_val:
+                            try:
+                                elo_change = int(elo) - int(next_match_elo_val)
+                                break
+                            except (ValueError, TypeError):
+                                continue
+                
+                if elo_change is not None:
+                    result = "Win" if elo_change >= 0 else "Loss"
+                else:
+                    player_team_id = match.get("teamId")
+                    winner_team_id = match.get("i2")
+                    result = "Win" if player_team_id == winner_team_id else "Loss"
+                
+                stats_details = {
+                    "mapName": match.get("i1", "Unknown Map"),
+                    "kills": match.get("i6", "0"),
+                    "assists": match.get("i7", "0"),
+                    "deaths": match.get("i8", "0"),
+                    "K/D Ratio": match.get("c2", "0"),
+                    "Headshots %": match.get("c4", "0"),
+                    "Kills": match.get("i6", "0"),
+                    "Result": match.get("i18", "0") 
+                }
+                
+                processed_matches.append({
+                    "matchId": match.get("matchId"),
+                    "result": result,
+                    "date": match.get("date"),
+                    "elo": elo,
+                    "eloChange": elo_change,
+                    "details": stats_details
+                })
+                count += 1
+            except Exception:
+                continue
+            
+        return processed_matches
+    except Exception as e:
+        print(f"Error fetching/parsing history for {player_id}: {e}")
+        return []
 
 
 # --- API Endpoints ---
@@ -1348,6 +1321,14 @@ def read_scripts():
 @app.get("/languages.js")
 def read_languages():
     return FileResponse(os.path.join(BASE_DIR, 'languages.js'))
+
+@app.get("/src/{file_path:path}")
+def read_src_modules(file_path: str):
+    src_root = os.path.join(BASE_DIR, "src")
+    resolved = os.path.normpath(os.path.join(src_root, file_path))
+    if not resolved.startswith(src_root):
+        raise HTTPException(status_code=404, detail="Not found")
+    return FileResponse(resolved)
 
 @app.get("/robots.txt")
 def read_robots():
@@ -1423,11 +1404,10 @@ def get_api_status(request: Request):
     def check_faceit_status():
         url = "https://www.faceitstatus.com/api/v2/summary.json"
         try:
-            with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
-                future_status_page = executor.submit(session.get, url, headers=STATUS_HEADERS, timeout=API_TIMEOUT)
-                future_connectivity = executor.submit(check_api_connectivity)
-                response = future_status_page.result()
-                connectivity_status = future_connectivity.result()
+            future_status_page = executor.submit(session.get, url, headers=STATUS_HEADERS, timeout=API_TIMEOUT)
+            future_connectivity = executor.submit(check_api_connectivity)
+            response = future_status_page.result()
+            connectivity_status = future_connectivity.result()
 
             response.raise_for_status()
             data = response.json()
@@ -1473,21 +1453,25 @@ def get_api_status(request: Request):
             return {"status": "error"}
 
     urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-    # Increased pooling for Pi 5 to handle multiple parallel requests without waiting for socket slots
-    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
-        future_faceit = executor.submit(check_faceit_status)
-        future_steam = executor.submit(check_steam_status)
-        return {"faceit": future_faceit.result(), "steam": future_steam.result()}
+    future_faceit = executor.submit(check_faceit_status)
+    future_steam = executor.submit(check_steam_status)
+    return {"faceit": future_faceit.result(), "steam": future_steam.result()}
 
 
 @app.get("/api/player/details/{nickname}")
 @limiter.limit("15/minute")
-def get_player_details(nickname: str, request: Request, background_tasks: BackgroundTasks, admin_session: Optional[str] = Cookie(None), offset: Optional[int] = None):
+def get_player_details(nickname: str, request: Request, background_tasks: BackgroundTasks, response: Response, admin_session: Optional[str] = Cookie(None), offset: Optional[int] = None):
     # Check Maintenance Mode
     if is_maintenance_mode():
         expected_token = get_admin_hash()
         if not admin_session or not secrets.compare_digest(admin_session, expected_token):
              raise HTTPException(status_code=503, detail="Site is currently under maintenance")
+
+    normalized_nickname = nickname.strip().lower()
+    if offset is None and normalized_nickname in player_details_cache:
+        cached_payload = player_details_cache[normalized_nickname]
+        response.headers["Cache-Control"] = "public, max-age=30, stale-while-revalidate=180"
+        return cached_payload
 
     t_start = time.perf_counter()
     timings = {}
@@ -1507,38 +1491,42 @@ def get_player_details(nickname: str, request: Request, background_tasks: Backgr
         if offset is not None:
             # Optimized path for pagination - only fetch history
             history_data = _get_player_match_history_unofficial(player_id, offset, 50)
+            response.headers["Cache-Control"] = "public, max-age=10, stale-while-revalidate=60"
             return {"match_history": history_data}
 
-        with concurrent.futures.ThreadPoolExecutor(max_workers=15) as executor:
-            def timed_call(fn, *args, **kwargs):
-                t_sub_start = time.perf_counter()
+        def timed_call(fn, *args, **kwargs):
+            t_sub_start = time.perf_counter()
+            try:
                 res = fn(*args, **kwargs)
-                t_sub_end = time.perf_counter()
-                return res, (t_sub_end - t_sub_start) * 1000
+            except Exception as e:
+                print(f"Error in timed_call for {fn.__name__}: {e}")
+                res = None
+            t_sub_end = time.perf_counter()
+            return res, (t_sub_end - t_sub_start) * 1000
 
-            future_stats = executor.submit(timed_call, _get_player_stats_from_api, player_id)
-            future_rank_api = executor.submit(timed_call, _get_global_rank, player_id)
-            future_history = executor.submit(timed_call, _get_player_match_history_unofficial, player_id, 0, 50)
-            future_steam_summary = executor.submit(timed_call, get_steam_summary, steam_id)
-            future_steam_bans = executor.submit(timed_call, get_steam_bans, steam_id)
-            future_cs2_hours = executor.submit(timed_call, get_steam_cs2_hours, steam_id)
-            future_steam_level = executor.submit(timed_call, get_steam_level, steam_id)
-            future_faceit_ban = executor.submit(timed_call, get_faceit_ban_status, player_id)
-            future_loadout = executor.submit(timed_call, get_player_loadout, steam_id)
-            future_cache_rank = executor.submit(timed_call, find_player_in_cache, basic_info["nickname"])
-            future_leetify_stats = executor.submit(timed_call, get_leetify_stats, steam_id)
+        future_stats = executor.submit(timed_call, _get_player_stats_from_api, player_id)
+        future_rank_api = executor.submit(timed_call, _get_global_rank, player_id)
+        future_history = executor.submit(timed_call, _get_player_match_history_unofficial, player_id, 0, 50)
+        future_steam_summary = executor.submit(timed_call, get_steam_summary, steam_id)
+        future_steam_bans = executor.submit(timed_call, get_steam_bans, steam_id)
+        future_cs2_hours = executor.submit(timed_call, get_steam_cs2_hours, steam_id)
+        future_steam_level = executor.submit(timed_call, get_steam_level, steam_id)
+        future_faceit_ban = executor.submit(timed_call, get_faceit_ban_status, player_id)
+        future_loadout = executor.submit(timed_call, get_player_loadout, steam_id)
+        future_cache_rank = executor.submit(timed_call, find_player_in_cache, basic_info["nickname"])
+        future_leetify_stats = executor.submit(timed_call, get_leetify_stats, steam_id)
 
-            stats_data, t_stats = future_stats.result()
-            global_rank_from_api, t_rank = future_rank_api.result()
-            history_data, t_hist = future_history.result()
-            steam_summary, t_steam_sum = future_steam_summary.result()
-            steam_bans, t_steam_ban = future_steam_bans.result()
-            cs2_hours, t_cs2_h = future_cs2_hours.result()
-            steam_level, t_steam_lvl = future_steam_level.result()
-            faceit_ban_info, t_faceit_ban = future_faceit_ban.result()
-            loadout, t_loadout = future_loadout.result()
-            rank_info_from_cache, t_rank_cache = future_cache_rank.result()
-            leetify_stats, t_leetify = future_leetify_stats.result()
+        stats_data, t_stats = future_stats.result()
+        global_rank_from_api, t_rank = future_rank_api.result()
+        history_data, t_hist = future_history.result()
+        steam_summary, t_steam_sum = future_steam_summary.result()
+        steam_bans, t_steam_ban = future_steam_bans.result()
+        cs2_hours, t_cs2_h = future_cs2_hours.result()
+        steam_level, t_steam_lvl = future_steam_level.result()
+        faceit_ban_info, t_faceit_ban = future_faceit_ban.result()
+        loadout, t_loadout = future_loadout.result()
+        rank_info_from_cache, t_rank_cache = future_cache_rank.result()
+        leetify_stats, t_leetify = future_leetify_stats.result()
 
         t_apis = time.perf_counter()
         timings["2_Parallel_APIs"] = (t_apis - t_player_id) * 1000
@@ -1618,9 +1606,12 @@ def get_player_details(nickname: str, request: Request, background_tasks: Backgr
         timings["4_Processing"] = (t_end - t_account_check) * 1000
         timings["TOTAL_BACKEND"] = (t_end - t_start) * 1000
 
-        return {"profile": profile_data, "stats": full_stats, "map_stats": map_stats[:5], "match_history": history_data,
+        payload = {"profile": profile_data, "stats": full_stats, "map_stats": map_stats[:5], "match_history": history_data,
                 "map_elo_changes": map_elo_changes, "account_check": account_check_data, "loadout": loadout,
                 "timings": timings}
+        player_details_cache[normalized_nickname] = payload
+        response.headers["Cache-Control"] = "public, max-age=30, stale-while-revalidate=180"
+        return payload
 
     except requests.exceptions.Timeout:
         raise HTTPException(status_code=504,
@@ -1650,8 +1641,7 @@ def get_match_scoreboard(match_id: str, request: Request):
         stats_data = stats_resp.json().get("rounds", [{}])[0]
         response = {"teams": []}
         player_ids = [p.get("player_id") for team in stats_data.get("teams", []) for p in team.get("players", [])]
-        with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
-            player_infos = list(executor.map(get_player_basic_info, player_ids))
+        player_infos = list(executor.map(get_player_basic_info, player_ids))
         player_info_map = dict(zip(player_ids, player_infos))
         sorted_teams = sorted(stats_data.get("teams", []),
                               key=lambda t: int(t.get("team_stats", {}).get("Team Win", 0)), reverse=True)

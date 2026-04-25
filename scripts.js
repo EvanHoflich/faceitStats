@@ -28,6 +28,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let isLoading = false;
     let matchPollingInterval = null;
     let eloChartInstance = null; // Global reference for reactive updates
+    let activePlayerFetchController = null;
+    const moduleApiClient = window.FaceitModules?.apiClient || null;
 
     const BCP47_LOCALE_MAP = {
         en: 'en-GB', ru: 'ru-RU', pl: 'pl-PL', de: 'de-DE', cs: 'cs-CZ', fr: 'fr-FR', tr: 'tr-TR'
@@ -632,6 +634,17 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
         `;
         errorMessageEl.classList.add('visible');
+    };
+
+    const renderLoadingSkeletons = () => {
+        const skeletons = window.FaceitModules?.skeletons;
+        if (!skeletons || !playerOutput) return;
+        playerOutput.innerHTML = `
+            ${skeletons.headerSkeleton()}
+            ${skeletons.chartSkeleton()}
+            ${skeletons.matchRowsSkeleton(5)}
+        `;
+        playerOutput.classList.remove('hidden');
     };
 
     // Delegated listener for suggestion chips in error messages
@@ -1580,7 +1593,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 let eloChangeHTML = '';
                 if (eloChange !== null && eloChange !== undefined) {
                     const sign = eloChange >= 0 ? '+' : '';
-                    const color = eloChange >= 0 ? 'var(--win-color)' : 'var(--loss-color)';
+                    const color = eloChange >= 0 ? '#48bb78' : '#ff4b4b'; // Bright red/green from image
                     eloChangeHTML = ` <span style="font-weight: 700; color: ${color};">(${sign}${eloChange})</span>`;
                 }
 
@@ -1588,10 +1601,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 const td = document.createElement('td');
                 td.className = 'tooltip-body';
 
-                const eloText = `ELO: ${currentElo}${eloChangeHTML}`;
-                const levelText = `${getTranslation('levelLabel', { level: level })}`;
+                const eloText = `<span style="color: #ffffff; font-weight: 700; font-size: 0.9rem;">ELO: ${currentElo}${eloChangeHTML}</span>`;
+                const levelText = `<span style="color: #94a3b8; font-size: 0.8rem; font-weight: 500;">Level ${level}</span>`;
 
-                td.innerHTML = `${eloText}<br>${levelText}`;
+                td.innerHTML = `<div class="premium-tooltip-content">${eloText}<br>${levelText}</div>`;
                 tr.appendChild(td);
                 tableBody.appendChild(tr);
             });
@@ -1611,31 +1624,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
         tooltipEl.style.opacity = 1;
         tooltipEl.style.left = positionX + tooltip.caretX + 'px';
-        // Always at the highest point of the graph
-        tooltipEl.style.top = (positionY + maxY) + 'px';
-        tooltipEl.style.transform = 'translate(-50%, -120%)';
+        tooltipEl.style.top = (positionY + tooltip.caretY) + 'px';
+        tooltipEl.style.transform = 'translate(-50%, -115%)';
     };
 
-    const verticalLinePlugin = {
-        id: 'customVerticalLine',
+    const crosshairPlugin = {
+        id: 'customCrosshair',
         beforeDatasetsDraw: (chart) => {
             if (chart.tooltip && chart.tooltip._active && chart.tooltip._active.length) {
                 const ctx = chart.ctx;
                 const activePoint = chart.tooltip._active[0];
                 const x = activePoint.element.x;
-                const topY = chart.scales.y.top;
+                const y = activePoint.element.y;
                 const bottomY = chart.scales.y.bottom;
-                const style = getComputedStyle(document.documentElement);
-                const lineColor = style.getPropertyValue('--border-color-strong').trim();
-
+                
                 ctx.save();
-                ctx.beginPath();
-                ctx.moveTo(x, topY);
-                ctx.lineTo(x, bottomY);
+                ctx.setLineDash([4, 4]);
                 ctx.lineWidth = 2;
-                ctx.strokeStyle = lineColor;
-                ctx.setLineDash([6, 6]);
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)'; // Muted blue-grey from image
+
+                // Vertical Line (Only from point down, matching image)
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x, bottomY);
                 ctx.stroke();
+
                 ctx.restore();
             }
         }
@@ -1808,6 +1821,26 @@ document.addEventListener('DOMContentLoaded', () => {
         const labels = validHistory.map(match => match.date);
         const eloData = validHistory.map(match => match.elo);
 
+        const modernGraphMount = window.FaceitModules?.mountEloHistoryGraph;
+        if (typeof modernGraphMount === 'function') {
+            // Update the title before handing off to the module
+            const titleEl = document.getElementById('elo-chart-title');
+            if (titleEl) {
+                const eloDifference = validHistory[validHistory.length - 1].elo - validHistory[0].elo;
+                const sign = eloDifference >= 0 ? '+' : '';
+                titleEl.innerHTML = `PROGRESSION GRAPH <span class="elo-difference-display">(${sign}${eloDifference})</span>`;
+            }
+            // Pass full data including eloChange and level for the rich tooltip
+            const points = validHistory.map(match => ({
+                label: match.date,
+                elo: match.elo,
+                eloChange: match.eloChange,
+                level: getLevelFromElo(match.elo)
+            }));
+            eloChartInstance = modernGraphMount(canvas, points);
+            return;
+        }
+
         const style = getComputedStyle(document.documentElement);
         const textColorMuted = style.getPropertyValue('--text-color-muted').trim();
         const borderColor = style.getPropertyValue('--border-color').trim();
@@ -1816,17 +1849,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (titleEl) {
             const eloDifference = validHistory[validHistory.length - 1].elo - validHistory[0].elo;
             const sign = eloDifference >= 0 ? '+' : '';
-            // No color class, just default text color (which inherits or is set to muted/grey in CSS)
             titleEl.innerHTML = `PROGRESSION GRAPH <span class="elo-difference-display">(${sign}${eloDifference})</span>`;
         }
 
         const ctx = canvas.getContext('2d');
         const gradient = ctx.createLinearGradient(0, 0, 0, 250);
-        gradient.addColorStop(0, `${textColorMuted}40`);
-        gradient.addColorStop(1, `${textColorMuted}00`);
+        gradient.addColorStop(0, `rgba(255, 255, 255, 0.25)`);
+        gradient.addColorStop(1, `rgba(255, 255, 255, 0)`);
 
         const isLightMode = document.documentElement.classList.contains('light-mode');
-        const graphLineColor = isLightMode ? '#000000' : '#a0aec0';
+        const graphLineColor = isLightMode ? '#000000' : '#ffffff';
 
         if (eloChartInstance) {
             eloChartInstance.destroy();
@@ -1839,13 +1871,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 datasets: [{
                     label: 'Elo',
                     data: eloData,
-                    borderColor: graphLineColor,
+                    borderColor: '#94a3b8',
                     backgroundColor: gradient,
                     fill: true,
                     borderWidth: 2,
                     pointRadius: 0,
-                    pointHoverRadius: 5,
-                    pointBackgroundColor: textColorMuted,
+                    pointHoverRadius: 6,
+                    pointHoverBackgroundColor: '#94a3b8',
+                    pointHoverBorderColor: '#ffffff',
+                    pointHoverBorderWidth: 2,
                     tension: 0.4
                 }]
             },
@@ -1885,7 +1919,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             display: false, // Hidden to maximize graph space
                         },
                         grid: { display: false, drawBorder: false },
-                        ticks: { color: textColorMuted, font: { weight: '600' }, stepSize: 100, padding: 0 },
+                        ticks: { color: '#94a3b8', font: { weight: '700', size: 11 }, stepSize: 100, padding: 10 },
                         afterDataLimits: (scale) => {
                             scale.max = scale.max * 1.05;
                             scale.min = scale.min * 0.95;
@@ -1895,15 +1929,15 @@ document.addEventListener('DOMContentLoaded', () => {
                         title: {
                             display: false,
                             text: 'Date',
-                            color: textColorMuted,
+                            color: '#ffffff',
                             font: { size: 12, weight: '600', family: 'Poppins' },
                             padding: { top: 10 }
                         },
                         grid: { display: false },
                         ticks: {
                             display: true,
-                            color: textColorMuted,
-                            font: { weight: '600' },
+                            color: '#94a3b8',
+                            font: { weight: '700', size: 11 },
                             autoSkip: true,
                             maxRotation: 0,
                             minRotation: 0,
@@ -1929,7 +1963,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 }
             },
-            plugins: [verticalLinePlugin, horizontalLevelLinesPlugin, dragSelectPlugin]
+            plugins: [crosshairPlugin, horizontalLevelLinesPlugin, dragSelectPlugin]
         });
     }
 
@@ -2880,11 +2914,12 @@ document.addEventListener('DOMContentLoaded', () => {
             startMatchPolling(profile.nickname, match_history[0].matchId);
         }
 
-        const isRefresh = !!playerOutput.querySelector('.player-header-container');
+        const existingHeader = playerOutput.querySelector('.player-header-container');
+        const isRefresh = !!existingHeader && !!existingHeader.querySelector('#player-avatar');
         let headerContainer;
 
         if (isRefresh) {
-            headerContainer = playerOutput.querySelector('.player-header-container');
+            headerContainer = existingHeader;
             updatePlayerHeaderDOM(headerContainer, profile, stats, account_check);
             playerOutput.querySelectorAll(':scope > *:not(.player-header-container)').forEach(el => el.remove());
         } else {
@@ -3060,7 +3095,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const eloChartSection = document.createElement('div');
         eloChartSection.className = 'elo-chart-section';
         eloChartSection.innerHTML = `
+            <div class="elo-chart-header">
                 <h2 class="elo-chart-title" id="elo-chart-title"></h2>
+            </div>
             <div class="elo-chart-controls" style="display: none;">
                 <button class="chart-period-btn" data-games="10">10</button>
                 <button class="chart-period-btn" data-games="25">25</button>
@@ -3111,6 +3148,10 @@ document.addEventListener('DOMContentLoaded', () => {
     async function fetchStats(nickname) {
         stopMatchPolling(); // Stop any existing polling
         if (isLoading) return;
+        if (activePlayerFetchController) {
+            activePlayerFetchController.abort();
+        }
+        activePlayerFetchController = new AbortController();
         isLoading = true;
         // Reset view time to prevent immediate notifications
         lastPlayerPageViewTime = 0;
@@ -3173,46 +3214,30 @@ document.addEventListener('DOMContentLoaded', () => {
                 playerOutput.appendChild(spinnerWrapper);
             } else {
                 showButtonSpinner();
-                playerOutput.innerHTML = `<div class="spinner-wrapper"><div class="details-spinner"></div></div>`;
+                renderLoadingSkeletons();
             }
 
             try {
-                const response = await fetch(`${API_BASE_URL}/player/details/${encodeURIComponent(finalNickname)}`);
+                const data = moduleApiClient
+                    ? await moduleApiClient.fetchPlayerDetails(finalNickname, { signal: activePlayerFetchController.signal })
+                    : await fetch(`${API_BASE_URL}/player/details/${encodeURIComponent(finalNickname)}`, { signal: activePlayerFetchController.signal }).then(async (response) => {
+                        if (!response.ok) {
+                            const err = new Error(`Request failed (${response.status})`);
+                            err.status = response.status;
+                            throw err;
+                        }
+                        return response.json();
+                    });
 
                 t1_responded = performance.now();
                 const serverResponseTime = (t1_responded - startTime);
 
-                if (!response.ok) {
+                if (!data) {
                     // View check: only handle errors if we are still on player-search-view
                     if (!document.body.classList.contains('player-search-active')) {
                         return;
                     }
-
-                    if (response.status === 404) {
-                        try {
-                            const suggestionsResponse = await fetch(`${API_BASE_URL}/suggest_players?nickname=${encodeURIComponent(finalNickname)}`);
-                            if (suggestionsResponse.ok) {
-                                const suggestions = await suggestionsResponse.json();
-                                if (suggestions.length > 0) { displaySuggestions(suggestions); } else { showErrorMessage(getTranslation('errorPlayerNotFound')); }
-                            }
-                        } catch (e) {
-                            showErrorMessage(getTranslation('errorPlayerNotFound'));
-                        }
-                        // Reset view for error display
-                        playerOutput.innerHTML = '';
-                        playerOutput.classList.add('hidden');
-                        playerSearchView.classList.remove('hidden');
-                        featuredPlayersContainer.classList.remove('hidden');
-                    } else {
-                        const errorData = await response.json().catch(() => ({ detail: getTranslation('errorAPIComm') }));
-                        showErrorMessage(getTranslation(errorData.detail) || errorData.detail);
-                    }
-                    document.title = originalTitle;
-                    lastPlayerData = null;
-                    throw new Error(getTranslation('errorFailedToFetch'));
                 }
-
-                const data = await response.json();
 
                 // View check: only proceed with rendering if we are still on player-search-view
                 if (!document.body.classList.contains('player-search-active')) {
@@ -3227,7 +3252,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Store the current player in sessionStorage for tab navigation persistence
                 sessionStorage.setItem('lastSearchedPlayer', finalNickname);
 
-                const { profile, match_history, map_stats, stats } = data;
+                const { profile, match_history, map_stats, stats, map_elo_changes, loadout } = data;
                 const saneNickname = sanitizeHTML(profile.nickname);
                 const titleText = `${saneNickname} CS2 Stats - Faceit Elo & K / D | FaceitStats.gg`;
                 document.title = titleText;
@@ -3342,9 +3367,34 @@ document.addEventListener('DOMContentLoaded', () => {
                 console.groupEnd();
 
             } catch (error) {
+                if (error.name === 'AbortError') {
+                    return;
+                }
                 const overlaySpinner = document.getElementById('transition-spinner');
                 if (overlaySpinner) overlaySpinner.remove();
                 console.error("fetchStats error:", error);
+
+                if (error.status === 404) {
+                    try {
+                        const suggestions = moduleApiClient
+                            ? await moduleApiClient.fetchPlayerSuggestions(finalNickname)
+                            : await fetch(`${API_BASE_URL}/suggest_players?nickname=${encodeURIComponent(finalNickname)}`).then((r) => r.json());
+                        if (Array.isArray(suggestions) && suggestions.length > 0) {
+                            displaySuggestions(suggestions);
+                        } else {
+                            showErrorMessage(getTranslation('errorPlayerNotFound'));
+                        }
+                    } catch (suggestError) {
+                        showErrorMessage(getTranslation('errorPlayerNotFound'));
+                    }
+                    playerOutput.innerHTML = '';
+                    playerOutput.classList.add('hidden');
+                    playerSearchView.classList.remove('hidden');
+                    featuredPlayersContainer.classList.remove('hidden');
+                    document.title = originalTitle;
+                    lastPlayerData = null;
+                    return;
+                }
 
                 // Show error if not already handled
                 if (!errorMessageEl.textContent) {
@@ -3365,6 +3415,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } finally {
             isLoading = false;
+            activePlayerFetchController = null;
             hideButtonSpinner();
             const finalRefreshBtn = document.getElementById('refresh-stats-btn');
             if (finalRefreshBtn) {
@@ -3614,6 +3665,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 fetchStats(nickname);
             }
         };
+
+        if (window.FaceitModules?.setupInstantSearch) {
+            window.FaceitModules.setupInstantSearch(mainInput, fetchStats);
+            window.FaceitModules.setupInstantSearch(headerInput, fetchStats);
+        }
 
         fetchBtn.addEventListener('click', () => handleSearch(mainInput));
         headerFetchBtn.addEventListener('click', () => handleSearch(headerInput));

@@ -24,7 +24,7 @@
     --header-bg: rgba(33, 44, 61, 0.85);
     --header-border: rgba(255, 255, 255, 0.1);
     --progress-bar-bg: #2a2d37;
-    --particle-color: #c5b396;
+    --particle-color: #3b82f6;
     --podium-gold: #FFD700;
     --podium-silver: #C0C0C0;
     --podium-bronze: #CD7F32;
@@ -519,7 +519,7 @@ html.light-mode #main-header.scrolled .header-inner {
     opacity: 1 !important;
     pointer-events: auto;
     display: flex !important;
-    margin-top: 0.5rem !important;
+    margin-top: 0.15rem !important;
 }
 
 #header-region-container .region-selector-container {
@@ -628,6 +628,18 @@ html.light-mode #header-search-box {
         background: var(--card-background) !important;
         border: 1px solid var(--header-border) !important;
         box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    @media (max-width: 600px) {
+        .theme-toggle {
+            background: none !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0;
+            left: 1rem;
+            bottom: 1rem;
+        }
+    }
         width: 44px !important;
         height: 44px !important;
         backdrop-filter: blur(10px) !important;
@@ -1704,25 +1716,14 @@ html.light-mode .featured-players a:hover {
     animation: resultFadeIn 0.2s ease-out forwards;
 }
 
-#player-output>*:nth-child(1) {
-    animation-delay: 0.02s;
-}
-
-#player-output>*:nth-child(2) {
-    animation-delay: 0.06s;
-}
-
-#player-output>*:nth-child(3) {
-    animation-delay: 0.1s;
-}
-
-#player-output>*:nth-child(4) {
-    animation-delay: 0.14s;
-}
-
-#player-output>*:nth-child(5) {
-    animation-delay: 0.18s;
-}
+#player-output>*:nth-child(1) { animation-delay: 0.1s; }
+#player-output>*:nth-child(2) { animation-delay: 0.2s; }
+#player-output>*:nth-child(3) { animation-delay: 0.3s; }
+#player-output>*:nth-child(4) { animation-delay: 0.4s; }
+#player-output>*:nth-child(5) { animation-delay: 0.5s; }
+#player-output>*:nth-child(6) { animation-delay: 0.6s; }
+#player-output>*:nth-child(7) { animation-delay: 0.7s; }
+#player-output>*:nth-child(8) { animation-delay: 0.8s; }
 
 /* End Sequential Fade-In */
 
@@ -3190,10 +3191,10 @@ html.light-mode .mm-ranks-title {
 }
 
 .match-row:hover {
-    background-color: var(--card-background-hover);
-    /* Use the standard card background for hover */
-    transform: translateY(-3px);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2) !important;
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.25) !important;
+    z-index: 5;
 }
 
 .match-row:focus-visible {
@@ -4893,7 +4894,7 @@ html.light-mode .summary-stat-icon {
         display: flex !important;
         opacity: 1 !important;
         visibility: visible !important;
-        margin-top: 0.25rem !important;
+        margin-top: 0.1rem !important;
     }
 
     /* Standard mobile result header layout */
@@ -4904,13 +4905,17 @@ html.light-mode .summary-stat-icon {
         flex-direction: row !important;
         justify-content: space-between !important;
         align-items: center !important;
-        padding: 0.35rem 0 0.35rem 0.5rem !important;
+        padding: 0.25rem 0.75rem !important;
         /* Removed right padding, as absolute search element uses padding edge as 0 point */
-        width: 100% !important;
-        max-width: 100vw !important;
-        margin: 0 !important;
-        background: transparent !important;
-        border: none !important;
+        width: 92% !important;
+        max-width: 400px !important;
+        margin: 0.5rem auto 0 auto !important;
+        background: rgba(26, 29, 36, 0.8) !important;
+        backdrop-filter: blur(12px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border-radius: 100px !important;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3) !important;
         position: relative !important;
         height: auto !important;
         min-height: 48px !important;
@@ -4963,7 +4968,7 @@ html.light-mode .summary-stat-icon {
     body.results-shown .header-right-controls,
     #main-header.scrolled .header-right-controls {
         position: absolute !important;
-        right: -0.2rem !important;
+        right: 0.5rem !important;
         /* Slight negative offset to overlap border with right curvature of the screen */
         top: 50% !important;
         transform: translateY(-50%) !important;
@@ -5820,7 +5825,6 @@ html.light-mode .summary-stat-icon {
 .elo-chart-section {
     width: 100%;
     max-width: 800px;
-    padding: 1rem 1.5rem 0.5rem;
     background: var(--card-background);
     border: 1px solid var(--border-color);
     border-radius: 12px;
@@ -5828,19 +5832,29 @@ html.light-mode .summary-stat-icon {
     margin-top: 0.4rem;
     opacity: 0;
     animation: fadeIn 0.8s ease-out 0.4s forwards;
+    overflow: hidden;
+}
+
+.elo-chart-header {
+    background: var(--card-background); /* Matched to rest of graphs */
+    padding: 1rem 1.5rem 0.5rem;
+    margin-bottom: 0.5rem;
 }
 
 .elo-chart-title {
     text-align: center;
-    font-size: 1.0rem;
-    font-weight: 600;
-    margin-bottom: 1rem;
-    color: var(--text-color-muted);
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 0;
+    color: #cbd5e1; /* Lighter grey from image */
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
 }
 
 .elo-chart-container {
     position: relative;
     height: 180px;
+    padding: 0 1.5rem 1rem;
 }
 
 .elo-chart-controls {
@@ -5876,24 +5890,30 @@ html.light-mode .summary-stat-icon {
 }
 
 .elo-difference-display {
-    font-size: 1.0rem;
+    font-size: 0.95rem;
     font-weight: 700;
-    margin-left: 0.75rem;
+    margin-left: 0.5rem;
+    color: #cbd5e1;
 }
 
 #chartjs-tooltip {
     opacity: 1;
     pointer-events: none;
     position: absolute;
-    background: var(--card-background-hover);
-    border-radius: 8px;
-    padding: 0.5rem 0.75rem;
+    background: #202631; /* Matches the dark grey in the image tooltip */
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
     font-family: 'Poppins', sans-serif;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
     transition: opacity 0.1s ease;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    border: 1px solid var(--border-color-strong);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    border: 1px solid #334155; /* Muted border */
     white-space: nowrap;
+    z-index: 100;
+}
+
+.premium-tooltip-content {
+    line-height: 1.6;
 }
 
 #chartjs-tooltip table {

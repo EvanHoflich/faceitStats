@@ -1,0 +1,13 @@
+{
+  "name": "faceitstats-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "description": "UI pipeline for FaceitStats.gg",
+  "scripts": {
+    "tailwind:build": "tailwindcss -i ./src/styles/tailwind.css -o ./static/tailwind.css --minify",
+    "tailwind:watch": "tailwindcss -i ./src/styles/tailwind.css -o ./static/tailwind.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}
