@@ -128,9 +128,9 @@ all_leaderboards = {} # Global cache for leaderboards
 # Defined early so helper functions can use it
 session = requests.Session()
 retry_strategy = Retry(
-    total=3,
-    backoff_factor=0.1,
-    status_forcelist=[429, 500, 502, 503, 504],
+    total=1,
+    backoff_factor=0,
+    status_forcelist=[500, 502, 503, 504],
     allowed_methods=["HEAD", "GET", "OPTIONS"]
 )
 adapter = requests.adapters.HTTPAdapter(pool_connections=40, pool_maxsize=40, max_retries=retry_strategy)
@@ -272,9 +272,8 @@ def get_browser_from_ua(user_agent: str) -> str:
     if "opr/" in ua or "opera/" in ua: return "Opera"
     return "Unknown"
 
-def is_maintenance_mode() -> bool:
+def _is_maintenance_mode_uncached() -> bool:
     try:
-        # Use a timeout to avoid hangs if DB is locked
         conn = get_db_connection(timeout=2)
         c = conn.cursor()
         c.execute("SELECT value FROM settings WHERE key = 'maintenance_mode'")
@@ -530,6 +529,7 @@ BENCHMARKS = {
 
 leaderboard_file_cache = TTLCache(maxsize=1, ttl=300)
 leaderboard_lookup_cache = TTLCache(maxsize=1, ttl=300)
+player_suggestion_cache = TTLCache(maxsize=256, ttl=300)
 
 @cached(leaderboard_file_cache)
 def get_leaderboard_data_from_disk():
@@ -723,7 +723,7 @@ def get_steam_cs2_hours(steam_id: str) -> Optional[int]:
         try:
             url = "https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/"
             params = {"key": STEAM_API_KEY, "steamid": steam_id, "include_played_free_games": "1"}
-            response = session.get(url, params=params, timeout=5)
+            response = session.get(url, params=params, timeout=API_TIMEOUT)
             response.raise_for_status()
             data = response.json().get("response", {})
             if "games" in data:
@@ -734,10 +734,14 @@ def get_steam_cs2_hours(steam_id: str) -> Optional[int]:
         except Exception:
             return None
 
-    recent_hours = get_recently_played()
+    # Fire both requests in parallel — GetRecentlyPlayedGames is preferred (faster, smaller response)
+    # but GetOwnedGames is the fallback. Running both concurrently avoids a sequential 5s+5s worst case.
+    f_recent = executor.submit(get_recently_played)
+    f_owned = executor.submit(get_owned_games)
+    recent_hours = f_recent.result()
     if recent_hours is not None:
         return recent_hours
-    return get_owned_games()
+    return f_owned.result()
 
 
 @cached(steam_level_cache)
@@ -778,14 +782,14 @@ def get_player_loadout(steam_id: str) -> Dict[str, str]:
 
     try:
         # Attempt 1: Standard API (pooled session)
-        response = session.get(url_primary, headers=headers, timeout=3)
+        response = session.get(url_primary, headers=headers, timeout=2)
 
         if response.status_code == 200:
             return _parse_inventory_exact(response.json())
-        
+
         # Attempt 2: Backup JSON Endpoint
         headers["Referer"] = f"https://steamcommunity.com/profiles/{steam_id}"
-        response = session.get(url_backup, headers=headers, timeout=3)
+        response = session.get(url_backup, headers=headers, timeout=2)
 
         if response.status_code == 200:
             data = response.json()
@@ -1328,6 +1332,8 @@ def read_src_modules(file_path: str):
     resolved = os.path.normpath(os.path.join(src_root, file_path))
     if not resolved.startswith(src_root):
         raise HTTPException(status_code=404, detail="Not found")
+    if not os.path.isfile(resolved):
+        raise HTTPException(status_code=404, detail="Not found")
     return FileResponse(resolved)
 
 @app.get("/robots.txt")
@@ -1609,7 +1615,9 @@ def get_player_details(nickname: str, request: Request, background_tasks: Backgr
         payload = {"profile": profile_data, "stats": full_stats, "map_stats": map_stats[:5], "match_history": history_data,
                 "map_elo_changes": map_elo_changes, "account_check": account_check_data, "loadout": loadout,
                 "timings": timings}
-        player_details_cache[normalized_nickname] = payload
+        # Only cache if match history was successfully fetched — avoids caching partial responses
+        if history_data:
+            player_details_cache[normalized_nickname] = payload
         response.headers["Cache-Control"] = "public, max-age=30, stale-while-revalidate=180"
         return payload
 
@@ -1975,29 +1983,27 @@ async def log_custom_event(event: EventRequest, request: Request, background_tas
     return {"status": "ok"}
 
 
-# --- Startup Warmup --- 
-# This prevents the 10-20s "cold boot" lag by pre-warming DNS and connection pool
+# --- Startup Warmup ---
+# Pre-warms DNS and connection pools so the first real request isn't cold.
 def warmup_backend():
-    print(f"[{datetime.now()}] Warmup: Starting in 5s...")
-    time.sleep(5) # Wait for app to be fully ready
+    print(f"[{datetime.now()}] Warmup: Starting in 2s...")
+    time.sleep(2)
     targets = [
         (f"{BASE_URL}/games?offset=0&limit=1", "Faceit"),
         ("https://api.steampowered.com/", "Steam"),
         ("https://api-public.cs-prod.leetify.com/api/ping", "Leetify"),
-        ("http://ip-api.com/json/1.1.1.1?fields=country", "IP-API")
+        ("http://ip-api.com/json/1.1.1.1?fields=country", "IP-API"),
+        ("https://steamcommunity.com/", "SteamCommunity"),
+        (f"https://api.faceit.com/stats/v1/stats/time/users/warmup?size=1", "FaceitUnofficial"),
     ]
-    for url, label in targets:
+    futures = {executor.submit(session.get, url, headers=HEADERS, timeout=5): label for url, label in targets}
+    for future, label in futures.items():
         try:
             t_w_start = time.perf_counter()
-            session.get(url, headers=HEADERS, timeout=5)
+            future.result(timeout=6)
             t_w_end = time.perf_counter()
             print(f"[{datetime.now()}] Warmup: {label} success ({(t_w_end - t_w_start)*1000:.0f}ms)")
         except Exception as e:
             print(f"[{datetime.now()}] Warmup: {label} failed ({str(e)})")
 
-# Run warmup slightly delayed and in background
-def start_warmup():
-    time.sleep(10) # 10s delay to let app establish itself
-    warmup_backend()
-
-threading.Thread(target=start_warmup, daemon=True).start()
+threading.Thread(target=warmup_backend, daemon=True).start()

@@ -3130,7 +3130,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         // Defer parsing and rendering of the rest of the elements
-        // This ensures the main card and chart appear instantly
+        // This ensures the main card and chart appears instantly
         setTimeout(() => {
             requestAnimationFrame(() => {
                 const { topSection, bottomSection } = renderNewStats(profile, stats, map_stats, match_history, map_elo_changes, loadout);
