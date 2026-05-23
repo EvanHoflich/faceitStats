@@ -637,14 +637,14 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const renderLoadingSkeletons = () => {
-        const skeletons = window.FaceitModules?.skeletons;
-        if (!skeletons || !playerOutput) return;
-        playerOutput.innerHTML = `
-            ${skeletons.headerSkeleton()}
-            ${skeletons.chartSkeleton()}
-            ${skeletons.matchRowsSkeleton(5)}
-        `;
-        playerOutput.classList.remove('hidden');
+        const mod = window.FaceitModules;
+        if (mod?.skeletons?.show) {
+            mod.skeletons.show();   // full-page shimmer skeleton
+        } else if (playerOutput) {
+            // Minimal fallback if module hasn't loaded yet
+            playerOutput.innerHTML = '';
+            playerOutput.classList.remove('hidden');
+        }
     };
 
     // Delegated listener for suggestion chips in error messages
@@ -2923,6 +2923,8 @@ document.addEventListener('DOMContentLoaded', () => {
             updatePlayerHeaderDOM(headerContainer, profile, stats, account_check);
             playerOutput.querySelectorAll(':scope > *:not(.player-header-container)').forEach(el => el.remove());
         } else {
+            // Remove skeleton screen before replacing with real content
+            window.FaceitModules?.skeletons?.hide?.();
             playerOutput.innerHTML = '';
             // Ensure the DOM clearance is processed before we start adding new elements
             // to guarantee the entrance animations trigger cleanly.
@@ -3391,6 +3393,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     } catch (suggestError) {
                         showErrorMessage(getTranslation('errorPlayerNotFound'));
                     }
+                    window.FaceitModules?.skeletons?.hide?.();
                     playerOutput.innerHTML = '';
                     playerOutput.classList.add('hidden');
                     playerSearchView.classList.remove('hidden');
@@ -3408,6 +3411,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.title = originalTitle;
                 if (!isRefresh) {
                     document.body.classList.add('search-failure');
+                    window.FaceitModules?.skeletons?.hide?.();
                     playerOutput.innerHTML = '';
                     playerOutput.classList.add('hidden');
                     playerSearchView.classList.remove('hidden');

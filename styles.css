@@ -2366,15 +2366,16 @@ html.light-mode .stat-icon {
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 6px 10px;
+    padding: 6px 12px 6px 10px;
     border-radius: 4px 10px 10px 4px;
     box-shadow: 6px 6px 15px rgba(0, 0, 0, 0.4);
-    min-width: 80px;
+    min-width: max-content;
     width: fit-content;
     white-space: nowrap;
     pointer-events: auto !important;
     transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.2s, box-shadow 0.2s;
     cursor: pointer !important;
+    box-sizing: border-box;
 }
 
 .ribbon-tag:hover {
@@ -6763,4 +6764,215 @@ html.light-mode .summary-stat-icon {
     opacity: 0;
     transition: width 0.3s ease-out, opacity 0.2s ease;
     pointer-events: none;
+}
+
+/* ============================================================
+   SKELETON LOADING SCREENS
+   Every dimension derived from the real card CSS.
+   ============================================================ */
+
+@keyframes skeleton-shimmer {
+    0%   { background-position: -700px 0; }
+    100% { background-position: 700px 0; }
+}
+
+/* Base shimmer block */
+.sk {
+    border-radius: 6px;
+    background: linear-gradient(
+        90deg,
+        var(--card-background-alt) 0%,
+        var(--card-background-alt) 25%,
+        rgba(255,255,255,0.08) 50%,
+        var(--card-background-alt) 75%,
+        var(--card-background-alt) 100%
+    );
+    background-size: 700px 100%;
+    animation: skeleton-shimmer 1.5s ease-in-out infinite;
+    flex-shrink: 0;
+}
+
+html.light-mode .sk {
+    background: linear-gradient(
+        90deg,
+        #e2e8f0 0%, #e2e8f0 25%,
+        rgba(255,255,255,0.75) 50%,
+        #e2e8f0 75%, #e2e8f0 100%
+    );
+    background-size: 700px 100%;
+    animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+/* Card shell — matches .stats-card / .progress-section / .elo-chart-section */
+.sk-card {
+    background: var(--card-background);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 0.6rem 1rem;
+    box-sizing: border-box;
+}
+html.light-mode .sk-card { background: #f8fafc; border-color: #e2e8f0; }
+
+/* ── Outer wrapper ── */
+#skeleton-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    gap: 0.4rem;          /* matches real output-section gap */
+    padding-bottom: 2rem;
+}
+
+/* ── 1. Player header: mirrors .player-header-container + .main-stats-wrapper ── */
+.sk-header-card { width: fit-content; min-width: 450px; max-width: 800px; padding: 0; align-self: center; }
+.sk-header-inner {
+    display: flex;
+    align-items: center;
+    padding: 0.6rem 1.25rem 0.4rem; /* matches .main-stats-wrapper padding */
+    gap: 0;
+}
+.sk-avatar-wrap { position: relative; flex-shrink: 0; }
+.sk-avatar      { width: 80px; height: 80px; border-radius: 10px; } /* matches #player-avatar */
+
+.sk-header-info { margin-left: 1.5rem; flex: 1; display: flex; flex-direction: column; gap: 0; }
+
+/* name row: flag + nickname + status */
+.sk-name-elo-row { display: flex; align-items: center; gap: 0.5rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border-color-alt); }
+.sk-flag        { width: 20px; height: 14px; border-radius: 2px; }
+.sk-nickname    { height: 20px; width: 120px; }
+.sk-status-dot  { width: 60px; height: 14px; border-radius: 10px; margin-left: 0.25rem; }
+
+/* ELO line */
+.sk-elo-line    { height: 16px; width: 100px; margin-top: 0.35rem; }
+
+/* 3-col stats grid: mirrors .stats-container grid-template-columns: repeat(3,1fr) */
+.sk-stats-3col {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 0.5rem;
+}
+.sk-stat-col {
+    display: flex; flex-direction: column; align-items: center; gap: 0.3rem; padding: 0.2rem 0;
+}
+.sk-stat-col-mid { border-left: 1px solid var(--border-color-alt); border-right: 1px solid var(--border-color-alt); }
+.sk-stat-label-sm { height: 11px; width: 42px; }  /* matches .stat-title font-size ~0.9rem */
+.sk-stat-val-lg   { height: 22px; width: 52px; }  /* matches .stat-value */
+
+/* ── 2. Progress / level stepper — matches .progress-section ── */
+.sk-progress-card {
+    width: 100%;
+    max-width: 800px;
+    padding: 0.5rem 1rem;
+}
+.sk-stepper-row {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 20px;
+}
+.sk-stepper-node { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; }
+.sk-stepper-seg  { flex: 1; height: 3px; background: var(--card-background-alt); }
+
+/* ── 3. Leetify row — mirrors .leetify-stats-row grid ── */
+.sk-leetify-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+    width: 100%;
+}
+.sk-leetify-card { padding: 1rem 1.25rem; }   /* matches .leetify-stats-card */
+
+.sk-section-title { height: 12px; width: 120px; margin: 0 auto 0.85rem; border-radius: 4px; }
+
+.sk-leetify-stats {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;         /* matches .leetify-stat-items gap */
+}
+.sk-leetify-stat {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.3rem;
+}
+.sk-leet-val { height: 22px; width: 52px; }   /* matches .leetify-stat-value font-size ~1rem */
+.sk-leet-lbl { height: 10px; width: 44px; }   /* matches .leetify-stat-label */
+
+/* ── 4. ELO chart — mirrors .elo-chart-section ── */
+.sk-chart-card       { width: 100%; padding: 1rem 1.5rem 1rem; }
+.sk-chart-title-line { height: 14px; width: 200px; margin: 0 auto 0.75rem; border-radius: 4px; }
+.sk-chart-body       { height: 180px; width: 100%; border-radius: 8px; } /* matches .elo-chart-container height */
+
+/* ── 5. Bottom row — mirrors .stats-row ── */
+.sk-bottom-row {
+    display: flex;
+    gap: 0.4rem;
+    width: 100%;
+    align-items: stretch;
+}
+/* Loadout: mirrors .overall-stats-card */
+.sk-loadout-card { flex: 0 0 140px; }
+.sk-loadout-inner {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0.5rem; padding: 0.5rem 0; margin-top: 0.5rem;
+}
+.sk-loadout-img  { width: 56px; height: 56px; border-radius: 6px; }
+.sk-loadout-plus { width: 10px; height: 10px; border-radius: 50%; }
+
+/* Maps: mirrors .map-stats-card */
+.sk-maps-card { flex: 1; }
+.sk-map-row   { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+.sk-map-icon  { width: 28px; height: 28px; border-radius: 4px; }  /* mirrors .map-list-icon */
+.sk-map-bar   { height: 7px; border-radius: 4px; flex: 1; }       /* mirrors .map-list-bar-fill */
+.sk-map-label { width: 48px; height: 12px; border-radius: 4px; flex-shrink: 0; }
+
+/* Account: mirrors .account-column with 3 .account-sub-card children */
+.sk-account-col  { display: flex; flex-direction: column; gap: 0.4rem; flex: 0 0 130px; }
+.sk-account-sub  { flex: 1; padding: 0.5rem 0.75rem; }
+.sk-account-title { height: 11px; width: 80%; margin-bottom: 0.4rem; }
+.sk-account-val   { height: 20px; width: 65%; margin: 0 auto; }
+
+/* ── 6. Match history — mirrors .match-history-section + .match-row ── */
+.sk-match-history-section { width: 100%; }
+.sk-section-heading { height: 18px; width: 130px; margin-bottom: 0.5rem; border-radius: 4px; }
+.sk-match-list { display: flex; flex-direction: column; gap: 0.35rem; width: 100%; }
+
+/* Each row: mirrors .match-row border-left + .match-content padding */
+.sk-match-row {
+    background: var(--card-background);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--border-color-strong);
+    border-radius: 6px;
+    overflow: hidden;
+}
+.sk-match-content { padding: 0.3rem 0.75rem; }
+
+/* Header bar inside match row: result text left, date right */
+.sk-match-header-sk {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 0.2rem; margin-bottom: 0.2rem;
+    border-bottom: 1px solid var(--border-color-strong);
+}
+.sk-result-text { height: 13px; width: 32px; border-radius: 3px; }  /* mirrors .match-result font-size 0.8rem */
+.sk-match-date  { height: 11px; width: 60px; border-radius: 3px; }  /* mirrors .match-meta font-size 0.75rem */
+
+/* Body: map image left, map name, perf right */
+.sk-match-body-sk {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    padding-top: 0.2rem;
+}
+.sk-map-image     { width: 85px; height: 48px; border-radius: 4px; }  /* matches .map-image width */
+.sk-map-name-text { height: 16px; width: 70px; border-radius: 3px; flex: 1; } /* matches .map-name-detail */
+.sk-perf-right    { display: flex; gap: 0.75rem; }
+.sk-perf-col      { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; }
+.sk-perf-label    { height: 9px; width: 28px; border-radius: 2px; }   /* .perf-title 0.6rem */
+.sk-perf-val      { height: 18px; width: 44px; border-radius: 3px; }  /* .perf-value 1.1rem */
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .sk-leetify-row  { grid-template-columns: 1fr; }
+    .sk-header-card  { min-width: unset; width: 100%; }
+}
+@media (max-width: 600px) {
+    .sk-bottom-row   { flex-direction: column; }
+    .sk-loadout-card,
+    .sk-account-col  { flex: unset; width: 100%; }
 }
