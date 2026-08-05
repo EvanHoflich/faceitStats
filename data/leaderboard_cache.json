@@ -1,29 +1,51 @@
 {
-  "SEA": [
+  "EU": [
     {
-      "player_id": "e9507adb-877d-4b3d-95b2-9604bd3948cf",
-      "nickname": "odkoh_",
-      "country": "mn",
+      "player_id": "832bf8f5-5d11-43cf-8ee1-c8aa50937835",
+      "nickname": "faanta_",
+      "country": "us",
       "position": 1,
-      "faceit_elo": 1677,
-      "game_skill_level": 8,
-      "avatar": "https://distribution.faceit-cdn.net/images/d132b79b-4878-4802-8bee-47328641fe8b.jpg",
+      "faceit_elo": 2262,
+      "game_skill_level": 10,
+      "avatar": "https://distribution.faceit-cdn.net/images/62f055ba-c99f-4035-95c1-36fc14745f30.jpg",
       "original_region_position": 1,
-      "region_code": "SEA"
+      "region_code": "EU"
+    },
+    {
+      "player_id": "bee63e90-3b3c-4ff1-849a-00e0d944ea77",
+      "nickname": "Lionelpepsi5",
+      "country": "be",
+      "position": 2,
+      "faceit_elo": 2162,
+      "game_skill_level": 10,
+      "avatar": "https://distribution.faceit-cdn.net/images/774539f6-986f-4ca3-9374-06a506cc2b75.jpg",
+      "original_region_position": 2,
+      "region_code": "EU"
     }
   ],
   "All": [
     {
-      "player_id": "e9507adb-877d-4b3d-95b2-9604bd3948cf",
-      "nickname": "odkoh_",
-      "country": "mn",
+      "player_id": "832bf8f5-5d11-43cf-8ee1-c8aa50937835",
+      "nickname": "faanta_",
+      "country": "us",
       "position": 1,
-      "faceit_elo": 1677,
-      "game_skill_level": 8,
-      "avatar": "https://distribution.faceit-cdn.net/images/d132b79b-4878-4802-8bee-47328641fe8b.jpg",
+      "faceit_elo": 2262,
+      "game_skill_level": 10,
+      "avatar": "https://distribution.faceit-cdn.net/images/62f055ba-c99f-4035-95c1-36fc14745f30.jpg",
       "original_region_position": 1,
-      "region_code": "SEA"
+      "region_code": "EU"
+    },
+    {
+      "player_id": "bee63e90-3b3c-4ff1-849a-00e0d944ea77",
+      "nickname": "Lionelpepsi5",
+      "country": "be",
+      "position": 2,
+      "faceit_elo": 2162,
+      "game_skill_level": 10,
+      "avatar": "https://distribution.faceit-cdn.net/images/774539f6-986f-4ca3-9374-06a506cc2b75.jpg",
+      "original_region_position": 2,
+      "region_code": "EU"
     }
   ],
-  "last_updated": "2026-08-05T15:30:02.945873+00:00"
+  "last_updated": "2026-08-05T16:00:02.866611+00:00"
 }
