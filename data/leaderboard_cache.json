@@ -722,7 +722,7 @@
       "position": 66,
       "faceit_elo": 4195,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/9b93d65e-1c65-4362-ba16-448dbb62c8b1.jpg",
+      "avatar": "",
       "original_region_position": 66,
       "region_code": "EU"
     },
@@ -920,7 +920,7 @@
       "position": 84,
       "faceit_elo": 4157,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/a2f7973c-84c5-4184-bb83-ab1e526bddb6.jpg",
       "original_region_position": 84,
       "region_code": "EU"
     },
@@ -931,7 +931,7 @@
       "position": 85,
       "faceit_elo": 4157,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/4c86aefb-6746-4abf-b8e6-ccb6c21a30ce.jpg",
       "original_region_position": 85,
       "region_code": "EU"
     },
@@ -975,7 +975,7 @@
       "position": 89,
       "faceit_elo": 4147,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/668cf723-6d58-4510-a057-da5d80c01fd3.jpg",
+      "avatar": "",
       "original_region_position": 89,
       "region_code": "EU"
     },
@@ -2064,7 +2064,7 @@
       "position": 188,
       "faceit_elo": 3998,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/3c85f868-8252-4785-8f0e-ffbfacadc8a3.jpeg",
+      "avatar": "",
       "original_region_position": 188,
       "region_code": "EU"
     },
@@ -2482,7 +2482,7 @@
       "position": 226,
       "faceit_elo": 3960,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/674ac184-7f66-4d92-9269-dbd6d9313f01.jpg",
+      "avatar": "",
       "original_region_position": 226,
       "region_code": "EU"
     },
@@ -2801,7 +2801,7 @@
       "position": 255,
       "faceit_elo": 3932,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/d70a3b87-f848-4845-b609-9d558d3aa13f.jpeg",
       "original_region_position": 255,
       "region_code": "EU"
     },
@@ -3340,7 +3340,7 @@
       "position": 304,
       "faceit_elo": 3881,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/68bd3e9f-2768-4002-8e34-8f775714ce03.jpg",
+      "avatar": "",
       "original_region_position": 304,
       "region_code": "EU"
     },
@@ -3560,7 +3560,7 @@
       "position": 324,
       "faceit_elo": 3871,
       "game_skill_level": 0,
-      "avatar": "https://assets.faceit-cdn.net/avatars/ebfbb4ae-444c-472c-bd93-43c21456cec2_1628195726755.jpg",
+      "avatar": "",
       "original_region_position": 324,
       "region_code": "EU"
     },
@@ -4308,7 +4308,7 @@
       "position": 392,
       "faceit_elo": 3826,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/4795bc99-eec5-46b0-937e-62321f966a67.jpeg",
+      "avatar": "",
       "original_region_position": 392,
       "region_code": "EU"
     },
@@ -5364,7 +5364,7 @@
       "position": 488,
       "faceit_elo": 3789,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://assets.faceit-cdn.net/avatars/7c6afa87-48a4-4e7c-a5d4-33d4d48c603f_1604703821649.jpg",
       "original_region_position": 488,
       "region_code": "EU"
     },
@@ -7212,7 +7212,7 @@
       "position": 656,
       "faceit_elo": 3702,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/c30d0fdb-830a-4d9f-9dad-54172e2ba6b9.jpg",
       "original_region_position": 656,
       "region_code": "EU"
     },
@@ -7223,7 +7223,7 @@
       "position": 657,
       "faceit_elo": 3701,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/33a6d68a-877a-43d0-9212-deae55adb805.jpeg",
+      "avatar": "",
       "original_region_position": 657,
       "region_code": "EU"
     },
@@ -8004,7 +8004,7 @@
       "position": 728,
       "faceit_elo": 3674,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/d7fd19ab-e04b-4b70-9c48-f04220c6bf69.jpg",
+      "avatar": "",
       "original_region_position": 728,
       "region_code": "EU"
     },
@@ -8246,7 +8246,7 @@
       "position": 750,
       "faceit_elo": 3666,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/c23c799f-3798-436f-8fb8-1c856140ab34.jpg",
       "original_region_position": 750,
       "region_code": "EU"
     },
@@ -8752,7 +8752,7 @@
       "position": 796,
       "faceit_elo": 3649,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/49ce4928-25ec-41f1-b3df-7af035946a9f.jpeg",
       "original_region_position": 796,
       "region_code": "EU"
     },
@@ -8807,7 +8807,7 @@
       "position": 801,
       "faceit_elo": 3647,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/3b93ed53-aa0b-4700-8e23-ac0781ca966c.jpeg",
+      "avatar": "",
       "original_region_position": 801,
       "region_code": "EU"
     },
@@ -9269,7 +9269,7 @@
       "position": 843,
       "faceit_elo": 3638,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/467d459c-53c5-4401-bede-3c6e700831a0.jpg",
       "original_region_position": 843,
       "region_code": "EU"
     },
@@ -9324,7 +9324,7 @@
       "position": 848,
       "faceit_elo": 3636,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/688ea261-4dca-4f61-b6f7-c7c61c11cae5.jpg",
+      "avatar": "",
       "original_region_position": 848,
       "region_code": "EU"
     },
@@ -9984,7 +9984,7 @@
       "position": 908,
       "faceit_elo": 3626,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/6800601f-0ed6-41bf-9533-0f7e6984642d.jpg",
       "original_region_position": 908,
       "region_code": "EU"
     },
@@ -11075,7 +11075,7 @@
       "position": 7,
       "faceit_elo": 3552,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/a623c81f-f618-4125-b779-82149f4883a9.jpeg",
       "original_region_position": 7,
       "region_code": "SEA"
     },
@@ -11515,7 +11515,7 @@
       "position": 47,
       "faceit_elo": 3275,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/1f4b40d1-8f2a-48e1-a4ae-a58e42777ded.jpg",
       "original_region_position": 47,
       "region_code": "SEA"
     },
@@ -12153,7 +12153,7 @@
       "position": 105,
       "faceit_elo": 3108,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/94ce3fa9-e94b-4ddf-ba37-847ce4e7cbdd.jpg",
+      "avatar": "",
       "original_region_position": 105,
       "region_code": "SEA"
     },
@@ -12813,7 +12813,7 @@
       "position": 165,
       "faceit_elo": 3002,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/f1d4f95d-f843-4ae2-a3b6-b6496f038bb8.jpeg",
       "original_region_position": 165,
       "region_code": "SEA"
     },
@@ -14056,7 +14056,7 @@
       "position": 278,
       "faceit_elo": 2835,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/61f837cb-238e-4607-b5a2-acfe3382e44a.jpg",
+      "avatar": "",
       "original_region_position": 278,
       "region_code": "SEA"
     },
@@ -14474,7 +14474,7 @@
       "position": 316,
       "faceit_elo": 2800,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/3d7e00b4-45a9-45ef-b16a-807a5d89a9c5.jpg",
       "original_region_position": 316,
       "region_code": "SEA"
     },
@@ -15288,7 +15288,7 @@
       "position": 390,
       "faceit_elo": 2748,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/6943c2fd-c0d2-422b-bb44-df6f2f8116aa.jpg",
+      "avatar": "",
       "original_region_position": 390,
       "region_code": "SEA"
     },
@@ -15739,7 +15739,7 @@
       "position": 431,
       "faceit_elo": 2723,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/0b824169-4e8e-40fc-bae4-71a81fa0c45f.jpg",
+      "avatar": "",
       "original_region_position": 431,
       "region_code": "SEA"
     },
@@ -15805,7 +15805,7 @@
       "position": 437,
       "faceit_elo": 2718,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/64adcdde-db26-4ab5-afa1-ed7a9031fdfd.jpg",
       "original_region_position": 437,
       "region_code": "SEA"
     },
@@ -15871,7 +15871,7 @@
       "position": 443,
       "faceit_elo": 2714,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/c02570a1-97ba-4b3b-b3ee-359a05a6d7a4.jpg",
+      "avatar": "",
       "original_region_position": 443,
       "region_code": "SEA"
     },
@@ -16003,7 +16003,7 @@
       "position": 455,
       "faceit_elo": 2707,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/fdbb09e1-1cad-48e3-8cf7-3a2f5ca5e430.jpg",
+      "avatar": "",
       "original_region_position": 455,
       "region_code": "SEA"
     },
@@ -16080,7 +16080,7 @@
       "position": 462,
       "faceit_elo": 2702,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/41d1fcff-847e-4633-bb60-bbc41cce04e1.jpg",
       "original_region_position": 462,
       "region_code": "SEA"
     },
@@ -16421,7 +16421,7 @@
       "position": 493,
       "faceit_elo": 2682,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/ec736d2a-cb6e-4cb2-9a0b-3a0bbad28653.jpg",
+      "avatar": "https://distribution.faceit-cdn.net/images/66238a10-1d5a-437b-985d-16da364b8870.jpg",
       "original_region_position": 493,
       "region_code": "SEA"
     },
@@ -17235,7 +17235,7 @@
       "position": 567,
       "faceit_elo": 2637,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/6be9e783-9fdf-413d-bcaa-a76166e4f5f7.jpg",
       "original_region_position": 567,
       "region_code": "SEA"
     },
@@ -18291,7 +18291,7 @@
       "position": 663,
       "faceit_elo": 2605,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/fcf2bfcd-07ba-4052-b4b1-fd92d92337e0.jpg",
       "original_region_position": 663,
       "region_code": "SEA"
     },
@@ -18368,7 +18368,7 @@
       "position": 670,
       "faceit_elo": 2602,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/7430b5c1-2667-49a7-8bbc-6e91bb7ab0cd.jpeg",
       "original_region_position": 670,
       "region_code": "SEA"
     },
@@ -18412,7 +18412,7 @@
       "position": 674,
       "faceit_elo": 2601,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/37396aff-a2fb-49a8-9a9d-60521ed23536.jpeg",
       "original_region_position": 674,
       "region_code": "SEA"
     },
@@ -19061,7 +19061,7 @@
       "position": 733,
       "faceit_elo": 2581,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/c9123bba-4500-451e-8f89-f6823f69f2e5.jpeg",
       "original_region_position": 733,
       "region_code": "SEA"
     },
@@ -19710,7 +19710,7 @@
       "position": 792,
       "faceit_elo": 2561,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/2bd7a057-0f55-4f3c-9af8-2d817333a327.jpg",
       "original_region_position": 792,
       "region_code": "SEA"
     },
@@ -19776,7 +19776,7 @@
       "position": 798,
       "faceit_elo": 2560,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/419c8741-826f-4608-9057-d3df219c671c.jpeg",
+      "avatar": "",
       "original_region_position": 798,
       "region_code": "SEA"
     },
@@ -20216,7 +20216,7 @@
       "position": 838,
       "faceit_elo": 2547,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/26d9f4d1-92b9-48cd-aeaf-22739fa2013c.jpg",
       "original_region_position": 838,
       "region_code": "SEA"
     },
@@ -20986,7 +20986,7 @@
       "position": 908,
       "faceit_elo": 2530,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/9aff82f8-1b66-42b0-a7c5-fb3fdde38c71.jpg",
+      "avatar": "",
       "original_region_position": 908,
       "region_code": "SEA"
     },
@@ -21712,7 +21712,7 @@
       "position": 974,
       "faceit_elo": 2513,
       "game_skill_level": 0,
-      "avatar": "https://assets.faceit-cdn.net/avatars/1c1be11f-fab4-4dd7-88df-ccd8b4c19867_1555188755978.jpg",
+      "avatar": "",
       "original_region_position": 974,
       "region_code": "SEA"
     },
@@ -22836,7 +22836,7 @@
       "position": 76,
       "faceit_elo": 2925,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/09050afa-c66a-4fe9-9f98-ac9ce7492c52.jpg",
       "original_region_position": 76,
       "region_code": "OCE"
     },
@@ -24112,7 +24112,7 @@
       "position": 192,
       "faceit_elo": 2637,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/85e3e847-15e1-488b-a806-59129c264739.jpg",
       "original_region_position": 192,
       "region_code": "OCE"
     },
@@ -24497,7 +24497,7 @@
       "position": 227,
       "faceit_elo": 2555,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/f7c22cb2-4451-472f-b125-fb339542c7ff.jpg",
       "original_region_position": 227,
       "region_code": "OCE"
     },
@@ -24706,7 +24706,7 @@
       "position": 246,
       "faceit_elo": 2527,
       "game_skill_level": 0,
-      "avatar": "https://assets.faceit-cdn.net/avatars/2ee9d6c8-9c2e-475d-a31a-98269fe28005_1618939137534.jpg",
+      "avatar": "",
       "original_region_position": 246,
       "region_code": "OCE"
     },
@@ -24937,7 +24937,7 @@
       "position": 267,
       "faceit_elo": 2510,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/c0c87b90-a60e-4254-8554-f0ae3720ca44.jpg",
+      "avatar": "https://distribution.faceit-cdn.net/images/30b995f3-0d93-4f22-97a2-9eb0fa30d88c.jpg",
       "original_region_position": 267,
       "region_code": "OCE"
     },
@@ -25498,7 +25498,7 @@
       "position": 318,
       "faceit_elo": 2443,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/661c4a94-8462-4f47-b7b4-d8b2126b5d6d.jpg",
+      "avatar": "",
       "original_region_position": 318,
       "region_code": "OCE"
     },
@@ -26037,7 +26037,7 @@
       "position": 367,
       "faceit_elo": 2389,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/b63b89f2-345c-42e6-9737-f4eb5390e2c6.jpeg",
+      "avatar": "",
       "original_region_position": 367,
       "region_code": "OCE"
     },
@@ -26103,7 +26103,7 @@
       "position": 373,
       "faceit_elo": 2382,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/3b9c1c05-2b55-4cbd-991b-0c5693308edb.jpg",
+      "avatar": "",
       "original_region_position": 373,
       "region_code": "OCE"
     },
@@ -26554,7 +26554,7 @@
       "position": 414,
       "faceit_elo": 2354,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/9b2162e5-dd50-416b-9cb0-d3cfff456ee4.jpg",
+      "avatar": "",
       "original_region_position": 414,
       "region_code": "OCE"
     },
@@ -28479,7 +28479,7 @@
       "position": 589,
       "faceit_elo": 2237,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://assets.faceit-cdn.net/avatars/6e72f58e-01d1-43b1-bcd3-b049c2ceb902_1552405022158.jpg",
       "original_region_position": 589,
       "region_code": "OCE"
     },
@@ -28886,7 +28886,7 @@
       "position": 626,
       "faceit_elo": 2217,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/2ffa664c-bc35-4532-bc1c-459c9de08e97.jpg",
       "original_region_position": 626,
       "region_code": "OCE"
     },
@@ -30008,7 +30008,7 @@
       "position": 728,
       "faceit_elo": 2164,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://assets.faceit-cdn.net/avatars/db769e70-1983-45d3-b8ec-10ff11eafcc4_1550788730259.jpg",
       "original_region_position": 728,
       "region_code": "OCE"
     },
@@ -30679,7 +30679,7 @@
       "position": 789,
       "faceit_elo": 2135,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/23e545cc-fc73-41c2-a97f-42125590d85f.jpeg",
       "original_region_position": 789,
       "region_code": "OCE"
     },
@@ -31196,7 +31196,7 @@
       "position": 836,
       "faceit_elo": 2118,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/2c5d0040-e04e-46dc-b21e-62c1bf1c621b.jpg",
       "original_region_position": 836,
       "region_code": "OCE"
     },
@@ -31581,7 +31581,7 @@
       "position": 871,
       "faceit_elo": 2107,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/0b557259-0e4e-4429-87ce-f537e8846672.jpg",
       "original_region_position": 871,
       "region_code": "OCE"
     },
@@ -32736,7 +32736,7 @@
       "position": 976,
       "faceit_elo": 2074,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/0e7ee84d-72ca-4089-9e51-654251daa6a8.jpg",
       "original_region_position": 976,
       "region_code": "OCE"
     },
@@ -32890,7 +32890,7 @@
       "position": 990,
       "faceit_elo": 2070,
       "game_skill_level": 0,
-      "avatar": "https://assets.faceit-cdn.net/avatars/88cb49fe-2cd0-4b81-8348-04a3254cbd63_1587326611360.jpg",
+      "avatar": "",
       "original_region_position": 990,
       "region_code": "OCE"
     },
@@ -33750,7 +33750,7 @@
       "position": 68,
       "faceit_elo": 3437,
       "game_skill_level": 0,
-      "avatar": "https://assets.faceit-cdn.net/avatars/3b536dda-e3dd-40cd-baed-7e66ab050c8f_1550499998143.png",
+      "avatar": "",
       "original_region_position": 68,
       "region_code": "NA"
     },
@@ -33805,7 +33805,7 @@
       "position": 73,
       "faceit_elo": 3416,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://assets.faceit-cdn.net/avatars/e5a5d33b-5953-49be-a434-84ffd4ab4031_1550526402762.png",
       "original_region_position": 73,
       "region_code": "NA"
     },
@@ -34399,7 +34399,7 @@
       "position": 127,
       "faceit_elo": 3228,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/1178aea3-5504-4d4e-87b0-8a09f1e401c1.jpg",
       "original_region_position": 127,
       "region_code": "NA"
     },
@@ -34905,7 +34905,7 @@
       "position": 173,
       "faceit_elo": 3134,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/26113c96-684b-4dd8-9c35-5b0ba0941f3f.jpg",
+      "avatar": "",
       "original_region_position": 173,
       "region_code": "NA"
     },
@@ -35268,7 +35268,7 @@
       "position": 206,
       "faceit_elo": 3086,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/21d7e215-9f0e-4764-a82d-41842f19fdaa.jpeg",
       "original_region_position": 206,
       "region_code": "NA"
     },
@@ -35334,7 +35334,7 @@
       "position": 212,
       "faceit_elo": 3077,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/3f54b62f-b0dc-49e7-bf98-14c3d66bac1d.jpg",
       "original_region_position": 212,
       "region_code": "NA"
     },
@@ -35939,7 +35939,7 @@
       "position": 267,
       "faceit_elo": 3021,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/40066da2-c711-40de-b773-f6e44bf638a2.jpeg",
+      "avatar": "",
       "original_region_position": 267,
       "region_code": "NA"
     },
@@ -36137,7 +36137,7 @@
       "position": 285,
       "faceit_elo": 3003,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/c99110ea-321b-4b1d-9494-ae6bc0f87f89.jpg",
       "original_region_position": 285,
       "region_code": "NA"
     },
@@ -36269,7 +36269,7 @@
       "position": 297,
       "faceit_elo": 2997,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/0a9fffe9-a35b-4ee7-ba45-1af8f2b0c6f4.jpg",
       "original_region_position": 297,
       "region_code": "NA"
     },
@@ -37061,7 +37061,7 @@
       "position": 369,
       "faceit_elo": 2936,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/19415202-6f8c-4226-980c-4584f57ab62a.jpg",
+      "avatar": "",
       "original_region_position": 369,
       "region_code": "NA"
     },
@@ -37160,7 +37160,7 @@
       "position": 378,
       "faceit_elo": 2927,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/a1a9ef7b-bf3b-46c5-b5f7-52d1369c263c.jpeg",
+      "avatar": "",
       "original_region_position": 378,
       "region_code": "NA"
     },
@@ -37501,7 +37501,7 @@
       "position": 409,
       "faceit_elo": 2898,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/1e729b5d-4ac4-4679-b7cb-c66729606ab4.jpeg",
       "original_region_position": 409,
       "region_code": "NA"
     },
@@ -38051,7 +38051,7 @@
       "position": 459,
       "faceit_elo": 2867,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/6df2347f-1a36-4adc-8fa1-8951c403b8f0.jpg",
+      "avatar": "",
       "original_region_position": 459,
       "region_code": "NA"
     },
@@ -38161,7 +38161,7 @@
       "position": 469,
       "faceit_elo": 2862,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/01249d88-b06a-4e61-83fc-0c89bf5dd567.jpeg",
       "original_region_position": 469,
       "region_code": "NA"
     },
@@ -38293,7 +38293,7 @@
       "position": 481,
       "faceit_elo": 2855,
       "game_skill_level": 0,
-      "avatar": "https://assets.faceit-cdn.net/avatars/dee00b7a-1af5-4718-9925-be36d6499737_1592403716998.jpg",
+      "avatar": "",
       "original_region_position": 481,
       "region_code": "NA"
     },
@@ -38370,7 +38370,7 @@
       "position": 488,
       "faceit_elo": 2851,
       "game_skill_level": 0,
-      "avatar": "https://assets.faceit-cdn.net/avatars/d461bf12-7920-4a9b-9163-4f41e320d20a_1601841154003.jpg",
+      "avatar": "",
       "original_region_position": 488,
       "region_code": "NA"
     },
@@ -38744,7 +38744,7 @@
       "position": 522,
       "faceit_elo": 2835,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/4605d1b4-6f1f-4162-8cb9-848b047ee0d1.jpeg",
       "original_region_position": 522,
       "region_code": "NA"
     },
@@ -40339,7 +40339,7 @@
       "position": 667,
       "faceit_elo": 2761,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/54d52a99-0b97-4218-8e48-86a66202b7b1.jpg",
       "original_region_position": 667,
       "region_code": "NA"
     },
@@ -40493,7 +40493,7 @@
       "position": 681,
       "faceit_elo": 2752,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/2b1ffa26-f6f2-4a7f-93b9-878d665e3bac.jpeg",
+      "avatar": "",
       "original_region_position": 681,
       "region_code": "NA"
     },
@@ -41219,7 +41219,7 @@
       "position": 747,
       "faceit_elo": 2725,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/a863ef37-79a9-4d52-8593-8ffa56023d6e.jpg",
       "original_region_position": 747,
       "region_code": "NA"
     },
@@ -43353,7 +43353,7 @@
       "position": 941,
       "faceit_elo": 2663,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/35a49f42-f9b8-46a4-8714-ecba5d6b11e1.jpg",
+      "avatar": "",
       "original_region_position": 941,
       "region_code": "NA"
     },
@@ -43903,7 +43903,7 @@
       "position": 991,
       "faceit_elo": 2649,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/939ac28f-6e00-4c8e-8fa6-4e8538d4a561.jpeg",
+      "avatar": "",
       "original_region_position": 991,
       "region_code": "NA"
     },
@@ -43958,7 +43958,7 @@
       "position": 996,
       "faceit_elo": 2647,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/8dc5542f-79fd-47b0-9805-d5ca534ef287.jpeg",
       "original_region_position": 996,
       "region_code": "NA"
     },
@@ -44422,7 +44422,7 @@
       "position": 38,
       "faceit_elo": 3421,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/3fb1f953-e9b0-49da-979b-83ab4edc6319.jpg",
+      "avatar": "",
       "original_region_position": 38,
       "region_code": "SA"
     },
@@ -44829,7 +44829,7 @@
       "position": 75,
       "faceit_elo": 3233,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://assets.faceit-cdn.net/avatars/8df2459d-14a6-44b9-84dc-bdf0254b2269_1566033320339.jpg",
       "original_region_position": 75,
       "region_code": "SA"
     },
@@ -44928,7 +44928,7 @@
       "position": 84,
       "faceit_elo": 3208,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/52986557-a826-45de-b45f-80e771c7539b.jpg",
       "original_region_position": 84,
       "region_code": "SA"
     },
@@ -45225,7 +45225,7 @@
       "position": 111,
       "faceit_elo": 3129,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/fc5740c1-dd48-4a23-8fbd-4bf655aa7fe3.jpg",
+      "avatar": "",
       "original_region_position": 111,
       "region_code": "SA"
     },
@@ -45819,7 +45819,7 @@
       "position": 165,
       "faceit_elo": 3019,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/7caa4beb-53a8-4c38-aa16-4d10b6980959.jpg",
       "original_region_position": 165,
       "region_code": "SA"
     },
@@ -46281,7 +46281,7 @@
       "position": 207,
       "faceit_elo": 2960,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/c26f101c-7385-45eb-9908-e3bacb8a27af.jpeg",
+      "avatar": "",
       "original_region_position": 207,
       "region_code": "SA"
     },
@@ -46952,7 +46952,7 @@
       "position": 268,
       "faceit_elo": 2887,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/6eca3065-4469-4db4-bd5f-547309141942.jpg",
+      "avatar": "",
       "original_region_position": 268,
       "region_code": "SA"
     },
@@ -47645,7 +47645,7 @@
       "position": 331,
       "faceit_elo": 2814,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/43c64f05-5be5-45dc-a2c6-29b2cc5f4a18.jpg",
+      "avatar": "",
       "original_region_position": 331,
       "region_code": "SA"
     },
@@ -47832,7 +47832,7 @@
       "position": 348,
       "faceit_elo": 2798,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/cdbea710-a83a-4b27-bb9a-367316d3b7e1.jpg",
       "original_region_position": 348,
       "region_code": "SA"
     },
@@ -48162,7 +48162,7 @@
       "position": 378,
       "faceit_elo": 2778,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/67b6bd13-9119-423b-8422-3ee7f2a5fc22.jpg",
       "original_region_position": 378,
       "region_code": "SA"
     },
@@ -48646,7 +48646,7 @@
       "position": 422,
       "faceit_elo": 2740,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/eabab3ed-8661-4c08-8d6a-3cc64fccc5a0.jpeg",
       "original_region_position": 422,
       "region_code": "SA"
     },
@@ -49284,7 +49284,7 @@
       "position": 480,
       "faceit_elo": 2711,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/534fb30a-1018-4f0c-b882-db6a2d45f215.jpg",
       "original_region_position": 480,
       "region_code": "SA"
     },
@@ -50164,7 +50164,7 @@
       "position": 560,
       "faceit_elo": 2657,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/98a19de7-e1de-4800-ae49-79cba698386b.jpeg",
+      "avatar": "",
       "original_region_position": 560,
       "region_code": "SA"
     },
@@ -50582,7 +50582,7 @@
       "position": 598,
       "faceit_elo": 2645,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/c24ccb94-5690-4154-8016-dfd29cab7277.jpg",
+      "avatar": "",
       "original_region_position": 598,
       "region_code": "SA"
     },
@@ -50670,7 +50670,7 @@
       "position": 606,
       "faceit_elo": 2640,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/8305b055-09c3-448f-b5d3-82f1a54b70bf.jpg",
+      "avatar": "",
       "original_region_position": 606,
       "region_code": "SA"
     },
@@ -50780,7 +50780,7 @@
       "position": 616,
       "faceit_elo": 2635,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/ec6bff2e-27bf-4654-bbd7-106421c76c51.jpg",
       "original_region_position": 616,
       "region_code": "SA"
     },
@@ -51352,7 +51352,7 @@
       "position": 668,
       "faceit_elo": 2615,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/52cc9059-887f-4296-a32a-a19eb0b6d0f8.jpg",
+      "avatar": "",
       "original_region_position": 668,
       "region_code": "SA"
     },
@@ -52078,7 +52078,7 @@
       "position": 734,
       "faceit_elo": 2593,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/41a47b43-54ee-4d4c-bf50-f7bcd87850e8.jpg",
+      "avatar": "",
       "original_region_position": 734,
       "region_code": "SA"
     },
@@ -52100,7 +52100,7 @@
       "position": 736,
       "faceit_elo": 2591,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/abfcf903-a87a-4ea4-91d0-4be2b03d0a7f.jpeg",
+      "avatar": "",
       "original_region_position": 736,
       "region_code": "SA"
     },
@@ -52408,7 +52408,7 @@
       "position": 764,
       "faceit_elo": 2579,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/853a39a0-d252-48b8-9ab5-3b13fa3efc5b.jpeg",
       "original_region_position": 764,
       "region_code": "SA"
     },
@@ -52705,7 +52705,7 @@
       "position": 791,
       "faceit_elo": 2568,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/20f5f0b2-4981-4d85-80e4-7861a31f9dc8.jpeg",
+      "avatar": "",
       "original_region_position": 791,
       "region_code": "SA"
     },
@@ -53299,7 +53299,7 @@
       "position": 845,
       "faceit_elo": 2547,
       "game_skill_level": 0,
-      "avatar": "https://assets.faceit-cdn.net/avatars/648af157-90c5-4e69-b0c3-31ae037f4bae_1550655845160.jpg",
+      "avatar": "",
       "original_region_position": 845,
       "region_code": "SA"
     },
@@ -54135,7 +54135,7 @@
       "position": 921,
       "faceit_elo": 2526,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/0836c96d-2ef0-40fd-a742-d1a58eb2b1a4.jpg",
       "original_region_position": 921,
       "region_code": "SA"
     },
@@ -54542,7 +54542,7 @@
       "position": 958,
       "faceit_elo": 2515,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/6abf8960-9d28-4bf5-a476-5b3ea15ede20.jpg",
       "original_region_position": 958,
       "region_code": "SA"
     },
@@ -55765,7 +55765,7 @@
       "position": 69,
       "faceit_elo": 4195,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/9b93d65e-1c65-4362-ba16-448dbb62c8b1.jpg",
+      "avatar": "",
       "original_region_position": 66,
       "region_code": "EU"
     },
@@ -55963,7 +55963,7 @@
       "position": 87,
       "faceit_elo": 4157,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/a2f7973c-84c5-4184-bb83-ab1e526bddb6.jpg",
       "original_region_position": 84,
       "region_code": "EU"
     },
@@ -55974,7 +55974,7 @@
       "position": 88,
       "faceit_elo": 4157,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/4c86aefb-6746-4abf-b8e6-ccb6c21a30ce.jpg",
       "original_region_position": 85,
       "region_code": "EU"
     },
@@ -56018,7 +56018,7 @@
       "position": 92,
       "faceit_elo": 4147,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/668cf723-6d58-4510-a057-da5d80c01fd3.jpg",
+      "avatar": "",
       "original_region_position": 89,
       "region_code": "EU"
     },
@@ -57173,7 +57173,7 @@
       "position": 197,
       "faceit_elo": 3998,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/3c85f868-8252-4785-8f0e-ffbfacadc8a3.jpeg",
+      "avatar": "",
       "original_region_position": 188,
       "region_code": "EU"
     },
@@ -57602,7 +57602,7 @@
       "position": 236,
       "faceit_elo": 3960,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/674ac184-7f66-4d92-9269-dbd6d9313f01.jpg",
+      "avatar": "",
       "original_region_position": 226,
       "region_code": "EU"
     },
@@ -57965,7 +57965,7 @@
       "position": 269,
       "faceit_elo": 3932,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/d70a3b87-f848-4845-b609-9d558d3aa13f.jpeg",
       "original_region_position": 255,
       "region_code": "EU"
     },
@@ -58570,7 +58570,7 @@
       "position": 324,
       "faceit_elo": 3881,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/68bd3e9f-2768-4002-8e34-8f775714ce03.jpg",
+      "avatar": "",
       "original_region_position": 304,
       "region_code": "EU"
     },
@@ -58790,7 +58790,7 @@
       "position": 344,
       "faceit_elo": 3871,
       "game_skill_level": 0,
-      "avatar": "https://assets.faceit-cdn.net/avatars/ebfbb4ae-444c-472c-bd93-43c21456cec2_1628195726755.jpg",
+      "avatar": "",
       "original_region_position": 324,
       "region_code": "EU"
     },
@@ -59571,7 +59571,7 @@
       "position": 415,
       "faceit_elo": 3826,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/4795bc99-eec5-46b0-937e-62321f966a67.jpeg",
+      "avatar": "",
       "original_region_position": 392,
       "region_code": "EU"
     },
@@ -60660,7 +60660,7 @@
       "position": 514,
       "faceit_elo": 3789,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://assets.faceit-cdn.net/avatars/7c6afa87-48a4-4e7c-a5d4-33d4d48c603f_1604703821649.jpg",
       "original_region_position": 488,
       "region_code": "EU"
     },
@@ -62651,7 +62651,7 @@
       "position": 695,
       "faceit_elo": 3702,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/c30d0fdb-830a-4d9f-9dad-54172e2ba6b9.jpg",
       "original_region_position": 656,
       "region_code": "EU"
     },
@@ -62662,7 +62662,7 @@
       "position": 696,
       "faceit_elo": 3701,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/33a6d68a-877a-43d0-9212-deae55adb805.jpeg",
+      "avatar": "",
       "original_region_position": 657,
       "region_code": "EU"
     },
@@ -63465,7 +63465,7 @@
       "position": 769,
       "faceit_elo": 3674,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/d7fd19ab-e04b-4b70-9c48-f04220c6bf69.jpg",
+      "avatar": "",
       "original_region_position": 728,
       "region_code": "EU"
     },
@@ -63707,7 +63707,7 @@
       "position": 791,
       "faceit_elo": 3666,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/c23c799f-3798-436f-8fb8-1c856140ab34.jpg",
       "original_region_position": 750,
       "region_code": "EU"
     },
@@ -64257,7 +64257,7 @@
       "position": 841,
       "faceit_elo": 3649,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/49ce4928-25ec-41f1-b3df-7af035946a9f.jpeg",
       "original_region_position": 796,
       "region_code": "EU"
     },
@@ -64334,7 +64334,7 @@
       "position": 848,
       "faceit_elo": 3647,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/3b93ed53-aa0b-4700-8e23-ac0781ca966c.jpeg",
+      "avatar": "",
       "original_region_position": 801,
       "region_code": "EU"
     },
@@ -64840,7 +64840,7 @@
       "position": 894,
       "faceit_elo": 3638,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/467d459c-53c5-4401-bede-3c6e700831a0.jpg",
       "original_region_position": 843,
       "region_code": "EU"
     },
@@ -64906,7 +64906,7 @@
       "position": 900,
       "faceit_elo": 3636,
       "game_skill_level": 0,
-      "avatar": "https://distribution.faceit-cdn.net/images/688ea261-4dca-4f61-b6f7-c7c61c11cae5.jpg",
+      "avatar": "",
       "original_region_position": 848,
       "region_code": "EU"
     },
@@ -65577,7 +65577,7 @@
       "position": 961,
       "faceit_elo": 3626,
       "game_skill_level": 0,
-      "avatar": "",
+      "avatar": "https://distribution.faceit-cdn.net/images/6800601f-0ed6-41bf-9533-0f7e6984642d.jpg",
       "original_region_position": 908,
       "region_code": "EU"
     },
@@ -66011,5 +66011,5 @@
       "region_code": "EU"
     }
   ],
-  "last_updated": "2026-08-05T09:34:14.262879+00:00"
+  "last_updated": "2026-08-05T10:04:14.843032+00:00"
 }
