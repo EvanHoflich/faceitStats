@@ -51,7 +51,7 @@
 
     <meta charset="UTF-8" />
     <meta name="description"
-        content="Search any CS2 FACEIT player to see Elo, match history, performance trends, and regional rankings. Free player lookup on FaceitStats.gg."
+        content="Free CS2 Faceit Stats & Elo Checker. View detailed player stats, match history, headshot percentage, and regional leaderboards for Counter-Strike 2."
         data-i18n-content="metaDescription" />
     <meta name="keywords"
         content="CS2 stats, Faceit Elo, Faceit stats checker, CS2 leaderboard, Faceit player profile, Counter-Strike 2 stats, Faceit level checker" />
@@ -61,21 +61,21 @@
 
 
 
-    <title>Search CS2 FACEIT player stats and Elo | FaceitStats.gg</title>
+    <title>FaceitStats.gg - CS2 FACEIT Stats, Elo & Leaderboards</title>
     <link rel="canonical" href="https://faceitstats.gg" />
 
-    <meta property="og:title" content="Search CS2 FACEIT player stats and Elo | FaceitStats.gg" />
+    <meta property="og:title" content="FaceitStats.gg - CS2 Faceit Stats & Elo Checker" />
     <meta property="og:description"
-        content="Search a FACEIT player to see Elo, match history, performance trends, and regional rankings."
+        content="Track your CS2 Faceit progress. Check Elo, K/D ratio, win rate, and view live regional leaderboards for free."
         data-i18n-content="metaDescription" />
     <meta property="og:url" content="https://faceitstats.gg" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://faceitstats.gg/static/preview-image.png" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Search CS2 FACEIT player stats and Elo | FaceitStats.gg" />
+    <meta name="twitter:title" content="FaceitStats.gg - CS2 Faceit Stats & Elo Checker" />
     <meta name="twitter:description"
-        content="Search a FACEIT player to see Elo, match history, performance trends, and regional rankings."
+        content="Track your CS2 Faceit progress. Check Elo, K/D ratio, win rate, and view live regional leaderboards for free."
         data-i18n-content="metaDescription" />
     <meta name="twitter:image" content="https://faceitstats.gg/static/preview-image.png" />
 
@@ -93,33 +93,17 @@
         "description": "Comprehensive Faceit stats tracker for Counter-Strike 2. Check Elo, match history, and global leaderboards."
     }
     </script>
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {"@type":"Question","name":"What can I search for?","acceptedAnswer":{"@type":"Answer","text":"Enter a FACEIT nickname, Steam ID, or Steam profile URL in the player search."}},
-            {"@type":"Question","name":"Is FaceitStats.gg free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Player lookup and the regional leaderboards are free to use."}},
-            {"@type":"Question","name":"Which game does this cover?","acceptedAnswer":{"@type":"Answer","text":"FaceitStats.gg focuses on Counter Strike 2 player statistics on FACEIT."}},
-            {"@type":"Question","name":"Where does the data come from?","acceptedAnswer":{"@type":"Answer","text":"Player data comes from the FACEIT API, with additional data from Leetify where available."}},
-            {"@type":"Question","name":"Can I browse rankings by region?","acceptedAnswer":{"@type":"Answer","text":"Yes. Open Leaderboard and choose a region to see its player rankings."}},
-            {"@type":"Question","name":"Is this an official FACEIT site?","acceptedAnswer":{"@type":"Answer","text":"No. FaceitStats.gg is an independent project and is not affiliated with FACEIT or Valve."}}
-        ]
-    }
-    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Play:wght@400;700&family=Poppins:wght@400;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="/styles.css?v=18" />
     <link rel="stylesheet" href="/static/tailwind.css?v=2" />
-    <link rel="stylesheet" href="/static/landing.css?v=1" />
     <link rel="icon" type="image/png" href="/static/crosshairFavicon.png" />
 </head>
 
 <body class="loading">
-    <a class="landing-skip" href="#main-content">Skip to content</a>
     <div id="preloader">
         <div class="button-spinner"></div>
     </div>
@@ -192,15 +176,17 @@
         </button>
     </header>
 
-    <main class="container" id="main-content">
+    <div class="container">
         <div class="initial-view-container">
             <div class="hero-main-layout">
                 <div class="hero-content-wrapper">
                     <div class="hero-title-link">
-                        <p class="landing-eyebrow">CS2 player intelligence <span aria-hidden="true">/</span> FaceitStats.gg</p>
-                        <h1 class="hero-title" data-i18n-html="heroTitle">Know your FACEIT game<br>at a glance.</h1>
+                        <a href="/" class="header-title-link" style="pointer-events: none;">
+                            <h2 class="hero-title" data-i18n-html="heroTitle">Your <span
+                                    class="purple-text">Faceit</span> stats</h2>
+                        </a>
                         <p class="hero-tagline" data-i18n="heroTagline">
-                            Search any player to see Elo, match history, performance trends, and where they stand.
+                            Track your FACEIT performance, analyze match history, and climb the ranks.
                         </p>
                     </div>
                 </div>
@@ -301,14 +287,6 @@
                         </div>
                     </div>
                 </div>
-                <div class="landing-hero-visual" role="img" aria-label="Illustration of the player overview showing Elo, recent form, and regional ranking fields">
-                    <div class="landing-hero-visual-top"><span>PLAYER / 01</span><span class="landing-frame-dot"></span></div>
-                    <p>Know the player<br>behind the name.</p>
-                    <div><span>ELO</span><strong>—</strong></div>
-                    <div><span>RECENT FORM</span><strong>—</strong></div>
-                    <div><span>REGIONAL RANK</span><strong>—</strong></div>
-                    <small>FACEIT CS2 <span>↗</span></small>
-                </div>
             </div>
 
             <div id="error-message"></div>
@@ -324,14 +302,14 @@
 
                 <div id="player-search-view">
                     <div class="search-box">
-                        <input type="text" id="nickname" placeholder="Enter a FACEIT name, Steam ID, or URL"
-                            autocomplete="off" aria-label="FACEIT player name, Steam ID, or URL" />
-                        <button id="fetch-btn" type="button" aria-label="Search player">
+                        <input type="text" id="nickname" placeholder="Faceit, Steam64, or Steam URL"
+                            data-i18n-placeholder="nicknamePlaceholder" autocomplete="off" />
+                        <button id="fetch-btn">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                                 stroke="currentColor" style="width: 24px; height: 24px;">
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-                            </svg><span>Search player</span>
+                            </svg>
                         </button>
                     </div>
                 </div>
@@ -345,58 +323,6 @@
                 <p data-i18n="featuredPlayersText">Or try one of these players:</p>
                 <ul></ul>
             </div>
-            <p class="landing-source">Free to search <span aria-hidden="true">·</span> Data from FACEIT and Leetify</p>
-        </div>
-
-        <div class="landing-story" id="landing-story">
-            <section class="landing-preview landing-reveal" aria-labelledby="preview-title">
-                <div class="landing-preview-copy">
-                    <p class="landing-kicker">The player view</p>
-                    <h2 id="preview-title" class="heading-2">The numbers behind every match.</h2>
-                    <p class="body-3">A single place to read your rating, recent form, and match record before the next queue.</p>
-                </div>
-                <div class="landing-product-frame" role="img" aria-label="Preview of a FACEIT player profile with Elo, level, match history and performance statistics">
-                    <div class="landing-frame-top"><span class="landing-frame-mark">F<span>·</span>S</span><span>PLAYER OVERVIEW</span><span class="landing-frame-dot"></span></div>
-                    <div class="landing-profile-row"><div class="landing-avatar">FS</div><div><span class="landing-micro">PLAYER PROFILE</span><strong>Your next lookup</strong><span>FACEIT CS2</span></div><span class="landing-level">LVL —</span></div>
-                    <div class="landing-metric-grid"><div><span>ELO</span><strong>—</strong><small>Current rating</small></div><div><span>WIN RATE</span><strong>—</strong><small>Recent matches</small></div><div><span>K / D</span><strong>—</strong><small>Performance</small></div></div>
-                    <div class="landing-history"><span>RECENT MATCHES</span><div class="landing-history-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-                </div>
-            </section>
-
-            <section class="landing-benefits landing-reveal" aria-labelledby="benefits-title">
-                <div class="landing-section-intro"><p class="landing-kicker">Why search</p><h2 id="benefits-title" class="heading-2">More context for every game.</h2></div>
-                <div class="landing-benefit-grid">
-                    <article><span class="landing-benefit-number">01 / RATING</span><h3 class="heading-5">See where you stand</h3><p class="body-3">Check FACEIT level and Elo in the same view as the rest of your profile.</p></article>
-                    <article><span class="landing-benefit-number">02 / FORM</span><h3 class="heading-5">Read your recent form</h3><p class="body-3">Explore match history, win rate, and the stats behind each result.</p></article>
-                    <article><span class="landing-benefit-number">03 / RANK</span><h3 class="heading-5">Find your competition</h3><p class="body-3">Use regional leaderboards to see how players compare across the field.</p></article>
-                </div>
-            </section>
-
-            <section class="landing-tagline" aria-label="Core benefit"><p class="heading-2" id="landing-word-reveal">Every match leaves a signal.<br>Find yours before the next one.</p></section>
-
-            <section class="landing-steps landing-reveal" aria-labelledby="steps-title">
-                <div class="landing-section-intro"><p class="landing-kicker">How it works</p><h2 id="steps-title" class="heading-2">From name to numbers.</h2></div>
-                <div class="landing-step-grid">
-                    <article><span>01</span><h3 class="heading-5">Enter a player</h3><p class="body-3">Search by FACEIT name, Steam ID, or profile URL.</p></article>
-                    <article><span>02</span><h3 class="heading-5">Open the profile</h3><p class="body-3">Get the player overview, rating, and performance stats.</p></article>
-                    <article><span>03</span><h3 class="heading-5">Go deeper</h3><p class="body-3">Review recent matches or switch to the regional leaderboard.</p></article>
-                </div>
-            </section>
-
-            <section class="landing-faq landing-reveal" aria-labelledby="faq-title">
-                <div class="landing-section-intro"><p class="landing-kicker">Good to know</p><h2 id="faq-title" class="heading-2">Frequently asked questions.</h2></div>
-                <div class="landing-faq-list">
-                    <details><summary>What can I search for?</summary><p>Enter a FACEIT nickname, Steam ID, or Steam profile URL in the player search.</p></details>
-                    <details><summary>Is FaceitStats.gg free?</summary><p>Yes. Player lookup and the regional leaderboards are free to use.</p></details>
-                    <details><summary>Which game does this cover?</summary><p>FaceitStats.gg focuses on Counter Strike 2 player statistics on FACEIT.</p></details>
-                    <details><summary>Where does the data come from?</summary><p>Player data comes from the FACEIT API, with additional data from Leetify where available.</p></details>
-                    <details><summary>Why might a stat be missing?</summary><p>Some data depends on the player's connected accounts and what the providers return. Missing fields are left blank in the profile.</p></details>
-                    <details><summary>Can I browse rankings by region?</summary><p>Yes. Open Leaderboard and choose a region to see its player rankings.</p></details>
-                    <details><summary>Is this an official FACEIT site?</summary><p>No. FaceitStats.gg is an independent project and is not affiliated with FACEIT or Valve.</p></details>
-                </div>
-            </section>
-
-            <section class="landing-final landing-reveal" aria-labelledby="final-title"><p class="landing-kicker">Ready when you are</p><h2 id="final-title" class="heading-2">Look up your next opponent.<br>Or look up yourself.</h2><button id="landing-final-search" type="button" class="landing-final-button">Search player <span aria-hidden="true">↗</span></button><p class="caption-2">Free player search. No account required.</p></section>
         </div>
 
         <div id="player-output" class="output-section hidden"></div>
@@ -405,7 +331,7 @@
             <div id="leaderboard-podium-container"></div>
             <div id="leaderboard-table-container"></div>
         </div>
-    </main>
+    </div>
 
     <footer>
         <div class="footer-main-row">
@@ -441,7 +367,6 @@
     <script type="module" src="/src/app-init.js"></script>
     <script src="/languages.js?v=14" defer></script>
     <script src="/scripts.js?v=18" defer></script>
-    <script src="/static/landing.js?v=1" defer></script>
 </body>
 
 </html>

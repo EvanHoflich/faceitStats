@@ -1,7 +1,7 @@
 const translations = {
     // English
     en: {
-        metaDescription: "Search any CS2 FACEIT player to see Elo, match history, performance trends, and regional rankings. Free player lookup on FaceitStats.gg.",
+        metaDescription: "Check your CS2 ELO, K/D ratio, win rate, and match history with FaceitStats.gg. The easiest way to look up and track your FACEIT stats and view regional leaderboards.",
         headerSearchPlaceholder: "Search",
         searchButton: "Search",
         apiStatusSteam: "Steam",
@@ -10,8 +10,8 @@ const translations = {
         apiStatusChecking: "Checking...",
         apiStatusSourceSteam: 'Data from <a href="https://steamcommunity.com/dev" target="_blank" rel="noopener noreferrer">Steam Web API</a>',
         apiStatusSourceFaceit: 'Data from <a href="https://www.faceitstatus.com/" target="_blank" rel="noopener noreferrer">FACEIT Status</a>',
-        heroTitle: 'Know your FACEIT game<br>at a glance.',
-        heroTagline: "Search any player to see Elo, match history, performance trends, and where they stand.",
+        heroTitle: 'Your <span class="purple-text">Faceit</span> stats, simplified',
+        heroTagline: "Track your FACEIT performance, analyze match history, and climb the ranks.",
         playerSearchTab: "Player Search",
         leaderboardTab: "Leaderboard",
         nicknamePlaceholder: "Faceit, Steam64, or Steam URL",
